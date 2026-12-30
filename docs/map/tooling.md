@@ -35,7 +35,7 @@
 | access | unit | tests/test-access.ts | — | — | no |
 | teamqueue | unit | tests/test-team-queue.ts tests/test-team-tokens.ts | — | prisma-cli | no |
 | teampolicy | unit | tests/test-team-policy.ts tests/test-team-policy-width.ts tests/test-team-policy-p9h2.ts tests/test-team-policy-p9h3.ts tests/test-team-policy-p9i2.ts | — | — | no |
-| teamdrain | unit | tests/test-team-drain.ts tests/test-team-drain-width.ts tests/test-team-models.ts tests/test-team-drain-p9h3.ts tests/test-team-drain-p9i2.ts tests/test-team-exec-p9h6.ts tests/test-team-exec-p16.ts tests/test-team-grade-hold.ts tests/test-team-stranded.ts tests/test-team-exec-nothing.ts | src/app/api/admin/models/route.ts | prisma-cli | no |
+| teamdrain | unit | tests/test-team-drain.ts tests/test-team-drain-width.ts tests/test-team-models.ts tests/test-team-drain-p9h3.ts tests/test-team-drain-p9i2.ts tests/test-team-exec-p9h6.ts tests/test-team-exec-p16.ts tests/test-team-grade-hold.ts tests/test-team-stranded.ts tests/test-team-exec-nothing.ts | src/app/api/settings/route.ts | prisma-cli | no |
 | teamstall | unit | tests/test-team-reduce-stall.ts | — | prisma-cli | yes |
 | teamlanes | unit | tests/test-team-lanes.ts | — | prisma-cli grep | yes |
 | conceptmemory | unit | tests/test-concept-memory.ts | — | — | no |
@@ -110,6 +110,7 @@
 | teamtutor | unit | tests/test-team-tutor-db.ts tests/test-team-tutor.ts | — | — | no |
 | conceptmerkbild | unit | tests/test-concept-merkbild.ts | — | — | no |
 | diskstorage | unit | tests/test-disk-storage.ts | — | — | no |
+| apikey | unit | tests/test-ai-setup.ts | — | — | no |
 
 ## Scripts
 
@@ -211,7 +212,7 @@
 
 | name | read in | in deploy-gcp.sh ENV_NAMES |
 |---|---|---|
-| ADMIN_EMAILS | src/lib/access/admin.ts tests/test-access.ts | yes |
+| ADMIN_EMAILS | src/lib/access/admin.ts tests/test-access.ts tests/test-ai-setup.ts | yes |
 | AGY_STUB_500 | tests/test-cli-argon.ts tests/test-team-lanes.ts | no |
 | AGY_STUB_ARGON | tests/test-cli-argon.ts | no |
 | AGY_STUB_CREDITS | tests/test-cli-logins-quota.ts | no |
@@ -239,27 +240,27 @@
 | BACKUP_DIR | scripts/backup-turso.ts scripts/restore-turso.ts | no |
 | CALENDAR_TOKEN_SECRET | src/lib/reviews/calendar-token.ts | no |
 | CONCEPT_TEAM_BASE_URL | src/lib/team/team-kick.ts | yes |
-| CONCEPT_TEAM_FAKE_FILE | src/lib/team/team-fake.ts | no |
+| CONCEPT_TEAM_FAKE_FILE | src/lib/llm/ai-setup.ts src/lib/team/team-fake.ts | no |
 | CONCEPT_TEAM_SECRET | src/app/api/concepts/team/drain/route.ts src/lib/team/team-kick.ts tests/test-team-tick-gate-2.ts | yes |
 | COPY_FROM_TOKEN | scripts/vps-db-copy.mjs | no |
 | COPY_TO_TOKEN | scripts/vps-db-copy.mjs | no |
 | DATABASE_URL | prisma.config.ts scripts/backup-turso.ts scripts/concept-grade-preview.ts +116 | yes |
 | GCS_BUCKET_NAME | scripts/vps-db.mjs src/lib/platform/blob-storage.ts tests/test-concept-brief.ts +7 | yes |
-| GEMINI_API_KEY | scripts/concept-grade-preview.ts scripts/concept-preview.ts scripts/concept-team-walk-env.ts +6 | yes |
+| GEMINI_API_KEY | scripts/concept-grade-preview.ts scripts/concept-preview.ts scripts/concept-team-walk-env.ts +2 | yes |
 | GEMINI_CLI_ALLOW_ATTACHMENTS | src/lib/llm/gemini-cli-payload.ts | no |
 | GEMINI_CLI_EFFORT_FLASH | tests/test-gemini-cli.ts | no |
 | GEMINI_CLI_EFFORT_PRO | tests/test-gemini-cli.ts | no |
-| GEMINI_CLI_LOCAL_LOGIN | scripts/concept-grade-preview.ts scripts/concept-preview.ts scripts/concept-team-walk-env.ts +15 | no |
+| GEMINI_CLI_LOCAL_LOGIN | scripts/concept-grade-preview.ts scripts/concept-preview.ts scripts/concept-team-walk-env.ts +16 | no |
 | GEMINI_CLI_MODEL_ARGON | tests/test-gemini-cli.ts | no |
 | GEMINI_CLI_MODEL_FLASH | tests/test-cli-argon.ts tests/test-cli-catalogue.ts tests/test-cli-exact.ts +2 | no |
 | GEMINI_CLI_MODEL_PRO | tests/test-cli-argon.ts tests/test-cli-catalogue.ts tests/test-cli-exact.ts +3 | no |
-| GEMINI_CLI_OAUTH_CREDS | scripts/concept-preview.ts scripts/gemini-abo-relay.ts src/lib/llm/gemini-cli-agent.ts +12 | yes |
+| GEMINI_CLI_OAUTH_CREDS | scripts/concept-preview.ts scripts/gemini-abo-relay.ts src/lib/llm/gemini-cli-agent.ts +13 | yes |
 | GEMINI_CLI_PROJECT | src/lib/llm/gemini-cli-runtime.ts | no |
 | GEMINI_CLI_RELAY_PORT | scripts/gemini-abo-relay.ts | no |
 | GEMINI_CLI_RELAY_SECRET | scripts/gemini-abo-relay.ts src/lib/llm/gemini-cli-agent.ts src/lib/llm/gemini-cli-process.ts +9 | yes |
-| GEMINI_CLI_RELAY_URL | scripts/concept-preview.ts scripts/gemini-abo-relay.ts src/lib/llm/gemini-cli-agent.ts +10 | yes |
+| GEMINI_CLI_RELAY_URL | scripts/concept-preview.ts scripts/gemini-abo-relay.ts src/lib/llm/gemini-cli-agent.ts +11 | yes |
 | GEMINI_CLI_SESSIONS_PER_LOGIN | src/lib/llm/gemini-cli-runtime.ts tests/test-cli-quota.ts tests/test-cli-serial.ts | no |
-| GEMINI_CLI_TOKEN_LOGINS | src/lib/llm/gemini-cli-logins.ts tests/test-cli-login-flow.ts tests/test-cli-logins-quota.ts +3 | no |
+| GEMINI_CLI_TOKEN_LOGINS | src/lib/llm/gemini-cli-logins.ts tests/test-ai-setup.ts tests/test-cli-login-flow.ts +4 | no |
 | GEMINI_SUBSCRIPTION_EMAILS | scripts/concept-grade-preview.ts scripts/concept-preview.ts scripts/concept-team-walk-env.ts +12 | yes |
 | GOOGLE_CLIENT_ID | src/lib/auth.ts | yes |
 | GOOGLE_CLIENT_SECRET | src/lib/auth.ts | yes |
@@ -272,10 +273,10 @@
 | LOCAL_BLOB_DIR | src/lib/platform/blob-storage.ts tests/test-concept-brief.ts tests/test-concept-hall-memo.ts +4 | no |
 | META_MODEL_API_KEY | scripts/muse-smoke.ts src/lib/llm/muse-api.ts tests/test-muse.ts | yes |
 | MOCK_DUMP | tests/concept-mock-harness.ts | no |
-| NEXTAUTH_SECRET | scripts/seed-dev-local.ts src/lib/platform/uni-crypto.ts src/lib/reviews/calendar-token.ts +7 | yes |
+| NEXTAUTH_SECRET | scripts/seed-dev-local.ts src/lib/platform/uni-crypto.ts src/lib/reviews/calendar-token.ts +8 | yes |
 | NEXTAUTH_URL | scripts/setup-stripe.js src/app/api/checkout/route.ts src/app/api/concepts/obsidian/route.ts +1 | yes |
 | NEXT_PHASE | src/app/api/checkout/route.ts src/app/api/webhook/stripe/route.ts | no |
-| NODE_ENV | scripts/concept-team-walk-env.ts src/lib/db.ts src/lib/team/team-fake.ts +1 | no |
+| NODE_ENV | scripts/concept-team-walk-env.ts src/lib/db.ts src/lib/llm/ai-setup.ts +2 | no |
 | NOTEBOOKLM_API_KEY | src/lib/notebooklm/notebooklm-endpoint.ts src/lib/notebooklm/notebooklm.ts tests/test-concept-nlm-6.ts | yes |
 | NOTEBOOKLM_API_URL | src/lib/notebooklm/notebooklm-endpoint.ts src/lib/notebooklm/notebooklm.ts tests/test-concept-nlm-6.ts +1 | yes |
 | PATH | scripts/gemini-abo-relay.ts tests/test-cli-argon.ts tests/test-cli-catalogue.ts +8 | no |

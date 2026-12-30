@@ -12,7 +12,7 @@
  *      encrypted, then kills agy instead of waiting for the generation it
  *      would run;
  *   2. the same account again RENEWS its token (enabled, errors cleared);
- *   3. the server login's own account is stored like any other (the /admin
+ *   3. the server login's own account is stored like any other (the Settings › „KI“
  *      renewal of a dead GEMINI_CLI_OAUTH_CREDS): its row supersedes the
  *      server login in every pool, under the row's reservation — paused too,
  *      which pauses the account; deleting the row removes the account (the
@@ -266,7 +266,7 @@ async function child(scenario: Scenario) {
     await setEnabled(true);
     check("re-enabled: the row again", (await pool()) === "row:token", await pool());
 
-    console.log("deleted in /admin, the account goes with it");
+    console.log("deleted in Settings › „KI“, the account goes with it");
     check("deleteGeminiCliLogin finds the row", await store.deleteGeminiCliLogin(row.id));
     check("…sets the removed flag", (await removedFlag()) === true);
     check("…and the env token stays off", (await pool()) === "", await pool());
@@ -324,7 +324,7 @@ async function child(scenario: Scenario) {
     } catch (err) { refused = err; }
     const why = refused instanceof Error ? refused.message : String(refused);
     check("a call for A is refused, the removal named as a reason — never served by B's account",
-      refused instanceof GeminiCliGenerationError && /no Gemini-Abo login is available to this account/.test(why) && /removed in \/admin/.test(why), why);
+      refused instanceof GeminiCliGenerationError && /no Gemini-Abo login is available to this account/.test(why) && /removed in Settings/.test(why), why);
     await store.setBuiltinCliLoginRemoved(false);
     check("Wiederherstellen: A's server login again", (await ids(userA.id)) === "builtin" && !(await viewNow()).builtin.removed, await ids(userA.id));
   }

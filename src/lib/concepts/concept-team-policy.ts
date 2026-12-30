@@ -227,6 +227,9 @@ const NAME_CLASS: Record<string, FailureClass> = {
   TeamRoleNotBuiltError: "permanent",
   // [2026-11-28] src/lib/concepts/concept-team-types.ts › NothingToWriteError: a composer with nothing left to ask.
   NothingToWriteError: "permanent",
+  // src/lib/llm/gemini-api-key.ts: no API key, or one Google refuses — it waits until he enters one
+  // (src/lib/team/team-quota-pause.ts › wakeParked).
+  GeminiApiKeyError: "long_park",
 };
 /** [P9h2, K6] One agy session lost its reply: cut off at the output-token limit. Run 7's gap:0 hit it (attempt 1), then a
  *  denied tool (attempt 2, `DENIED_TEXTS`); its third, last attempt served 16 facts. */
@@ -262,7 +265,7 @@ function failureText(err: unknown): { name: string; text: string } {
 }
 
 /** The class one text names (after `NAME_CLASS`): a refusal the Abo can never serve is permanent; a provider the
- *  account may not use, or an empty login pool (every login reserved, paused or removed in /admin), waits for the
+ *  account may not use, or an empty login pool (every login reserved, paused or removed in Settings), waits for the
  *  night; „every Gemini-Abo login failed“ (a one-line failover) is a quota wait even when its line says „timed out“
  *  (agy's auth failure reads „authentication failed or timed out“), and so is a one-line `AUTH_TEXTS` text; [P9h6]
  *  `DENIED_TEXTS` → `denied` (a failover's login line too, `lineClass`); [P9h2] `CUT_OFF_TEXTS` → `cut_off`. */

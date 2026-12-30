@@ -1,9 +1,9 @@
 // The picker config in GlobalConfig.aboModels — the switched-on catalogue picks (gemini-cli-exact.ts) and the hidden
 // built-in models (picker-models.ts): read for the pickers
-// and the save validators, written by /admin (api/admin/abo-models). Server only. Suite: cliexact.
+// and the save validators, written from Settings › „KI“ (api/admin/abo-models). Server only. Suite: cliexact.
 import { prisma } from "@/lib/db";
 import { aboSelectableModels, isAgyCatalogueId, parseAboModels, parseHiddenModels, withAboModel, type AboModelPick, type AboSelectableModel } from "./gemini-cli-exact";
-import { BUILTIN_PICKER_MODELS } from "./picker-models";
+import { BUILTIN_PICKER_MODELS, pickerConfig } from "./picker-models";
 
 const GLOBAL_ID = "global";
 
@@ -31,8 +31,7 @@ export async function aboExtraModels(): Promise<AboSelectableModel[]> {
 /** What the dashboard hands its pickers: the picks (an Abo account only) and a marker per hidden built-in model. */
 export async function pickerConfigFor(subscription: boolean): Promise<AboSelectableModel[]> {
   const { picks, hidden } = await aboModelConfig();
-  const markers = BUILTIN_PICKER_MODELS.filter((m) => hidden.includes(m.id)).map((m) => ({ ...m, efforts: [], hidden: true }));
-  return [...(subscription ? aboSelectableModels(picks) : []), ...markers];
+  return pickerConfig(subscription ? aboSelectableModels(picks) : [], hidden);
 }
 
 /** The app ids a save endpoint accepts besides the built-in ones. */
@@ -49,7 +48,7 @@ const write = async (picks: AboModelPick[], hidden: string[]): Promise<AboModelW
 };
 
 /**
- * Switch one catalogue model on or off. Read-modify-write on the one global row: /admin has a single writer, and the
+ * Switch one catalogue model on or off. Read-modify-write on the one global row: Settings › „KI“ has a single writer, and the
  * list is small enough that a lost concurrent tap is simply tapped again. Switching a model off removes it from the
  * pickers only — an account still holding it keeps dispatching it (the id carries the catalogue id). Switching one on
  * that is on already refreshes its label and levels from the list just read.

@@ -20,7 +20,7 @@ import { TEAM_ROLES, type TeamRole } from "../src/lib/concepts/concept-team-cont
 import { teamModelFor, proDefault, flashDefault, TEAM_ABO_FLASH_MODEL, aboFlashModel, TEAM_ALL_FLASH, TEAM_PRO_ROLES, TEAM_ABO_FLASH_FLOOR as FLOOR } from "../src/lib/team/team-models";
 import { GEMINI_CLI_EFFORT, geminiCliModelSpec, isGeminiCliModel } from "../src/lib/llm/gemini-cli-models";
 import { belowFlashFloor, flashFloorFor, relayModelAtFloor } from "../src/lib/llm/gemini-cli-catalogue";
-import { TEAM_ROLE_DEFAULTS, TEAM_ROLE_GROUPS, TEAM_ROLE_MODELS, teamRoleStepKey } from "../src/lib/team/team-role-picks";
+import { TEAM_ROLE_DEFAULTS, TEAM_ROLE_GROUPS, TEAM_ROLE_MODELS, TEAM_ROLES_UNLISTED, teamRoleStepKey } from "../src/lib/team/team-role-picks";
 import { SUBSCRIPTION_MODELS } from "../src/lib/llm/gemini-models";
 
 // The offline base of an Abo id reads these pins (per call); a shell that set one would move every base below.
@@ -107,8 +107,9 @@ function main() {
 
   console.log("[owner, 2026-11-06] a role's own pick in Settings (Flash or Argon) wins, at either tier");
   const listed = TEAM_ROLE_GROUPS.flatMap((g) => g.roles.map((r) => r.role));
-  check("the sheet lists every team role exactly once", listed.length === TEAM_ROLES.length && new Set(listed).size === listed.length && TEAM_ROLES.every((r) => listed.includes(r)),
-    TEAM_ROLES.filter((r) => !listed.includes(r)));
+  const known = [...listed, ...TEAM_ROLES_UNLISTED];
+  check("the sheet lists every team role exactly once, but the four this copy never runs", known.length === TEAM_ROLES.length && new Set(known).size === known.length && TEAM_ROLES.every((r) => known.includes(r)),
+    TEAM_ROLES.filter((r) => !known.includes(r)));
   check("it offers only the Abo's floating Flash and Argon, both selectable ids",
     TEAM_ROLE_MODELS.map((m) => m.id).join() === "gemini-cli-flash-latest,gemini-cli-argon-latest" && TEAM_ROLE_MODELS.every((m) => SUBSCRIPTION_MODELS.some((s) => s.id === m.id)));
   check("a role's key is team:<role>, ≤ 60 characters (the settings route's limit)", teamRoleStepKey("author_procedure") === "team:author_procedure" && TEAM_ROLES.every((r) => teamRoleStepKey(r).length <= 60));
@@ -137,16 +138,12 @@ function main() {
 
   // The route needs a next-auth session no suite stubs, so its text is read (tests/suites.json textPins). The cache's
   // own forget is pinned in tests/test-team-drain.ts („the account's picks are read once per 5 min“).
-  console.log("[backend sweep 2026-11-26, C7] a pick in /admin › „Modelle“ reaches the next team slice, not after TEAM_MODEL_CACHE_MS");
-  const route = readFileSync(new URL("../src/app/api/admin/models/route.ts", import.meta.url), "utf8");
+  console.log("[backend sweep 2026-11-26, C7] a pick in Settings › „KI“ reaches the next team slice, not after TEAM_MODEL_CACHE_MS");
+  const route = readFileSync(new URL("../src/app/api/settings/route.ts", import.meta.url), "utf8");
   const block = (action: string) => route.split(`if (action === "${action}")`)[1]?.split(/\n {4}if \(action === "/)[0] ?? "";
-  const forgetsAfterWrite = (action: string, call: string) => {
-    const b = block(action), write = b.indexOf(".upsert("), forget = b.indexOf(call);
-    return write > 0 && forget > write && forget < b.lastIndexOf("return NextResponse.json(");
-  };
-  check("the global defaults (every account without its own models reads them): the whole cache forgotten after the write",
-    forgetsAfterWrite("set_global_nonvip", "forgetTeamModelConfig();"), block("set_global_nonvip").slice(0, 80));
-  check("an account's models pinned: that account's config forgotten after the write", forgetsAfterWrite("set_user_models", "forgetTeamModelConfig(userId);"));
+  const b = block("update_step_models"), write = b.indexOf("appConfig.update("), forget = b.indexOf("forgetTeamModelConfig(userId);");
+  check("the picks and levels: the account's cached config is forgotten after the write, before the answer", write > 0 && forget > write && forget < b.lastIndexOf("return NextResponse.json("), b.slice(0, 80));
+  check("…and only picks of the source he runs on are stored", b.includes("picksForSource(clean, aiSourceOf(config.aiModel))"));
 
   if (failures) {
     console.error(`\n${failures} team model check(s) failed.`);

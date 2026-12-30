@@ -47,7 +47,7 @@ async function main(): Promise<number> {
     select: { id: true, email: true },
   });
   if (granted.length === 0) {
-    console.error("Kein Konto trägt die Uni-Portal-Freigabe — zuerst in /admin freischalten.");
+    console.error("Kein Konto trägt die Uni-Portal-Freigabe (AppConfig.uniPortalOverride).");
     return 1;
   }
   const emailArg = process.argv.find((a) => a.includes("@"));

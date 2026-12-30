@@ -1,4 +1,4 @@
-// The /admin view of the Gemini-Abo login pool (geminiCliLoginsView): token-free rows, the
+// The Settings › „KI“ view of the Gemini-Abo login pool (geminiCliLoginsView): token-free rows, the
 // accounts, whose turn is next. Callers: admin page, api/admin/cli-logins. Suite: test:clilogins.
 import { prisma } from "@/lib/db";
 import { geminiSubscriptionEmail } from "@/lib/access/access";
@@ -46,7 +46,7 @@ export interface GeminiCliPoolTurns {
   nextLoginId: string | null;
 }
 
-/** Everything /admin shows about the pool. Token-free by construction. Dates
+/** Everything Settings › „KI“ shows about the pool. Token-free by construction. Dates
  *  arrive pre-formatted in one fixed zone, so the server render and the client
  *  cannot disagree about them. */
 export interface GeminiCliLoginsView {
@@ -64,7 +64,7 @@ export interface GeminiCliLoginsView {
      *  pool. Only where this instance reads rows, like the dispatcher; null
      *  otherwise. */
     supersededBy: string | null;
-    /** Removed in /admin (GlobalConfig.builtinLoginRemoved) — the stored flag,
+    /** Removed in Settings › „KI“ (GlobalConfig.builtinLoginRemoved) — the stored flag,
      *  shown on every instance so it can be restored from any; it keeps the
      *  server login out of the pools below. */
     removed: boolean;

@@ -21,7 +21,7 @@
  *   7. the paste check refuses the two wrong token files that each cost a live
  *      deploy, and the refactored uni-crypto still opens TraiNex passwords;
  *   8. every prompt agy is given opens with NO_SHELL_NOTE, on every login;
- *   9. a row with the server login's address SUPERSEDES it (/admin renewal;
+ *   9. a row with the server login's address SUPERSEDES it (Settings › „KI“ renewal;
  *      pause, delete and Entfernen: test:cliflow).
  *
  * A stub `agy` on PATH (tests/cli-logins-stub.ts) stands in for the CLI (the test:cliserial trick) and
@@ -437,7 +437,7 @@ async function child(scenario: Scenario) {
   }
 
   if (scenario === "supersede") {
-    // frank's env token died; /admin signed the account in again (frank2) for A.
+    // frank's env token died; Settings › „KI“ signed the account in again (frank2) for A.
     const userA = await prisma.user.create({ data: { email: "a@app.test" } });
     const emmaId = await addSecond();
     const row = await prisma.geminiCliLogin.create({ data: { email: OWN, tokenEnc: logins.sealCliToken(tokenFor("frank2")), ownerUserId: userA.id } });

@@ -13,11 +13,13 @@
  */
 
 export type ConceptRunKind = "grade" | "refill" | "upload";
-export type ConceptErrorCause = "abo" | "timeout" | "provider" | "generic";
+export type ConceptErrorCause = "key" | "abo" | "timeout" | "provider" | "generic";
 /** What the run cost the student: nothing, refunded, or not known to be either. */
 export type ConceptRunCharge = "none" | "refunded" | "unknown";
 
 const ABO_NAMES = new Set(["SubscriptionOnlyError", "GeminiCliGenerationError"]);
+/** src/lib/llm/gemini-api-key.ts: no API key is stored, or Google refuses the stored one. */
+const KEY_NAMES = new Set(["GeminiApiKeyError"]);
 const TIMEOUT_NAMES = new Set(["CallTimeoutError", "AbortError", "TimeoutError"]);
 const PROVIDER_NAMES = new Set(["ApiError", "MuseApiError", "ClientError", "ServerError"]);
 const TIMEOUT_RE = /timed out|timeout|ETIMEDOUT|DEADLINE_EXCEEDED/i;
@@ -28,6 +30,7 @@ export function conceptErrorCause(err: unknown): ConceptErrorCause {
   const e = (err && typeof err === "object" ? err : {}) as { name?: unknown; message?: unknown; status?: unknown };
   const name = typeof e.name === "string" ? e.name : "";
   const message = typeof e.message === "string" ? e.message : typeof err === "string" ? err : "";
+  if (KEY_NAMES.has(name)) return "key";
   if (ABO_NAMES.has(name)) return "abo";
   if (TIMEOUT_NAMES.has(name) || TIMEOUT_RE.test(message)) return "timeout";
   if (PROVIDER_NAMES.has(name) || typeof e.status === "number" || PROVIDER_RE.test(message)) return "provider";
@@ -56,6 +59,9 @@ export function conceptRunErrorMessage(kind: ConceptRunKind, language: string, e
   const en = language === "english";
   const what = en ? WHAT[kind].en : WHAT[kind].de;
   const head = {
+    key: en
+      ? `${capitalize(what)} needs a valid API key — check it in Settings under “AI”.`
+      : `Für ${what} fehlt ein gültiger API-Schlüssel — prüfe ihn in den Einstellungen unter „KI“.`,
     abo: en
       ? `The Gemini subscription could not take on ${what} just now — please check the subscription login.`
       : `Das Gemini-Abo konnte ${what} gerade nicht übernehmen — bitte prüfe die Abo-Anmeldung.`,

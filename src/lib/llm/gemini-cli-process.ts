@@ -122,7 +122,7 @@ export function stderrTail(stderr: string, n: number): string[] {
 
 /** agy's reason for a failed read-only run (`agy models`, `/usage`): its LAST
  *  line that is neither progress ("Fetching available models...", the whole
- *  reason /admin's check showed on 2026-11-03) nor a live OAuth URL. */
+ *  reason Settings › „KI“'s check showed on 2026-11-03) nor a live OAuth URL. */
 export function lastReasonLine(text: string): string {
   const lines = text
     .split("\n")

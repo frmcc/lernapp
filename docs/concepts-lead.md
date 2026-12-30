@@ -65,7 +65,7 @@ would change it writes as a note to the team (`FOR: team`), so its judgement is 
 The limits are code's and concern only what it can touch: the count of calls, what a reply may write (notes), how many
 notes a night (`studentPerNight`, `teamPerNight`), their length. They are values of `CONCEPT_POLICY.lead`, so a
 stronger model is given more by changing a number, not the design. Its model and thinking level are picked like every
-role's: /admin › „Modelle“ › „Je Rolle“ › „Haupttutor“ (`src/lib/team/team-role-picks.ts`).
+role's: Settings › „KI“ › „Je Aufgabe“ › „Haupttutor“ (`src/lib/team/team-role-picks.ts`).
 
 ## What keeps years of nights from piling up
 

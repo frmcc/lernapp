@@ -104,8 +104,8 @@ to the person. In the browser, signed in as them, at `https://console.cloud.goog
 4. The person copies client ID and client secret into `.env` themselves (`GOOGLE_CLIENT_ID`,
    `GOOGLE_CLIENT_SECRET`), in an editor, not through the chat.
 
-Also in `.env`: `ADMIN_EMAILS` (who may open `/admin`) and `GEMINI_SUBSCRIPTION_EMAILS` (who may
-use the Gemini subscription). For one person both are the same address, the one they sign in with. Then:
+Also in `.env`: `ADMIN_EMAILS`, the Google address the person will sign in with. That account owns the
+app: it sets itself up at the first sign-in, and only it sees the tab „KI“ in the settings. Then:
 
 ```bash
 node scripts/new-env.mjs --check
@@ -169,23 +169,24 @@ VPS_CLOCK=on ./deploy-vps.sh
 ## 9 · In the app (the person, in the browser)
 
 1. Open `https://<name>` and sign in with Google.
-2. Open `https://<name>/admin`, section „Konten“, their own row: billing „Kostenfrei“, and switch
-   on **„Konzept-Lernen (v2)“**, **„Eigene Modelle“** and **„Nur Gemini-Abo (kein API-Fallback)“**.
-3. Section „Modelle“, „Einstellungen für“ their own account: as „Standardmodell“ a Flash model
-   with **„Gemini-Abo“** in its name. With any other model the app would want a paid API key.
-4. Section „Gemini-Abo-Logins“ → **„Konto hinzufügen“**: the server starts the Antigravity CLI's
-   sign-in and shows a Google address. Open it, choose the account with the subscription, copy
-   the code back within a minute. This is where their own Antigravity login goes into their
-   own server; it is stored encrypted in their database. It can be repeated for further accounts.
-5. In the same section, check the login: it must answer.
+   A page that says „Dieses Google-Konto ist hier nicht freigeschaltet“ means the address is not the
+   one in `ADMIN_EMAILS`: correct `.env` and deploy again.
+2. Open **Einstellungen › „KI“** and choose what the app runs on:
+   - **„Google-Abo“** (no extra cost): press **„Mit Google anmelden“**. The server starts the
+     Antigravity CLI's sign-in and a Google window opens. Choose the account with the subscription,
+     and paste the code back within a minute. It is stored encrypted in their own database; further
+     accounts can be added the same way. Then press „Prüfen“ on it: it must answer.
+   - **„Bezahlte API“** (Google charges by use): the person creates a key of their own at Google AI
+     Studio and enters it there themselves. It never goes through the chat.
+3. The model is preset (Flash) and need not be changed. The same tab offers others, also per task.
 
 ## 10 · Does it work?
 
 1. Upload a small PDF (under 20 MB) under „Material hochladen“. The first questions appear after
    some minutes; the rest is built in the background.
 2. Answer a round.
-3. Logs say who served it: on the server, `docker logs --since 1h srs-app-1 | grep GeminiCLI`
-   shows „subscription, not billed“.
+3. On the subscription, logs say who served it: on the server,
+   `docker logs --since 1h srs-app-1 | grep GeminiCLI` shows „subscription, not billed“.
 4. On the phone: open the address and add it to the home screen.
 5. The next morning: `journalctl -t srs-db` on the server shows the first backup.
 
@@ -202,7 +203,7 @@ belong into a password manager; and the weekly backup from `docs/flat-rate-serve
 - **Term dates and days off** are in the code: `src/lib/concepts/concept-calendar.ts › TERM_WS2026`
   (winter term 2026/27).
 - **Not set up here, and not needed:** NotebookLM videos (`docs/notebooklm-wrapper.md`), the
-  Uni-Portal tab (one particular university's TraiNex), payments (Stripe). They stay invisible or off as long as their
-  settings are empty and their switches in `/admin` are off.
+  Uni-Portal tab (one particular university's TraiNex), payments (Stripe). They are switched
+  off, and nothing in the app turns them on.
 - **Trying things without the server:** `scripts/dev-local.sh`, on `http://localhost:3002`, with a
   database of its own.

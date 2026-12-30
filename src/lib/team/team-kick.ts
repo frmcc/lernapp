@@ -1,8 +1,8 @@
 // Starting a user's drain (book §4.7): the routes' kick (startDrainIfIdle) on the real dispatcher, the GET
 // polls' stale check (kickIfStale), the hand-over to a new request (selfRekick), the tick's accounts (teamUsers).
-import { GoogleGenAI } from "@google/genai";
 import { prisma } from "@/lib/db";
 import { accessForUser } from "@/lib/access/access";
+import { geminiClient } from "@/lib/llm/gemini-api-key";
 import { generateContentWithRetry } from "@/lib/llm/gemini-retry";
 import { withGeminiCliLogin } from "@/lib/llm/gemini-cli-logins";
 import type { GenerateRequest } from "@/lib/llm/gemini-file-transport";
@@ -15,6 +15,7 @@ import type { ServedCall, TeamCall, TeamClock, TeamGenerate, TeamReply } from "@
 import { CONCEPT_POLICY } from "@/lib/concepts/concept-policy";
 import { runDrainSlice, type DrainOptions, type DrainResult } from "@/lib/team/team-drain";
 import { fakeGenerateFromEnv } from "@/lib/team/team-fake";
+import { wakeParked } from "@/lib/team/team-quota-pause";
 import { hasLiveSlice, noteKick, readDrainer } from "@/lib/team/team-lease";
 import { isWorkerService } from "@/lib/platform/service-role";
 
@@ -59,12 +60,11 @@ export function kickOrigin(headers: Headers): string | null {
  * for the call.
  */
 export function geminiTeamGenerate(): TeamGenerate {
-  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   return async (call: TeamCall): Promise<TeamReply> => {
     let served: ServedCall | null = null;
     const run = async () => {
       const res = await generateContentWithRetry(
-        ai, call.model, call.request as GenerateRequest, call.progress, call.stepLabel, call.userId, call.onSpend,
+        await geminiClient(), call.model, call.request as GenerateRequest, call.progress, call.stepLabel, call.userId, call.onSpend,
         {
           throwIfCancelled: call.throwIfCancelled, language: call.language, timeoutMin: call.timeoutMin,
           avoidLogin: call.avoidLoginId ?? undefined, noTimeoutRetry: true, flashFloor: call.flashFloor ?? undefined,
@@ -87,6 +87,11 @@ export function geminiTeamGenerate(): TeamGenerate {
  *  (CONCEPT_TEAM_FAKE_FILE, never in production, D68), else the app's dispatcher. */
 function defaultGenerate(): TeamGenerate {
   return fakeGenerateFromEnv() ?? geminiTeamGenerate();
+}
+
+/** He signed a Google account in, entered an API key or changed the source (Settings › „KI“): what waited for that runs now. */
+export async function resumeAfterAiSetup(userId: string, origin: string | null): Promise<void> {
+  if ((await wakeParked(userId)) > 0) await startDrainIfIdle(userId, "tap", origin);
 }
 
 export interface KickOptions {

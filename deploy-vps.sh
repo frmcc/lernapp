@@ -426,10 +426,7 @@ for required in TURSO_AUTH_TOKEN NEXTAUTH_SECRET GOOGLE_CLIENT_ID GOOGLE_CLIENT_
     exit 1
   fi
 done
-if [ -z "${GEMINI_SUBSCRIPTION_EMAILS:-}" ] && [ -z "${GEMINI_API_KEY:-}" ]; then
-  echo "ABBRUCH: GEMINI_SUBSCRIPTION_EMAILS und GEMINI_API_KEY sind beide leer — ohne eines von beiden kann die App nichts lesen und nichts bewerten." >&2
-  exit 1
-fi
+# No check for an AI here: the Google login and the API key are entered in the running app (Einstellungen › „KI“).
 
 # The allowlist is deploy-gcp.sh's, read from that file: the one list of what the app
 # gets. A variable that is deliberately absent there — ALLOW_LOCAL_FILE_URLS,

@@ -16,7 +16,6 @@
  *
  * SECTIONS (grep "^// §"): §1 Dispatch and models · §2 The writer call · §3 The refill run
  */
-import { GoogleGenAI } from "@google/genai";
 import { prisma } from "@/lib/db";
 import { accessForUser } from "@/lib/access/access";
 import { InsufficientCreditsError } from "@/lib/billing/metering";
@@ -26,6 +25,7 @@ import { collectDebtSlots, jobIsLive, matchWritten, saveWrittenQuestions, type S
 import { startJobHeartbeat } from "@/lib/jobs/job-heartbeat";
 import { makeCancelChecker, PipelineCancelledError } from "@/lib/jobs/pipeline-cancel";
 import { withGeminiCliModuleRotation } from "@/lib/llm/gemini-cli-logins";
+import { geminiClient } from "@/lib/llm/gemini-api-key";
 import { generateContentWithRetry } from "@/lib/llm/gemini-retry";
 import { resolveStepModels } from "@/lib/llm/model-resolution";
 import { modelForStep } from "@/lib/llm/step-models";
@@ -66,10 +66,8 @@ export type ConceptGenerate = (call: ConceptCall) => Promise<string>;
 /** The production dispatcher: generateContentWithRetry with the userId (Abo gate,
  *  subscriptionOnly, Muse, metering), the cancel check and the run's language. */
 export function liveConceptGenerate(): ConceptGenerate {
-  let ai: GoogleGenAI | null = null;
   return async (c) => {
-    ai ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
-    const res = await generateContentWithRetry(ai, c.model, c.request, c.progress, c.stepLabel, c.userId, c.onSpend, {
+    const res = await generateContentWithRetry(await geminiClient(), c.model, c.request, c.progress, c.stepLabel, c.userId, c.onSpend, {
       throwIfCancelled: c.throwIfCancelled,
       language: c.language,
     });

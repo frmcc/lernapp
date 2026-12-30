@@ -40,8 +40,10 @@ The UI is German; code and docs are English. Each term: meaning · domain · anc
   TraiNex mails, notices. uni · `prisma/schema.prisma › UniEvent`,
   `prisma/schema.prisma › UniMaterial`, `prisma/schema.prisma › UniMessage`,
   `prisma/schema.prisma › UniNotice`.
-- **Konto hinzufügen · Prüfen · Token ersetzen** — the admin actions on Abo logins. llm ·
-  `src/app/admin/_components/AdminCliLoginsPanel.tsx › "Konto hinzufügen"`.
+- **Mit Google anmelden · Prüfen · Abmelden** — the owner's actions on Abo logins (Settings › „KI“). llm ·
+  `src/components/settings/AboLoginPanel.tsx › "Mit Google anmelden"`.
+- **Google-Abo · Bezahlte API** — the two sources the app can run on, one at a time. llm ·
+  `src/lib/llm/ai-source.ts › AiSource`.
 - **Konzept · Rang A/B/C · Stufe 1–5** — Konzept-Lernen's ladder engine: the concept is the scheduled
   card, a question only renders it; Rang A is scheduled, B/C ride along inside A questions
   until promoted. concepts · `src/lib/concepts/concept-ladder.ts › applyRankCap`.
@@ -51,17 +53,17 @@ The UI is German; code and docs are English. Each term: meaning · domain · anc
   `docs/concepts-merkbild.md`.
 - **Team-Engine** — Konzept-Lernen's queued agent team (engine `team`). team ·
   `src/lib/team/team-drain.ts › runDrainSlice`.
-- **Eigene Modelle** — grant `selfModels`: the user picks models. access ·
-  `src/lib/access/plans.ts › "Eigene Modelle"`.
+- **Eigene Modelle** — grant `selfModels`: the account picks its models (the owner has it). access ·
+  `src/lib/access/access.ts › EffectiveAccess`.
 - **Muse · Contributor** — Meta's Muse Spark model on the Meta Model API; Contributor is
-  the discounted tier on which Meta may train on the data. Assigned in `/admin` only. llm ·
+  the discounted tier on which Meta may train on the data. Not offered in this copy. llm ·
   `src/lib/llm/muse-models.ts › MUSE_MODELS`.
 - **Warteschlange** — the task queue of running jobs. jobs ·
   `src/components/jobs/TaskQueuePanel.tsx › "Warteschlange"`.
 - **Scribble** — handwriting canvas for Konzept-Lernen's answers, behind a grant. quiz ·
   `src/components/quiz/ScribbleCanvas.tsx`, `src/lib/access/scribble-access.ts`.
-- **psych · studyProfile** — the study-profile setting that adds the ladder grader's psych addendum. prompts
-  · `src/lib/access/plans.ts › STUDY_PROFILES`, `src/lib/prompts/psych-prompts.ts`.
+- **psych · studyProfile** — a column nothing in the app sets; "psych" adds the ladder grader's psych addendum. prompts
+  · `prisma/schema.prisma › AppConfig`, `src/lib/prompts/psych-prompts.ts`.
 - **VIP** — retired; survives only as a parameter name. llm ·
   `src/lib/llm/model-resolution.ts › "isVip"`.
 - **`pipeline-*`** — `src/lib/jobs/pipeline-cancel.ts` stops a job (jobs); v1's explainer files of

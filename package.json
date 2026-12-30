@@ -103,6 +103,7 @@
     "test:cliexact": "tsx tests/test-cli-exact.ts",
     "test:clilogins": "tsx tests/test-cli-logins.ts && tsx tests/test-cli-logins-quota.ts",
     "test:cliflow": "tsx tests/test-cli-login-flow.ts",
+    "test:apikey": "tsx tests/test-ai-setup.ts",
     "test:cliquota": "tsx tests/test-cli-quota.ts && tsx tests/test-cli-quota-total.ts",
     "test:muse": "tsx tests/test-muse.ts",
     "test:epub": "tsx tests/test-epub.ts",

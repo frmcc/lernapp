@@ -17,8 +17,7 @@ import { forcedModelFor } from "./compare-lanes";
  * Priority: a `selfModels` account, or anyone the admin has pinned
  * (modelOverride), uses its own config; every other user follows the global
  * defaults. A fresh GlobalConfig row holds gemini-3.5-flash / no per-step
- * overrides (column defaults), so behaviour is unchanged until the admin sets
- * something in /admin.
+ * overrides (column defaults), and nothing in the app writes another one.
  *
  * The first parameter (named `isVip` from the removed VIP tiers) is the
  * caller's `access.selfModels`, passed in to avoid a second DB read.

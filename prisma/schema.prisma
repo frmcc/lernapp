@@ -24,7 +24,7 @@ model User {
   createdAt     DateTime  @default(now())
   // Account tier ("branch"): "standard" | "vip" | "personal". What each plan
   // includes is defined ONCE in src/lib/access/plans.ts; per-user extras live on
-  // AppConfig (*Override columns). Assigned from /admin.
+  // AppConfig (*Override columns). The owner's: src/lib/access/owner-setup.ts.
   plan          String    @default("standard")
 
   accounts      Account[]
@@ -250,7 +250,7 @@ model AppConfig {
   language                 String   @default("german") // german or english
   // Didactic study profile: "universal" (default — subject adapts to the
   // material) or "psych" (psychology-specialised quiz/grading addenda).
-  // Assigned per user from /admin only; users never see or set this.
+  // Nothing in the app sets it.
   studyProfile             String   @default("universal")
   // The original's home-screen icon choice — not in this copy: unread, the icon is fixed (src/app/layout.tsx).
   logo                     String   @default("glass")
@@ -262,12 +262,12 @@ model AppConfig {
   // Per-step model overrides (VIP-only): JSON map { "<step key>": "<model id>" };
   // a step not listed uses aiModel. Non-VIP users are always on gemini-3.5-flash.
   stepModels               String   @default("{}")
-  // Admin per-user model pin (SaaS /admin). When true, this user's own
+  // Per-user model pin (on for the owner: src/lib/access/owner-setup.ts). When true, this user's own
   // aiModel/stepModels are used regardless of VIP status. When false, a non-VIP
   // user follows the global non-VIP defaults (GlobalConfig). VIP users always
   // use their own config, so this flag only changes non-VIP behaviour.
   modelOverride            Boolean  @default(false)
-  // Admin per-user grants (SaaS /admin). Effective enablement is the env/VIP
+  // Per-user grants (the owner's: src/lib/access/owner-setup.ts). Effective enablement is the env/VIP
   // allowlist OR this flag, so the owner can switch a feature on for anyone
   // from the panel without redeploying an env var. wrapperOverride turns the
   // user into a wrapper VIP (their calls try the proxy first, official-API
@@ -423,7 +423,7 @@ model AppConfig {
 
 // Owner-managed global defaults — a single row (id = "global"). Currently holds
 // the model config the SaaS pipeline applies to every non-VIP user that has no
-// individual override (present and future), set from the /admin panel.
+// individual override (present and future).
 // The id has no default: the 20260712050000_admin_models table never had one,
 // and every writer names it (GLOBAL_ID).
 model GlobalConfig {
@@ -439,14 +439,16 @@ model GlobalConfig {
   // The deployment's own login (GEMINI_CLI_OAUTH_CREDS) reserved for one app
   // account, like a stored login's ownerUserId. Null = shared.
   builtinLoginUserId String?
-  // The deployment's own login removed in /admin: in no pool until restored
+  // The deployment's own login removed in Settings: in no pool until restored
   // there. builtinLoginUserId is kept, so a restore brings the reservation back.
   // Deleting a stored login with its address sets it too.
   builtinLoginRemoved Boolean @default(false)
   // Gemini-Abo catalogue picks (src/lib/llm/gemini-cli-exact.ts): the lines of
-  // Antigravity's model list the owner switched on in /admin — JSON
+  // Antigravity's model list the owner switched on in Settings › „KI“ — JSON
   // [{ "id": "<agy id>", "label": "<Google's label>" }], offered in every Abo picker.
   aboModels        String   @default("[]")
+  // The paid Gemini API key entered in Settings › „KI“, sealed (src/lib/llm/gemini-api-key.ts). Null = none.
+  geminiApiKeyEnc  String?
   updatedAt        DateTime @updatedAt
 }
 
@@ -827,7 +829,7 @@ model UniNotebook {
 // §10 Gemini-CLI logins
 /// An EXTRA Antigravity (agy) login for the Gemini-Abo provider — another
 /// Google account whose subscription the dispatcher rotates onto, one module
-/// per turn (src/lib/llm/gemini-cli-logins.ts). Added and removed in /admin.
+/// per turn (src/lib/llm/gemini-cli-logins.ts). Added and removed in Settings.
 ///
 /// The deployment's own login (GEMINI_CLI_OAUTH_CREDS / keychain / relay) is
 /// deliberately NOT a row: it is the rotation's first member by definition, and
@@ -863,7 +865,7 @@ model GeminiCliLogin {
   @@index([ownerUserId])
 }
 
-/// One "Konto hinzufügen" run in /admin — agy's Google login driven inside the
+/// One "Konto hinzufügen" run in Settings › „KI“ — agy's Google login driven inside the
 /// container (src/lib/llm/gemini-cli-login-flow.ts). The row exists for ONE reason:
 /// the authorization code the owner pastes may reach a different Cloud Run
 /// instance than the one holding the waiting agy, so it is handed over here and

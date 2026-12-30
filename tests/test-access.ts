@@ -12,8 +12,6 @@
  * This suite pins the matrix.
  */
 import { accessFor, billingWaivedForUser, lookupAccess, subscriptionOnlyForUser, FAIL_CLOSED, type EffectiveAccess } from "../src/lib/access/access";
-import { USER_GRANTS } from "../src/lib/access/plans";
-import { GRANT_SECTIONS, grantFlagWrite, grantSection, headerSummary, type GrantFlagName, type HeaderRow } from "../src/lib/access/admin-grants";
 import type { ConceptEngine } from "../src/lib/concepts/concept-contract";
 
 let failures = 0;
@@ -122,8 +120,20 @@ console.log("subscriptionOnly: the grant that REMOVES the API fallback");
     accessFor({ email: "  OWNER@Example.TEST ", plan: "personal" }, { modelOverride: true }).subscriptionProvider === true);
   check("a null email never matches", accessFor({ email: null, plan: "personal" }, { modelOverride: true }).subscriptionProvider === false);
   if (savedEnv === undefined) delete process.env.GEMINI_SUBSCRIPTION_EMAILS; else process.env.GEMINI_SUBSCRIPTION_EMAILS = savedEnv;
-  check("with an EMPTY allowlist nobody reaches the subscription",
-    accessFor(owner, { modelOverride: true, subscriptionOnlyOverride: true }).subscriptionProvider === false);
+  // No list of its own: the owner's addresses count (one list to fill in, not two); without those either, nobody.
+  const savedOwners = process.env.ADMIN_EMAILS;
+  delete process.env.ADMIN_EMAILS;
+  const onEmpty = () => accessFor(owner, { modelOverride: true, subscriptionOnlyOverride: true }).subscriptionProvider;
+  const savedList = process.env.GEMINI_SUBSCRIPTION_EMAILS;
+  process.env.GEMINI_SUBSCRIPTION_EMAILS = " , ";
+  check("with an EMPTY allowlist and no owner nobody reaches the subscription", onEmpty() === false);
+  process.env.ADMIN_EMAILS = "owner@example.test";
+  check("…with an empty allowlist the owner does, a stranger with the grant does not",
+    onEmpty() === true && accessFor(saasUser, { modelOverride: true }).subscriptionProvider === false);
+  process.env.GEMINI_SUBSCRIPTION_EMAILS = "someone-else@example.test";
+  check("…a list that names others only shuts the owner out again", onEmpty() === false);
+  if (savedList === undefined) delete process.env.GEMINI_SUBSCRIPTION_EMAILS; else process.env.GEMINI_SUBSCRIPTION_EMAILS = savedList;
+  if (savedOwners === undefined) delete process.env.ADMIN_EMAILS; else process.env.ADMIN_EMAILS = savedOwners;
 }
 
 console.log("concepts: Konzept-Lernen only where it is granted");
@@ -140,21 +150,20 @@ console.log("concepts: Konzept-Lernen only where it is granted");
     const a = resolve({ conceptsOverride: true });
     return a.scribble === false && a.chem === false && a.notebookLm === false && a.selfModels === false;
   })());
-  // No admin OR-in: v2 is switched on per account, deliberately, in /admin.
+  // No admin OR-in: the owner's account is WRITTEN its grants (owner-setup.ts, suite apikey), because the clock
+  // finds accounts by the columns; a resolver that only assumed them would hide a missing one.
   const savedAdmins = process.env.ADMIN_EMAILS;
   process.env.ADMIN_EMAILS = "boss@example.test";
   check("an admin email without the grant does not get it",
     accessFor({ email: "boss@example.test", plan: "standard" }, {}).concepts === false);
   if (savedAdmins === undefined) delete process.env.ADMIN_EMAILS; else process.env.ADMIN_EMAILS = savedAdmins;
   check("no user, no config → off (fail-closed)", accessFor(null, null).concepts === false);
-  const grant = USER_GRANTS.find((g) => g.key === "concepts");
-  check("the admin toggle writes the column the resolver reads", grant?.flag === "conceptsOverride");
 }
 
 console.log("conceptEngine: the team engine only with the grant AND the column");
 {
-  // Every phase of the team build ships dark: an account runs the ladder until
-  // the owner flips `AppConfig.conceptEngine` in /admin. The column alone must
+  // Every phase of the team build shipped dark: an account runs the ladder until
+  // `AppConfig.conceptEngine` says team. The column alone must
   // never switch engines (it is inert without the grant), and nothing but the
   // exact value "team" may leave the ladder.
   type EngineCfg = { conceptsOverride?: boolean | null; conceptEngine?: string | null };
@@ -220,12 +229,6 @@ console.log("conceptEngine: the team engine only with the grant AND the column")
   const fromContract = (e: ConceptEngine): EffectiveAccess["conceptEngine"] => e;
   check("the resolver's engine type equals concept-contract.ts › ConceptEngine",
     fromContract(toContract(FAIL_CLOSED.conceptEngine)) === "ladder");
-
-  // The engine is a two-valued setting, not a boolean grant: were it listed in
-  // USER_GRANTS, the admin panel would render the string "ladder" as a truthy,
-  // always-on grant pill. The concepts pill writes it instead (grantFlagWrite, below).
-  check("the engine is not an admin grant toggle",
-    !USER_GRANTS.some((g) => (g.flag as string) === "conceptEngine" || (g.key as string) === "conceptEngine"));
 }
 
 console.log("failing closed");
@@ -245,58 +248,6 @@ console.log("failing closed");
   check("FAIL_CLOSED → Konzept-Lernen off", FAIL_CLOSED.concepts === false);
   check("FAIL_CLOSED → the ladder engine, never the team", FAIL_CLOSED.conceptEngine === "ladder");
   check("FAIL_CLOSED → billed, no subscription", FAIL_CLOSED.billed === true && FAIL_CLOSED.subscriptionProvider === false && FAIL_CLOSED.subscriptionOnly === false);
-}
-
-console.log("the admin grants are wired to the resolver");
-{
-  // Every grant's `key` must name a real EffectiveAccess field, or the admin
-  // panel's effective-state pill reads undefined and always renders "off".
-  const sample = resolve({});
-  check("USER_GRANTS is not empty", USER_GRANTS.length > 0);
-  for (const g of USER_GRANTS) {
-    check(`grant "${g.key}" resolves to a real access field`, g.key in sample);
-    check(`grant "${g.key}" carries both labels`, !!g.de && !!g.en && !!g.hint.de && !!g.hint.en);
-  }
-  const nlm = USER_GRANTS.find((g) => g.key === "notebookLm");
-  check("…and points at the AppConfig column the resolver reads", nlm?.flag === "notebookLmOverride");
-}
-
-console.log("the admin row: one switch, four sections, the header (src/lib/access/admin-grants.ts)");
-{
-  // Owner, 2026-10-15: „Konzept-Lernen“ on = the team engine, off = no Konzept-Lernen (v1 left on 2026-11-29).
-  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-  const on = grantFlagWrite("conceptsOverride", true), off = grantFlagWrite("conceptsOverride", false);
-  check("concepts on → the grant AND engine team, in one write", same(on, { conceptsOverride: true, conceptEngine: "team" }));
-  check("concepts off → the grant only: the stored engine stays", same(off, { conceptsOverride: false }));
-  check("…what on writes resolves to the team", accessFor(USER, on).conceptEngine === "team");
-  check("…off over a stored team resolves to no concepts, no team",
-    !accessFor(USER, { ...on, ...off }).concepts && accessFor(USER, { ...on, ...off }).conceptEngine === "ladder");
-  for (const g of USER_GRANTS) if (g.key !== "concepts") for (const v of [true, false])
-    check(`${g.flag} = ${v} → that flag alone`, same(grantFlagWrite(g.flag, v), { [g.flag]: v }));
-
-  // Every grant sits in exactly one section; the membership is the owner's layout.
-  for (const g of USER_GRANTS) check(`grant "${g.key}" sits in one section`, GRANT_SECTIONS.filter((s) => s.keys.includes(g.key)).length === 1);
-  check("sections in order: Lernen, Extras, KI & Kosten (the v1 section left on 2026-11-29)",
-    same(GRANT_SECTIONS.map((s) => s.de), ["Lernen", "Extras", "KI & Kosten"]));
-  const want: Record<string, string[]> = {
-    learn: ["concepts", "scribble", "chem"], extras: ["uniPortal", "notebookLm"],
-    ai: ["selfModels", "subscriptionOnly"],
-  };
-  for (const s of GRANT_SECTIONS) check(`section ${s.id} holds ${want[s.id].join(", ")}`, same(s.keys, want[s.id]));
-  check("grantSection: the switch → learn", grantSection("concepts") === "learn");
-
-  // The collapsed header: a mode chip, „Kostenfrei“, then the other grants (never the switch itself).
-  const none = Object.fromEntries(USER_GRANTS.map((g) => [g.flag, false as boolean])) as Record<GrantFlagName, boolean>;
-  const row = (p: Partial<HeaderRow>): HeaderRow => ({ ...none, plan: "standard", conceptEngine: "ladder", ...p });
-  check("off → „Quiz pro Vorlesung“, neutral, keine Extras",
-    same(headerSummary(row({ conceptEngine: "team" })), { mode: { label: "Quiz pro Vorlesung", tone: "neutral" }, free: false, others: [] }));
-  check("on + team → „Team“, accent; the switch is not an extra",
-    same(headerSummary(row({ conceptsOverride: true, conceptEngine: "team" })).mode, { label: "Team", tone: "accent" }) &&
-    headerSummary(row({ conceptsOverride: true, conceptEngine: "team" })).others.length === 0);
-  check("on + any other engine → „Leiter (alt)“", headerSummary(row({ conceptsOverride: true })).mode.label === "Leiter (alt)");
-  const extras = headerSummary(row({ plan: "personal", scribbleOverride: true, uniPortalOverride: true, conceptsOverride: true, conceptEngine: "team" }));
-  check("personal → free; the others in USER_GRANTS order", extras.free && same(extras.others, ["Scribble", "Uni-Portal"]));
-  check("an old vip plan is billed, not free", !headerSummary(row({ plan: "vip" })).free);
 }
 
 // The one async check: everything above is pure, so it stays synchronous and

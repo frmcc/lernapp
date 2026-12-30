@@ -1,6 +1,6 @@
 /**
  * Psychology-profile prompt addenda (AppConfig.studyProfile === "psych",
- * assigned per user from /admin — no user ever gets this by default).
+ * a column nothing in the app sets — no user ever gets this by default).
  *
  * The BASE prompts are fully subject-universal; this profile sharpens them
  * for psychology degrees the way the chem addenda do for chemistry. Chem

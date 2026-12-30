@@ -7,11 +7,10 @@
 | URL | methods | auth | maxDuration | file | note |
 |---|---|---|---|---|---|
 | / | page | ADM+billed+chem+conceptEngine+concepts+notebookLm+notebookLmGranted+scribble+selfModels+subscriptionProvider+uniPortal | — | src/app/page.tsx | src/app/AGENTS.md |
-| /admin | page | ADM | — | src/app/admin/page.tsx | src/app/AGENTS.md |
 | /api/admin/abo-models | POST | ADM | 300 | src/app/api/admin/abo-models/route.ts | src/app/api/AGENTS.md |
 | /api/admin/abo-quota | GET | ADM | — | src/app/api/admin/abo-quota/route.ts | src/app/api/AGENTS.md |
+| /api/admin/ai | GET POST | ADM | — | src/app/api/admin/ai/route.ts | src/app/api/AGENTS.md |
 | /api/admin/cli-logins | POST | ADM | 300 | src/app/api/admin/cli-logins/route.ts | src/app/api/AGENTS.md |
-| /api/admin/models | POST | ADM | — | src/app/api/admin/models/route.ts | src/app/api/AGENTS.md |
 | /api/admin/notebooklm | POST | ADM | 300 | src/app/api/admin/notebooklm/route.ts | src/app/api/AGENTS.md |
 | /api/auth/[...nextauth] | — | — | — | src/app/api/auth/[...nextauth]/route.ts | src/app/api/AGENTS.md |
 | /api/checkout | POST | S | — | src/app/api/checkout/route.ts | src/app/api/AGENTS.md |
@@ -24,7 +23,7 @@
 | /api/concepts/budget | POST | S+conceptEngine+concepts | — | src/app/api/concepts/budget/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/deck | GET | S+conceptEngine+concepts | — | src/app/api/concepts/deck/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/desk-switch | POST | S+conceptEngine+concepts | — | src/app/api/concepts/desk-switch/route.ts | src/app/api/AGENTS.md |
-| /api/concepts/grade | POST | S+concepts+subscriptionProvider+CR | 3600 | src/app/api/concepts/grade/route.ts | src/app/api/AGENTS.md |
+| /api/concepts/grade | POST | S+concepts+CR | 3600 | src/app/api/concepts/grade/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/graph | GET POST | S+conceptEngine+concepts | — | src/app/api/concepts/graph/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/hall/decks | POST | — | — | src/app/api/concepts/hall/decks/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/hall/decks/[id] | GET | — | — | src/app/api/concepts/hall/decks/[id]/route.ts | src/app/api/AGENTS.md |
@@ -45,7 +44,7 @@
 | /api/concepts/obsidian | GET | S | — | src/app/api/concepts/obsidian/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/profiles | GET POST | S+conceptEngine+concepts | — | src/app/api/concepts/profiles/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/projects | GET POST | S+conceptEngine+concepts | — | src/app/api/concepts/projects/route.ts | src/app/api/AGENTS.md |
-| /api/concepts/questions | POST | S+concepts+subscriptionProvider+CR | 3600 | src/app/api/concepts/questions/route.ts | src/app/api/AGENTS.md |
+| /api/concepts/questions | POST | S+concepts+CR | 3600 | src/app/api/concepts/questions/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/queue | GET POST | S+conceptEngine+concepts | — | src/app/api/concepts/queue/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/runde | POST | S+conceptEngine+concepts | — | src/app/api/concepts/runde/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/runde/[id] | GET POST | S+conceptEngine+concepts | — | src/app/api/concepts/runde/[id]/route.ts | src/app/api/AGENTS.md |
@@ -60,7 +59,7 @@
 | /api/concepts/team/runs | GET | ADM+conceptEngine+concepts | — | src/app/api/concepts/team/runs/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/team/runs/[id] | GET | ADM+conceptEngine+concepts | — | src/app/api/concepts/team/runs/[id]/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/tracking | POST | S+conceptEngine+concepts | — | src/app/api/concepts/tracking/route.ts | src/app/api/AGENTS.md |
-| /api/concepts/upload | POST | S+conceptEngine+concepts+subscriptionProvider+uniPortal+CR | 3600 | src/app/api/concepts/upload/route.ts | src/app/api/AGENTS.md |
+| /api/concepts/upload | POST | S+conceptEngine+concepts+uniPortal+CR | 3600 | src/app/api/concepts/upload/route.ts | src/app/api/AGENTS.md |
 | /api/debug/llm-calls | GET | ADM | — | src/app/api/debug/llm-calls/route.ts | src/app/api/AGENTS.md |
 | /api/exams | GET POST | S | — | src/app/api/exams/route.ts | src/app/api/AGENTS.md |
 | /api/grade/shortcut | POST | — | — | src/app/api/grade/shortcut/route.ts | src/app/api/AGENTS.md |
@@ -93,18 +92,10 @@
 
 | file | size | purpose | suites | note |
 |---|---|---|---|---|
-| src/app/admin/_components/AdminAboModelsPanel.tsx | M | /admin › „Modelle“ › the model list: which models the selects offer (switch on, remove, test) and e… | — | src/app/AGENTS.md |
-| src/app/admin/_components/AdminCliLoginsPanel.tsx | L | — | — | src/app/AGENTS.md |
-| src/app/admin/_components/AdminModelEditor.tsx | M | /admin › „Modelle“: the editor of ONE config (an account's, or the standard for all) — default mode… | — | src/app/AGENTS.md |
-| src/app/admin/_components/AdminModelsPanel.tsx | M | /admin's two owner sections and the state they share: „Modelle“ (which models exist, what each conf… | — | src/app/AGENTS.md |
-| src/app/admin/_components/AdminSection.tsx | S | One collapsible section of /admin. <details>/<summary> needs no client JS, so the server page rende… | — | src/app/AGENTS.md |
-| src/app/admin/_components/AdminUserRow.tsx | M | One account's row on /admin: the collapsed header and its four sections (Lernen, Extras, KI & Koste… | — | src/app/AGENTS.md |
-| src/app/admin/loading.tsx | S | Overrides the root loading.tsx (dashboard-shaped, with sidebar) for the | — | src/app/AGENTS.md |
-| src/app/admin/page.tsx | M | — | — | src/app/AGENTS.md |
 | src/app/api/admin/abo-models/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/admin/abo-quota/route.ts | S | — | — | src/app/api/AGENTS.md |
+| src/app/api/admin/ai/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/admin/cli-logins/route.ts | M | — | clilogins | src/app/api/AGENTS.md |
-| src/app/api/admin/models/route.ts | M | — | teamdrain | src/app/api/AGENTS.md |
 | src/app/api/admin/notebooklm/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/auth/[...nextauth]/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/checkout/route.ts | S | — | — | src/app/api/AGENTS.md |
@@ -162,7 +153,7 @@
 | src/app/api/notebooklm/status/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/quiz/route.ts | S | v1 is removed (docs/decisions.md 2026-11-29): this URL stays as a frozen contract for its outside c… | — | src/app/api/AGENTS.md |
 | src/app/api/quiz/submit/route.ts | S | v1 is removed (docs/decisions.md 2026-11-29): this URL stays as a frozen contract for its outside c… | — | src/app/api/AGENTS.md |
-| src/app/api/settings/route.ts | M | — | — | src/app/api/AGENTS.md |
+| src/app/api/settings/route.ts | M | — | teamdrain | src/app/api/AGENTS.md |
 | src/app/api/stats/route.ts | S | — | statsfilter | src/app/api/AGENTS.md |
 | src/app/api/tv/status/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/uni/credentials/route.ts | S | — | — | src/app/api/AGENTS.md |

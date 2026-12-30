@@ -9,7 +9,7 @@ import { aboModelPicks, setAboModel, setModelHidden } from "@/lib/llm/gemini-cli
 import { geminiCliLoginPool } from "@/lib/llm/gemini-cli-logins";
 import { GEMINI_CLI_MODELS } from "@/lib/llm/gemini-cli-models";
 
-// Owner-only: /admin › „Modelle“ (its model list) — Antigravity's live model list, which of its models the pickers
+// Owner-only: Settings › „KI“ (its model list) — Antigravity's live model list, which of its models the pickers
 // offer (src/lib/llm/gemini-cli-exact.ts: no deploy for a new model), and one test call on a model.
 // Gated by ADMIN_EMAILS, like every admin/* route.
 //   { action: "catalogue" }                         → the list as the admin's first free login gives it

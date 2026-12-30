@@ -40,6 +40,21 @@ export async function endQuotaPause(userId: string, nowMs: number): Promise<numb
   return released.count;
 }
 
+/**
+ * He just gave the app an AI to run on (a Google login, an API key, the other source): everything of his that waits for one
+ * may run now — the calls refused without a login or key (`long_park`, until the night) and the quota parks, whose reset
+ * belonged to what ran before. A task that still cannot run parks itself again. Returns how many were woken; the caller
+ * kicks the drain (`src/lib/team/team-kick.ts › startDrainIfIdle`).
+ */
+export async function wakeParked(userId: string, now: Date = new Date()): Promise<number> {
+  await prisma.conceptDrainer.updateMany({ where: { userId }, data: { quotaPauseUntil: null } });
+  const woken = await prisma.conceptTask.updateMany({
+    where: { userId, status: "parked", parkReason: { in: ["long_park", "quota"] }, notBefore: { gt: now } }, data: { notBefore: now },
+  });
+  if (woken.count) console.log(`[team] an AI was set up: ${woken.count} waiting task(s) may run`);
+  return woken.count;
+}
+
 /** [P9h3, R5] `generate`, watched: a quota failure that names its reset („Resets in 2h3m18s“) calls `onReset` with that
  *  reset + 2 min (`concept-team-policy.ts › quotaResetAt`) before it is rethrown — one such failure pauses background
  *  work, before the executor parks the task. `onReset` failing never hides the call's own error. [P9i2, K2] A failover's

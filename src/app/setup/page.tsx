@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
  * /setup — the guide for connecting your own Google AI
  * subscription. Login-gated (it is written for this app's users, and the help
  * prompts describe its internals), but deliberately available to EVERY signed-in
- * account: the people who need it are precisely those who do not have admin.
+ * account.
  */
 export default async function SetupPage() {
   const session = await getServerSession(authOptions);

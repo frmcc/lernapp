@@ -72,7 +72,7 @@ async function creditUserOnce(session: Stripe.Checkout.Session, eventType: strin
   const credits = creditsForSession(session);
   if (credits === null) {
     // A real payment we can't price. Ack it (retrying never changes the
-    // amount) but scream — the operator must credit manually via /admin.
+    // amount) but scream — the operator must credit manually in the database.
     console.error(
       `[STRIPE WEBHOOK] ALERT: paid session ${session.id} (${session.amount_total} ${session.currency}, user ${userId}) matches no tier — NOT credited, manual action required.`
     );

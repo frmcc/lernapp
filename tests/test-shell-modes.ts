@@ -95,7 +95,7 @@ console.log("§2 AppSidebar");
   const open = tree(), aside = open.find((e) => cls(e).includes("app-shell-sidebar"));
   const toggle = open.find((e) => e.type === "button" && "aria-expanded" in e.props);
   check("open: the toggle beside the semester line says „Seitenleiste einklappen“ (aria-expanded true); no row needs a tooltip",
-    toggle?.props["aria-expanded"] === true && eqList(tips(open), ["Seitenleiste einklappen", "VIP — die App ist für dich kostenlos. Deine KI-Nutzung wird mitgeschrieben, aber nie abgerechnet.", "Abmelden"]),
+    toggle?.props["aria-expanded"] === true && eqList(tips(open), ["Seitenleiste einklappen", "Abmelden"]),
     JSON.stringify(tips(open)));
   check("the desktop aside narrows to 72 px while collapsed and is gone in the Fokusmodus; the phone menu never collapses",
     cls(aside!).includes("md:side-collapsed:w-[72px]") && cls(aside!).includes("zen:hidden")

@@ -61,7 +61,7 @@ const classes: [string, unknown, string][] = [
   ["a prompt past one command line, by name", new GeminiCliPromptTooLargeError(142_918), "permanent"],
   ["…and wrapped, though its byte count reads „429“", sub(`subscription call failed (${new GeminiCliPromptTooLargeError(142_918).message})`), "permanent"],
   ["Abo: provider not available", sub("subscription provider not available for this account (allowlist or credentials)"), "long_park"],
-  ["Abo: an empty login pool waits for the night, not for its retries", sub("subscription call failed (no Gemini-Abo login is available to this account — every login is reserved for another account, paused, or removed in /admin)"), "long_park"],
+  ["Abo: an empty login pool waits for the night, not for its retries", sub("subscription call failed (no Gemini-Abo login is available to this account — every login is reserved for another account, paused, or removed in Settings)"), "long_park"],
   ["Abo: an unknown reason stays transient", sub("subscription call failed (socket hang up)"), "transient"],
   ["the Abo prefix is never read (a step label saying quota)", sub("subscription call failed (ECONNRESET)", "quota 429 exhausted"), "transient"],
   ["the API's resource exhausted", new Error("[429 Too Many Requests] Resource has been exhausted (e.g. check quota)."), "quota"],

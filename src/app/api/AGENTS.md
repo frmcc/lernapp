@@ -21,7 +21,7 @@ One `route.ts` per URL. The route table (URL · methods · auth · file) is gene
 - Auth kinds — copy the one you need from the example route:
   - session → 401: `src/app/api/stats/route.ts`
   - session + grant → 403: `src/app/api/concepts/obsidian/route.ts`
-  - admin: `admin/*` answers 403, `debug/llm-calls` answers 401 — keep both as they are
+  - owner (`ADMIN_EMAILS`): `admin/*` answers 403, `debug/llm-calls` answers 401 — keep both as they are
   - session or Bearer `apiToken`: `src/app/api/settings/route.ts`
   - read-only key of its own scope (`readTokenFor`), else session, + grant: `src/app/api/concepts/obsidian/route.ts`
   - widget token, stored as its SHA-256 (`widgetUserOf`): `src/app/api/widget/today/route.ts`
@@ -36,8 +36,8 @@ One `route.ts` per URL. The route table (URL · methods · auth · file) is gene
 - `maxDuration` has no effect under the standalone server (the rented server and
   Cloud Run alike); the real limits are
   the timeout chain in `docs/infrastructure.md`.
-- The `GEMINI_API_KEY` presence check answers a different status per route (400, 500 or 503) —
-  preserve each one.
+- The check that an AI is set up (`src/lib/llm/ai-setup.ts › aiMissing`) answers a different status per route
+  (400 or 500) — preserve each one.
 
 ## Recipes
 

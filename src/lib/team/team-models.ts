@@ -95,7 +95,7 @@ export function aboFlashModel(setting: TeamAboFlash = TEAM_ABO_FLASH_MODEL): str
  * `blueprint` (the verifier and the construct builder too while `KNOWLEDGE_PRO_TIERS` keeps them on
  * pro), authoring `next_quiz`, grading `copruefer` — and every flash-tier task through
  * `topic_scan`. The owner therefore steers the team with the step
- * pickers he already has in /admin; each of them also moves v1 and the ladder engine (the doc
+ * pickers he already has in Settings › „KI“; each of them also moves v1 and the ladder engine (the doc
  * warns about it).
  *
  * With no pick for a key, the tier follows the account's default model's PROVIDER: an Abo
@@ -186,7 +186,7 @@ function teamTierModel(role: TeamRole, tier: ModelTier, cfg: TeamModelConfig, ab
 }
 
 /** How long a resolved config is reused: tasks resolve their model at claim, and a slice claims
- *  many — one settings read per user per five minutes, so an /admin pick reaches the next slice. */
+ *  many — one settings read per user per five minutes, so a pick in Settings › „KI“ reaches the next slice. */
 export const TEAM_MODEL_CACHE_MS = 5 * 60_000;
 
 const configCache = new Map<string, { at: number; cfg: TeamModelConfig }>();

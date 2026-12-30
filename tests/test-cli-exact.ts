@@ -12,7 +12,7 @@
  *      without level entries resolves byte for byte as before, and the API and Muse never get one;
  *   4. a floating id with a level still floats (newest version at that level), and a pinned concrete id's suffix
  *      still pins nothing;
- *   5. /admin › „Modelle“ reads the list and what each floating id runs as, and its test call serves on the pick.
+ *   5. Settings › „KI“ reads the list and what each floating id runs as, and its test call serves on the pick.
  *
  * Pure checks run in this process; the dispatch scenario runs in a child with a stub `agy` on PATH (the catalogue
  * cache is module-level and sticky, as in test:catalogue). No LLM, no quota, no network.
@@ -294,7 +294,7 @@ async function dispatch() {
     spawns();
   }
 
-  console.log("/admin › „Modelle“: the list, what the floating ids run as, a test call");
+  console.log("Settings › „KI“: the list, what the floating ids run as, a test call");
   {
     const read = await readGeminiCliCatalogue([builtinCliLogin()]);
     check("every model of the list, per model", read.ok && read.models.length === 8 && read.models[0].efforts.join() === "low,medium,high,xhigh" && read.login === "owner@example.test", read.detail);

@@ -9,7 +9,7 @@ import { pathToFileURL } from "node:url";
 //   node scripts/new-env.mjs --check   exit 1 while a required value is empty; names only
 
 /** What a deploy asks for (deploy-vps.sh); the database pair is written by VPS_DB=first. */
-const REQUIRED = ["NEXTAUTH_SECRET", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "ADMIN_EMAILS", "GEMINI_SUBSCRIPTION_EMAILS", "CONCEPT_TEAM_SECRET"];
+const REQUIRED = ["NEXTAUTH_SECRET", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "ADMIN_EMAILS", "CONCEPT_TEAM_SECRET"];
 const LATER = ["TURSO_DATABASE_URL", "TURSO_AUTH_TOKEN"];
 
 const lineOf = (name) => new RegExp(`^${name}=(.*)$`, "m");

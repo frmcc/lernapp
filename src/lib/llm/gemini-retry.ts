@@ -4,6 +4,7 @@ import { GoogleGenAI } from "@google/genai";
 import { DEFAULT_MODEL } from "./model-resolution";
 import { subscriptionOnlyForUser } from "@/lib/access/access";
 import { deductCredits } from "@/lib/billing/metering";
+import { GeminiApiKeyError, isKeyRefusal } from "./gemini-api-key";
 import { geminiCliAllowedForUser, geminiCliGenerate, type GeminiCliAttempt } from "./gemini-cli-agent";
 import { isGeminiCliModel, geminiCliApiFallbackModel } from "./gemini-cli-models";
 import { flashFloorFor, type GeminiCliFlashFloor } from "./gemini-cli-catalogue";
@@ -394,8 +395,12 @@ export async function generateContentWithRetry(
       // A dropped/failed file is NOT transient — retrying the identical request
       // would drop it again. Surface it immediately.
       if (error instanceof FileDroppedError || error instanceof FileUploadError) {
-        throw error;
+        // An upload refused for its key says so by the key's name, or the reader would look for a broken file.
+        throw isKeyRefusal(error) ? new GeminiApiKeyError("refused") : error;
       }
+      // No key, or one Google refuses: nothing a retry could change (gemini-api-key.ts).
+      if (error instanceof GeminiApiKeyError) throw error;
+      if (isKeyRefusal(error)) throw new GeminiApiKeyError("refused");
       if (attempt === MAX_RETRIES || !isTransient(error)) {
         throw error;
       }

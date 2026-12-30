@@ -1,5 +1,5 @@
-// Gemini-Abo login check behind /admin's "Prüfen": one `agy models` on the login, under its session gate
-// with a bounded wait (underLoginGate, which the dashboard's quota read shares) — and the two reads of /admin › „Modelle“:
+// Gemini-Abo login check behind Settings › „KI“'s "Prüfen": one `agy models` on the login, under its session gate
+// with a bounded wait (underLoginGate, which the dashboard's quota read shares) — and the two reads of Settings › „KI“:
 // the whole catalogue (readGeminiCliCatalogue) and one test call on a model (testGeminiCliModel).
 // Routes: api/admin/cli-logins, api/admin/abo-models; suites: test:clilogins, test:cliquota, test:cliexact.
 import fs from "fs/promises";
@@ -79,7 +79,7 @@ export async function underLoginGate<T>(login: GeminiCliLogin, run: (home: strin
 }
 
 /**
- * /admin's "Prüfen": does this login AUTHENTICATE? One `agy models` — a
+ * Settings › „KI“'s "Prüfen": does this login AUTHENTICATE? One `agy models` — a
  * catalogue fetch that needs a login but opens no conversation, so a bad token
  * fails it in about a second and a good one costs no quota. It proves the
  * login, not every model on it: listed is not servable (see demotedBases).
@@ -110,7 +110,7 @@ export async function checkGeminiCliLogin(login: GeminiCliLogin): Promise<Gemini
   }
 }
 
-// ── /admin › „Modelle“: the catalogue and a model's test call ─────────────────────
+// ── Settings › „KI“: the catalogue and a model's test call ─────────────────────
 
 /** What one floating id (gemini-cli-models.ts › GEMINI_CLI_MODELS) runs as on the login that answered. */
 export interface FloatingModelNow {
@@ -137,7 +137,7 @@ export interface GeminiCliCatalogueRead {
 const CATALOGUE_GATE_WAIT_MS = 10_000;
 
 /**
- * /admin › „Modelle“ › „Liste lesen“: Antigravity's model list as the first of `logins` that answers gives it —
+ * Settings › „KI“ › „Liste lesen“: Antigravity's model list as the first of `logins` that answers gives it —
  * one `agy models` (no conversation, no quota), through that login's gate like every spawn. A login that is busy,
  * signed out or not testable here hands on to the next; all of them failing names each reason.
  */
@@ -204,7 +204,7 @@ const TEST_TIMEOUT_MIN = 2;
 const TEST_PROMPT = "Antworte mit genau einem kurzen Satz: Nenne deinen Modellnamen und deine Version.";
 
 /**
- * /admin › „Modelle“ › „Testen“: one short call on `model` for the account `userId` (its login pool, its
+ * Settings › „KI“ › „Testen“: one short call on `model` for the account `userId` (its login pool, its
  * rotation) — the proof a list cannot give, because listed is not servable (demotedBases). It spends a few tokens of
  * that model's Abo quota and nothing else: no API fallback, no metering, no ladder for a catalogue pick. A call that
  * would still be queued after TEST_START_WAIT_MS is cancelled at the gate, before agy is spawned.

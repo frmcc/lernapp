@@ -6,12 +6,10 @@
  *   §2 docs/infrastructure.md: the concept-team-tick row (TICK_ROW_AT) agreeing with book §9.5 step 3's
  *      command, byte-equal; the tick's bullet, „## Secrets“, the go-live notes (the non-empty check run on
  *      stand-in JSON: a verdict, never the value; no output guard; pacing = CONCEPT_POLICY); no secret value.
- *   §3 the `concepts` grant hint (src/lib/access/plans.ts › USER_GRANTS): the one switch DE + EN, no Leiter.
- *   §4 counter-cases: mutated copies, each caught by the same helpers that pass §1–§3.
+ *   §3 counter-cases: mutated copies, each caught by the same helpers that pass §1–§2.
  */
 import fs from "node:fs";
 import { spawnSync } from "node:child_process";
-import { USER_GRANTS } from "../src/lib/access/plans";
 import { CONCEPT_POLICY } from "../src/lib/concepts/concept-policy";
 
 let failures = 0;
@@ -220,25 +218,6 @@ function secretLeaks(text: string): string[] {
   return leaks;
 }
 
-/* ------------------------------------------------------------------ §3 helpers: the grant hint */
-type Hint = { de: string; en: string };
-/** [German, English]: the one switch (owner, 2026-10-15): on = the agent team; off = nothing to study since v1 left (2026-11-29). */
-const HINT_TERMS: [string, string][] = [
-  ["Agenten-Team", "agent team"], ["Fakten mit Folienbeleg", "facts with slide evidence"], ["Runden", "rounds"],
-  ["Übungsblatt", "exercise sheet"], ["Probeklausuren", "mock exams"], ["docs/concepts.md", "docs/concepts.md"],
-  ["Warteschlange", "queue"], ["Aufrufobergrenze je Lauf", "call cap per run"], ["Team-Engine", "Team engine"],
-];
-const DE_END = "das alte Quiz pro Vorlesung (v1) gibt es seit 2026-11-29 nicht mehr", EN_END = "the old one quiz per lecture (v1) is gone since 2026-11-29";
-function hintIssues(hint: Hint): string[] {
-  const issues = [...missingTerms(hint.de, HINT_TERMS.map(([de]) => de), "DE"), ...missingTerms(hint.en, HINT_TERMS.map(([, en]) => en), "EN")];
-  if (/schritt\s*5/i.test(hint.de)) issues.push("DE still promises Schritt 5");
-  if (/step\s*5/i.test(hint.en)) issues.push("EN still promises step 5");
-  if (/Leiter|ladder/i.test(hint.de + hint.en)) issues.push("names the Leiter engine");
-  if (!hint.de.endsWith(DE_END)) issues.push(`DE no longer ends „${DE_END}“`);
-  if (!hint.en.endsWith(EN_END)) issues.push(`EN no longer ends “${EN_END}”`);
-  return issues;
-}
-
 /* ------------------------------------------------------------------ §1 */
 console.log("§1 deploy-gcp.sh › ENV_NAMES");
 check("ENV_NAMES = HEAD's 29 in order, then CONCEPT_TEAM_SECRET CONCEPT_TEAM_BASE_URL, TV_STATUS_*, each once",
@@ -298,15 +277,7 @@ else {
 }
 
 /* ------------------------------------------------------------------ §3 */
-console.log("§3 the concepts grant hint");
-const grant = USER_GRANTS.find((g) => g.key === "concepts");
-check("the grant keeps its flag and labels", grant?.flag === "conceptsOverride" && grant.de === "Konzept-Lernen (v2)" && grant.en === "Concept learning (v2)");
-const hint: Hint = grant?.hint ?? { de: "", en: "" };
-check("DE and EN name the team, its cap and the off case, no Leiter, no step 5",
-  hintIssues(hint).length === 0, hintIssues(hint).join(" | "));
-
-/* ------------------------------------------------------------------ §4 */
-console.log("§4 counter-cases on mutated copies");
+console.log("§3 counter-cases on mutated copies");
 const line = SCRIPT.split("\n").find((l) => l.startsWith("ENV_NAMES=")) ?? "";
 const withNames = (list: string[]) => SCRIPT.replace(line, `ENV_NAMES="${list.join(" ")}"`);
 const envCases: [string, string, string][] = [
@@ -368,19 +339,6 @@ for (const [label, from, to, want] of [
 check("a value pasted into the go-live notes is caught", secretLeaks(withGoLive(`${golive}\nCONCEPT_TEAM_SECRET=${SECRET_STANDIN}\n`)).length === 2);
 check("a literal Bearer token is caught, Bearer $CONCEPT_TEAM_SECRET is none",
   secretLeaks(`--headers "Authorization=Bearer ${SECRET_STANDIN.slice(0, 20).toUpperCase()}"`).includes("a literal Bearer token") && secretLeaks(TICK_COMMAND).length === 0);
-
-const hintCases: [string, Hint, string][] = [
-  ["the hint before P16 (DE)", { de: "Neu (docs/concepts.md): …; Statistik, Push und Kalender folgen in Schritt 5. … Aus: alles wie bisher", en: hint.en }, "DE still promises Schritt 5"],
-  ["a hint without the team", { de: hint.de.replace(/Agenten-Team/g, "Agenten"), en: hint.en }, 'DE lacks "Agenten-Team"'],
-  ["a hint naming the Leiter", { de: hint.de.replace("Aus:", "Leiter: Rückweg. Aus:"), en: hint.en }, "names the Leiter"],
-  ["a hint promising step 5 again", { de: hint.de, en: hint.en.replace("Off:", "Statistics follow in step 5. Off:") }, "EN still promises step 5"],
-  ["a hint without its last sentence", { de: hint.de.replace(` ${DE_END}`, ""), en: hint.en }, "DE no longer ends"],
-  ["a hint without the team engine", { de: hint.de, en: hint.en.replace("Team engine", "team") }, 'EN lacks "Team engine'],
-];
-for (const [label, h, want] of hintCases) {
-  const got = hintIssues(h);
-  check(`${label} → ${want}`, got.some((i) => i.startsWith(want)), got.join(" | "));
-}
 
 if (failures) {
   console.error(`\n${failures} teamwalk owner-step check(s) failed.`);

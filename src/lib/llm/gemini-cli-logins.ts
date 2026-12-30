@@ -25,16 +25,16 @@ import { QUOTA_OUT_WORDS, QUOTA_REPROBE_MS, QUOTA_RESET_SLACK_MS, isQuotaText, r
  *      GEMINI_CLI_LOCAL_LOGIN machine, or the relay. Its credential never
  *      leaves the environment, and a deployment that adds no login dispatches
  *      exactly as before. In NO pool (builtinLoginOut) while it is REMOVED in
- *      /admin (GlobalConfig.builtinLoginRemoved — its reservation is kept, so
+ *      Settings › „KI“ (GlobalConfig.builtinLoginRemoved — its reservation is kept, so
  *      "Wiederherstellen" brings it back as it was), nor while ANY row, enabled
  *      or paused, carries its address (supersedesBuiltin): that row is the
- *      account now, under its own reservation — renewed in /admin like any
+ *      account now, under its own reservation — renewed in Settings › „KI“ like any
  *      other, no .env edit, no redeploy. Pausing the row pauses the account;
  *      deleting it (gemini-cli-logins-store.ts › deleteGeminiCliLogin) removes
  *      the account — the dead env token never comes back on its own. Like the
  *      reservation, both count only where rows are read (tokenLoginsEnabled):
  *      a Mac's keychain login is not the env token.
- *   2. every ENABLED GeminiCliLogin row, oldest first — added in /admin: a
+ *   2. every ENABLED GeminiCliLogin row, oldest first — added in Settings › „KI“: a
  *      Linux-issued agy token, AES-encrypted at rest under its own key domain,
  *      write-only in the API.
  *
@@ -231,7 +231,7 @@ export function supersedesBuiltin(email: string): boolean {
 }
 
 /** Is the deployment's own login out of every pool (header, point 1)? Removed
- *  in /admin, or ANY row carries its address — paused, or even one whose token
+ *  in Settings › „KI“, or ANY row carries its address — paused, or even one whose token
  *  cannot be decrypted (the panel shows it; "Token ersetzen" cures it). The
  *  admin view's pools apply the same two conditions. */
 function builtinLoginOut(removed: boolean, rowEmails: string[]): boolean {
@@ -401,7 +401,7 @@ export function geminiCliLoginBenchedUntil(id: string): number | null {
   return isBenched(id) ? (benchedUntil.get(id) as number) : null;
 }
 
-/** [P9i2, SK-11] /admin's „Aktivieren“, „Token manuell ersetzen“, „Wiederherstellen“:
+/** [P9i2, SK-11] Settings › „KI“'s „Aktivieren“, „Token manuell ersetzen“, „Wiederherstellen“:
  *  the owner says the login works again, so a bench past LOGIN_BENCH_MS (a
  *  reset, O1's 30 min) ends on this instance. A 5-min bench stays (pools of one). */
 export function clearGeminiCliLoginBench(id: string): void {

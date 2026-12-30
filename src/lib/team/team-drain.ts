@@ -14,6 +14,7 @@
 //   §1 Lanes · §2 One slice · §3 The exit handshake and the drain
 import { prisma } from "@/lib/db";
 import { geminiCliAllowedForUser, geminiCliConfigured } from "@/lib/llm/gemini-cli-agent";
+import { aiSourceOf } from "@/lib/llm/ai-source";
 import { geminiCliLoginBenched, geminiCliLoginPool } from "@/lib/llm/gemini-cli-logins";
 import { geminiCliApiFallbackModel } from "@/lib/llm/gemini-cli-models";
 import { sessionsPerLogin } from "@/lib/llm/gemini-cli-runtime";
@@ -43,7 +44,7 @@ import { TEAM_ROLE_MODULES, registryEntry } from "@/lib/team/team-registry";
 
 /** Idle re-scan (kicks on other instances, a passed notBefore). */
 export const IDLE_RESCAN_MS = 2_000;
-/** Lanes are recomputed this often (a login added, paused or reserved in /admin). */
+/** Lanes are recomputed this often (a login added, paused or reserved in Settings › „KI“). */
 export const LANES_TTL_MS = 5 * 60_000;
 /** Cache ages: polite yield's job read, pacing's hourly count, the sitting signals. */
 export const YIELD_CACHE_MS = 15_000;
@@ -76,9 +77,11 @@ export function lanesFor(pool: readonly { id: string; email: string }[], team: C
   return [{ id: CODE_LANE_ID, kind: "code", loginId: null, email: null, index: 0 }, ...abo, ...api];
 }
 
-/** The lanes of the user's next slice: Abo lanes only when the Abo may serve him (root rule 2); an empty pool gives none (it is refused, never borrowed). */
-export async function teamLanes(userId: string, team: ConceptPolicy["team"] = CONCEPT_POLICY.team): Promise<LaneSpec[]> {
-  const pool = (await geminiCliAllowedForUser(userId)) ? await geminiCliLoginPool(geminiCliConfigured(), userId) : [];
+/** The lanes of the user's next slice: Abo lanes only when his team runs on the Abo (Settings › „KI“: on the API no call may use one, so
+ *  the API keeps both lanes) and it may serve him (root rule 2); an empty pool gives none (it is refused, never borrowed). */
+export async function teamLanes(userId: string, team: ConceptPolicy["team"] = CONCEPT_POLICY.team, nowMs?: number): Promise<LaneSpec[]> {
+  const onAbo = aiSourceOf((await teamModelConfig(userId, nowMs)).defaultModel) === "abo";
+  const pool = onAbo && (await geminiCliAllowedForUser(userId)) ? await geminiCliLoginPool(geminiCliConfigured(), userId) : [];
   return lanesFor(pool, team);
 }
 
@@ -518,7 +521,7 @@ class Slice {
   /** (Re)compute the lanes when due; a lane new to the set starts its loop, a lane gone from it ends after its current task; busy lanes are never stopped for it. */
   private async refreshLanes(force: boolean): Promise<void> {
     if (!force && this.clock.now() - this.lanesAt < LANES_TTL_MS) return;
-    this.lanes = await (this.opts.lanes ?? ((u) => teamLanes(u, this.team)))(this.userId);
+    this.lanes = await (this.opts.lanes ?? ((u) => teamLanes(u, this.team, this.clock.now())))(this.userId);
     this.lanesAt = this.clock.now();
     this.modelCfg = null;
     this.invalidate();

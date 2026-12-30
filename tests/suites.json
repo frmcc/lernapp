@@ -408,7 +408,7 @@
     "tests/test-team-exec-nothing.ts"
    ],
    "textPins": [
-    "src/app/api/admin/models/route.ts"
+    "src/app/api/settings/route.ts"
    ],
    "needs": [
     "prisma-cli"
@@ -1590,6 +1590,16 @@
    "alias": "diskstorage",
    "files": [
     "tests/test-disk-storage.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "apikey",
+   "files": [
+    "tests/test-ai-setup.ts"
    ],
    "textPins": [],
    "needs": [],

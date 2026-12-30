@@ -476,7 +476,7 @@ export async function geminiCliGenerateImage(
   const { order, labelled, release } = await geminiCliLoginsForCall(geminiCliConfigured(), { userId: opts.userId });
   if (order.length === 0) {
     release();
-    throw new GeminiCliGenerationError("no Gemini-Abo login is available to this account — every login is reserved for another account, paused, or removed in /admin");
+    throw new GeminiCliGenerationError("no Gemini-Abo login is available to this account — every login is reserved for another account, paused, or removed in Settings");
   }
   if (!labelled) {
     try {

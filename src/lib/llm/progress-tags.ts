@@ -10,8 +10,8 @@
  */
 
 const QUEUED_PREFIX = {
-  german: "Wartet auf das Gemini-Abo",
-  english: "Waiting for the Gemini subscription",
+  german: "Wartet auf die KI",
+  english: "Waiting for the AI",
 } as const;
 
 /** The status line for a call that is queued behind another session on the

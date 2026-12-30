@@ -21,6 +21,7 @@ import { TrainexError } from "@/lib/uni/trainex";
 import { kickOrigin, startDrainIfIdle } from "@/lib/team/team-kick";
 import { sweepConceptNotebooks } from "@/lib/quiz/concept-nlm-sweep";
 import { sweepConceptImages } from "@/lib/quiz/concept-image-sweep";
+import { aiMissing } from "@/lib/llm/ai-setup";
 import { PROFILE_LIMITS } from "@/lib/concepts/concept-profile";
 import { isProjectSubject } from "@/lib/concepts/concept-project";
 
@@ -65,12 +66,10 @@ export async function POST(req: NextRequest) {
     }, { status: 402 });
   }
 
-  // An account the Gemini-Abo serves needs no API key (src/lib/access/access.ts › subscriptionProvider).
-  if (!process.env.GEMINI_API_KEY && !access.subscriptionProvider) {
-    return NextResponse.json({
-      error: "Missing API Key",
-      details: "Set GEMINI_API_KEY in your .env file, or give this account the Gemini-Abo (/admin)."
-    }, { status: 500 });
+  // Nothing is read or stored before the AI he chose in Settings can answer (a Google login, or an API key).
+  const missing = await aiMissing(uid);
+  if (missing) {
+    return NextResponse.json({ error: missing }, { status: 500 });
   }
 
   const savedFiles: QuizGenerationFile[] = [];

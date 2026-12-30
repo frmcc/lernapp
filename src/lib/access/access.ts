@@ -1,6 +1,7 @@
 // The one access resolver (accessFor, accessForUser): per-user grants, plan and billing,
 // plus the Gemini-Abo email gate. Suite: test:access.
 import { prisma } from "@/lib/db";
+import { isAdminEmail } from "./admin";
 import { BILLED, normalizePlan, type PlanId } from "./plans";
 
 /**
@@ -20,11 +21,13 @@ import { BILLED, normalizePlan, type PlanId } from "./plans";
 export function geminiSubscriptionEmail(email: string | null | undefined): boolean {
   if (!email) return false;
   const want = email.trim().toLowerCase();
-  return (process.env.GEMINI_SUBSCRIPTION_EMAILS || "")
+  const listed = (process.env.GEMINI_SUBSCRIPTION_EMAILS || "")
     .split(/[,|;]/)
     .map((e) => e.trim().toLowerCase())
-    .filter(Boolean)
-    .includes(want);
+    .filter(Boolean);
+  // No list of its own: the owner's addresses. One person sets this app up for themselves and signs their own Google
+  // account in (Settings › „KI“); a second list to fill in would only be a second way to lock themselves out.
+  return listed.length ? listed.includes(want) : isAdminEmail(want);
 }
 
 /**
@@ -40,8 +43,8 @@ export function geminiSubscriptionEmail(email: string | null | undefined): boole
  * broken lookup must never hand out features or free usage.
  *
  * Account TIERS are gone (see plans.ts): `plan` now says only whether usage is
- * billed. Everything else is granted per person in /admin, because that is how
- * the decisions are actually made.
+ * billed. Everything else is a grant per person; the owner's account gets its own at the
+ * first visit (owner-setup.ts), nobody else gets any.
  */
 
 export interface EffectiveAccess {
@@ -145,8 +148,8 @@ export function accessFor(user: UserBits, cfg: CfgBits): EffectiveAccess {
     // Grant-only, no user half and no admin OR-in: the feature mirrors ONE
     // person's university account.
     uniPortal: cfg?.uniPortalOverride ?? false,
-    // Grant-only, no admin OR-in: v2 is under construction and changes how the
-    // account uploads and studies, so it is switched on per account in /admin.
+    // Grant-only, no admin OR-in: the clock finds accounts by the column, so a grant the
+    // resolver only assumed would never run at night (owner-setup.ts writes it).
     concepts,
     // Only the exact value leaves the ladder: a missing row, a null or a stray
     // string is today's engine, so every account stays dark until the owner

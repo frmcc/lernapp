@@ -44,6 +44,7 @@ import { SettingsModal } from "@/components/settings/SettingsModal";
 import { AppearanceSettings } from "@/components/settings/AppearanceSettings";
 import { StudySettings, DangerZone } from "@/components/settings/StudySettings";
 import { AdvancedSettings } from "@/components/settings/AdvancedSettings";
+import { AiSettings } from "@/components/settings/AiSettings";
 import { StepCustomizeModal } from "@/components/settings/StepCustomizeModal";
 import { CreditsShopModal } from "@/components/billing/CreditsShopModal";
 import { GradingLiveRegion } from "@/components/grading/GradingLiveRegion";
@@ -65,8 +66,7 @@ export default function DashboardClient({
   notebookLmGranted = false,
   scribbleEnabled = false,
   canManageModels = false,
-  subscriptionModels = false,
-  aboModels,
+  aboModels: initialAboModels,
   chemEnabled: chemGranted = false,
   adminSettings = false,
   isFree = false,
@@ -99,9 +99,7 @@ export default function DashboardClient({
   scribbleEnabled?: boolean;
   /** May pick models in Settings — mirrors access.selfModels (server re-checks). */
   canManageModels?: boolean;
-  /** Account is on GEMINI_SUBSCRIPTION_EMAILS — may pick gemini-cli-* models. */
-  subscriptionModels?: boolean;
-  /** The Abo's catalogue picks (/admin › „Modelle“), for the model pickers. */
+  /** The subscription's switched-on catalogue models, for the model pickers (Settings › „KI“). */
   aboModels?: AboSelectableModel[];
   /** VIP flag — chemistry rendering (KaTeX/mhchem/SMILES) and the symbol bar's chemistry row. */
   chemEnabled?: boolean;
@@ -158,8 +156,8 @@ export default function DashboardClient({
   });
 
   const {
-    aiModel, setAiModel, stepModels, setStepModels, showStepCustomize, setShowStepCustomize, updateStepModel, updateAiModel,
-  } = useModelPrefs({ addToast, language });
+    aiModel, setAiModel, stepModels, setStepModels, aboModels, setAboModels, showStepCustomize, setShowStepCustomize, updateStepModel,
+  } = useModelPrefs({ addToast, language, initialAboModels });
   const {
     appearance, resolvedTheme, updateAppearance, secretDesigns, onAccentHeadingTap, showName, updateShowName,
   } = useAppearancePrefs({ addToast, language, initialShowName });
@@ -425,6 +423,7 @@ export default function DashboardClient({
             <SettingsModal
               language={language} closeSettingsModal={closeSettingsModal}
               settingsTab={settingsTab} setSettingsTab={setSettingsTab} settingsBodyRef={settingsBodyRef}
+              aiTab={adminSettings && canManageModels}
             >
               <AppearanceSettings
                 settingsTab={settingsTab} language={language} appearance={appearance} updateAppearance={updateAppearance}
@@ -442,9 +441,14 @@ export default function DashboardClient({
                 settingsTab={settingsTab} language={language} chemEnabled={chemEnabled}
                 toggleChemMode={toggleChemMode} chemBusy={chemBusy} notebookLmGranted={notebookLmGranted} nlmEnabled={nlmEnabled}
                 toggleNotebookLmMode={toggleNotebookLmMode} nlmBusy={nlmBusy} adminSettings={adminSettings}
-                canManageModels={canManageModels} subscriptionModels={subscriptionModels} aboModels={aboModels} updateAiModel={updateAiModel}
-                aiModel={aiModel} setShowStepCustomize={setShowStepCustomize}
               />
+
+              {adminSettings && canManageModels && (
+                <AiSettings
+                  settingsTab={settingsTab} language={language} stepModels={stepModels} updateStepModel={updateStepModel} aboModels={aboModels}
+                  setAiModel={setAiModel} setStepModels={setStepModels} setAboModels={setAboModels} setShowStepCustomize={setShowStepCustomize}
+                />
+              )}
 
               <DangerZone
                 settingsTab={settingsTab} language={language} confirmingNewSemester={confirmingNewSemester}
@@ -457,7 +461,7 @@ export default function DashboardClient({
         )}
       </AnimatePresence>
 
-      {/* Per-step Customise popup: model per pipeline step */}
+      {/* Settings › „KI“ › „Je Aufgabe ein eigenes Modell“ */}
       <AnimatePresence>
         {showStepCustomize && canManageModels && (
           <motion.div
@@ -470,7 +474,7 @@ export default function DashboardClient({
           >
             <StepCustomizeModal
               language={language} setShowStepCustomize={setShowStepCustomize} bgTasks={bgTasks} stepModels={stepModels}
-              updateStepModel={updateStepModel} subscriptionModels={subscriptionModels} teamRoles={conceptsGranted} aiModel={aiModel} aboModels={aboModels}
+              updateStepModel={updateStepModel} aiModel={aiModel} aboModels={aboModels}
             />
           </motion.div>
         )}

@@ -1,8 +1,8 @@
-// Gemini-Abo catalogue picks and thinking levels: the models the owner switches on in /admin from Antigravity's live
+// Gemini-Abo catalogue picks and thinking levels: the models the owner switches on in Settings › „KI“ from Antigravity's live
 // list (`agy models`) with no deploy — a pick's app id, what agy is given for it, the stored list, the list parser —
 // and the level an account sets per step or per model, joined to a model id. Client-safe (pure). Dispatch:
 // gemini-cli-models.ts › geminiCliModelSpec; store: gemini-cli-exact-store.ts; resolution: step-models.ts ›
-// modelWithEffort; panel: src/app/admin/_components/AdminAboModelsPanel.tsx. Suite: cliexact.
+// modelWithEffort; panel: src/components/settings/AboModelList.tsx. Suite: cliexact.
 import type { SelectableModel } from "./gemini-models";
 
 /**

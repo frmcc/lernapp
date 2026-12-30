@@ -185,7 +185,7 @@ export interface GeminiCliModelSpec {
  *  the default and what such an id says is what runs:
  *    gemini-cli-flash-latest-medium       → { base: <the pinned or newest Flash>, effort: "medium" }
  *    gemini-cli-exact-gemini-4-neon-xhigh → { base: "gemini-4-neon", effort: "xhigh" }
- *  A catalogue pick (a model of `agy models` switched on in /admin) has no tier, env override or alias: its base is
+ *  A catalogue pick (a model of `agy models` switched on in Settings › „KI“) has no tier, env override or alias: its base is
  *  the listed id, its level the joined one, else GEMINI_CLI_EFFORT. A pinned concrete id (`gemini-cli-3.8-flash-medium`)
  *  is neither: its suffix still pins nothing. */
 export function geminiCliModelSpec(model: string): GeminiCliModelSpec {

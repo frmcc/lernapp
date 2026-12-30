@@ -1,7 +1,8 @@
 /**
- * Admin-panel access control.
+ * Whose app is this?
  *
- * `ADMIN_EMAILS` — comma-separated Google-login emails allowed into /admin
+ * `ADMIN_EMAILS` — comma-separated Google-login emails of the owner: their account sets itself up
+ * (owner-setup.ts) and only it sees Settings › „KI“
  * (same separator-tolerant parsing as the feature-flag allowlists). Unset means
  * nobody is admin; `deploy-vps.sh` refuses to deploy without it.
  */

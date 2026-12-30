@@ -1,19 +1,12 @@
 "use client";
-// AdvancedSettings: the Advanced tab of Settings — chemistry and NotebookLM switches, AI models.
+// AdvancedSettings: the Advanced tab of Settings — the chemistry and NotebookLM switches. Models: AiSettings.tsx.
 
-import Link from "next/link";
 import {
-  ChevronRightIcon,
-  ChevronDownIcon,
   SpeakerWaveIcon,
   BeakerIcon,
 } from "@heroicons/react/24/outline";
 import NotebookLmStatus from "@/components/notebooklm/NotebookLmStatus";
-import type { AboSelectableModel } from "@/lib/llm/gemini-cli-exact";
-import { canonicalModelId, modelLabel } from "@/lib/llm/gemini-models";
-import { modelOptionsFor } from "@/components/settings/model-options";
 import type { UseNotebookLmResult } from "@/hooks/useNotebookLm";
-import type { UseModelPrefsResult } from "@/hooks/useModelPrefs";
 import type { UseSemesterSettingsResult } from "@/hooks/useSemesterSettings";
 import type { UseAnswerToolsResult } from "@/hooks/useAnswerTools";
 
@@ -28,26 +21,15 @@ export interface AdvancedSettingsProps {
   toggleNotebookLmMode: UseNotebookLmResult["toggleNotebookLmMode"];
   nlmBusy: UseNotebookLmResult["nlmBusy"];
   adminSettings: boolean;
-  canManageModels: boolean;
-  subscriptionModels: boolean;
-  /** The Abo's catalogue picks, switched on in /admin (src/lib/llm/gemini-cli-exact.ts). */
-  aboModels?: readonly AboSelectableModel[];
-  updateAiModel: UseModelPrefsResult["updateAiModel"];
-  aiModel: UseModelPrefsResult["aiModel"];
-  setShowStepCustomize: UseModelPrefsResult["setShowStepCustomize"];
 }
 
 export function AdvancedSettings({
   settingsTab, language, chemEnabled, toggleChemMode, chemBusy, notebookLmGranted, nlmEnabled,
-  toggleNotebookLmMode, nlmBusy, adminSettings, canManageModels, subscriptionModels, updateAiModel, aiModel, setShowStepCustomize,
-  aboModels = [],
+  toggleNotebookLmMode, nlmBusy, adminSettings,
 }: AdvancedSettingsProps) {
   return (
     <>
-      {/* IA-13/LIVE-9 — the AI model is developer plumbing; it used to hide behind an
-          "Erweitert" disclosure and now lives on its own tab instead. The first child
-          drops its divider — the tab bar already separates. "Eigene KI anbinden" (the
-          /setup guide) left this tab on the owner's call (2026-09-23, too cluttered). */}
+      {/* The first child drops its divider — the tab bar already separates. */}
       <section role="tabpanel" className={settingsTab === "advanced" ? "tab-panel-in" : "hidden"}>
               <div className="space-y-7 [&>div:first-child]:!border-t-0 [&>div:first-child]:!pt-0">
 
@@ -130,63 +112,6 @@ export function AdvancedSettings({
             this governs whether a notebook can be created at all, and
             conflating the two is what hid a month of silence. */}
         <NotebookLmStatus language={language} isAdmin={adminSettings} />
-      </div>
-      )}
-
-      {/* [owner, 2026-11-19] One place for models and thinking levels: /admin › „Modelle“. The owner gets
-          the way there instead of a second set of controls; an account with the own-models grant that
-          cannot open /admin keeps its picker below. */}
-      {canManageModels && adminSettings && (
-      <div className="pt-6 border-t border-(--hairline-card)">
-        <h5 className="caps-label mb-3">{language === "german" ? "Modelle" : "Models"}</h5>
-        <p className="text-xs text-ink-600 mb-4 leading-relaxed">
-          {language === "german"
-            ? "Standardmodell, Modell je Rolle und Denkstufen stellst du an einem Ort ein: im Admin-Bereich unter „Modelle“."
-            : "Default model, model per role and thinking levels are set in one place: the admin area, under “Modelle”."}
-        </p>
-        <Link
-          href="/admin#modelle"
-          className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-(--line) bg-paper-1 hover:bg-paper-2 text-[13px] font-semibold text-ink-900 transition-colors"
-        >
-          {language === "german" ? "Modelle im Admin-Bereich" : "Models in the admin area"}
-          <ChevronRightIcon className="w-3.5 h-3.5 text-ink-400" strokeWidth={2} />
-        </Link>
-      </div>
-      )}
-
-      {canManageModels && !adminSettings && (
-      <div className="pt-6 border-t border-(--hairline-card)">
-        <h5 className="caps-label mb-3">{language === "german" ? "Standard-Modell" : "Default model"}</h5>
-        <p className="text-xs text-ink-600 mb-4 leading-relaxed">
-          {language === "german"
-            ? "Gilt für alle KI-Schritte. Einzelne Schritte kannst du im Popup überschreiben."
-            : "Used for every AI step. Override individual steps in the popup."}
-        </p>
-        <div className="segmented">
-          {/* canonicalModelId: a profile still holding a retired
-              pinned Abo id (3.6 Flash…) dispatches as the floating
-              alias, so the picker has to highlight THAT one — an
-              unhighlighted control would read as "nothing selected". */}
-          {modelOptionsFor(subscriptionModels, [aiModel], aboModels).map(m => (
-            <button
-              key={m.id}
-              onClick={() => updateAiModel(m.id)}
-              className="segmented-item whitespace-nowrap"
-              data-active={canonicalModelId(aiModel) === m.id}
-              aria-pressed={canonicalModelId(aiModel) === m.id}
-            >
-              {modelLabel(m, language)}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowStepCustomize(true)}
-          className="mt-4 inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-(--line) bg-paper-1 hover:bg-paper-2 text-[13px] font-semibold text-ink-900 transition-colors cursor-pointer"
-        >
-          {language === "german" ? "Pro KI-Schritt anpassen" : "Customise per step"}
-          <ChevronDownIcon className="w-3.5 h-3.5 -rotate-90 text-ink-400" strokeWidth={2} />
-        </button>
       </div>
       )}
 

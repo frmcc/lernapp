@@ -2,7 +2,8 @@
 
 Du lädst Vorlesungsfolien hoch, die App zerlegt sie in Konzepte und Fakten, fragt dich in kurzen
 täglichen Runden ab, eine KI bewertet jede Antwort, und alles wird auf deine Klausurtermine hin
-geplant. Die KI läuft über **dein** Google-Abo (Antigravity), die Daten liegen auf **deinem** Server.
+geplant. Die KI läuft über **dein** Google-Abo (Antigravity) oder, wenn du willst, über deinen eigenen
+bezahlten API-Schlüssel. Die Daten liegen auf **deinem** Server.
 
 ## So bekommst du sie
 

@@ -12,7 +12,7 @@ import { accessForUser } from "./access";
  * grants nothing; it was only the input to the migration script that moved
  * that cohort into AppConfig — applied one-shot, removed 2026-09 (git
  * history). Anyone who "should" have NotebookLM and doesn't needs the grant
- * ticked in /admin.
+ * column set (`AppConfig.notebookLmOverride`).
  */
 export async function notebookLmEnabledForUser(userId: string): Promise<boolean> {
   return (await accessForUser(userId)).notebookLm;

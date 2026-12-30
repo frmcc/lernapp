@@ -9,9 +9,9 @@ prompt checklist in `src/lib/prompts/AGENTS.md`.
 Before any recipe: `node tests/run.mjs --affected <path>` for every file you will touch,
 and read the notes it prints. Done = root `AGENTS.md › "Commands and done"`.
 
-## R1 · Add an admin grant end to end
+## R1 · Add a grant end to end
 
-Per-user toggle on `/admin`, default off.
+Per-user column, default off; there is no page to switch it on.
 
 1. `prisma/migrations/<YYYYMMDDhhmmss>_<name>/migration.sql`:
    `ALTER TABLE "AppConfig" ADD COLUMN "<x>Override" BOOLEAN NOT NULL DEFAULT false`
@@ -20,27 +20,19 @@ Per-user toggle on `/admin`, default off.
 3. `src/lib/access/access.ts › EffectiveAccess`, `src/lib/access/access.ts › CfgBits`,
    `src/lib/access/access.ts › accessFor`, `src/lib/access/access.ts › FAIL_CLOSED`
    (false) and the `select` of `src/lib/access/access.ts › readAccess` (the read behind `accessForUser`).
-4. `src/lib/access/plans.ts › USER_GRANTS` — key union, flag union, entry (de/en
-   label + hint).
-5. `src/app/admin/_components/AdminModelsPanel.tsx › GrantFlag` and
-   `src/app/admin/_components/AdminModelsPanel.tsx › UserRow`.
-6. `src/app/admin/page.tsx › AdminPage` — the `appConfig.findMany` select and the row
-   mapping.
-7. `src/app/api/admin/models/route.ts › FLAGS`.
-8. Only with a user-facing half: `src/app/page.tsx › Page` — extend the `AppConfig`
+4. If the owner is to have it: `src/lib/access/owner-setup.ts › OWNER_GRANTS`, and
+   `src/lib/access/owner-setup.ts › ownerNeedsSetup` so that an account already set up gets it too.
+5. Only with a user-facing half: `src/app/page.tsx › Page` — extend the `AppConfig`
    select (`src/app/page.tsx › "uniPortalOverride: true"`) and pass `xGranted={access.x}`;
    in `src/components/shell/DashboardClient.tsx › DashboardClient` prop default and
    type (§1), passed as `xGranted={xGranted}` to the views that show it (like
    `uniPortalGranted` into `src/components/shell/AppSidebar.tsx › AppSidebar`; a tab: R15).
-9. `tests/test-access.ts` — absent column → off, grant → on, the admin e-mail, fail-closed.
-10. `scripts/seed-dev-local.ts › main` — optionally switch it on for `guest@local.test`.
+6. `tests/test-access.ts` — absent column → off, grant → on, the admin e-mail, fail-closed.
+7. `scripts/seed-dev-local.ts › main` — optionally switch it on for `guest@local.test`.
 
 Invariants: the resolver fails closed; a column missing from the `accessForUser`
 `select` is silently off everywhere, one missing from the `src/app/page.tsx` `select`
-only in the UI — which matters only for a grant with a user-facing half (step 8); the
-three flag lists are one Mirrors row (`src/lib/access/AGENTS.md`)
-and `GrantFlag` is not type-checked — edit all three. The long one-line unions and
-selects are where merges conflict. Suites: `npm run test:access`, `npm run typecheck`.
+only in the UI — which matters only for a grant with a user-facing half (step 5). Suites: `npm run test:access`, `npm run typecheck`.
 Docs: `src/lib/access/AGENTS.md` (grant ≠ file name), the domain's note,
 `docs/glossary.md` for a new UI word.
 
@@ -79,7 +71,7 @@ note's census when text lives outside `src/lib/prompts/`.
 
 Usually no code: both pickers float (API: Google's `-latest` aliases; Abo: per dispatch,
 `src/lib/llm/gemini-cli-catalogue.ts › resolveGeminiCliSpec`), and a new Abo family or vendor
-is switched on in /admin (`src/lib/llm/gemini-cli-exact.ts`). Adding or renaming a built-in one:
+is switched on in Settings › „KI“ (`src/lib/llm/gemini-cli-exact.ts`). Adding or renaming a built-in one:
 
 1. `src/lib/llm/gemini-models.ts › GEMINI_MODELS`,
    `src/lib/llm/gemini-models.ts › LEGACY_GEMINI_MODEL_IDS` (retired API ids stay
@@ -92,10 +84,9 @@ is switched on in /admin (`src/lib/llm/gemini-cli-exact.ts`). Adding or renaming
 3. `src/lib/billing/metering.ts › MODEL_PRICING` — anything selectable, or it bills at
    the fallback rate.
 4. `src/lib/llm/model-resolution.ts › DEFAULT_MODEL` when the default changes.
-5. Validators: `src/app/api/settings/route.ts › POST` (`update_aimodel`,
-   `update_step_models`), `src/app/api/admin/models/route.ts › ALLOWED_MODELS`.
-6. Pickers: `src/lib/llm/picker-models.ts › pickerModels` (order, groups, hidden),
-   `src/components/settings/model-options.ts › modelOptionsFor`.
+5. Validator: `src/app/api/settings/route.ts › POST` (`update_step_models`).
+6. Pickers: `src/lib/team/team-role-picks.ts › TEAM_ROLE_MODELS`, `› TEAM_API_MODELS`; the model a source
+   starts on: `src/lib/llm/ai-source.ts › SOURCE_MODEL`.
 
 Invariants: Abo effort is `src/lib/llm/gemini-cli-models.ts › GEMINI_CLI_EFFORT`, never
 read off an id; an unreadable catalogue falls back to a pinned base, never to the paid
@@ -111,8 +102,8 @@ Docs: `docs/llm-providers.md › "Both pickers FLOAT"`, `src/lib/llm/AGENTS.md`.
 2. Logins: `src/lib/llm/gemini-cli-logins.ts › withGeminiCliModuleRotation`,
    `src/lib/llm/gemini-cli-logins.ts › LOGIN_BENCH_MS`,
    `src/lib/llm/gemini-cli-login-flow.ts › runGeminiCliLoginFlow`,
-   `src/app/admin/_components/AdminCliLoginsPanel.tsx › AdminCliLoginsPanel`,
-   `src/app/api/admin/cli-logins/route.ts`, `src/app/admin/page.tsx › AdminPage`.
+   `src/components/settings/AboLoginPanel.tsx › AboLoginPanel`, `src/hooks/useAboLogin.ts › useAboLogin`,
+   `src/app/api/admin/cli-logins/route.ts`.
 3. New table: schema + migration (R6) and `scripts/backup-turso.ts › TABLES`.
 4. Encryption is shared with the Uni-Portal: `src/lib/platform/uni-crypto.ts`.
 5. Queue UI: `src/lib/llm/progress-tags.ts › queuedMessage` and the task queue in

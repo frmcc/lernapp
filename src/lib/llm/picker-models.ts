@@ -1,5 +1,5 @@
 // The model pickers' one list: every pickable model in one order (the Abo first, then the paid API, then Muse),
-// grouped for a select, and without the built-in models the owner hid in /admin › „Modelle“. Client-safe (pure).
+// grouped for a select, and without hidden built-in models. Client-safe (pure).
 // Hidden ids live beside the catalogue picks (gemini-cli-exact-store.ts). Suite: cliexact.
 import { hiddenIdsOf, type AboSelectableModel } from "./gemini-cli-exact";
 import { GEMINI_MODELS, SUBSCRIPTION_MODELS, canonicalModelId, type SelectableModel } from "./gemini-models";
@@ -42,6 +42,12 @@ export function pickerModels(picks: readonly SelectableModel[], hidden: readonly
 export function offeredModels<T extends { id: string; hidden?: boolean }>(models: readonly T[], current: readonly (string | null | undefined)[] = []): T[] {
   const shown = current.map((id) => (id ? canonicalModelId(id) : ""));
   return models.filter((m) => !m.hidden || shown.includes(m.id));
+}
+
+/** The picker config a page or view hands its controls: the catalogue picks, and a marker per hidden built-in model
+ *  (`builtinOffered` reads both back). */
+export function pickerConfig(picks: readonly AboSelectableModel[], hidden: readonly string[]): AboSelectableModel[] {
+  return [...picks, ...BUILTIN_PICKER_MODELS.filter((m) => hidden.includes(m.id)).map((m) => ({ ...m, efforts: [], hidden: true }))];
 }
 
 /** The models as a select's groups, empty groups left out. */

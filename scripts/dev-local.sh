@@ -15,7 +15,7 @@ export TURSO_AUTH_TOKEN=""
 export DATABASE_URL="file:$PWD/dev-local.db"
 export NEXTAUTH_URL="http://localhost:3002"
 # The guest account gets every gated surface locally (never in prod): chem
-# typing assist / periodic table, and the /admin panel for UI verification.
+# typing assist / periodic table, and Settings › „KI“ for UI verification.
 export CHEM_ALLOWED_EMAILS="guest@local.test"
 export ADMIN_EMAILS="guest@local.test"
 # Gemini-Abo (the second provider), same idea: keychain login, guest allowlisted.

@@ -11,13 +11,12 @@ entry in `docs/decisions.md`.
 
 ## Überblick
 
-- **One switch** (owner, 2026-10-15). The admin only: /admin › a row › „Konzept-Lernen (v2)“: on =
-  this engine, off = nothing to study (v1, one quiz per lecture, left on 2026-11-29). On writes the grant AND
-  `AppConfig.conceptEngine = "team"` in one upsert (`src/lib/access/admin-grants.ts ›
-  grantFlagWrite`). Only `src/lib/access/access.ts › accessForUser` resolves the engine: `"team"`
+- **No switch.** The owner's account (`ADMIN_EMAILS`) gets this engine at its first visit: the grant AND
+  `AppConfig.conceptEngine = "team"` in one upsert (`src/lib/access/owner-setup.ts › setUpOwner`); any
+  other account has nothing to study. Only `src/lib/access/access.ts › accessForUser` resolves the engine: `"team"`
   needs the grant AND the column; everything else, a missing row and the fail-closed path give
-  `"ladder"` („Leiter-Engine“ below) — no longer offered, only a legacy account's value; its row
-  offers „Auf Team umstellen“ (action `set_concept_engine` in `src/app/api/admin/models/route.ts`).
+  `"ladder"` („Leiter-Engine“ below) — no longer offered; an owner account
+  that holds it is moved to the team at the next visit.
   The type is `src/lib/concepts/concept-contract.ts › ConceptEngine`, a setting of the grant that
   never joins the grant flags. On dev-local: `npx tsx scripts/seed-dev-local.ts --engine team`.
 - **Dark per phase.** With `"ladder"` every account behaves as before the build, the
@@ -227,8 +226,8 @@ size cap, P9f), the knowledge side's in `docs/concepts-knowledge-suites.md` (P9h
 ## Begriffe
 
 - **Team-Engine** — Konzept-Lernen's queued agent team (engine `team`).
-- **Konzept-Engine** — `AppConfig.conceptEngine`, set by the one switch „Konzept-Lernen (v2)“ in
-  /admin (on = „Team“, this engine); „Leiter“ (the review ladder below) is a legacy account's value.
+- **Konzept-Engine** — `AppConfig.conceptEngine`, written for the owner's account
+  (`src/lib/access/owner-setup.ts`); „Leiter“ (the review ladder below) is a legacy account's value.
 - **Team-Lauf** — one run of the team (an upload, a Runde's grading, a night): its tasks and
   its call cap.
 - **Nachtlauf** — the nightly run (from 02:00 Berlin, or when today's budget is done): code

@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { accessFor } from "@/lib/access/access";
 import { isEffortEntry, parseStepModels } from "@/lib/llm/step-models";
+import { aiSourceOf, picksForSource } from "@/lib/llm/ai-source";
 import { geminiCliAllowedForUser } from "@/lib/llm/gemini-cli-agent";
 import { isExactAboModel } from "@/lib/llm/gemini-cli-exact";
 import { aboExtraModelIds } from "@/lib/llm/gemini-cli-exact-store";
@@ -68,7 +69,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const { action, presets, language, aiModel, stepModels, showName, chemMode, notebookLmMode, notebookLmUrl, notebookLmKey } = body;
+    const { action, presets, language, stepModels, showName, chemMode, notebookLmMode, notebookLmUrl, notebookLmKey } = body;
     const userId = session.user.id;
     const config = await getOrCreateConfig(userId); // ensure config exists
     const currentUser = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, plan: true } });
@@ -122,37 +123,6 @@ export async function POST(req: NextRequest) {
         modulePresets: JSON.parse(updated.modulePresets),
         language: updated.language,
         aiModel: updated.aiModel
-      });
-    }
-
-    if (action === "update_aimodel") {
-      if (!canManageModels) {
-        return NextResponse.json({ error: "Not allowed" }, { status: 403 });
-      }
-      const ALLOWED_MODELS = [...SELECTABLE_GEMINI_MODEL_IDS,
-        // Subscription providers — selectable only by their allowlisted personal accounts.
-        // The upgrade map's keys are accepted too: the picker no longer offers those
-        // pinned ids, but a client still echoing a stored one back must not 400 (it
-        // dispatches as its replacement anyway — SUBSCRIPTION_MODEL_UPGRADES).
-        // …and the catalogue picks the owner switched on in /admin (gemini-cli-exact.ts).
-        ...(await geminiCliAllowedForUser(session.user.id)
-          ? [...GEMINI_CLI_MODELS.map((m) => m.id), ...Object.keys(SUBSCRIPTION_MODEL_UPGRADES), ...(await aboExtraModelIds())]
-          : [])];
-      // A Muse model is the admin's assignment (Contributor tier: Meta trains on the
-      // data): re-saving the one this account already holds is fine, picking one is not.
-      const keptMuse = isMuseModel(aiModel) && aiModel === config.aiModel;
-      // A catalogue pick switched off again in /admin stays what this account runs until it picks another.
-      const keptPick = isExactAboModel(aiModel) && aiModel === config.aiModel;
-      if (!ALLOWED_MODELS.includes(aiModel) && !keptMuse && !keptPick) {
-        return NextResponse.json({ error: "Invalid AI model" }, { status: 400 });
-      }
-      const updated = await prisma.appConfig.update({ where: { userId }, data: { aiModel } });
-      return NextResponse.json({
-        currentSemester: updated.currentSemester,
-        modulePresets: JSON.parse(updated.modulePresets),
-        language: updated.language,
-        aiModel: updated.aiModel,
-        stepModels: parseStepModels(updated.stepModels),
       });
     }
 
@@ -243,9 +213,8 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "update_step_models") {
-      // ADMIN-only per-step model overrides: JSON map { "<step>": "<model>" }.
-      // Only ticked steps with a valid model are kept; a step absent from the map
-      // uses the default (aiModel).
+      // The picks and thinking levels of Settings › „KI“: JSON map { "<key>": "<model or level>" }. Only a valid
+      // model of the source he runs on is kept; the source itself is api/admin/ai's.
       if (!canManageModels) {
         return NextResponse.json({ error: "Not allowed" }, { status: 403 });
       }
@@ -257,7 +226,7 @@ export async function POST(req: NextRequest) {
         // The upgrade map's keys are accepted too: the picker no longer offers those
         // pinned ids, but a client still echoing a stored one back must not 400 (it
         // dispatches as its replacement anyway — SUBSCRIPTION_MODEL_UPGRADES).
-        // …and the catalogue picks the owner switched on in /admin (gemini-cli-exact.ts).
+        // …and the catalogue picks switched on in Settings › „KI“ (gemini-cli-exact.ts).
         ...(await geminiCliAllowedForUser(session.user.id)
           ? [...GEMINI_CLI_MODELS.map((m) => m.id), ...Object.keys(SUBSCRIPTION_MODEL_UPGRADES), ...(await aboExtraModelIds())]
           : [])];
@@ -265,9 +234,8 @@ export async function POST(req: NextRequest) {
       if (entries.length > 200) {
         return NextResponse.json({ error: "too many steps" }, { status: 400 });
       }
-      // The picker re-sends the WHOLE map on every change, so a step the admin put on
-      // Muse would be silently dropped by the allowlist below — keep a Muse entry the
-      // stored map already holds for that step (see update_aimodel).
+      // The picker re-sends the WHOLE map on every change, so a Muse entry the stored map
+      // already holds for that step is kept; none can be newly picked.
       const stored = parseStepModels(config.stepModels);
       const clean: Record<string, string> = {};
       for (const [step, model] of entries) {
@@ -280,7 +248,7 @@ export async function POST(req: NextRequest) {
         const kept = (isMuseModel(model) || isExactAboModel(model)) && stored[step] === model;
         if (ALLOWED_MODELS.includes(model) || kept) clean[step] = model;
       }
-      const updated = await prisma.appConfig.update({ where: { userId }, data: { stepModels: JSON.stringify(clean) } });
+      const updated = await prisma.appConfig.update({ where: { userId }, data: { stepModels: JSON.stringify(picksForSource(clean, aiSourceOf(config.aiModel))) } });
       // [owner, 2026-11-06] A team role's pick (team:<role>) reaches this instance's next team slice, not after 5 min.
       forgetTeamModelConfig(userId);
       return NextResponse.json({

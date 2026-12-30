@@ -108,9 +108,9 @@ function newEnv(base: string) {
   check("…and prints names, never a value", secrets.every((n) => first.out.includes(n) && !first.out.includes(value(n))));
   check("…the two secrets differ", value("NEXTAUTH_SECRET") !== value("CONCEPT_TEAM_SECRET"));
   const missing = run("--check");
-  check("--check names what the owner still has to fill in, and fails", missing.code === 1 && ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "ADMIN_EMAILS", "GEMINI_SUBSCRIPTION_EMAILS"].every((n) => missing.out.includes(n)), missing.out);
+  check("--check names what the owner still has to fill in, and fails", missing.code === 1 && ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "ADMIN_EMAILS"].every((n) => missing.out.includes(n)), missing.out);
   const filled = env().replace("GOOGLE_CLIENT_ID=", "GOOGLE_CLIENT_ID=id").replace("GOOGLE_CLIENT_SECRET=", "GOOGLE_CLIENT_SECRET=geheim-7")
-    .replace("ADMIN_EMAILS=", "ADMIN_EMAILS=owner@example.test").replace("GEMINI_SUBSCRIPTION_EMAILS=", "GEMINI_SUBSCRIPTION_EMAILS=owner@example.test");
+    .replace("ADMIN_EMAILS=", "ADMIN_EMAILS=owner@example.test");
   fs.writeFileSync(path.join(dir, ".env"), filled);
   const again = run();
   check("a second run changes nothing that is there", again.code === 0 && env() === filled && !again.out.includes("geheim-7"), again.out);

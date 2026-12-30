@@ -362,8 +362,8 @@ step avoided credits. See the metering trap in `llm-providers.md` §1.
 `/opt/srs/app.env` and skips itself while that is empty. The check below is the Cloud
 Run side's.*
 
-The team engine went live when the owner flipped his account to „Team“ in `/admin`
-(2026-10-15; since then „Konzept-Lernen“ on means Team); the whole checklist is
+The team engine went live when the original's owner flipped his account to „Team“
+(2026-10-15; in this copy the owner's account starts on it); the whole checklist is
 „Live schalten“ in `docs/concepts.md`. Before
 `concept-team-tick` exists, check that `CONCEPT_TEAM_SECRET` is non-empty on the
 serving revision — health check #3 cannot tell: it prints names only, and every
@@ -420,16 +420,16 @@ value, never paste one into a git-tracked file. Extracting a credential (agy
 token, Keychain item, relay secret) is the **owner's** job — an assistant should
 prepare the exact command and let them run it.
 
-Rotating the agy token when it goes stale: `/admin` › *Gemini-Abo-Logins* ›
-*Konto hinzufügen*, signed in with the Server-Login's Google account (the first
+Rotating the agy token when it goes stale: Settings › „KI“ › *Weiteres Konto oder neu
+anmelden*, signed in with the Server-Login's Google account (the first
 `GEMINI_SUBSCRIPTION_EMAILS` entry). Its row then supersedes
 `GEMINI_CLI_OAUTH_CREDS` (`src/lib/llm/gemini-cli-logins.ts › supersedesBuiltin`)
 — no `.env` edit, no redeploy. From then on the row IS that account, enabled or
 paused: pausing it pauses the account, and *Entfernen* on it removes the account
 — `src/lib/llm/gemini-cli-logins-store.ts › deleteGeminiCliLogin` sets
 `GlobalConfig.builtinLoginRemoved`, so the env token never comes back on its own.
-The Server-Login's own *Entfernen* sets the same flag; *Wiederherstellen* in the
-panel clears it, with the Server-Login's reservation as it was.
+The route's `remove_builtin` sets the same flag, `restore_builtin` clears it, with the
+Server-Login's reservation as it was (`src/app/api/admin/cli-logins/route.ts`; no button in Settings).
 The old way still works: mint a fresh
 `~/.gemini/antigravity-cli/antigravity-oauth-token` on a Linux box (the token
 must be Linux-issued — `llm-providers.md` §2), base64 it into
@@ -439,8 +439,9 @@ and the Server-Login is not removed.
 The extra Gemini-Abo logins (`llm-providers.md` §2.1) are the one exception to
 "secrets live in `.env`": their tokens are database rows
 (`GeminiCliLogin.tokenEnc`), AES-encrypted with a key derived from
-`NEXTAUTH_SECRET` and never returned by the API. Rotating one is *Token
-ersetzen* in `/admin` — no redeploy. Two consequences: a backup dump carries
+`NEXTAUTH_SECRET` and never returned by the API. Rotating one is a new
+sign-in in Settings › „KI“ — no redeploy. The paid API's key is stored the same way
+(`GlobalConfig.geminiApiKeyEnc`, `src/lib/llm/gemini-api-key.ts`). Two consequences: a backup dump carries
 them (encrypted), and changing `NEXTAUTH_SECRET` makes them — like the stored
 TraiNex passwords — undecryptable until they are entered again. An
 undecryptable row with the Server-Login's address still keeps the env token

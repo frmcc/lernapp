@@ -8,7 +8,10 @@ One dispatcher: `src/lib/llm/gemini-retry.ts › generateContentWithRetry`.
 
 - The Abo is personal (root rule 2): an account may use it only when
   `src/lib/access/access.ts › accessFor` sets `subscriptionProvider` (own-models grant AND
-  an email on `GEMINI_SUBSCRIPTION_EMAILS`), else the API serves it.
+  one of the owner's addresses), else the API serves it.
+- One source at a time, the subscription or the paid API (`src/lib/llm/ai-source.ts`): the default model's
+  provider. The API key comes from `src/lib/llm/gemini-api-key.ts › geminiClient`, never from the env
+  directly; it is never logged and never returned.
 - `subscriptionOnly` removes the API fallback — a step the Abo cannot serve FAILS, never
   billed. AND-ed with `subscriptionProvider`, it never bricks an account without one.
 - Metering trap: a failed Abo call is metered under the fallback model's name; trust
@@ -22,7 +25,7 @@ One dispatcher: `src/lib/llm/gemini-retry.ts › generateContentWithRetry`.
   pick): no ladder, demotion or API). Abo effort defaults per tier:
   `src/lib/llm/gemini-cli-models.ts › GEMINI_CLI_EFFORT`, Argon `› GEMINI_CLI_ARGON_EFFORT`.
 - Catalogue picks (`src/lib/llm/gemini-cli-exact.ts`, ids `gemini-cli-exact-*`): Abo models the
-  owner switches on in /admin from `agy models` (`GlobalConfig.aboModels`), no deploy. The id
+  owner switches on in Settings › „KI“ from `agy models` (`GlobalConfig.aboModels`), no deploy. The id
   carries the catalogue id and is exact: no floating, env pin or ladder. A save accepts a listed
   pick, or one the account already holds.
 - An account's thinking level (`src/lib/llm/step-models.ts › modelWithEffort`) is joined to a
@@ -37,12 +40,12 @@ One dispatcher: `src/lib/llm/gemini-retry.ts › generateContentWithRetry`.
   server login's address, removal and the quota benches: `docs/llm-providers.md` §2.1.
 - No API key in agy's env (the CLI would bill it).
 - Token logins are Linux-only: the Mac never reads or mints them.
-- Muse (`muse-*`, `docs/llm-providers.md` §1.3): only `/admin` assigns it; effort pinned
+- Muse (`muse-*`, `docs/llm-providers.md` §1.3): not offered in this copy; effort pinned
   in `src/lib/llm/muse-models.ts › MUSE_EFFORT`.
 
 ## Mirrors
 
-- ~ `src/lib/llm/gemini-cli-logins.ts › LOGIN_BENCH_MS` ↔ `src/app/admin/_components/AdminCliLoginsPanel.tsx › "5 Minuten"` ↔ `docs/llm-providers.md › "benched for 5 min"`
+- ~ `src/lib/llm/gemini-cli-logins.ts › LOGIN_BENCH_MS` ↔ `docs/llm-providers.md › "benched for 5 min"`
 - = `src/lib/llm/gemini-models.ts › SUBSCRIPTION_MODELS` ↔ `src/lib/llm/gemini-cli-models.ts › GEMINI_CLI_MODELS`
 
 ## Recipes
@@ -52,7 +55,7 @@ or its logins.
 
 ## Tests
 
-`cli`, `cliserial`, `catalogue`, `cliexact`, `clilogins`, `cliflow`, `cliquota`, `muse`.
+`apikey`, `cli`, `cliserial`, `catalogue`, `cliexact`, `clilogins`, `cliflow`, `cliquota`, `muse`.
 
 ## Deep dive
 

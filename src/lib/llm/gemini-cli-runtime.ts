@@ -453,7 +453,7 @@ export async function createCliHome(login?: GeminiCliLogin): Promise<CliHome> {
   const dir = path.join(home, ".gemini", "antigravity-cli");
   // Accept the token file content verbatim, or base64-wrapped for env-var-
   // safe transport (decodeCliToken). A stored login's token was shape-checked
-  // and unwrapped when it was added in /admin.
+  // and unwrapped when it was added in Settings › „KI“.
   const token = login?.token ?? decodeCliToken(process.env.GEMINI_CLI_OAUTH_CREDS || "");
   await fs.writeFile(path.join(dir, "antigravity-oauth-token"), token, { mode: 0o600 });
   // PROD EVIDENCE (2026-07-31, first live container dispatch): shipping the

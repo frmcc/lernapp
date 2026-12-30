@@ -104,7 +104,7 @@ async function child(scenario: Scenario) {
   const pin = logins.withGeminiCliLogin;
   const inModule = logins.withGeminiCliModuleRotation;
   const cursor = async () => (await prisma.globalConfig.findUnique({ where: { id: "global" } }))?.cliLoginCursor ?? null;
-  /** A stored login, as /admin adds one: the pool is re-read on the next call. */
+  /** A stored login, as Settings › „KI“ adds one: the pool is re-read on the next call. */
   const addLogin = async (email: string, who: string, ownerUserId: string | null = null) => {
     const row = await prisma.geminiCliLogin.create({ data: { email, tokenEnc: logins.sealCliToken(tokenFor(who)), ownerUserId } });
     logins.invalidateGeminiCliLoginCache();

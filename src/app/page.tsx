@@ -6,6 +6,7 @@ import { fetchPassRate30 } from "@/lib/reviews/review-query";
 import { accessFor } from "@/lib/access/access";
 import { prisma } from "@/lib/db";
 import { isAdminEmail } from "@/lib/access/admin";
+import { ownerNeedsSetup, setUpOwner } from "@/lib/access/owner-setup";
 import { pickerConfigFor } from "@/lib/llm/gemini-cli-exact-store";
 import { fetchConceptDeck } from "@/lib/concepts/concept-queries";
 import type { ConceptDeckData } from "@/lib/concepts/concept-contract";
@@ -25,7 +26,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
   // late-popping pass-rate card, a "Semester 1" sidebar eyebrow and an empty
   // upload module list until /api/settings and /api/stats came back.
   // All queries are cheap and independent — run them in parallel.
-  const [user, config, passRate30] = await Promise.all([
+  const readAccount = () => Promise.all([
     prisma.user.findUnique({ where: { id: session.user.id }, select: { tokenBalance: true, plan: true, email: true } }),
     prisma.appConfig.findUnique({
       where: { userId: session.user.id },
@@ -33,8 +34,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
       // column missing from either one resolves as absent (fails closed).
       select: { language: true, currentSemester: true, modulePresets: true, notebookLmOverride: true, notebookLmMode: true, chemOverride: true, scribbleOverride: true, modelOverride: true, chemMode: true, uniPortalOverride: true, conceptsOverride: true, conceptEngine: true, showName: true },
     }),
-    fetchPassRate30(session.user.id),
   ]);
+  const [account, passRate30] = await Promise.all([readAccount(), fetchPassRate30(session.user.id)]);
+  let [user, config] = account;
+  // The owner's first visit (an address on ADMIN_EMAILS) sets the account up; every later one reads it as it is.
+  if (user?.email && ownerNeedsSetup(user, config)) {
+    await setUpOwner(session.user.id, user.email, config);
+    [user, config] = await readAccount();
+  }
 
   // One resolver decides every feature prop: env allowlist OR plan OR override
   // (src/lib/access/access.ts) — the page must never disagree with the API gates.
@@ -53,7 +60,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
     /* corrupted column — fall back to [] */
   }
 
-  // The pickers' config (/admin › „Modelle“): the Abo's catalogue picks for an Abo account, and what he hid.
+  // The pickers' config (Settings › „KI“): the subscription's switched-on catalogue models.
   const aboModels = await pickerConfigFor(access.subscriptionProvider);
 
   // Konzept-Lernen desk (grant `concepts`): today's deck is read server-side. [2026-12-01] The page no longer
@@ -87,7 +94,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
       notebookLmGranted={access.notebookLmGranted}
       scribbleEnabled={access.scribble}
       canManageModels={access.selfModels}
-      subscriptionModels={access.subscriptionProvider}
       aboModels={aboModels}
       chemEnabled={access.chem}
       adminSettings={isAdminEmail(user?.email ?? session.user.email)}

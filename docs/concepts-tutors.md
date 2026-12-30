@@ -22,7 +22,7 @@ the reason, in one module or in three.
 | the authors | `author_depth`, `relearn_author` | as before, and the module's firm patterns (a LEARNER part) | tomorrow's questions, asked so that his pattern shows |
 | blind check | `item_check` | the follow-up like every other question | live or rejected |
 
-Models and thinking levels: /admin › „Modelle“ › „Je Rolle“; defaults in `src/lib/team/team-role-picks.ts` (Neon: tutors and
+Models and thinking levels: Settings › „KI“ › „Je Aufgabe“; defaults in `src/lib/team/team-role-picks.ts` (Neon: tutors and
 head tutor high, follow-up author medium).
 
 ## One night

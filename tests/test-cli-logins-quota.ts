@@ -16,7 +16,7 @@
  *      dispatcher): the team reads [A weekly | B 5-h window] as a 2.09-h wait, not A's 98 h;
  *   4. O3: in-between calls sent together start on different logins, one on the login with fewer calls in
  *      flight, ties to whose turn is next;
- *   5. the reader's units, the bench clearing of /admin's „Aktivieren“, „Token manuell ersetzen“ and
+ *   5. the reader's units, the bench clearing of Settings › „KI“'s „Aktivieren“, „Token manuell ersetzen“ and
  *      „Wiederherstellen“ (wiring, whitespace-collapsed source), no hold left after a call.
  *
  * The stub `agy` (tests/cli-logins-stub.ts) answers with the probe's texts (AGY_STUB_QUOTA weekly,
@@ -318,7 +318,7 @@ async function child(scenario: Scenario) {
     check("a rate limit → undefined (5 min); a named reset wins", until(RATE) === undefined && until(`${RATE}. Resets in 1h`) === now + 3_720_000);
     check("agy's auth failure → undefined", until("Antigravity CLI error: authentication failed or timed out") === undefined);
 
-    console.log("benches: never shortened; /admin's clear lifts a long one, keeps a 5-min one");
+    console.log("benches: never shortened; Settings › „KI“'s clear lifts a long one, keeps a 5-min one");
     logins.benchGeminiCliLogin("u-week", Date.now() + WEEKLY_MS);
     const week = end("u-week");
     logins.benchGeminiCliLogin("u-week");

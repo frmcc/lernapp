@@ -116,12 +116,12 @@ through the Linker; the graph back on needs both switches on.
 ## 2026-11-19 — Abo-Modelle ohne Deploy; die Denkstufe wird einstellbar
 
 Moved whole to the original project's archive (2026-11-30, budget): Abo models switched on in
-/admin without a deploy, the thinking level per account; its rules live in `docs/llm-providers.md`.
+Settings (once: the admin page) without a deploy, the thinking level per account; its rules live in `docs/llm-providers.md`.
 
-## 2026-11-19 — Modelle und Denkstufen an einem Ort: /admin › „Modelle“
+## 2026-11-19 — Modelle und Denkstufen an einem Ort
 
-Moved whole to the original project's archive (2026-11-30, budget): /admin ›
-„Modelle“ is the one place for models and thinking levels; its rules live in `docs/llm-providers.md › "One place"`.
+Moved whole to the original project's archive (2026-11-30, budget): one place for models and
+thinking levels, Settings › „KI“ since the admin page left; its rules live in `docs/llm-providers.md › "One place"`.
 
 ## 2026-11-19 — the decisions log is consolidated, not squeezed
 

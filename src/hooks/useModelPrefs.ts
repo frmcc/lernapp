@@ -1,23 +1,27 @@
 "use client";
-// settings · useModelPrefs: default AI model and per-step overrides (saved via /api/settings) and the step picker's flag
+// settings · useModelPrefs: the default model, the picks per task (/api/settings), the subscription's extra models, the task sheet's flag
 
 import { useCallback, useState } from "react";
 import type { useToasts } from "@/components/ui/Toast";
+import type { AboSelectableModel } from "@/lib/llm/gemini-cli-exact";
 import { GEMINI_MODELS } from "@/lib/llm/gemini-models";
 
 export interface UseModelPrefsParams {
   addToast: ReturnType<typeof useToasts>["addToast"];
   language: string;
+  /** The subscription's switched-on catalogue models, as the page read them. */
+  initialAboModels?: readonly AboSelectableModel[];
 }
 
-export function useModelPrefs({ addToast, language }: UseModelPrefsParams) {
+export function useModelPrefs({ addToast, language, initialAboModels = [] }: UseModelPrefsParams) {
   const [aiModel, setAiModel] = useState<string>(GEMINI_MODELS[0].id);
-  // Per-Gemini-step model overrides (VIP-only): { "<step>": "<model>" }. A step
-  // absent uses aiModel (the default). Edited in the "Customise per step" popup.
+  // Picks and thinking levels: { "<key>": "<model or level>" }, edited in Settings › „KI“ and its sheet
+  // (keys: src/lib/team/team-role-picks.ts, src/lib/llm/step-models.ts).
   const [stepModels, setStepModels] = useState<Record<string, string>>({});
+  const [aboModels, setAboModels] = useState<readonly AboSelectableModel[]>(initialAboModels);
   const [showStepCustomize, setShowStepCustomize] = useState(false);
 
-  // VIP-only per-step model override. "" / "default" removes the override (→ default model).
+  // One pick or level. "" / "default" removes it.
   const updateStepModel = useCallback(async (step: string, model: string) => {
     const prev = stepModels;
     const next = { ...prev };
@@ -30,18 +34,8 @@ export function useModelPrefs({ addToast, language }: UseModelPrefsParams) {
       if (data.stepModels && typeof data.stepModels === "object") setStepModels(data.stepModels);
     } catch { setStepModels(prev); addToast("error", language === "german" ? "Konnte nicht speichern." : "Could not save."); }
   }, [addToast, language, stepModels]);
-  const updateAiModel = useCallback(async (model: string) => {
-    const prev = aiModel;
-    setAiModel(model);
-    try {
-      const res = await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "update_aimodel", aiModel: model }) });
-      if (!res.ok) { setAiModel(prev); addToast("error", language === "german" ? "Konnte nicht speichern." : "Could not save."); return; }
-      const data = await res.json();
-      if (data.aiModel) setAiModel(data.aiModel);
-    } catch { setAiModel(prev); addToast("error", language === "german" ? "Konnte nicht speichern." : "Could not save."); }
-  }, [addToast, language, aiModel]);
 
-  return { aiModel, setAiModel, stepModels, setStepModels, showStepCustomize, setShowStepCustomize, updateStepModel, updateAiModel };
+  return { aiModel, setAiModel, stepModels, setStepModels, aboModels, setAboModels, showStepCustomize, setShowStepCustomize, updateStepModel };
 }
 
 export type UseModelPrefsResult = ReturnType<typeof useModelPrefs>;

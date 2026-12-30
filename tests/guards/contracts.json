@@ -1,7 +1,7 @@
 {
  "routes": [
+  "src/app/api/admin/ai/route.ts",
   "src/app/api/admin/cli-logins/route.ts",
-  "src/app/api/admin/models/route.ts",
   "src/app/api/auth/[...nextauth]/route.ts",
   "src/app/api/checkout/route.ts",
   "src/app/api/concepts/obsidian/route.ts",
@@ -28,7 +28,6 @@
   "src/app/api/widget/today/route.ts"
  ],
  "pages": [
-  "src/app/admin/page.tsx",
   "src/app/login/page.tsx",
   "src/app/page.tsx",
   "src/app/quiz/[id]/page.tsx",

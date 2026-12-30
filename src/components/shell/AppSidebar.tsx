@@ -158,8 +158,7 @@ export function AppSidebar({
               NOT SHOWN for a free account (plan `personal`): its balance is
               metered but never deducted, its out-of-credits checks always
               pass and it has no top-up button, so the card was a permanent
-              number that answers no question and offers no action. The VIP
-              pill in the identity strip below still explains the state. */}
+              number that answers no question and offers no action. */}
           <div className={FULL}>
             <CreditsCard isFree={isFree} tokenBalance={tokenBalance} language={language} setPendingWork={setPendingWork} setShowCreditsModal={setShowCreditsModal} />
           </div>
@@ -193,19 +192,6 @@ export function AppSidebar({
             <div className={`min-w-0 flex-1 ${FULL}`}>
               <div className="flex items-center gap-1.5 min-w-0">
                 {showName && <p className="text-[13px] font-semibold text-ink-900 truncate leading-tight">{userName || userEmail || "User"}</p>}
-                {/* Free account (plan `personal`). Sits on the name line rather
-                    than replacing the email, so the identity strip still
-                    answers "who am I signed in as" first. */}
-                {isFree && (
-                  <Tip label={language === "german" ? "VIP — die App ist für dich kostenlos. Deine KI-Nutzung wird mitgeschrieben, aber nie abgerechnet." : "VIP — the app is free for you. Your AI usage is recorded but never charged."}>
-                    <span
-                      className="shrink-0 inline-flex items-center h-[17px] px-1.5 rounded-full bg-(--accent-wash) border border-(--accent-border-soft) text-(--accent-text-strong) text-[9.5px] tracking-[0.08em] cursor-default"
-                      style={{ fontWeight: 700 }}
-                    >
-                      VIP
-                    </span>
-                  </Tip>
-                )}
               </div>
               {showName && userName && userEmail && (
                 <p className="text-[11px] text-ink-400 truncate leading-snug">{userEmail}</p>

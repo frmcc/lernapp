@@ -82,8 +82,8 @@ whether the audio file passes the MP4 check, and whether a brief makes him want 
 [owner, 2026-11-29: „the creative structure for the brief should be made by neon medium thinking“] While the account has
 set nothing for the role, the brief director runs on Gemini 4 Neon at „medium“
 (`src/lib/team/team-role-picks.ts › TEAM_ROLE_DEFAULTS`, `src/lib/team/team-models.ts › teamModelFor`) — only on an
-account whose team runs on the Gemini-Abo. /admin › „Modelle“ › „Je Rolle“ › „Brief-Regie (NotebookLM)“ stays the one
-place: it shows „Standard (Gemini 4 Neon)“ / „Standard (mittel)“, and a model or a level picked there wins. Neon is a
+account whose team runs on the Gemini-Abo. This copy makes no
+briefs, so the sheet in Settings › „KI“ leaves the role out (`› TEAM_ROLES_UNLISTED`); a stored pick would win. Neon is a
 catalogue pick: if the Abo stops listing it, the call fails as a model failure and the brief shows its retryable error
 until another model is picked there.
 

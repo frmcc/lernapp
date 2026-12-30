@@ -229,8 +229,8 @@ function main() {
     check(`${name} empty: exit 1 naming it, nothing sent, no migration`, r.code === 1 && r.err.includes(`${name} ist leer`) && r.ssh.length === 0 && !r.log.includes("node migrate-turso.mjs"), { code: r.code, err: r.err });
   }
   {
-    const r = runDeploy(base, ENV_FILE.replace(/^GEMINI_SUBSCRIPTION_EMAILS=.*$/m, "GEMINI_SUBSCRIPTION_EMAILS="));
-    check("neither a Gemini-Abo address nor an API key: exit 1 — the app could read and grade nothing", r.code === 1 && r.err.includes("GEMINI_SUBSCRIPTION_EMAILS und GEMINI_API_KEY") && r.ssh.length === 0, { code: r.code, err: r.err });
+    const r = runDeploy({ ...base, DRY_RUN: "1" }, ENV_FILE.replace(/^GEMINI_SUBSCRIPTION_EMAILS=.*$/m, "GEMINI_SUBSCRIPTION_EMAILS=").replace(/^GEMINI_API_KEY=.*$/m, "GEMINI_API_KEY="));
+    check("neither a Gemini-Abo address nor an API key: it deploys — both are entered in the running app", r.code === 0 && !r.err.includes("ABBRUCH"), { code: r.code, err: r.err });
   }
   {
     const r = runDeploy({ ...base, GIT_REPO_CODE: "128" });

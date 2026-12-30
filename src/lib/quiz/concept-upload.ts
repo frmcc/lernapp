@@ -15,8 +15,9 @@
  */
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
-import { GoogleGenAI } from "@google/genai";
+import type { GoogleGenAI } from "@google/genai";
 import { prisma } from "@/lib/db";
+import { geminiClient } from "@/lib/llm/gemini-api-key";
 import { generateContentWithRetry } from "@/lib/llm/gemini-retry";
 import { withGeminiCliModuleRotation } from "@/lib/llm/gemini-cli-logins";
 import { resolveStepModels, DEFAULT_MODEL } from "@/lib/llm/model-resolution";
@@ -357,7 +358,7 @@ async function uploadConcepts(p: ConceptUploadParams): Promise<ConceptUploadResu
     : Promise.resolve());
 
   await touchJob({ status: "processing" });
-  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
+  const ai = await geminiClient();
   let archivedUrls: string[] = [];
   let inv: InventoryPhase;
   let committed: CommittedUpload;

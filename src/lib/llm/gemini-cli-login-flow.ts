@@ -21,7 +21,7 @@ import {
  * the server login's own account too: that row then SUPERSEDES the env token
  * (gemini-cli-logins.ts › supersedesBuiltin), which is how a dead
  * GEMINI_CLI_OAUTH_CREDS is renewed without a redeploy — and how a server
- * login removed in /admin comes back (the row stands in, removed or not).
+ * login removed in Settings comes back (the row stands in, removed or not).
  *
  * WHAT agy ACTUALLY DOES, measured against 1.1.21 on 2026-09-15 (the shape
  * everything below is built on — re-measure before "tidying" any of it):

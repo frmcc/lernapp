@@ -3,7 +3,7 @@
 Which model and thinking level a team task runs on, and where the owner sets both. Split from
 `docs/concepts-team.md` along the size cap (2026-11-19), whole: nothing reworded. The role table, the run caps and the
 Abo lanes stay in `docs/concepts-team.md`; the provider side — catalogue picks, thinking levels, the one place in
-/admin — is `docs/llm-providers.md`. Pinned by `node tests/run.mjs teamdrain` (`tests/test-team-models.ts`).
+Settings — is `docs/llm-providers.md`. Pinned by `node tests/run.mjs teamdrain` (`tests/test-team-models.ts`).
 
 ## Modelle je Rolle
 
@@ -11,8 +11,8 @@ Every role resolves its model through an EXISTING step key of
 `src/lib/llm/step-models.ts › PIPELINE_STEPS` unless it has its own pick; the role table is
 `src/lib/concepts/concept-team-contract.ts › ROLE_STATIC`.
 
-**A role's own pick [owner, 2026-11-06]:** /admin › „Modelle“ › „Je Rolle“ (an account without /admin: Settings ›
-„Pro KI-Schritt“) sets a role to Flash, Argon or a catalogue pick (`src/lib/team/team-role-picks.ts`: key `team:<role>`, rules in its header); it beats everything below at either tier (`src/lib/team/team-models.ts › teamModelFor`).
+**A role's own pick [owner, 2026-11-06]:** Settings › „KI“ › „Je Aufgabe ein eigenes Modell“
+sets a role to Flash, Argon or a catalogue pick, on the paid API to Flash, Flash-Lite or Pro (`src/lib/team/team-role-picks.ts`: key `team:<role>`, rules in its header); it beats everything below at either tier (`src/lib/team/team-models.ts › teamModelFor`).
 
 **Every role on the team's flash (owner override 2, 2026-10-01):** `src/lib/team/team-models.ts ›
 TEAM_ALL_FLASH` (`true`) runs every role on the team's flash through „Themen-Scan“
@@ -33,9 +33,9 @@ runs `gemini-cli-pro-latest`, which the floor never binds), every other role sta
 **The owner chose „stay on Flash“ (2026-10-02): the list stays empty.** teamdrain pins
 both states (`tests/test-team-models.ts`).
 
-**How the owner picks:** /admin › „Modelle“ › his account (`docs/llm-providers.md › "One place"`; resolved per
-account as in `src/lib/llm/model-resolution.ts › resolveStepModels`): „Alle Rollen“ is the „Themen-Scan“ key,
-„Je Rolle“ a role's own pick and level. Under TEAM_ALL_FLASH only those two move the team; the default model
+**How the owner picks:** Settings › „KI“ (`docs/llm-providers.md › "One place"`; resolved per
+account as in `src/lib/llm/model-resolution.ts › resolveStepModels`): „Modell“ is the „Themen-Scan“ key,
+„Je Aufgabe“ a role's own pick and level. The pickers below have no control any more; a stored key still counts. Under TEAM_ALL_FLASH only those two move the team; the default model
 decides the provider of „Standard“, nothing else. Switched off, with no pick and an Abo default,
 pro roles run `gemini-cli-pro-latest` and flash roles `gemini-cli-flash-latest`, and:
 

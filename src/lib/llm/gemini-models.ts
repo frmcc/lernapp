@@ -2,10 +2,10 @@
  * Canonical list of selectable Gemini models.
  *
  * Client-safe on purpose (no prisma, no @google/genai import): the settings
- * picker (src/components/settings/model-options.ts › modelOptionsFor) is client code and cannot pull in
+ * picker (src/components/settings/AiSettings.tsx) is client code and cannot pull in
  * gemini-retry.ts, which is why this list used to be copy-pasted into five
  * files that then drifted apart. Everything imports from here now — the picker,
- * the admin panel, and both save-time allowlists.
+ * and the save-time allowlist.
  *
  * These ids are Google's FLOATING ALIASES, not pinned versions: the API resolves
  * `gemini-flash-latest` to the newest model in the Flash tier, so the picker

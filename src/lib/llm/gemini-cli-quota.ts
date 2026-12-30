@@ -74,7 +74,7 @@ const USAGE_ARGS = ["-p", "/usage", "--output-format", "json"];
 const QUOTA_TTL_MS = 10 * 60_000;
 /** A failed read is retried sooner — a renewed token should show without a click. */
 const QUOTA_ERROR_TTL_MS = 2 * 60_000;
-/** A look must not hang behind a generation: it answers after this wait with the last read, shorter than /admin's check. */
+/** A look must not hang behind a generation: it answers after this wait with the last read, shorter than Settings › „KI“'s check. */
 const QUOTA_GATE_WAIT_MS = 8_000;
 /** How long a read stays in line once its look gave up: it runs between two calls of the generation holding the login,
  *  for the next look. Without it the meter stood still for as long as a build ran, which is when it is watched. */

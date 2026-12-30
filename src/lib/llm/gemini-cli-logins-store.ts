@@ -1,4 +1,4 @@
-// The Gemini-Abo login pool's bookkeeping: a call's outcome on a stored login, and the /admin panel's writes.
+// The Gemini-Abo login pool's bookkeeping: a call's outcome on a stored login, and the Settings › „KI“ panel's writes.
 /**
  * gemini-cli-logins-store.ts — §5 of `src/lib/llm/gemini-cli-logins.ts`, moved verbatim (R17) when that
  * file reached its size cap with P9i2's quota bench. It imports the pool module, never the reverse.

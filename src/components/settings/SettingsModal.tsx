@@ -1,5 +1,5 @@
 "use client";
-// SettingsModal: the settings sheet — pinned header (close), the tab bar and the scrolling body the three panels render into.
+// SettingsModal: the settings sheet — pinned header (close), the tab bar and the scrolling body the panels render into.
 
 import type { ReactNode } from "react";
 import { XMarkIcon } from "@heroicons/react/24/outline";
@@ -13,11 +13,13 @@ export interface SettingsModalProps {
   settingsTab: UseSemesterSettingsResult["settingsTab"];
   setSettingsTab: UseSemesterSettingsResult["setSettingsTab"];
   settingsBodyRef: UseSemesterSettingsResult["settingsBodyRef"];
+  /** The „KI“ tab: the owner's (ADMIN_EMAILS); nobody else has anything to set there. */
+  aiTab: boolean;
   children: ReactNode;
 }
 
 export function SettingsModal({
-  language, closeSettingsModal, settingsTab, setSettingsTab, settingsBodyRef, children,
+  language, closeSettingsModal, settingsTab, setSettingsTab, settingsBodyRef, aiTab, children,
 }: SettingsModalProps) {
   return (
     // One fixed height on sm+ (a preferences window, not a content-sized card):
@@ -38,7 +40,7 @@ export function SettingsModal({
           {/* Subtitle is nice-to-have; hidden on short (landscape-phone) screens
               so the header doesn't dominate the centered card. */}
           <p className="text-[13px] text-ink-600 mt-1.5 short:hidden">
-            {language === "german" ? "Semester, Module, Sprache und Darstellung." : "Semester, modules, language and appearance."}
+            {language === "german" ? "Semester, Module, Sprache, Darstellung und KI." : "Semester, modules, language, appearance and AI."}
           </p>
         </div>
         <div className="flex items-center gap-1 shrink-0">
@@ -53,14 +55,15 @@ export function SettingsModal({
         </div>
       </div>
 
-      {/* Pinned tab bar — three quiet pages instead of one long scroll. */}
+      {/* Pinned tab bar — quiet pages instead of one long scroll. */}
       <div className="shrink-0 px-5 sm:px-8 pb-4 short:!pb-3 border-b border-(--hairline-card) overflow-x-auto">
         <div className="segmented" role="tablist" aria-label={language === "german" ? "Einstellungs-Bereiche" : "Settings sections"}>
           {([
             ["study", language === "german" ? "Studium" : "Study"],
             ["appearance", language === "german" ? "Darstellung" : "Appearance"],
+            ["ai", language === "german" ? "KI" : "AI"],
             ["advanced", language === "german" ? "Erweitert" : "Advanced"],
-          ] as const).map(([id, label]) => (
+          ] as const).filter(([id]) => id !== "ai" || aiTab).map(([id, label]) => (
             <button
               key={id}
               role="tab"

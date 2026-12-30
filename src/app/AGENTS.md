@@ -25,8 +25,8 @@ Pages, layouts, `route.ts` handlers and route-private `_components/`. Views live
 
 - ~ `src/app/page.tsx › "uniPortalOverride: true"` ↔ `src/lib/access/access.ts › readAccess`
 - ~ `src/hooks/useAppShell.ts › SIDEBAR_KEY` ↔ `src/app/layout.tsx › "srsSidebar"`
-- ~ `src/lib/llm/gemini-cli-quota-text.ts › QUOTA_RESET_SLACK_MS` ↔ `src/app/admin/_components/AdminCliLoginsPanel.tsx › "bis dahin + 2 Minuten"` ↔ `docs/llm-providers.md › "+ 2 min (≤ 7 d)"`
-- ~ `src/lib/llm/gemini-cli-quota-text.ts › QUOTA_REPROBE_MS` ↔ `src/app/admin/_components/AdminCliLoginsPanel.tsx › "ohne Zeitangabe 30 Minuten"` ↔ `docs/llm-providers.md › "naming none 30 min"`
+- ~ `src/lib/llm/gemini-cli-quota-text.ts › QUOTA_RESET_SLACK_MS` ↔ `docs/llm-providers.md › "+ 2 min (≤ 7 d)"`
+- ~ `src/lib/llm/gemini-cli-quota-text.ts › QUOTA_REPROBE_MS` ↔ `docs/llm-providers.md › "naming none 30 min"`
 - ~ `src/lib/llm/gemini-cli-logins.ts › LOGIN_BENCH_MAX_MS` ↔ `docs/llm-providers.md › "(≤ 7 d)"`
 
 ## Tests

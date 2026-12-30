@@ -25,7 +25,7 @@ export function useSemesterSettings({ initialSemester, initialModulePresets, set
    *  PDF delivery). Default closed; reset to closed each time Settings closes. */
   /** Active settings tab — the sheet was one long scroll of equal-rank groups
    *  (cluttered); four pinned tabs give each area its own quiet page. */
-  const [settingsTab, setSettingsTab] = useState<"study" | "appearance" | "advanced">("study");
+  const [settingsTab, setSettingsTab] = useState<"study" | "appearance" | "ai" | "advanced">("study");
   const settingsBodyRef = useRef<HTMLDivElement | null>(null);
   const [newPresetInput, setNewPresetInput] = useState("");
 

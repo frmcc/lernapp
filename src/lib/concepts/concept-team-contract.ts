@@ -181,7 +181,7 @@ export const ROLE_STATIC: Record<TeamRole, RoleStatic> = {
   attach_reader: role("flash", "blueprint", "concept_team_attach", ["concept_attach{scope}", "concept_grounding"], 40, 120, "read"),
   // [2026-11-28] The team lead (docs/concepts-lead.md): at most one call a night, planned by `plan_night` only when his
   // inputs changed (`concept-lead-brief.ts › leadDue`); it reads code's brief and the tutors' pictures, writes notes and picks the answers to ask back about. Degrades: a
-  // failed call leaves no note that night. Its model and level: /admin › „Modelle“ › „Je Rolle“ › „Haupttutor“.
+  // failed call leaves no note that night. Its model and level: Settings › „KI“ › „Je Aufgabe“ › „Haupttutor“.
   lead: role("flash", "next_quiz", "concept_team_lead", ["concept_lead", "concept_language"], 60, 150, "lead"),
   // [2026-11-29] The brief director (docs/concepts-brief.md): ONE call per lecture brief — it reads the
   // lecture's stored line of argument, Kern and learning goals (no file) and writes the creative direction NotebookLM's

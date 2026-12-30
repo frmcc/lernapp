@@ -11,7 +11,7 @@ import { AUTH_TEXTS } from "@/lib/quiz/concept-nlm-text";
 
 // Owner-only: renew the NotebookLM wrapper's Google login from Settings, or switch it to
 // another Google account (src/lib/notebooklm/nlm-relogin.ts). Gated by ADMIN_EMAILS, like
-// every /admin write. Body: {action: "relogin", oauthToken, email?, replace?} — `replace`
+// every admin/* route. Body: {action: "relogin", oauthToken, email?, replace?} — `replace`
 // (the switch) needs the new account's address; without it the token renews the same one.
 //
 // The single-use oauth_token goes to the operator's wrapper and nowhere else — never

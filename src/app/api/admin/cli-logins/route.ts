@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { isAdminEmail } from "@/lib/access/admin";
@@ -23,10 +23,12 @@ import {
 import { geminiCliLoginsView } from "@/lib/llm/gemini-cli-logins-view";
 import { geminiCliBuiltinSource } from "@/lib/llm/gemini-cli-agent";
 import { checkGeminiCliLogin } from "@/lib/llm/gemini-cli-check";
+import { kickOrigin, resumeAfterAiSetup } from "@/lib/team/team-kick";
 import { deliverGeminiCliLoginCode, geminiCliLoginFlowStatus, runGeminiCliLoginFlow } from "@/lib/llm/gemini-cli-login-flow";
 
-// Owner-only: the extra Gemini-Abo logins modules take turns on
-// (src/lib/llm/gemini-cli-logins.ts). Gated by ADMIN_EMAILS, like every /admin write.
+// Owner-only: the Google logins modules take turns on (src/lib/llm/gemini-cli-logins.ts), signed in from
+// Settings › „KI“. Gated by ADMIN_EMAILS, like every admin/* route. Work that waited for a login starts with it
+// (src/lib/team/team-kick.ts › resumeAfterAiSetup).
 //
 // Tokens go IN and never come back OUT: every response is the token-free view
 // the panel renders, never a row. `start_login` mints one on the server
@@ -58,6 +60,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
+  const { user } = session;
+  const origin = kickOrigin(req.headers);
+  const resume = () => resumeAfterAiSetup(user.id, origin).catch((err) => console.error("[admin/cli-logins] waiting work not resumed:", err));
+
   try {
     const body = await req.json();
     const action = body?.action;
@@ -80,6 +86,7 @@ export async function POST(req: NextRequest) {
             .catch((err: unknown) => push({ event: "failed", flowId: null, error: `Anmeldung fehlgeschlagen: ${(err instanceof Error ? err.message : String(err)).slice(0, 200)}` }))
             .then(async () => {
               push({ event: "view", view: await view() });
+              await resume();
               try { controller.close(); } catch { /* already closed */ }
             });
         },
@@ -173,6 +180,7 @@ export async function POST(req: NextRequest) {
     }
 
     invalidateGeminiCliLoginCache();
+    if (action !== "delete" && action !== "remove_builtin") after(resume);
     return NextResponse.json({ view: await view() });
   } catch (err: unknown) {
     const error = err instanceof Error ? err : new Error(String(err));

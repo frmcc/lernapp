@@ -20,8 +20,8 @@ which trades that guarantee the other way round.** See §1.2.
 | Model id prefix | Provider | Cost | Gate |
 |---|---|---|---|
 | `gemini-*` | Official Gemini API | user credits (`src/lib/billing/metering.ts › MODEL_PRICING`) | none |
-| `gemini-cli-*` | Owner's **Google AI Pro** subscription via the Antigravity CLI (`agy`) | 0 credits | `subscriptionProvider`: the own-models grant (`modelOverride`) AND an address on `GEMINI_SUBSCRIPTION_EMAILS` |
-| `muse-*` | **Muse Spark** via the Meta Model API, Contributor tier | user credits, Muse rate | assigned in `/admin` only (§1.3) |
+| `gemini-cli-*` | Owner's **Google AI Pro** subscription via the Antigravity CLI (`agy`) | 0 credits | `subscriptionProvider`: the own-models grant (`modelOverride`) AND one of the owner's addresses (`GEMINI_SUBSCRIPTION_EMAILS`, empty = `ADMIN_EMAILS`) |
+| `muse-*` | **Muse Spark** via the Meta Model API, Contributor tier | user credits, Muse rate | not offered in this copy (§1.3) |
 
 ### 1.1 Both pickers FLOAT — but only one of them gets it for free
 The API ids are Google's own `-latest` aliases, so `gemini-flash-latest`
@@ -77,7 +77,7 @@ failed read). Three properties worth keeping:
 Google ships faster than a deploy — **on a machine that reads a `.env`.**
 Neither is in `deploy-gcp.sh`'s `--set-env-vars` allowlist (which `deploy-vps.sh`
 reads too), so neither reaches prod: there, repointing a pinned base is a code change.
-A new family or vendor is not — it is switched on in /admin › „Modelle“ without a
+A new family or vendor is not — it is switched on in Settings › „KI“ without a
 deploy ([owner, 2026-11-19], "Catalogue picks" below). Pinned ids the picker
 retired (`gemini-cli-3.6-flash-high` and friends) are upgraded to the matching
 alias via `SUBSCRIPTION_MODEL_UPGRADES`, so no stored profile keeps a stale
@@ -94,7 +94,7 @@ account with the own-models grant AND an address on `GEMINI_SUBSCRIPTION_EMAILS`
 grant alone never opens it.
 
 ### 1.2 `subscriptionOnly` — the fallback, switched off
-Admin grant, per user, default off (`/admin`; column `subscriptionOnlyOverride`).
+A grant per account (column `subscriptionOnlyOverride`), on for the owner's (`src/lib/access/owner-setup.ts`).
 With it, a `gemini-cli-*` step the subscription cannot serve **fails** —
 `SubscriptionOnlyError`, nothing billed, nothing persisted, the run is
 retryable — instead of being served by the metered API. There are exactly three
@@ -119,10 +119,9 @@ fallback. What it does **not** cover, deliberately:
 Abo as step `tutor_voice` — left with v1 on 2026-11-29: the original project's archive.)
 
 ### 1.3 Muse Spark — the Meta Model API
-`muse-spark-1.3-contributor` (`src/lib/llm/muse-models.ts › MUSE_MODELS`) is assigned
-per account and per step in `/admin` › „Modelle“, nowhere else: Settings keeps an
-assignment (the save endpoint accepts a Muse id only where the stored config already
-holds it) but cannot create one. Why: on the **Contributor tier** Meta may train on
+`muse-spark-1.3-contributor` (`src/lib/llm/muse-models.ts › MUSE_MODELS`) is not
+offered in this copy: the save endpoint accepts a Muse id only where the stored config already
+holds it, and nothing creates one. Why: on the **Contributor tier** Meta may train on
 prompts and completions, and its terms forbid personal data in them. Lecture PDFs are
 the easy case; graded answers (the graders' input) are a student's work — pin
 Muse per step when that matters.
@@ -179,12 +178,11 @@ its pinned base as before, never from the pinned base itself). Per login and per
 ### Catalogue picks — a new model without a deploy
 [owner, 2026-11-19] The floating ids follow new VERSIONS of Flash, Pro and Argon; a new family or
 another vendor's entry was a code change (that day agy 1.4.12 listed Gemini 4 Neon, Argon and
-Hydrogen, 3.8 Flash, Claude Opus and Sonnet 5.5, GPT-OSS — and no Pro at all). **/admin ›
-„Modelle“** (its model list) reads the list on the server (`gemini-cli-check.ts › readGeminiCliCatalogue`: one
+Hydrogen, 3.8 Flash, Claude Opus and Sonnet 5.5, GPT-OSS — and no Pro at all). **Settings ›
+„KI“** (its model list) reads the list on the server (`gemini-cli-check.ts › readGeminiCliCatalogue`: one
 `agy models` on the admin's first free login, no quota), shows what each floating id runs as, and
 switches any listed MODEL on or off (`GlobalConfig.aboModels`, `gemini-cli-exact-store.ts`). A
-switched-on model is in every Abo picker: the selects of /admin › „Modelle“, and Settings for an
-account that picks its own. Its app id carries the catalogue id — `gemini-cli-exact-gemini-4-neon` → `--model
+switched-on model is in every Abo picker: the select for everything and the sheet per task. Its app id carries the catalogue id — `gemini-cli-exact-gemini-4-neon` → `--model
 gemini-4-neon` — so dispatch needs no lookup and an account's stored pick keeps running after the
 model is switched off (`gemini-cli-exact.ts`, rules in its header). Exact: no floating, no env pin, no
 ladder; a newer version is a new pick. Under the team's floor a pick is bound like a Flash id (no API
@@ -195,7 +193,7 @@ base, so a picked Flash or Argon out of quota is stood in for like the floating 
 
 **One list, and what he hides** (`picker-models.ts`): every select lists the Abo first (floating ids, then
 picks), then the paid API, then Muse, in groups. Any BUILT-IN model — the dead „Pro (neueste)“, an API alias,
-Muse — can be hidden in the same panel („Entfernen“; stored beside the picks as `{ picks, hidden }`). Hiding
+Muse — can be hidden (route action `hide`; stored beside the picks as `{ picks, hidden }`; no button for it since the admin page left). Hiding
 only stops offering: an account that holds the model keeps running it and still sees it listed, and the save
 endpoints accept it as before.
 
@@ -221,25 +219,25 @@ account without level entries resolve byte for byte as before. The pickers offer
 (a pick's own; low, medium, high for a floating id): one agy does not know is refused and the call
 runs without (`EFFORT_UNSUPPORTED`, below). The stand-ins keep their own levels.
 
-### One place: /admin › „Modelle“
-[owner, 2026-11-19] „So many places where you think you set the level, the model and so on — I want everything
-in one place in the admin panel, and quiz system 1 need not be considered.“ Four places set a model or a level
-(Settings › „Pro KI-Schritt“, „Standard für alle“, each account's row, and a test-level select in the model list
-that stored nothing). Since then the section **„Modelle“** is the only one (`AdminModelsPanel.tsx`, editor
-`AdminModelEditor.tsx`, list `AdminAboModelsPanel.tsx`, all under `src/app/admin/_components/`):
+### One place: Settings › „KI“
+The admin page is gone; everything about the AI is one tab of the settings, seen by the owner's account only
+(`src/components/settings/AiSettings.tsx`, route `src/app/api/admin/ai/route.ts`):
 
-- **„Einstellungen für“** picks whose config is edited: an account's, or „Standard für alle“ (the global defaults
-  every account without own models runs on). Every change saves at once, in order (`set_user_models` with
-  `override`, `set_global_nonvip`); an account following the standard gets its own models with its first change.
-- **Standardmodell**, then for a team account **Konzept-Lernen**: „Alle Rollen“ is the „Themen-Scan“ key
-  (`concept-team-contract.ts › FLASH_STEP_KEY`: what every role without its own pick runs), „Je Rolle“ a role's
-  own model and level. The default model reaches no team role — it only decides the provider of „Standard“.
-- **The model list**: each Gemini-Abo model's level for that config (`effort:model:<id>`, also what „Testen“
-  sends), switch on, remove, „Liste lesen“. Switching on and removing apply to every account.
-- The per-step models (keys named after v1's steps; the ladder dispatches through them) stay, collapsed,
-  without level selects (a stored `effort:step:<step>` still applies). An account's row in „Konten“ shows its model and links up; the owner's Settings links there too.
-  An account with the own-models grant that cannot open /admin keeps Settings' picker and „Pro KI-Schritt“
-  sheet, which write the same map.
+- **The source**: „Google-Abo“ or „Bezahlte API“, one at a time (`ai-source.ts › AiSource`). It is not a column: it
+  is the provider of the account's default model (`AppConfig.aiModel`). Choosing one writes that model and takes
+  away every pick of the other source, so on the subscription nothing can cost money. A source that is not ready
+  (no Google login, no key) opens its panel and becomes the source once it is.
+- **Google logins** (`AboLoginPanel.tsx`, §2.1) and **the API key** (`ApiKeyPanel.tsx`, `gemini-api-key.ts`): the
+  key is checked with a free call, stored sealed in `GlobalConfig.geminiApiKeyEnc`, read per call and never returned
+  by the API; one in the env (`GEMINI_API_KEY`) serves while none is stored. A login or key that arrives wakes the
+  tasks that waited for it (`src/lib/team/team-kick.ts › resumeAfterAiSetup`).
+- **„Modell“** for everything is the „Themen-Scan“ key (`concept-team-contract.ts › FLASH_STEP_KEY`), with the level of
+  that model beside it (`effort:model:<id>`, also what „Testen“ sends); **„Je Aufgabe ein eigenes Modell“** a role's own
+  model and level (`StepCustomizeModal.tsx`, rows in `src/lib/team/team-role-picks.ts › TEAM_ROLE_GROUPS`).
+- **„Weitere Modelle aus deinem Abo“** (`AboModelList.tsx`): the catalogue picks above.
+
+Before anything is queued, `ai-setup.ts › aiMissing` answers with what is missing and where to enter it. The per-step
+keys named after v1's steps still count where one is stored; no control writes them.
 
 The pin held for v1's tutor **voice line** too, until it left on 2026-11-29 (2026-08-26:
 `medium` was not faster than `high`; the measurement, history now, is in
@@ -316,7 +314,7 @@ Linux path above, inside a private 0700 ephemeral `$HOME`.
 
 One account's subscription fails after several modules back to back, so the
 pool can hold more than one agy login (`src/lib/llm/gemini-cli-logins.ts`,
-managed in `/admin` › *Gemini-Abo-Logins*):
+managed in Settings › „KI“):
 
 * **The deployment's own login comes first** — whatever the table above
   says this machine authenticates with (`GEMINI_CLI_OAUTH_CREDS` in prod).
@@ -577,8 +575,9 @@ the step and the reason; the same reason is in the app's log (on the server:
 `docker logs srs-app-1`; Cloud Run's log for the old address) as
 `[GeminiCLI] <step>: … — API fallback is OFF for this account`. Work the list
 below as usual — the causes are identical, only the consequence changed. Untick
-the grant in `/admin` to get the (metered) fallback back immediately: the
-resolver caches for 60s, so the next run picks it up.
+the grant to get the (metered) fallback back: the
+resolver caches for 60s, so the next run picks it up. The way for the person is Settings › „KI“ ›
+„Bezahlte API“.
 
 ### Runbook — "it fell back to the API again"
 1. Read the app's log line (`docker logs srs-app-1` on the server); since `190428b`
@@ -594,4 +593,4 @@ resolver caches for 60s, so the next run picks it up.
 6. `every Gemini-Abo login failed — a: … | b: …` → with extra logins (§2.1)
    every account refused, and the reason names each. One account failing while
    the other serves shows as `login <a> failed … — handing the call to <b>` and
-   costs nothing; press *Prüfen* on the failing login in `/admin`.
+   costs nothing; press *Prüfen* on the failing login in Settings › „KI“.

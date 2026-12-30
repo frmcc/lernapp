@@ -135,12 +135,9 @@ covers its tables (`scripts/backup-turso.ts › TABLES`).
 
 ## Engines and the switch
 
-- **One switch** (owner, 2026-10-15). The admin only: /admin › Konten › a row ›
-  „Lernen“ › the pill „Konzept-Lernen (v2)“: on = the team engine, off = nothing to study (v1, the
-  old one quiz per lecture, left on 2026-11-29).
-  On writes the grant AND `AppConfig.conceptEngine = "team"` in one upsert (action `set_user_flag`
-  in `src/app/api/admin/models/route.ts`, data from `src/lib/access/admin-grants.ts ›
-  grantFlagWrite`); off writes only the grant. On dev-local: `npx tsx scripts/seed-dev-local.ts --engine team`
+- **No switch.** The owner's account (an address on `ADMIN_EMAILS`) is set up at its first visit: the
+  grant AND `AppConfig.conceptEngine = "team"` in one upsert (`src/lib/access/owner-setup.ts ›
+  setUpOwner`, called by `src/app/page.tsx`); every other account sees a notice. On dev-local: `npx tsx scripts/seed-dev-local.ts --engine team`
   for `guest@local.test`.
 - **The resolver.** Only `src/lib/access/access.ts › accessForUser` resolves the engine: `"team"`
   needs the `concepts` grant AND the column; a missing row, any other value and the fail-closed
@@ -296,8 +293,7 @@ The owner's steps, in this order (book §9.5); stop at the first that fails.
 8. **Klausur dates.** Enter the Klausur date of every module (it works under „Leiter“ too):
    the team's first-week caps and the exam layer read them
    (`docs/concepts-schedule.md › "Gedächtnis (memory dial)"`, First weeks).
-9. **Flip.** /admin › his row › „Konzept-Lernen“ on = Team (an account still on the ladder:
-   „Auf Team umstellen“). Rollback, since v1 left on 2026-11-29 (owner), is a deploy of an earlier
-   commit; „Konzept-Lernen“ off leaves only the „nicht freigeschaltet“ notice („Engines and the switch“).
+9. **Flip.** Nothing to do in this copy: the owner's account runs the team from its first visit
+   („Engines and the switch“). Rollback is a deploy of an earlier commit.
 10. **Profiles, then upload.** Fill the module profile of every module (the profile form answers
     only under „Team“, 409 otherwise), then upload the first lecture.

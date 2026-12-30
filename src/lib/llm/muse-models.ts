@@ -11,7 +11,7 @@ import type { SelectableModel } from "./gemini-models";
  *  ids refuse it with HTTP 400 (Meta's reasoning docs, checked 2026-09-22). */
 export const MUSE_EFFORT = "xhigh";
 
-/** Muse models the ADMIN can assign — `/admin` › „Modelle“, per account and per
+/** Muse models an account may hold in its config (nothing in the app offers them), per account and per
  *  step. The id IS Meta's API model id: Meta ships no `-latest` alias, so a new Muse
  *  version is a new entry here plus its price (`docs/recipes.md › R4`).
  *

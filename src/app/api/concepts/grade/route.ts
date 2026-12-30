@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { accessForUser } from "@/lib/access/access";
 import { scribbleEnabledForUser } from "@/lib/access/scribble-access";
 import { assertCredits } from "@/lib/billing/metering";
+import { aiMissing } from "@/lib/llm/ai-setup";
 import { conceptRunErrorMessage } from "@/lib/concepts/concept-run-errors";
 import { batchModules, normalizeGradeRequest, runConceptBatch } from "@/lib/grading/concept-batch";
 
@@ -31,11 +32,10 @@ export async function POST(req: NextRequest) {
   if (!access.concepts) {
     return NextResponse.json({ error: "Konzept-Lernen is not unlocked for this account" }, { status: 403 });
   }
-  // An account the Gemini-Abo serves needs no API key (src/lib/access/access.ts › subscriptionProvider).
-  if (!process.env.GEMINI_API_KEY && !access.subscriptionProvider) {
-    return NextResponse.json({
-      error: "Missing GEMINI_API_KEY. Please set the GEMINI_API_KEY environment variable in your .env file and restart the server."
-    }, { status: 400 });
+  // The AI he chose in Settings has to be able to answer (a Google login, or an API key).
+  const missing = await aiMissing(userId);
+  if (missing) {
+    return NextResponse.json({ error: missing }, { status: 400 });
   }
   try {
     await assertCredits(userId);

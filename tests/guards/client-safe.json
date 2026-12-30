@@ -1,6 +1,4 @@
 [
- "src/lib/access/admin-grants.ts",
- "src/lib/access/plans.ts",
  "src/lib/billing/credit-packs.ts",
  "src/lib/chem/chem-input.ts",
  "src/lib/chem/chem-markup.ts",
@@ -33,6 +31,7 @@
  "src/lib/grading/feedback-parse.ts",
  "src/lib/jobs/bg-tasks.ts",
  "src/lib/jobs/ndjson-stream.ts",
+ "src/lib/llm/ai-source.ts",
  "src/lib/llm/gemini-cli-exact.ts",
  "src/lib/llm/gemini-cli-quota-total.ts",
  "src/lib/llm/gemini-models.ts",

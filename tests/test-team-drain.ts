@@ -620,6 +620,7 @@ async function main() {
 
       // The pure model resolution (tier defaults, TEAM_ALL_FLASH both ways, TEAM_ABO_FLASH_MODEL, TEAM_PRO_ROLES): tests/test-team-models.ts.
       await prisma.appConfig.create({ data: { userId: u, modelOverride: true, aiModel: "gemini-cli-pro-latest", stepModels: JSON.stringify({ copruefer: "gemini-pro-latest" }) } });
+      forgetTeamModelConfig(u); // the lanes above read it before his row existed
       const c1 = await teamModelConfig(u, clock.now());
       await prisma.appConfig.update({ where: { userId: u }, data: { stepModels: "{}" } });
       const c2 = await teamModelConfig(u, clock.now() + MIN);

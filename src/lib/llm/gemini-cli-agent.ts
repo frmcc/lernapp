@@ -147,7 +147,7 @@ const allowCache: AccessPickCache = new Map();
 const ALLOW_CACHE_TTL_MS = 60_000;
 
 /** Is there ANY login this process can dispatch on — its own, or a stored
- *  token login added in /admin (gemini-cli-logins.ts)? */
+ *  token login added in Settings › „KI“ (gemini-cli-logins.ts)? */
 async function geminiCliAvailable(): Promise<boolean> {
   return geminiCliConfigured() || (await geminiCliLoginPool(false)).length > 0;
 }
@@ -286,11 +286,11 @@ export async function geminiCliGenerate(
     onStarted: opts?.onStarted ? () => opts.onStarted?.(login) : undefined,
   });
   // An account whose pool is EMPTY — the server login reserved for someone
-  // else or removed in /admin, and no shared or own login left — must not
+  // else or removed in Settings, and no shared or own login left — must not
   // quietly borrow another account's subscription. The dispatcher turns this
   // into the API fallback, or the subscriptionOnly failure, with the reason named.
   if (order.length === 0) {
-    throw new GeminiCliGenerationError("no Gemini-Abo login is available to this account — every login is reserved for another account, paused, or removed in /admin");
+    throw new GeminiCliGenerationError("no Gemini-Abo login is available to this account — every login is reserved for another account, paused, or removed in Settings");
   }
   const floor = opts?.flashFloor ?? null;
   if (!labelled) {
