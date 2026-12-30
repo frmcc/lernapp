@@ -254,7 +254,7 @@ async function screens() {
   check("not read yet, and a failed read with its way out", html({ days: null }).includes("Einen Moment…") && html({ days: null, failed: true }).includes("Erneut versuchen"));
   const en = html({ de: false, days: [{ ...day, runden: [] }] });
   check("English copy", en.includes("Exam in 12 days") && en.includes("exam sprint from 11 Jan") && en.includes("written overnight") && !/Klausur|Runde/.test(en), en);
-  check("the switch's line: when it starts, that it runs, no date, a pause, no exam ahead", sprintNote(waits, false, true) === "Startet am 11.01. (Klausur am 10.02.)." && sprintNote(runs, false, true).startsWith("Läuft — Klausur am 10.02.") && sprintNote({ ...runs, examIso: null }, false, true).includes("kein Klausurtermin eingetragen")
+  check("the switch's line: when it starts, that it runs, no date, a pause, no exam ahead", sprintNote(waits, false, true) === "Startet am 11.01. (Klausur am 10.02.)." && sprintNote(runs, false, true) === "Läuft — Klausur am 10.02." && sprintNote({ ...runs, examIso: null }, false, true).includes("kein Klausurtermin eingetragen")
     && sprintNote({ ...runs, phase: "none" }, true, true).includes("pausiert") && sprintNote({ ...runs, phase: "none" }, false, true).includes("keine Klausur mehr offen"));
   const sw = renderToStaticMarkup(createElement(T1OnlySwitch, { kind: "sprint", on: true, busy: false, onChange: noop, de: true, base: "b", note: "Startet am 11.01." }));
   check("the switch reads on and carries that line", sw.includes('aria-checked="true"') && sw.includes('data-tap="sprint-only"') && sw.includes("Startet am 11.01."));
