@@ -46,8 +46,6 @@ const ROLES: Record<string, [Record<string, unknown>, string[], string]> = {
   hall_memo: [{ deckId: "d", page: 2 }, ["MEMO"], B("MEMO", "TEXT: Die **Varianz** ist das Echo der Abweichungen.", "PLAIN: Die Varianz misst die Streuung.")],
   attach_reader: [{ attachmentId: "a", gen: 1 }, ["QUESTION", "PART", "STATEMENT", "EXTRA", "SUMMARY"],
     `${B("QUESTION", "NO: 2", "PAGE: 1", "QUESTION: Ordnen Sie folgende Variablen einem Skalenniveau zu:", "MARKER: -", "SOLUTION_PAGE: -", "SLIDES: D3", "UNITS: U2")}\n${B("PART", "OF: 2", "LABEL: Schulnote", "SLIDES: D4", "UNITS: -")}\n${B("SUMMARY", "QUESTIONS: 1", "PARTS: 1", "STATEMENTS: 0", "EXTRAS: 0")}`],
-  brief_design: [{ briefId: "b" }, ["BRIEF"], B("BRIEF", "HOOK: Zwei Klassen, derselbe Schnitt — und doch völlig verschieden.", "WHY: Ohne Streuung beschreibt ein Mittelwert nur die halbe Verteilung.",
-    "ARC: 1) Gleicher Mittelwert, andere Streuung 2) Die Varianz misst sie 3) Die Standardabweichung macht sie lesbar", "CLOSE: Wie typisch ist ein einzelner Wert?", "TONE: konkret, ein Klassenzimmer als Bild")],
   lead: [{ studyDay: "2026-11-10" }, ["STATUS", "NOTE", "CLOSE"],
     `${B("STATUS", "STATE: act", "SUMMARY: Vier Module ohne Klausurtermin.")}\n${B("NOTE", "TOPIC: klausurtermine_fehlen", "FOR: student", "TEXT: Bei vier Modulen fehlt der Klausurtermin.", "WHY: 4 von 6 Modulen ohne Termin")}`],
   tutor: [{ studyDay: "2026-11-10", semester: 3, subjectMain: "Statistik II" }, ["READ", "VOICE", "PATTERN", "GROWN", "FOLLOW"],

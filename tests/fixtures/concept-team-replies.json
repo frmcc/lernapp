@@ -34,7 +34,6 @@
   "hall_memo:default": "===MEMO_START===\nTEXT: Folie {{SLIDE@SLIDE:}}: Stell dir die **Varianz** als Echo vor — je weiter die Werte vom **Mittelwert** wegrufen, desto lauter hallt es zurück.\n\nQuadriert wird, damit kein Ruf den anderen auslöscht.\nPLAIN: Die Varianz ist die mittlere quadrierte Abweichung vom Mittelwert.\n===MEMO_END===",
   "attach_reader:default": "===SUMMARY_START===\nQUESTIONS: 0\nPARTS: 0\nSTATEMENTS: 0\nEXTRAS: 0\n===SUMMARY_END===",
   "lead:default": "===STATUS_START===\nSTATE: quiet\nSUMMARY: Er lernt regelmäßig, die Nächte laufen sauber — nichts zu sagen.\n===STATUS_END===",
-  "brief_design:default": "===BRIEF_START===\nHOOK: Zwei Klassen haben denselben Notenschnitt — und doch sitzt in der einen niemand in der Mitte.\nWHY: Wer nur den Mittelwert kennt, beschreibt eine Verteilung nur halb.\nARC: 1) Gleicher Mittelwert, ganz andere Streuung 2) Die Varianz macht die Streuung messbar 3) Die Standardabweichung macht sie lesbar\nCLOSE: Woran erkennst du, wie typisch ein einzelner Wert ist?\nTONE: konkret und ruhig, ein Klassenzimmer als Bild\n===BRIEF_END===",
   "tutor:default": "===READ_START===\nSUMMARY: Er kennt die Begriffe und antwortet knapp; was eine Größe bedeutet, lässt er meist weg.\n===READ_END===",
   "author_follow:default": "===QUESTION_START===\nPICK: Q1\nNEEDS: -\nSKIP: kein Fakt deckt die offene Stelle\nTEXT: -\n===QUESTION_END==="
 }
