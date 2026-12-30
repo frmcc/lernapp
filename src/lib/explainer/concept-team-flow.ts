@@ -43,7 +43,6 @@ import { CONCEPT_TEAM_NIGHT_AUTHOR_NODES, CONCEPT_TEAM_NIGHT_PLAN_NODES } from "
 import { CONCEPT_TEAM_EXAM_NODES } from "./concept-team-flow-exam";
 import { CONCEPT_TEAM_SHEET_NODES } from "./concept-team-flow-sheet";
 import { CONCEPT_TEAM_GRAPH_NODES } from "./concept-team-flow-graph";
-import { CONCEPT_TEAM_BRIEF_NODES } from "./concept-team-flow-brief";
 import { CONCEPT_TEAM_HALL_NODES } from "./concept-team-flow-hall";
 import { CONCEPT_TEAM_ATTACH_NODES } from "./concept-team-flow-attach";
 import { CONCEPT_TEAM_LEAD_NODES } from "./concept-team-flow-lead";
@@ -101,8 +100,6 @@ export const CONCEPT_TEAM_PROMPT_IDS = [
   "concept_attach_module",
   // 2026-11-28: the team lead, at most one call a night
   "concept_lead",
-  // 2026-11-29: the brief director, one call per lecture brief
-  "concept_brief_design",
   // 2026-12-30: a module's tutor, and the author of the follow-up questions
   "concept_tutor",
   "concept_follow_author",
@@ -202,7 +199,7 @@ export const CONCEPT_TEAM_FLOW_PHASES: ConceptTeamFlowPhase[] = [
 /** Every team node in reading order: the stage siblings' lists joined (import + spread); an
  *  Übungsblatt's nodes (P14) follow the upload's facts, an attached file's (2026-10-28) the Übungsblatt's; the night
  *  reads planner first, then its authors, so P8's closed author sits between P9's two lists; the module graph's merge and week
- *  nodes (P15) follow the night, the tutors' and the team lead's (2026-12-30, 2026-11-28) close it, the brief director's (2026-11-29) follows; the exam layer's mock nodes (P12), then the Hörsaal memo's (2026-10-19) come last.
+ *  nodes (P15) follow the night, the tutors' and the team lead's (2026-12-30, 2026-11-28) close it; the exam layer's mock nodes (P12), then the Hörsaal memo's (2026-10-19) come last.
  *  [P16] Complete: a node for every role the queue runs, every node built; the run intake sits after the page intake. */
 export const CONCEPT_TEAM_FLOW_NODES: ConceptTeamFlowNode[] = [
   ...CONCEPT_TEAM_KNOWLEDGE_NODES,
@@ -216,7 +213,6 @@ export const CONCEPT_TEAM_FLOW_NODES: ConceptTeamFlowNode[] = [
   ...CONCEPT_TEAM_NIGHT_AUTHOR_NODES,
   ...CONCEPT_TEAM_GRAPH_NODES,
   ...CONCEPT_TEAM_LEAD_NODES,
-  ...CONCEPT_TEAM_BRIEF_NODES,
   ...CONCEPT_TEAM_EXAM_NODES,
   ...CONCEPT_TEAM_HALL_NODES,
 ];

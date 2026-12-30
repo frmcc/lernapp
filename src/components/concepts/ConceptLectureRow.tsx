@@ -1,8 +1,7 @@
 "use client";
 // ConceptLectureRow: one lecture — header (title, building badge, Original-PDF link, armed delete) and its concept rows (rank, Stufe, due date, card expansion).
 // ConceptTeamLectureRow (engine "team"): „VL {n} {title}“, counts, the build badge or „Fakten fehlen — nachbauen“, the delete and the lazy
-// ConceptLectureDetail, with NotebookLM on its notebook and its videos (ConceptNotebookParts); LectureRows is what every team row
-// of a module card shares.
+// ConceptLectureDetail; LectureRows is what every team row of a module card shares.
 
 import { motion, AnimatePresence } from "framer-motion";
 import { accordion, EASE_IN, springTactile } from "@/lib/ui/motion";
@@ -11,15 +10,12 @@ import { Tip } from "@/components/ui/Tooltip";
 import { ConceptCardDetail } from "@/components/concepts/ConceptCardView";
 import { ConceptLectureDetail } from "@/components/concepts/ConceptLectureDetail";
 import { ConceptLevelStepper } from "@/components/concepts/ConceptLevelStepper";
-import { LectureBriefLine, LectureBriefPlayer, openBriefOf } from "@/components/concepts/ConceptLectureBrief";
-import { LectureNotebookButton, LectureVideoLine } from "@/components/concepts/ConceptNotebookParts";
 import { ConceptQueueBadge } from "@/components/concepts/ConceptQueueBadge";
 import { studyDayIso, type ConceptLectureView, type ConceptView } from "@/lib/concepts/concept-contract";
 import type { ConceptImagesHost } from "@/lib/concepts/concept-image-contract";
 import type { ConceptLectureSummary, LectureBuildView, LectureDetailView, LectureSegment, TrackingRequest } from "@/lib/concepts/library-views";
 import type { UseConceptLibraryResult } from "@/hooks/useConceptLibrary";
 import type { AttachHost } from "@/hooks/useConceptAttach";
-import type { ConceptNotebooksHost } from "@/hooks/useConceptNotebooks";
 
 /** yyyy-mm-dd of an instant's Berlin calendar day. */
 const berlinDay = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" });
@@ -236,9 +232,6 @@ export interface LectureRows {
   onResume?: (lectureId: string) => void;
   /** „Kontrollfragen & Seminar“ of a team lecture's detail (the balance, deck and lecture re-reads); absent: no such section. */
   attachHost?: AttachHost;
-  /** NotebookLM (`useConceptNotebooks`): the quiet line under a row's header (its notebook, its T1-video line) and a card's video;
-   *  absent or null: none of them. */
-  notebooks?: ConceptNotebooksHost | null;
   /** Merkbilder (`useConceptImages`): shown inside built team concept cards. */
   images?: ConceptImagesHost | null;
 }
@@ -281,14 +274,6 @@ export function ConceptTeamLectureRow({ lecture, uploadTopics, language, rows, s
   // and offers another try only where one can help; otherwise the one tap rebuilds the whole upload.
   const ladder = !build && lecture.generation === "ladder";
   const failed = ladder ? lecture.rebuildError ?? null : null;
-  const nb = rows.notebooks ?? null, notebook = nb?.lectures[lecture.id];
-  // NotebookLM's quiet line under the header (the header keeps its row for the title on a phone): the lecture's notebook, its T1 videos.
-  const canMakeVideos = lecture.generation === "team" && lecture.status === "ready" && !build && !!nb?.canMake.has(lecture.id);
-  // [2026-11-29] its short brief (video or audio): where there is something to direct one from (a file and a Kern), or one exists
-  const briefs = nb?.briefs[lecture.id];
-  const briefLine = !!nb && (!!briefs || (lecture.generation === "team" && lecture.status === "ready" && !build && lecture.hasSource && lecture.counts.kern > 0));
-  const openBrief = nb ? openBriefOf(briefs, nb.player.open) : null;
-  const nbLine = !!nb && (lecture.hasSource || canMakeVideos || briefLine || Object.values(nb.videos).some((v) => v.lectureId === lecture.id));
   const body = detail ? (
     <ConceptLectureDetail
       detail={detail}
@@ -300,11 +285,6 @@ export function ConceptTeamLectureRow({ lecture, uploadTopics, language, rows, s
       onTrack={rows.onTrack}
       capBlocked={rows.capBlocked}
       attachHost={lecture.generation === "team" ? rows.attachHost : undefined}
-      videos={nb?.videos}
-      videoBusy={nb?.busy}
-      onRetryVideo={nb?.retry}
-      onMakeVideo={lecture.generation === "team" ? nb?.makeVideo : undefined}
-      player={nb?.player}
       images={lecture.generation === "team" ? rows.images : undefined}
     />
   ) : rows.loadingDetails.has(lecture.id) ? (
@@ -313,8 +293,7 @@ export function ConceptTeamLectureRow({ lecture, uploadTopics, language, rows, s
   return (
     <div className="border-t border-(--hairline-card) first:border-t-0">
       <div className="w-full flex items-center gap-3 px-5 py-3.5 group">
-        {/* Its id: the open detail's last focus home („heading“, `library-sync.ts › detailFocusHomes`); its key the quiet line's
-            (`› moduleCardFocusHomes`: a NotebookLM control there gone with its line). */}
+        {/* Its id: the open detail's last focus home („heading“, `library-sync.ts › detailFocusHomes`). */}
         <button
           type="button"
           id={`concept-lecture-${lecture.id}-title`}
@@ -420,38 +399,6 @@ export function ConceptTeamLectureRow({ lecture, uploadTopics, language, rows, s
               {de ? "Nochmal bauen" : "Build again"}
             </button>
           )}
-        </div>
-      )}
-      {nb && nbLine && (
-        <div className="px-5 pb-3.5 -mt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5">
-          {lecture.hasSource && (
-            <LectureNotebookButton
-              lectureId={lecture.id}
-              entry={notebook}
-              busy={nb.busy.has(`lecture:${lecture.id}`) || (!!notebook && nb.busy.has(`retry:${notebook.id}`))}
-              onPort={() => nb.portLectures([lecture.id], `lecture:${lecture.id}`)}
-              onRetry={nb.retry}
-              language={language}
-              edge
-            />
-          )}
-          <LectureVideoLine
-            lectureId={lecture.id}
-            videos={nb.videos}
-            busy={nb.busy.has(`videos:${lecture.id}`)}
-            canMake={canMakeVideos}
-            onMake={() => nb.makeVideos(lecture.id)}
-            language={language}
-            edge={!lecture.hasSource}
-          />
-          {briefLine && (
-            <LectureBriefLine lectureId={lecture.id} briefs={briefs} busy={nb.busy} player={nb.player} onMake={nb.makeBrief} onRetry={nb.retry} language={language} />
-          )}
-        </div>
-      )}
-      {nb && openBrief && (
-        <div className="px-5 pb-3.5">
-          <LectureBriefPlayer brief={openBrief} language={language} takePlay={nb.player.takePlay} onFetch={nb.player.fetchAgain} fetchBusy={nb.busy.has(`fetch:${openBrief.id}`)} />
         </div>
       )}
 

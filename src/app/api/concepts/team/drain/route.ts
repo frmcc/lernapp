@@ -44,17 +44,16 @@ export const dynamic = "force-dynamic";
  * took never leaves ready tasks waiting for the next tick. An account that left the team
  * engine still gets its 202: the old slice ends, which is what a flip back means.
  *
- * After each kicked account's slice (started or not), the same `after()` runs its NotebookLM sweep
- * (src/lib/quiz/concept-nlm-sweep.ts › sweepConceptNotebooks: Kern videos, picked videos and lecture ports; nothing
- * without the grant), so deferred rows resume and renders are polled with no browser open.
+ * After each kicked account's slice (started or not), the same `after()` runs its Merkbild sweep
+ * (src/lib/quiz/concept-image-sweep.ts › sweepConceptImages; nothing without the subscription), so waiting pictures are
+ * made with no browser open.
  */
 import { NextRequest, NextResponse, after } from "next/server";
 import crypto from "crypto";
 import { accessForUser } from "@/lib/access/access";
 import { ensurePeriodicRuns } from "@/lib/concepts/concept-team-runs";
 import { kickOrigin, startDrainIfIdle, teamUsers } from "@/lib/team/team-kick";
-import { shadowLine, sweepMiss, wakeReasons, type TickVerdict } from "@/lib/team/team-tick-gate";
-import { sweepConceptNotebooks } from "@/lib/quiz/concept-nlm-sweep";
+import { shadowLine, wakeReasons, type TickVerdict } from "@/lib/team/team-tick-gate";
 import { sweepConceptImages } from "@/lib/quiz/concept-image-sweep";
 import { isWorkerService } from "@/lib/platform/service-role";
 
@@ -102,7 +101,7 @@ export async function POST(req: NextRequest) {
   /** Start one account's drain. The slice resolves only when it ends, so the 202 waits for
    *  the decision alone (`onStart`: lease taken, or nothing to do / a drainer already live —
    *  then only the kick is noted), and after() keeps the slice alive past the response, then
-   *  sweeps the account's notebooks (the slice has released the drainer lease by then). */
+   *  sweeps the account's Merkbilder (the slice has released the drainer lease by then). */
   const kick = async (userId: string) => {
     let slice: Promise<unknown> = Promise.resolve(null);
     const began = await new Promise<boolean>((decided) => {
@@ -112,10 +111,7 @@ export async function POST(req: NextRequest) {
         return null;
       });
     });
-    after(() => slice.then(() => sweepConceptNotebooks(userId)).then((r) => {
-      const miss = shadow && sweepMiss(shadow, r.kicked, userId);
-      if (miss) console.warn(miss);
-    }).then(() => sweepConceptImages(userId)));
+    after(() => slice.then(() => sweepConceptImages(userId)));
     if (began) started.push(userId);
     else skipped.push({ userId, reason: "nothing ready, or a drainer is already live" });
   };

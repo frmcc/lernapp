@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const { action, presets, language, stepModels, showName, chemMode, notebookLmMode, notebookLmUrl, notebookLmKey } = body;
+    const { action, presets, language, stepModels, showName, chemMode } = body;
     const userId = session.user.id;
     const config = await getOrCreateConfig(userId); // ensure config exists
     const currentUser = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, plan: true } });
@@ -123,68 +123,6 @@ export async function POST(req: NextRequest) {
         modulePresets: JSON.parse(updated.modulePresets),
         language: updated.language,
         aiModel: updated.aiModel
-      });
-    }
-
-    if (action === "update_notebooklm_mode") {
-      // ALL users: same shape as chemistry mode. Switching it OFF drops the
-      // podcast-brief step from every future generation, which is why it is a
-      // user setting and not an admin grant.
-      if (typeof notebookLmMode !== "boolean") {
-        return NextResponse.json({ error: "notebookLmMode must be a boolean" }, { status: 400 });
-      }
-      const updated = await prisma.appConfig.update({ where: { userId }, data: { notebookLmMode } });
-      return NextResponse.json({
-        currentSemester: updated.currentSemester,
-        modulePresets: JSON.parse(updated.modulePresets),
-        language: updated.language,
-        notebookLmEnabled: accessFor(currentUser, updated).notebookLm,
-      });
-    }
-
-    if (action === "update_notebooklm_endpoint") {
-      // BRING YOUR OWN wrapper. Empty/absent url clears BOTH columns and puts
-      // this account back on the operator's service — the default state.
-      const rawUrl = typeof notebookLmUrl === "string" ? notebookLmUrl.trim() : "";
-      const rawKey = typeof notebookLmKey === "string" ? notebookLmKey.trim() : "";
-
-      if (!rawUrl) {
-        const cleared = await prisma.appConfig.update({
-          where: { userId },
-          data: { notebookLmUrl: null, notebookLmKey: null },
-        });
-        return NextResponse.json({ own: false, hasKey: false, url: null, language: cleared.language });
-      }
-
-      // https only, and a real host. A wrapper reached over http would send the
-      // shared key in clear; a malformed value would fail deep inside a
-      // background worker where the user never sees the error.
-      let parsed: URL;
-      try {
-        parsed = new URL(rawUrl);
-      } catch {
-        return NextResponse.json({ error: "Invalid URL" }, { status: 400 });
-      }
-      if (parsed.protocol !== "https:") {
-        return NextResponse.json({ error: "The wrapper URL must be https" }, { status: 400 });
-      }
-
-      const updated = await prisma.appConfig.update({
-        where: { userId },
-        data: {
-          notebookLmUrl: parsed.origin,
-          // A blank key while keeping the URL means "no key on my wrapper",
-          // which is a legitimate (if unlocked) deployment — so it clears
-          // rather than silently retaining the previous one.
-          notebookLmKey: rawKey || null,
-        },
-      });
-      // The key is NEVER echoed back — only whether one is stored.
-      return NextResponse.json({
-        own: true,
-        url: updated.notebookLmUrl,
-        hasKey: !!updated.notebookLmKey,
-        language: updated.language,
       });
     }
 

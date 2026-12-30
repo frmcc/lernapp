@@ -13,23 +13,6 @@ export interface UniMaterialRow {
   dateText: string; uploadedBy: string; isNew: boolean; readAt: string | null; gone: boolean; linkUrl: string | null;
 }
 export interface UniMessageRow { mid: string; subject: string; sender: string; senderEmail: string; dateText: string; sentAt: string | null; body: string; attachments: { fn: string; url: string }[] }
-export interface UniNotebookRow {
-  /** "org": the one notebook of the drawer „Organisatorisches“ (scopeKey "org"). */
-  scope: "folder" | "material" | "org";
-  scopeKey: string;
-  title: string;
-  notebookUrl: string | null;
-  status: string; // pending | ready | error
-  error: string | null;
-  sourceCount: number;
-  createdAt: string;
-  /** The sources changed since this notebook was built — the link becomes an
-   *  offer to make a new one (the old notebook is never deleted). */
-  stale: boolean;
-}
-/** The one scopeKey of scope "org": a user has one notebook of all organisational folders at a time
- *  (`src/lib/uni/uni-notebook.ts › resolveOrgTarget`). */
-export const ORG_SCOPE_KEY = "org";
 export interface UniNoticeRow { extId: string; title: string; body: string; author: string; dateText: string; postedAt: string | null; gone: boolean }
 export interface UniData {
   configured: boolean;
@@ -40,7 +23,6 @@ export interface UniData {
   syncing: boolean;
   events: UniEventRow[];
   materials: UniMaterialRow[];
-  notebooks: UniNotebookRow[];
   messages: UniMessageRow[];
   notices: UniNoticeRow[];
 }

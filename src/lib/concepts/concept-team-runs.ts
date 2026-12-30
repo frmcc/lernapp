@@ -18,7 +18,6 @@ import { RUN_CLASS, nightStart, weekStart } from "@/lib/concepts/concept-team-da
 import { nextNight, nightPeriodKey, periodicRunsDue, weekPeriodKey } from "@/lib/concepts/concept-team-periods";
 import { RESUME_CAP_FACTOR, RUN_KEEP_DAYS, TASK_OUTPUT_KEEP_DAYS, TEAM_TASK_ERRORS } from "@/lib/concepts/concept-team-policy";
 import { attemptIdsOf, cancelWaitingTasks, enqueueTasks, parseJson, refreshReadiness } from "@/lib/concepts/concept-team-queue";
-import { armUploadVideos } from "@/lib/concepts/concept-notebook-store";
 import { armUploadImages } from "@/lib/concepts/concept-image-store";
 
 const DAY_MS = 24 * 3_600_000;
@@ -172,7 +171,7 @@ const JOB_STATUS: Record<RunStatus, string> = {
  * still waiting — `cancelled` after a run-level stop,
  * `degraded` when a task failed, was skipped or was cancelled on its own, else `done`. Closing
  * completes its BackgroundJob; when that job was still open, an upload closed done or degraded arms
- * its Kern videos (`concept-notebook-store.ts › armUploadVideos` never throws).
+ * its Merkbilder (`concept-image-store.ts › armUploadImages` never throws).
  */
 export async function settleRun(runId: string, now: Date = new Date()): Promise<RunStatus | null> {
   const run = await prisma.conceptRun.findUnique({ where: { id: runId } });
@@ -240,7 +239,6 @@ export async function closeRunJob(run: ClosedRun, final: RunStatus, error: strin
     data: { status: JOB_STATUS[final], completedAt: now, ...(final === "failed" ? { error: error ?? TEAM_TASK_ERRORS.runFailed } : {}) },
   });
   if (!job.count) return false;
-  await armUploadVideos(run, final);
   await armUploadImages(run, final);
   return true;
 }

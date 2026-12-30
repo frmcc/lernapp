@@ -151,8 +151,8 @@ function isGeminiPro(model: string): boolean {
  *  [owner, 2026-11-19] Whatever that resolves to runs at the level the account set: the role's own
  *  (`src/lib/llm/step-models.ts › stepEffortKey` of its `team:<role>` key), else the model's general
  *  one; no level set returns the id as before.
- *  [owner, 2026-11-29] A role with a default of its own (`team-role-picks.ts › TEAM_ROLE_DEFAULTS`: the brief director on
- *  Gemini 4 Neon at „medium“) runs that while the account set nothing for the role — a pick replaces the model, a level
+ *  [owner, 2026-11-29] A role with a default of its own (`team-role-picks.ts › TEAM_ROLE_DEFAULTS`: the tutors on
+ *  Gemini 4 Neon) runs that while the account set nothing for the role — a pick replaces the model, a level
  *  the level; only on an Abo account. Pure. */
 export function teamModelFor(
   role: TeamRole, tier: ModelTier, cfg: TeamModelConfig, aboFlash: TeamAboFlash = TEAM_ABO_FLASH_MODEL, allFlash: boolean = TEAM_ALL_FLASH,

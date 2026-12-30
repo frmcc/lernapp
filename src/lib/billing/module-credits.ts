@@ -25,8 +25,8 @@ import { InsufficientCreditsError } from "./metering";
  *     2026-07-29 18:5x  gemini-flash-latest   89.6 credits
  *     2026-07-25 20:0x  gemini-3.5-flash      98.0 credits
  *
- * and the optional shapes only add to that: the same run plus the NotebookLM
- * brief cost 99.5, and one with `generators5` + `ledgerStep` cost 121.7.
+ * and the optional shapes only add to that: one with
+ * `generators5` + `ledgerStep` cost 121.7.
  * Subscription-served runs (backend "gemini-cli") deduct nothing
  * and are irrelevant here — a billed account never reaches those providers.
  *

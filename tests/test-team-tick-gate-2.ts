@@ -5,12 +5,12 @@
  * Offline: a throwaway SQLite (`prisma db push`), no dotenv, no Turso, no model call, no network (fetch is stubbed). Pins
  * that a new tick duty cannot slip past `src/lib/team/team-tick-gate.ts › TICK_DUTIES` (the drain route's value imports
  * and `startDrainIfIdle`'s start conditions, read from the TypeScript AST), the role guards (the gate only on the worker;
- * the drain route, the kick and the NotebookLM sweep never there), the gate's secrets and answers, the forward byte for
+ * the drain route and the kick never there), the gate's secrets and answers, the forward byte for
  * byte, the drain route's shadow line, that no deploy ever sends the worker's names, and the owner's fences in
  * docs/infrastructure.md. Statistics content only (root rule 12).
  */
 // SECTIONS (grep "^// §"):
-//   §1 duty coverage · §2 the gate route · §3 the drain route · §4 kick and sweep on the worker · §7 the owner's fences
+//   §1 duty coverage · §2 the gate route · §3 the drain route · §4 the kick on the worker · §7 the owner's fences
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -68,17 +68,16 @@ async function main() {
   try {
     execFileSync(path.join("node_modules", ".bin", "prisma"), ["db", "push", `--url=${dbUrl}`], { stdio: "pipe" });
     process.env.DATABASE_URL = dbUrl;
-    for (const k of ["TURSO_DATABASE_URL", "TURSO_AUTH_TOKEN", "CONCEPT_TEAM_BASE_URL", "NEXTAUTH_URL", "GEMINI_CLI_SESSIONS_PER_LOGIN", "NOTEBOOKLM_API_URL", "NOTEBOOKLM_API_KEY"]) delete process.env[k];
+    for (const k of ["TURSO_DATABASE_URL", "TURSO_AUTH_TOKEN", "CONCEPT_TEAM_BASE_URL", "NEXTAUTH_URL", "GEMINI_CLI_SESSIONS_PER_LOGIN"]) delete process.env[k];
     clearRole();
     const { PrismaClient } = await import("@prisma/client");
     const { PrismaBetterSqlite3 } = await import("@prisma/adapter-better-sqlite3");
     (globalThis as { prisma?: unknown }).prisma = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: dbUrl }) });
     const { prisma } = await import("../src/lib/db");
     const { WORKER_ROLE, WORKER_SERVICE } = await import("../src/lib/platform/service-role");
-    const { TICK_DUTIES, RENDER_POLL_AWAY_MS, LECTURE_PREWARM_MS, LECTURE_LATE_MS, shadowLine, sweepMiss } = await import("../src/lib/team/team-tick-gate");
+    const { TICK_DUTIES, LECTURE_PREWARM_MS, LECTURE_LATE_MS, shadowLine } = await import("../src/lib/team/team-tick-gate");
     const { createRun } = await import("../src/lib/concepts/concept-team-runs");
     const { startDrainIfIdle } = await import("../src/lib/team/team-kick");
-    const { sweepConceptNotebooks } = await import("../src/lib/quiz/concept-nlm-sweep");
     const { POST: gatePost } = await import("../src/app/api/concepts/team/gate/route");
     const { POST: drainPost } = await import("../src/app/api/concepts/team/drain/route");
 
@@ -89,7 +88,7 @@ async function main() {
       NextRequest: "the handler's type", NextResponse: "the answer", after: "keeps the slice past the 202", crypto: "timing-safe auth",
       accessForUser: "a continue's account check", kickOrigin: "the re-kick base", teamUsers: "the accounts the gate walks too",
       startDrainIfIdle: "expanded below", isWorkerService: "the worker's 404", wakeReasons: "the shadow",
-      shadowLine: "the shadow's log line", sweepMiss: "the shadow's sweep line",
+      shadowLine: "the shadow's log line",
     };
     /** What startDrainIfIdle calls besides its start conditions. */
     const KICK_PLUMBING: Record<string, string> = {
@@ -192,31 +191,19 @@ async function main() {
       shadowLine({ ...idleV, deferred: ["ready-quota"] }, 1).endsWith(" — quota-held") && !shadowLine({ ...idleV, deferred: ["ready-quota"] }, 1).includes("MISS"));
     check("shadow: the gate would have forwarded → no MISS, its reasons named", shadowLine({ ...idleV, forward: ["ready"] }, 1) === "[tick-gate] shadow: gate forward (ready), tick started 1");
     check("shadow: blind work is named", shadowLine({ ...idleV, blind: ["job daily_reading 50m"] }, 0).includes("blind: job daily_reading 50m"));
-    check("shadow: the sweep kicking while the gate would idle → MISS; held back on purpose (nlm-later) or forwarded → none",
-      sweepMiss(idleV, 2, "u1") === "[tick-gate] shadow MISS: the sweep kicked 2 for u1" && sweepMiss({ ...idleV, deferred: ["nlm-later"] }, 2, "u1") === null
-        && sweepMiss({ ...idleV, forward: ["nlm-due"] }, 2, "u1") === null && sweepMiss(idleV, 0, "u1") === null);
     clearRole();
 
-    // §4 kick and sweep on the worker
-    console.log("§4 the kick and the NotebookLM sweep never run on the worker");
+    // §4 the kick on the worker
+    console.log("§4 the kick never runs on the worker");
     const user = (await prisma.user.create({ data: { email: "gate-2@example.test" } })).id;
-    await prisma.appConfig.create({ data: { userId: user, currentSemester: 1, modulePresets: "[]", language: "german", conceptsOverride: true, conceptEngine: "team", notebookLmOverride: true } });
+    await prisma.appConfig.create({ data: { userId: user, currentSemester: 1, modulePresets: "[]", language: "german", conceptsOverride: true, conceptEngine: "team" } });
     const run = (await createRun({ userId: user, kind: "upload" }, [{ key: "v1", role: "verifier", priorityClass: 2, input: {} }])).run;
     process.env.SERVICE_ROLE = WORKER_ROLE;
     let began: boolean | null = null;
     const result = await startDrainIfIdle(user, "tick", null, { onStart: (s) => { began = s; }, generate: async () => { throw new Error("no model call"); } });
     const task = await prisma.conceptTask.findFirst({ where: { runId: run.id } });
     check("startDrainIfIdle on the worker: null, told false, the ready task untouched", result === null && began === false && task?.status === "queued" && !task.leaseUntil, { began, status: task?.status });
-    const lecture = (await prisma.conceptLecture.create({ data: { userId: user, uploadId: "up-gate-2", subjectMain: "Statistik I", title: "Streuungsmaße" } })).id;
-    // his press (`manual`): an automatic row of no Kern would be retired before the deferral this checks
-    const row = await prisma.conceptNotebook.create({ data: { userId: user, lectureId: lecture, kind: "video", conceptId: "c-var", title: "Varianz — Streuungsmaße", status: "pending", manual: true } });
-    const swept = await sweepConceptNotebooks(user);
-    const after = await prisma.conceptNotebook.findUniqueOrThrow({ where: { id: row.id } });
-    check("sweepConceptNotebooks on the worker: nothing kicked or checked, the due row untouched", swept.kicked === 0 && swept.checked === 0 && after.error === null && after.notBefore === null, { swept, error: after.error });
     delete process.env.SERVICE_ROLE;
-    await sweepConceptNotebooks(user);
-    const onMain = await prisma.conceptNotebook.findUniqueOrThrow({ where: { id: row.id } });
-    check("…the same sweep off the worker (no NotebookLM service here) defers the row: the guard is what kept it", onMain.notBefore !== null && !!onMain.error, { error: onMain.error });
 
     const envNames = (/^ENV_NAMES="([^"]*)"$/m.exec(read("deploy-gcp.sh"))?.[1] ?? "").split(/\s+/);
     check("no deploy sends the worker's role, its tick names or a worker's address: this copy runs none",
@@ -239,8 +226,8 @@ async function main() {
     check("[switched 2026-11-03] the backstop's row stands under Live, the tick's names the gate",
       live.includes("| `concept-team-backstop` | 02:05 daily |") && /\| `concept-team-tick` \|[^\n]*through the gate on `srs-saas-uni-eu`/.test(live) && !DOC.includes("with the switch (below)"));
     const lectureWords = `${LECTURE_PREWARM_MS / 60_000} min before a Stundenplan event to ${LECTURE_LATE_MS / 60_000} after`;
-    check(`the doc's numbers are the gate's: renders at least ${RENDER_POLL_AWAY_MS / 60_000} min apart, ${lectureWords}`,
-      DOC.includes(`renders at least ${RENDER_POLL_AWAY_MS / 60_000} min apart`) && DOC.includes(lectureWords));
+    check(`the doc's numbers are the gate's: ${lectureWords}`,
+      DOC.includes(lectureWords));
   } finally {
     globalThis.fetch = realFetch;
     console.log = realLog;

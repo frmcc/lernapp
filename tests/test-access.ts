@@ -5,7 +5,6 @@
  * `accessFor` is the single place that decides every feature gate, and its
  * rules deliberately differ per feature:
  *   • chem            — the user's preference wins in BOTH directions
- *   • notebookLm      — granted AND (preference ?? true): may only switch OFF
  *   • conceptEngine   — a setting OF the concepts grant: "team" needs both
  * Those differences are easy to "harmonise" by mistake, and getting one wrong
  * either hands out a costly feature or silently ignores a saved preference.
@@ -25,34 +24,12 @@ function check(name: string, ok: boolean, detail?: string) {
 const USER = { email: "nobody@example.test", plan: "standard" };
 const resolve = (cfg: Record<string, boolean | null>) => accessFor(USER, cfg);
 
-console.log("notebookLm: grant-gated, preference may only switch OFF");
-{
-  type Row = { override: boolean; mode: boolean | null; effective: boolean; granted: boolean; why: string };
-  const matrix: Row[] = [
-    { override: false, mode: null,  effective: false, granted: false, why: "no grant, no preference" },
-    { override: false, mode: true,  effective: false, granted: false, why: "NO SELF-GRANT: preference true without the grant stays off" },
-    { override: false, mode: false, effective: false, granted: false, why: "no grant, preference off" },
-    { override: true,  mode: null,  effective: true,  granted: true,  why: "grant with no preference defaults on" },
-    { override: true,  mode: true,  effective: true,  granted: true,  why: "grant + preference on" },
-    { override: true,  mode: false, effective: false, granted: true,  why: "the user's off-switch beats the grant" },
-  ];
-  for (const r of matrix) {
-    const a = resolve({ notebookLmOverride: r.override, notebookLmMode: r.mode });
-    check(`override=${String(r.override).padEnd(5)} mode=${String(r.mode).padEnd(5)} → ${String(r.effective).padEnd(5)} (${r.why})`,
-      a.notebookLm === r.effective && a.notebookLmGranted === r.granted,
-      `got effective=${a.notebookLm} granted=${a.notebookLmGranted}`);
-  }
-}
-
 console.log("the rules really are different per feature");
 {
   // Chemistry IS self-grantable — it changes rendering for one user and costs
-  // nothing. NotebookLM is not: it drives a SHARED external service on the
-  // owner's account. If these ever start passing identically, someone has
-  // collapsed two rules that must stay apart.
+  // nothing.
   const selfGranted = resolve({ chemMode: true, chemOverride: false });
   check("chem: preference alone turns it ON", selfGranted.chem === true);
-  check("notebookLm: preference alone does NOT", resolve({ notebookLmMode: true, notebookLmOverride: false }).notebookLm === false);
   check("chem: preference alone turns it OFF too", resolve({ chemMode: false, chemOverride: true }).chem === false);
 }
 
@@ -72,7 +49,7 @@ console.log("subscriptionOnly: the grant that REMOVES the API fallback");
   const both = resolve({ subscriptionOnlyOverride: true, scribbleOverride: true });
   check("does not disturb the other grants", both.scribble === true);
   check("no grant turns it on by accident",
-    resolve({ scribbleOverride: true, chemOverride: true, modelOverride: true, notebookLmOverride: true }).subscriptionOnly === false);
+    resolve({ scribbleOverride: true, chemOverride: true, modelOverride: true }).subscriptionOnly === false);
 
   // The other half of the rule: for an account that DOES own the subscription,
   // the flag must actually bite. `geminiSubscriptionEmail` reads the env var at
@@ -145,10 +122,10 @@ console.log("concepts: Konzept-Lernen only where it is granted");
   check("grant null → off", resolve({ conceptsOverride: null }).concepts === false);
   check("grant true → on", resolve({ conceptsOverride: true }).concepts === true);
   check("no other grant drags it in",
-    resolve({ modelOverride: true, scribbleOverride: true, chemOverride: true, notebookLmOverride: true }).concepts === false);
+    resolve({ modelOverride: true, scribbleOverride: true, chemOverride: true }).concepts === false);
   check("granting it drags no other grant in", (() => {
     const a = resolve({ conceptsOverride: true });
-    return a.scribble === false && a.chem === false && a.notebookLm === false && a.selfModels === false;
+    return a.scribble === false && a.chem === false && a.selfModels === false;
   })());
   // No admin OR-in: the owner's account is WRITTEN its grants (owner-setup.ts, suite apikey), because the clock
   // finds accounts by the columns; a resolver that only assumed them would hide a missing one.
@@ -218,7 +195,7 @@ console.log("conceptEngine: the team engine only with the grant AND the column")
   check("team drags no model or subscription grant in",
     team.selfModels === false && team.subscriptionProvider === false && team.subscriptionOnly === false);
   check("team changes nothing about billing", team.billed === true && team.plan === "standard");
-  const allOn = resolve({ modelOverride: true, scribbleOverride: true, chemOverride: true, notebookLmOverride: true,
+  const allOn = resolve({ modelOverride: true, scribbleOverride: true, chemOverride: true,
     uniPortalOverride: true, subscriptionOnlyOverride: true });
   check("no other grant switches the engine", allOn.conceptEngine === "ladder");
 
@@ -234,14 +211,13 @@ console.log("conceptEngine: the team engine only with the grant AND the column")
 console.log("failing closed");
 {
   const empty = accessFor(null, null);
-  check("no user, no config → notebookLm off", empty.notebookLm === false && empty.notebookLmGranted === false);
   check("no user, no config → billed", empty.billed === true);
   // Failing closed here means KEEPING the fallback: a broken lookup must never
   // convert a working (if metered) run into a hard failure.
   check("no user, no config → the API fallback stays on", empty.subscriptionOnly === false);
   check("no user, no config → no Konzept-Lernen", empty.concepts === false);
   const undef = resolve({});
-  check("config present but columns absent → off", undef.notebookLm === false && undef.notebookLmGranted === false);
+  check("config present but columns absent → off", undef.concepts === false && undef.chem === false && undef.selfModels === false);
 
   // The object accessForUser returns when the user is missing or the lookup
   // throws — pinned directly, not through a look-alike resolution.

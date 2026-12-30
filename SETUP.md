@@ -202,8 +202,7 @@ belong into a password manager; and the weekly backup from `docs/flat-rate-serve
 - **Bring it live:** `./deploy-vps.sh`, on the person's word.
 - **Term dates and days off** are in the code: `src/lib/concepts/concept-calendar.ts › TERM_WS2026`
   (winter term 2026/27).
-- **Not set up here, and not needed:** NotebookLM videos (`docs/notebooklm-wrapper.md`), the
-  Uni-Portal tab (one particular university's TraiNex), payments (Stripe). They are switched
-  off, and nothing in the app turns them on.
+- **Not set up here, and not needed:** the Uni-Portal tab (one particular university's TraiNex)
+  and payments (Stripe). They are switched off, and nothing in the app turns them on.
 - **Trying things without the server:** `scripts/dev-local.sh`, on `http://localhost:3002`, with a
   database of its own.

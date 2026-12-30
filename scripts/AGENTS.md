@@ -20,7 +20,6 @@
 
 - = `scripts/concept-preview-login.ts › ABO_WIDTH_MAX` ↔ `src/lib/llm/gemini-cli-runtime.ts › SESSIONS_PER_LOGIN_MAX`
 - ~ `src/lib/llm/gemini-cli-runtime.ts › sessionsPerLogin` ↔ `scripts/concept-preview-login.ts › "GEMINI_CLI_SESSIONS_PER_LOGIN"` ↔ `docs/llm-providers.md › "GEMINI_CLI_SESSIONS_PER_LOGIN"`
-- ~ `src/lib/notebooklm/nlm-relogin.ts › NLM_LIBRARY_LATEST` ↔ `scripts/patch-nlm-wrapper.sh › NLM_PY_VERSION`
 
 ## Recipes
 

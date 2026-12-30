@@ -4,7 +4,7 @@
  * npm run test:activework — a throwaway SQLite (tests/module-db-harness.ts › withDb), no dotenv, no Turso, no model call;
  * statistics only. `src/lib/jobs/active-work.ts › activeWork`: his live BackgroundJob rows (a stale heartbeat drops out),
  * his open team runs of the kinds he starts (a run's job listed once, as the run; night runs and finished runs never),
- * one row for his NotebookLM rows not done; never another account's. `src/lib/jobs/bg-tasks.ts › mergeActive`: new items
+ * never another account's. `src/lib/jobs/bg-tasks.ts › mergeActive`: new items
  * become running rows (never with a stop address; a v2 grading opens its batch), known ones update, ended ones are done
  * and dismissed, a live stream's job is never doubled and a cut stream gives way, an unchanged read returns the same
  * array.
@@ -50,21 +50,7 @@ async function run(db: PrismaClient) {
     l.label === "Statistik I — Varianz" && l.jobId === live.id && l.kind === "upload" && g.kind === "grade" && g.label === "Statistik I", [l, g]);
   check("another account's work never shows", !items.some((i) => i.jobId && i.jobId !== live.id && i.jobId !== grading.id && i.jobId !== teamJob.id));
 
-  const C = await user("c");
-  const CL = (await db.conceptLecture.create({ data: { userId: C, uploadId: "run-c", title: "Wahrscheinlichkeit", semester: 1, subjectMain: "Statistik I" } })).id;
-  let k = 0;
-  const nb = (status: string, o: Record<string, unknown> = {}) =>
-    db.conceptNotebook.create({ data: { userId: C, lectureId: CL, kind: "video", conceptId: `c-${++k}`, title: `V ${k}`, status, ...o } });
-  await nb("rendering"); await nb("pending", { leaseUntil: new Date(now.getTime() + 5 * MIN) }); await nb("pending"); await nb("pending", { notBefore: new Date(now.getTime() + 60 * MIN) });
-  await nb("ready"); await nb("cancelled"); await nb("error");
-  const cItems = await activeWork(C, now);
-  check("his NotebookLM rows not done: one row, being made (rendering, a live kickoff) apart from waiting",
-    cItems.length === 1 && cItems[0].key === "notebooks" && cItems[0].making === 2 && cItems[0].waiting === 2, cItems);
   check("nothing running, nothing listed", (await activeWork(await user("d"), now)).length === 0);
-  const W = await user("w");
-  const WL = (await db.conceptLecture.create({ data: { userId: W, uploadId: "run-w", title: "Inferenz", semester: 1, subjectMain: "Statistik II" } })).id;
-  await db.conceptNotebook.create({ data: { userId: W, lectureId: WL, kind: "video", conceptId: "w1", title: "W", status: "pending", notBefore: new Date(now.getTime() + 60 * MIN) } });
-  check("a NotebookLM queue that only waits is no running row", (await activeWork(W, now)).length === 0);
   const E = await user("e");
   for (const i of [1, 2, 3]) await runOf(E, "import", i === 3 ? "parked" : "queued", { subjectMain: "Statistik II", periodKey: `import:l${i}`, createdAt: ago(10 - i) });
   const eItems = await activeWork(E, now);
@@ -116,11 +102,6 @@ async function run(db: PrismaClient) {
   const back = mergeActive(ended, items, true, id, t0 + 2 * MIN);
   check("work that shows again gets a new row with a new id", back.filter((t) => t.serverKey === `run:${build.id}`).length === 2
     && new Set(back.map((t) => t.id)).size === back.length);
-  const notebooks: ActiveWorkItem = { key: "notebooks", source: "notebooks", kind: "upload", type: "notebooks", label: "NotebookLM", making: 1, waiting: 3, startedAt: now.toISOString() };
-  const en = mergeActive([], [notebooks], false, id, t0)[0];
-  const deRow = mergeActive([], [{ ...notebooks, making: 0, waiting: 1 }], true, id, t0)[0];
-  check("the NotebookLM row in both languages", en.label === "Videos & notebooks" && en.message === "1 in progress · 3 waiting"
-    && deRow.label === "Videos & Notebooks" && deRow.message === "1 wartet", [en, deRow]);
 
   console.log("§4 what opens the tray");
   const up: BgTask = { ...streamed, id: "bg-1", status: "running" }, other: BgTask = { ...streamed, id: "bg-2", status: "running" };
@@ -130,7 +111,7 @@ async function run(db: PrismaClient) {
   check("the upload he is watching opens it neither at its start nor at its end", !trayPops(seen(), [up], "bg-1") && !trayPops(seen(up), [done], "bg-1"));
   check("…another run's news still does, and so does the watched one's together with another's",
     trayPops(seen(up, other), [up, { ...other, status: "error" }], "bg-1") && trayPops(seen(up), [done, other], "bg-1"));
-  check("a restored row is news once: its end opens nothing by itself", trayKeyOf(deRow) === deRow.id && trayKeyOf({ ...deRow, status: "done" }) === deRow.id);
+  check("a restored row is news once: its end opens nothing by itself", trayKeyOf(rb) === rb.id && trayKeyOf({ ...rb, status: "done" }) === rb.id);
 }
 
 withDb("activework", run).then(() => {

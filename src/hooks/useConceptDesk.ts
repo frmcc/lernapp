@@ -22,7 +22,6 @@ import { useWidgetLink } from "@/hooks/useWidgetLink";
 import { useConceptBudget } from "@/hooks/useConceptBudget";
 import { useConceptMock } from "@/hooks/useConceptMock";
 import { useConceptImages } from "@/hooks/useConceptImages";
-import { useConceptNotebooks } from "@/hooks/useConceptNotebooks";
 import { useLectureOrder } from "@/hooks/useLectureOrder";
 import { useModuleRename } from "@/hooks/useModuleRename";
 import { useConceptSprints } from "@/hooks/useConceptSprints";
@@ -52,9 +51,6 @@ export interface UseConceptDeskParams {
   bgTasks: BgTask[];
   addToast: ReturnType<typeof useToasts>["addToast"];
   language: string;
-  /** The NotebookLM grant (his presses; his switch rules only the automatic videos): the team library's notebooks and
-   *  videos (useConceptNotebooks); absent = off. */
-  nlmEnabled?: boolean;
   /** useSemesterSettings' `renamePreset`: the upload form follows a module renamed in the library. */
   renamePreset: (from: string, to: string) => void;
   // desk half (step 4)
@@ -118,7 +114,7 @@ function resultRows(results: AttemptView[], s: RundeState, openId: string | null
  * (useConceptBudget), the mock (useConceptMock), his running sprints (useConceptSprints), the day's tap lines (`onTap`, D72 — a merge line's
  * „Zusammenführen“ / „Getrennt lassen“ posted here, P15) and the exam strip's way into the library
  * (`openModule`). The library bundle (`ConceptLibraryBundle`) carries
- * the queue's and the mock's controls its rows and exam panel use, NotebookLM's (`notebooks`, with `nlmEnabled`) and the
+ * the queue's and the mock's controls its rows and exam panel use, the Merkbilder (`images`) and the
  * host of a module card's „Übungsblatt hinzufügen“ (`sheetHost`, P14).
  */
 export function useConceptDesk({
@@ -126,7 +122,7 @@ export function useConceptDesk({
   patchBgTask, dismissBgTask, setPendingWork, setShowCreditsModal, refreshBalance,
   scribbleEnabled, symbolCategories, symbolCategory, chooseSymbolCategory, symbolBarDefaultOpen,
   symbolBarOpenByTask, setSymbolOpenForTask, chemRecents, chemEnabled, blockAnswerPaste, revertGuardRef, lastChemFixRef,
-  rememberFormula, nlmEnabled, renamePreset,
+  rememberFormula, renamePreset,
 }: UseConceptDeskParams) {
   /** The live deck refetch the library's taps use (assigned in an effect after fetchDeck, hooks rule 1). */
   const reloadDeckRef = useRef<(() => Promise<void>) | null>(null);
@@ -259,9 +255,8 @@ export function useConceptDesk({
   const active = conceptsGranted && engine === "team";
   const day = deck?.day ?? null;
   const queue = useConceptQueue({ active, day, activeTab, activeTabRef, fetchDeck, addToast, language });
-  // The live builds: the library's rows follow them (below), and NotebookLM reads anew as one leaves (its run armed its videos).
+  // The live builds: the library's rows follow them (below), and the Merkbilder read anew as one leaves (its run armed them).
   const deskBuilds = active ? queue.lectures ?? day?.building ?? NO_BUILDS : null;
-  const notebooks = useConceptNotebooks({ active: active && !!nlmEnabled, activeTab, bgTasks, deskBuilds, addToast, language });
   const images = useConceptImages({ active, activeTab, bgTasks, deskBuilds, addToast, language });
   // The Runde's „aus Bild gelesen“ tap goes out through the library's tracking (P13). „Stimmt nicht“ took the items
   // resting on the fact out of the Runde's queue on the server: the Runde on screen is read anew (`useConceptRunde ›
@@ -450,7 +445,6 @@ export function useConceptDesk({
     rename, // a module's inline rename form (useModuleRename)
     queue: { stop: queue.stop, stopArmedId: queue.stopArmedId, resume: queue.resume, retry: queue.retry },
     mock: { start: mock.openPredict, accept: mock.accept, move: mock.move, resume: mock.resume },
-    notebooks, // NotebookLM (null: off, not the team engine, or not read yet)
     images, // Merkbilder (null: not the team engine, or not read yet)
     // „Übungsblatt hinzufügen“ (src/hooks/useConceptSheetUpload.ts, P14): after a run the balance (hooks rule 7) and the
     // deck; on 402 the credits modal; on 409 „engine“ the library and the deck read anew.
@@ -478,7 +472,7 @@ export function useConceptDesk({
       lastChemFixRef, rememberFormula,
     },
     // engine "team" (ConceptDesk renders these only then; under "ladder" they rest)
-    engine, day, runde: { state: rundeState, controls: rundeControls, drafts: runde.drafts, intro: runde.intro, dismissIntro: runde.dismissIntro }, openResultId: runde.openResultId, results,
+    engine, day, runde: { state: rundeState, controls: rundeControls, drafts: runde.drafts }, openResultId: runde.openResultId, results,
     queue, liveText: runde.liveText, budget, mock, onTap, openModule, sprints, notes,
   };
   return { conceptLibrary, conceptDesk, conceptEscape, openConceptBatch: grading.openConceptBatch };

@@ -23,7 +23,7 @@ This repository was split off from another project on 2026-12-30, without its hi
 | `tests/` · `scripts/` · `prisma/` | offline suites + guards · owner/dev tooling · schema + migrations |
 | `docs/INDEX.md` | domains, where each fact lives, doc map |
 
-Domains: access billing chem concepts explainer grading jobs llm notebooklm platform prompts quiz reading reviews settings shell team ui uni upload. Where a new file goes: `docs/INDEX.md › "Placement"`. File index: `docs/map/` (generated).
+Domains: access billing chem concepts explainer grading jobs llm platform prompts quiz reading reviews settings shell team ui uni upload. Where a new file goes: `docs/INDEX.md › "Placement"`. File index: `docs/map/` (generated).
 
 ## Rules that bite in any task
 These are traps, owner decisions and the few conventions that keep parallel sessions' code alike: what the code cannot show you, not a way of working. Everything else is your judgment. A size cap or note budget asks you to look; it is never a reason to skip a fix, cut a prompt, leave out a test or scatter logic — making room is cheap (`tests/AGENTS.md`). A rule in the way of the right change: say so and propose changing it. No workaround, no quietly doing less.
@@ -70,7 +70,7 @@ What a session that hands work to other agents cannot see from the code:
 | API routes, auth, frozen URLs | `src/app/api/AGENTS.md` |
 | schema, migrations · tests · scripts | `prisma/AGENTS.md` · `tests/AGENTS.md` · `scripts/AGENTS.md` |
 | deploy, env vars, database, files, backups, clock | `docs/flat-rate-server.md` (the former Cloud Run setup: `docs/infrastructure.md`) |
-| any other domain (billing, notebooklm, chem, settings, jobs, upload, explainer, shell, ui, platform) | `docs/INDEX.md › "Domains"` |
+| any other domain (billing, chem, settings, jobs, upload, explainer, shell, ui, platform) | `docs/INDEX.md › "Domains"` |
 | Konzept-Lernen: engines, Runden, agent team, grading | `docs/concepts.md` (hub) |
 | the tutors who read his answers, the head tutor: nightly brief, notes on the desk | `docs/concepts-tutors.md` · `docs/concepts-lead.md` |
 | change what, when or how much is studied (scope switches, caps, shares, dials, past modules) | `docs/concepts-algorithm.md` |

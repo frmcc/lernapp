@@ -7,10 +7,8 @@
  * module with its card even before TraiNex has a file for it; inside an open card the files by kind (Vorlesungen,
  * Seminare, Übungen, Sonstiges — numbered ones newest first, files gone from the portal last) and one quiet footer line
  * (Alle gelesen, unless the tab's own „Alle als gelesen markieren“ does the same · In Konzept-Lernen
- * hochladen · NotebookLM); above the cards the unread count, with the last sync's delta only where it is a different
- * number; organisational folders and earlier modules in two closed drawers, the first opening on one NotebookLM notebook
- * of all its files (owner 2026-11-25: „all the organisational stuff into a single notebook“; its folders offer none of
- * their own); a search over all of it that opens what it finds. A row is the file — title, date, unread dot — and one
+ * hochladen); above the cards the unread count, with the last sync's delta only where it is a different number;
+ * organisational folders and earlier modules in two closed drawers; a search over all of it that opens what it finds. A row is the file — title, date, unread dot — and one
  * tap opens it in a new tab and marks it read; a file the upload reads has one more control, the cloud, which hands that one file to the upload tab (owner 2026-11-01: „bei
  * jedem File direkt ins Upload-Menü“); with Konzept-Lernen on (`hall`) a Vorlesung or Seminar PDF has a second one, the
  * Hörsaal (owner 2026-11-24: the module page is gone, its slides open from here — a deliberate tap: a deck opened there
@@ -30,7 +28,7 @@ import {
   MagnifyingGlassIcon,
   PresentationChartBarIcon,
 } from "@heroicons/react/24/outline";
-import { EmptyState, NotebookButton } from "./UniPortalParts";
+import { EmptyState } from "./UniPortalParts";
 import { Tip } from "@/components/ui/Tooltip";
 import {
   filterShelves, hallDayLabel, hallPlanModules, hallPlanShelves, type HallPlacedMaterial, type HallShelf, type HallShelfItem,
@@ -38,7 +36,7 @@ import {
 import { hallOpenHref, isPdfMaterial } from "@/lib/concepts/lecture-hall";
 import { isUnread, kindLabel } from "@/lib/uni/uni-material-kinds";
 import { isQuizableMaterial } from "@/lib/uni/uni-material-types";
-import { ORG_SCOPE_KEY, type UniEventRow, type UniMaterialRow, type UniNotebookRow } from "@/lib/uni/uni-portal-rows";
+import type { UniEventRow, UniMaterialRow } from "@/lib/uni/uni-portal-rows";
 
 type Shelf = HallShelf<HallPlacedMaterial<UniMaterialRow>>;
 type Item = HallShelfItem<HallPlacedMaterial<UniMaterialRow>>;
@@ -77,19 +75,14 @@ function Drawer({ label, fresh, open, instant, onToggle, de, children }: {
 export default function UniMaterialsView({
   materials,
   events,
-  notebooks,
   today,
   de,
   materialSearch,
   setMaterialSearch,
   materialsDelta,
-  notebookNote,
   openFolders,
   toggleFolder,
   onCreateQuiz,
-  nlmEnabled,
-  notebookBusy,
-  createNotebook,
   markOpened,
   markAllRead,
   hall = false,
@@ -97,22 +90,15 @@ export default function UniMaterialsView({
   materials: UniMaterialRow[];
   /** The Stundenplan window the panel holds: its coded modules each get a card (`hallPlanModules`). */
   events: UniEventRow[];
-  notebooks: UniNotebookRow[];
   /** The Berlin day ("YYYY-MM-DD") the day labels and „Frühere Module“ count from. */
   today: string;
   de: boolean;
   materialSearch: string;
   setMaterialSearch: Dispatch<SetStateAction<string>>;
   materialsDelta: string | null;
-  notebookNote: string | null;
   openFolders: Set<string>;
   toggleFolder: (key: string) => void;
   onCreateQuiz?: (opts: { dids: string[]; suggestedSubject?: string }) => void;
-  /** NotebookLM is on for this account: a module card's footer offers a folder notebook, the drawer „Organisatorisches“
-   *  one of all its files, a row its own notebook's link. */
-  nlmEnabled: boolean;
-  notebookBusy: Set<string>;
-  createNotebook: (scope: "folder" | "material" | "org", scopeKey: string) => Promise<void>;
   markOpened: (m: UniMaterialRow) => void;
   /** No dids: every unread file; dids: those the server still has unread (one opened here may still be downloading). */
   markAllRead: (dids?: string[]) => Promise<void>;
@@ -127,18 +113,8 @@ export default function UniMaterialsView({
   const earlier = shown.filter((s) => s.kind === "module" && s.earlier);
   const org = shown.filter((s) => s.kind === "org");
   const unreadTotal = materials.filter(isUnread).length;
-  // The drawer's one notebook reads every organisational file the upload can read — never only what a search finds, so the
-  // offer stands outside a search. The server works out the same files (`lecture-hall-shelves.ts › hallOrgSources`).
-  const orgFiles = shelves.filter((s) => s.kind === "org").flatMap((s) => s.items)
-    .filter((m) => !m.gone && !m.linkUrl && isQuizableMaterial(m.fileType)).length;
-  const orgEntry = nlmEnabled ? notebooks.find((n) => n.scope === "org") : undefined;
-  const orgNotebook = nlmEnabled && !searching && (orgFiles > 0 || (orgEntry?.status === "ready" && !!orgEntry.notebookUrl));
   // A search opens every card and drawer it finds something in, already open (typing must not animate per keystroke).
   const isOpen = (key: string) => searching || openFolders.has(key);
-  // A file's own notebook, made before the per-row buttons went: its link stays on the row (nothing new is offered there).
-  const fileNotebooks = new Map(nlmEnabled
-    ? notebooks.flatMap((n): [string, string][] => (n.scope === "material" && n.status === "ready" && n.notebookUrl ? [[n.scopeKey, n.notebookUrl]] : []))
-    : []);
 
   // Three kinds of row: a file (downloaded through the portal session), a link pointing outward, and a link whose target
   // the university filled in with prose — that one must not look clickable. A file the upload reads also hands itself over.
@@ -162,14 +138,13 @@ export default function UniMaterialsView({
         </span>
       </>
     );
-    const notebookUrl = fileNotebooks.get(item.did);
     // Nothing is generated here: the upload tab opens with this file and the module, and he presses the real button.
     const upload = onCreateQuiz && !item.gone && !isLink && isQuizableMaterial(item.fileType)
       ? () => onCreateQuiz({ dids: [item.did], suggestedSubject: s.name }) : null;
     // The slides of a lecture or seminar open in the Hörsaal as well: a plain link (never prefetched: following it makes the deck).
     const inHall = hall && !item.gone && !isLink && (item.group === "lecture" || item.group === "seminar") && isPdfMaterial(item.fileType);
     // With a control after it the row keeps a little of its right padding: the control's own box finishes the line.
-    const cls = `flex min-h-11 min-w-0 flex-1 items-baseline gap-3 py-2.5 pl-4 sm:gap-4 sm:pl-5 ${notebookUrl || upload || inHall ? "pr-2" : "pr-4 sm:pr-5"} ${item.gone ? "opacity-55" : ""}`;
+    const cls = `flex min-h-11 min-w-0 flex-1 items-baseline gap-3 py-2.5 pl-4 sm:gap-4 sm:pl-5 ${upload || inHall ? "pr-2" : "pr-4 sm:pr-5"} ${item.gone ? "opacity-55" : ""}`;
     return (
       <li key={item.did} className="flex items-center">
         {href ? (
@@ -179,12 +154,6 @@ export default function UniMaterialsView({
           </a>
         ) : (
           <div className={cls}>{body}</div>
-        )}
-        {notebookUrl && (
-          <a href={notebookUrl} target="_blank" rel="noopener noreferrer"
-            className={`${upload || inHall ? "mr-1" : "mr-4 sm:mr-5"} shrink-0 text-[11.5px] font-medium text-ink-600 hover:text-ink-900 tap-target`}>
-            NotebookLM
-          </a>
         )}
         {inHall && (
           <Tip label={de ? "Im Hörsaal öffnen" : "Open in the lecture hall"}>
@@ -229,13 +198,7 @@ export default function UniMaterialsView({
     // When this card holds every unread file the line above the cards already offers the same mark-read: one button, not
     // two. Under a search it acts on the rows found, so it stays.
     const readAll = unread.length > 0 && (searching || unread.length !== unreadTotal);
-    // A folder notebook reads the portal folder of that name: a card made only of files from other folders has none. An
-    // organisational folder goes into the drawer's one notebook: its own, made before, keeps its link (nothing new there).
-    const folderEntry = nlmEnabled ? notebooks.find((n) => n.scope === "folder" && n.scopeKey === s.name) : undefined;
-    const folderNotebook = nlmEnabled && (s.kind === "module"
-      ? s.items.some((i) => i.portalFolder === undefined)
-      : folderEntry?.status === "ready" && !!folderEntry.notebookUrl);
-    const footer = readAll || (!!onCreateQuiz && quizable.length > 0) || folderNotebook;
+    const footer = readAll || (!!onCreateQuiz && quizable.length > 0);
     return (
       <section key={s.name} className="card-surface overflow-hidden">
         <button type="button" onClick={() => toggleFolder(s.name)} aria-expanded={open}
@@ -272,15 +235,6 @@ export default function UniMaterialsView({
                     <button type="button" onClick={() => onCreateQuiz({ dids: quizable.map((m) => m.did), suggestedSubject: s.name })} className={QUIET}>
                       {de ? "In Konzept-Lernen hochladen" : "Upload to Konzept-Lernen"}
                     </button>
-                  )}
-                  {folderNotebook && (
-                    <NotebookButton
-                      de={de}
-                      // an organisational folder's old notebook: its link only, never an offer to rebuild it
-                      entry={s.kind === "org" && folderEntry ? { ...folderEntry, stale: false } : folderEntry}
-                      busy={notebookBusy.has(`folder:${s.name}`)}
-                      onCreate={() => createNotebook("folder", s.name)}
-                    />
                   )}
                 </div>
               )}
@@ -323,14 +277,6 @@ export default function UniMaterialsView({
               </button>
             </div>
           )}
-          {/* The note opens its line on the accordion (and is replaced in place on a second start). */}
-          <AnimatePresence initial={false}>
-            {notebookNote && (
-              <motion.p key="notebook-note" variants={accordion} initial="initial" animate="animate" exit="exit" style={{ overflow: "hidden" }} className="text-[12px] text-ink-600">
-                <span className="block pb-3">{notebookNote}</span>
-              </motion.p>
-            )}
-          </AnimatePresence>
           {searching && shown.length === 0 ? (
             <p className="card-surface px-5 py-8 text-center text-[13.5px] text-ink-600">
               {de ? `Nichts gefunden für „${materialSearch.trim()}“.` : `Nothing found for “${materialSearch.trim()}”.`}
@@ -354,21 +300,6 @@ export default function UniMaterialsView({
                   fresh={org.reduce((n, s) => n + s.items.filter(isUnread).length, 0)}
                   open={isOpen(ORG_KEY)} instant={searching} onToggle={() => toggleFolder(ORG_KEY)} de={de}
                 >
-                  {orgNotebook && (
-                    <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5 pl-[25px]">
-                      <span className="text-[12.5px] text-ink-600">
-                        {de ? "Alles Organisatorische in einem Notebook" : "Everything organisational in one notebook"}
-                        {orgFiles > 0 && <span className="tnum text-ink-400"> · {orgFiles} {de ? (orgFiles === 1 ? "Datei" : "Dateien") : orgFiles === 1 ? "file" : "files"}</span>}
-                      </span>
-                      <NotebookButton
-                        de={de}
-                        entry={orgEntry}
-                        busy={notebookBusy.has(`org:${ORG_SCOPE_KEY}`)}
-                        onCreate={() => createNotebook("org", ORG_SCOPE_KEY)}
-                        createTip={de ? "Ein NotebookLM-Notebook aus allen organisatorischen Ordnern erstellen" : "Create one NotebookLM notebook from every organisational folder"}
-                      />
-                    </div>
-                  )}
                   {org.map(card)}
                 </Drawer>
               )}

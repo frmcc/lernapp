@@ -6,12 +6,11 @@
 
 | URL | methods | auth | maxDuration | file | note |
 |---|---|---|---|---|---|
-| / | page | ADM+billed+chem+conceptEngine+concepts+notebookLm+notebookLmGranted+scribble+selfModels+subscriptionProvider+uniPortal | — | src/app/page.tsx | src/app/AGENTS.md |
+| / | page | ADM+billed+chem+conceptEngine+concepts+scribble+selfModels+subscriptionProvider+uniPortal | — | src/app/page.tsx | src/app/AGENTS.md |
 | /api/admin/abo-models | POST | ADM | 300 | src/app/api/admin/abo-models/route.ts | src/app/api/AGENTS.md |
 | /api/admin/abo-quota | GET | ADM | — | src/app/api/admin/abo-quota/route.ts | src/app/api/AGENTS.md |
 | /api/admin/ai | GET POST | ADM | — | src/app/api/admin/ai/route.ts | src/app/api/AGENTS.md |
 | /api/admin/cli-logins | POST | ADM | 300 | src/app/api/admin/cli-logins/route.ts | src/app/api/AGENTS.md |
-| /api/admin/notebooklm | POST | ADM | 300 | src/app/api/admin/notebooklm/route.ts | src/app/api/AGENTS.md |
 | /api/auth/[...nextauth] | — | — | — | src/app/api/auth/[...nextauth]/route.ts | src/app/api/AGENTS.md |
 | /api/checkout | POST | S | — | src/app/api/checkout/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/attach | GET POST | S+conceptEngine+concepts+uniPortal | — | src/app/api/concepts/attach/route.ts | src/app/api/AGENTS.md |
@@ -38,8 +37,6 @@
 | /api/concepts/library/order | POST | S+conceptEngine+concepts | — | src/app/api/concepts/library/order/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/mock | POST | S+conceptEngine+concepts | — | src/app/api/concepts/mock/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/module | POST | S+concepts | — | src/app/api/concepts/module/route.ts | src/app/api/AGENTS.md |
-| /api/concepts/notebooks | GET POST | S+conceptEngine+concepts+notebookLmGranted | — | src/app/api/concepts/notebooks/route.ts | src/app/api/AGENTS.md |
-| /api/concepts/notebooks/video | GET | S | — | src/app/api/concepts/notebooks/video/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/notes | POST | S+conceptEngine+concepts | — | src/app/api/concepts/notes/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/obsidian | GET | S | — | src/app/api/concepts/obsidian/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/profiles | GET POST | S+conceptEngine+concepts | — | src/app/api/concepts/profiles/route.ts | src/app/api/AGENTS.md |
@@ -65,7 +62,6 @@
 | /api/grade/shortcut | POST | — | — | src/app/api/grade/shortcut/route.ts | src/app/api/AGENTS.md |
 | /api/jobs/active | GET | S | — | src/app/api/jobs/active/route.ts | src/app/api/AGENTS.md |
 | /api/jobs/cancel | POST | S | — | src/app/api/jobs/cancel/route.ts | src/app/api/AGENTS.md |
-| /api/notebooklm/status | GET | ADM | — | src/app/api/notebooklm/status/route.ts | src/app/api/AGENTS.md |
 | /api/quiz | POST | — | — | src/app/api/quiz/route.ts | src/app/api/AGENTS.md |
 | /api/quiz/submit | POST GET | — | — | src/app/api/quiz/submit/route.ts | src/app/api/AGENTS.md |
 | /api/settings | GET POST | S\|APITOK+ts | — | src/app/api/settings/route.ts | src/app/api/AGENTS.md |
@@ -74,7 +70,6 @@
 | /api/uni/credentials | GET POST | UNIGATE | 60 | src/app/api/uni/credentials/route.ts | src/app/api/AGENTS.md |
 | /api/uni/data | GET | UNIGATE | — | src/app/api/uni/data/route.ts | src/app/api/AGENTS.md |
 | /api/uni/file | GET | UNIGATE | 120 | src/app/api/uni/file/route.ts | src/app/api/AGENTS.md |
-| /api/uni/notebook | POST | UNIGATE | 900 | src/app/api/uni/notebook/route.ts | src/app/api/AGENTS.md |
 | /api/uni/read | POST | UNIGATE | — | src/app/api/uni/read/route.ts | src/app/api/AGENTS.md |
 | /api/uni/sync | POST | UNIGATE | 300 | src/app/api/uni/sync/route.ts | src/app/api/AGENTS.md |
 | /api/uni/worker | POST GET | SECRET | 600 | src/app/api/uni/worker/route.ts | src/app/api/AGENTS.md |
@@ -96,7 +91,6 @@
 | src/app/api/admin/abo-quota/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/admin/ai/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/admin/cli-logins/route.ts | M | — | clilogins | src/app/api/AGENTS.md |
-| src/app/api/admin/notebooklm/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/auth/[...nextauth]/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/checkout/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/concepts/attach/[id]/route.ts | S | — | — | src/app/api/AGENTS.md |
@@ -123,8 +117,6 @@
 | src/app/api/concepts/library/route.ts | S | — | conceptlibrary | src/app/api/AGENTS.md |
 | src/app/api/concepts/mock/route.ts | S | — | conceptlibrary conceptmock | src/app/api/AGENTS.md |
 | src/app/api/concepts/module/route.ts | S | — | — | src/app/api/AGENTS.md |
-| src/app/api/concepts/notebooks/route.ts | M | — | — | src/app/api/AGENTS.md |
-| src/app/api/concepts/notebooks/video/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/concepts/notes/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/concepts/obsidian/route.ts | S | — | obsidian | src/app/api/AGENTS.md |
 | src/app/api/concepts/profiles/route.ts | S | — | conceptexamdb conceptlibrary | src/app/api/AGENTS.md |
@@ -150,7 +142,6 @@
 | src/app/api/grade/shortcut/route.ts | S | v1 is removed (docs/decisions.md 2026-11-29): this URL stays as a frozen contract for its outside c… | — | src/app/api/AGENTS.md |
 | src/app/api/jobs/active/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/jobs/cancel/route.ts | S | — | — | src/app/api/AGENTS.md |
-| src/app/api/notebooklm/status/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/quiz/route.ts | S | v1 is removed (docs/decisions.md 2026-11-29): this URL stays as a frozen contract for its outside c… | — | src/app/api/AGENTS.md |
 | src/app/api/quiz/submit/route.ts | S | v1 is removed (docs/decisions.md 2026-11-29): this URL stays as a frozen contract for its outside c… | — | src/app/api/AGENTS.md |
 | src/app/api/settings/route.ts | M | — | teamdrain | src/app/api/AGENTS.md |
@@ -159,7 +150,6 @@
 | src/app/api/uni/credentials/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/uni/data/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/uni/file/route.ts | S | — | — | src/app/api/AGENTS.md |
-| src/app/api/uni/notebook/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/uni/read/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/uni/sync/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/uni/worker/route.ts | M | — | — | src/app/api/AGENTS.md |

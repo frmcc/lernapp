@@ -126,8 +126,7 @@ async function main() {
   const K: Record<string, string> = { t: "toggle", h: "sheet", o: "solution", s: "submit", p: "stop", r: "result", e: "error", a: "again" }, sk = (x: string) => `sheet:${K[x]}`;
   const sheetHomes: [string | null, string][] = [[null, ""], ["", ""], ["rebuild-all", ""], ["sheet:x", ""], ["t", "tresa"], ["h", "hresat"], ["o", "oresat"], ["s", "resat"],
     ["p", "repsat"], ["r", "resat"], ["e", "ersat"], ["a", "hresat"]];
-  const M = ["rebuild-all", "backfill-until", "module-heading"], ML = ["nlm-module-line", M[2]], MH = [M, M.slice(1), M.slice(2), ["nlm-module", ...ML], ML,
-    ["nlm-videos:x", "nlm-lecture:x", "lecture:x", M[2]], ["nlm-lecture:x", "nlm-videos:x", "lecture:x", M[2]]], off = [...sheetHomes.filter(([k, w]) => !eq(sheetFocusHomes(k && k.length === 1 ? sk(k) : k), [...w].map(sk))),
+  const M = ["rebuild-all", "backfill-until", "module-heading"], MH = [M, M.slice(1), M.slice(2)], off = [...sheetHomes.filter(([k, w]) => !eq(sheetFocusHomes(k && k.length === 1 ? sk(k) : k), [...w].map(sk))),
     ...MH.filter((w) => !eq(moduleCardFocusHomes(w[0]), w)), ...[null, "", "sheet:submit", "tab:concepts"].filter((k) => moduleCardFocusHomes(k).length)];
   check("sheetFocusHomes, moduleCardFocusHomes", !off.length, off);
 

@@ -5,9 +5,8 @@
  * model call; statistics content only (root rule 12).
  *
  * The switch showed each new lecture's stored overview (line of argument, Kern) on Heute and, for a few hours, inside the
- * Runde. He found the text „good for the backend but not for visible“: it is the brief director's input now
- * (tests/test-concept-brief.ts), and a new lecture's intro in a Runde is its short NotebookLM brief alone
- * (tests/test-concept-runde-intro.ts). What must hold:
+ * Runde. He found the text „good for the backend but not for visible“: it stays stored, unread by any
+ * screen. What must hold:
  *   §1 the desk's switches are „Kurzstart“ alone; the route's body refuses the old name
  *   §2 the day view carries no overview field, whatever the old column holds (it stays in the schema, unread); an
  *      unmigrated database still reads the remaining switch as off

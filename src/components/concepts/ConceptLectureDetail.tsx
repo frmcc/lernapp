@@ -2,8 +2,7 @@
 // ConceptLectureDetail: one lecture's lazy detail in the team library — Überblick (the lecturer's objectives and check questions,
 // argument, exam hints, coverage, what he studies, the Kern line, number conflicts), Konzepte (typed cards), Fakten (by concept) and
 // Abbildungen (figure and picture facts to confirm, only while `CONCEPT_POLICY.pictureTaps.on`); under „Überblick“, given a host,
-// „Kontrollfragen & Seminar“ (ConceptAttach);
-// given `videos`, a T1 concept's NotebookLM video on its card.
+// „Kontrollfragen & Seminar“ (ConceptAttach).
 // A tap never leaves the focus on the page body: it goes to a home in the detail (`library-sync.ts › detailFocusHomes`).
 
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
@@ -17,7 +16,6 @@ import { CONCEPT_POLICY } from "@/lib/concepts/concept-policy";
 import { detailFocusHomes } from "@/lib/concepts/library-sync";
 import { sourceHref } from "@/lib/concepts/runde-results";
 import type { ConceptImagesHost } from "@/lib/concepts/concept-image-contract";
-import type { ConceptNotebookView, VideoPlayerHost } from "@/lib/concepts/concept-notebook-contract";
 import type { TeamStudiedView } from "@/lib/concepts/concept-team-contract";
 import type { FactView, LectureDetailView, LecturerGoalView, LectureSegment, TrackingRequest } from "@/lib/concepts/library-views";
 import type { ConflictTapView, SourceRef } from "@/lib/concepts/study-views";
@@ -291,19 +289,11 @@ export interface ConceptLectureDetailProps {
   capBlocked: Readonly<Record<string, number>>;
   /** A team lecture's „Kontrollfragen & Seminar“ under „Überblick“ (ConceptAttach); absent: no such section. */
   attachHost?: AttachHost;
-  /** NotebookLM's videos by concept id (`useConceptNotebooks`), its busy keys (a video's „nochmal“ out: `retry:<id>`, a
-   *  card's „Video erstellen“: `video:<conceptId>`), their „nochmal“ and a card's „Video erstellen“; absent: none. */
-  videos?: Readonly<Record<string, ConceptNotebookView>>;
-  videoBusy?: ReadonlySet<string>;
-  onRetryVideo?: (id: string) => void;
-  onMakeVideo?: (conceptId: string) => void;
-  /** The stored videos' player („Video ansehen“ on a card: `useConceptNotebooks › player`); absent: the notebook link only. */
-  player?: VideoPlayerHost;
   /** Merkbilder (`useConceptImages`): shown inside concept cards under the due veil. */
   images?: ConceptImagesHost | null;
 }
 
-export function ConceptLectureDetail({ detail, language, segment, onSegment, revealed, onReveal, onTrack, capBlocked, attachHost, videos, videoBusy, onRetryVideo, onMakeVideo, player, images }: ConceptLectureDetailProps) {
+export function ConceptLectureDetail({ detail, language, segment, onSegment, revealed, onReveal, onTrack, capBlocked, attachHost, images }: ConceptLectureDetailProps) {
   const de = language !== "english"; // German unless the account is English
   // [owner, 2026-11-01] no „Abbildungen“ while his „Stimmt“ is off (`CONCEPT_POLICY.pictureTaps`): nothing there for him to confirm
   const tabs = SEGMENTS.filter((s) => s.key !== "figures" || (CONCEPT_POLICY.pictureTaps.on && detail.figures.length > 0));
@@ -383,13 +373,6 @@ export function ConceptLectureDetail({ detail, language, segment, onSegment, rev
                 lectureId={detail.id}
                 sourceId={detail.sourceId ?? null}
                 sources={sources}
-                video={videos?.[c.id] ?? null}
-                videoBusy={!!videos?.[c.id] && !!videoBusy?.has(`retry:${videos[c.id].id}`)}
-                onRetryVideo={onRetryVideo}
-                onMakeVideo={videos ? onMakeVideo : undefined}
-                makeBusy={!!videoBusy?.has(`video:${c.id}`)}
-                player={player}
-                fetchBusy={!!videos?.[c.id] && !!videoBusy?.has(`fetch:${videos[c.id].id}`)}
                 image={images?.images[c.id] ?? null}
                 imageBusy={!!images && (images.busy.has(`c:${c.id}`) || (!!images.images[c.id] && images.busy.has(`r:${images.images[c.id].id}`)))}
                 onMakeImage={images?.enabled ? images.makeImage : undefined}

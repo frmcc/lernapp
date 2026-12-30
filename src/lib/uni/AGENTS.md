@@ -26,7 +26,7 @@ Mitteilungen, Aktuelles; their UI lives in `src/components/uni/`
 - The archive (`src/lib/uni/trainex.ts › parseArchive`, pinned on the raw page of 2026-08-28): a file's `folderName`
   is the Thema header its container's id names (`<a name="t<id>">`), else the nearest header above; its `subfolder`
   the label of the container's own row („Allgemein“ is the portal's default section, never a folder). No fallback
-  word: an unnamed folder is `src/lib/uni/uni-material-kinds.ts › UNFILED_FOLDER`. `folderName` keys notebooks and
+  word: an unnamed folder is `src/lib/uni/uni-material-kinds.ts › UNFILED_FOLDER`. `folderName` keys the
   decks: a parser change re-files the rows on the next sync.
 - Stundenplan module colours: `src/lib/uni/uni-schedule.ts › assignSlots` hands out
   `PALETTE_SIZE` slots, and each slot is a `--mod-N` custom property that §12 of

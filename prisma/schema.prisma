@@ -150,7 +150,7 @@ model SRSItem {
   lastVideoPrompt1 String?
   lastVideoPrompt2 String?
 
-  // NotebookLM Podcast Integration
+  // v1's NotebookLM podcasts — not in this copy: unread
   notebookId        String?
   prePodcastPrompt  String?
   postPodcastPrompt String?
@@ -271,7 +271,7 @@ model AppConfig {
   // allowlist OR this flag, so the owner can switch a feature on for anyone
   // from the panel without redeploying an env var. wrapperOverride turns the
   // user into a wrapper VIP (their calls try the proxy first, official-API
-  // fallback); notebookLmOverride enables NotebookLM podcast/video prompts.
+  // fallback); notebookLmOverride is not in this copy: unread.
   wrapperOverride          Boolean  @default(false)
   notebookLmOverride       Boolean  @default(false)
   chemOverride             Boolean  @default(false)
@@ -361,24 +361,8 @@ model AppConfig {
   // flip themselves): null = follow the grants (allowlist/plan/chemOverride),
   // true/false = the user's explicit choice, which wins in both directions.
   chemMode                 Boolean?
-  // NotebookLM podcast briefs as a USER preference, same shape as chemMode:
-  // null = follow the grants (allowlist/plan/notebookLmOverride), true/false =
-  // the user's explicit choice, which wins in both directions. Switching it off
-  // removes a whole LLM step from every generation, so it is a cost lever, not
-  // just a display toggle.
+  // NotebookLM — not in this copy: this column and the two below stay, unread.
   notebookLmMode           Boolean?
-  // BRING YOUR OWN NotebookLM wrapper. Both null (the normal case) = this user
-  // runs on the operator's service, i.e. the NOTEBOOKLM_API_URL / _API_KEY of
-  // the deployment. Set the URL and their podcasts are created in THEIR own
-  // NotebookLM account instead, on a service they host and pay for.
-  //
-  // Deliberately NOT the same shape for Antigravity: that credential is a full
-  // Google OAuth token, so users who want their own AI run their own instance
-  // (see /setup). A wrapper URL plus its shared key is a smaller blast radius —
-  // it reaches one NotebookLM automation service, not a Google account.
-  //
-  // notebookLmKey is WRITE-ONLY in the UI: it is never sent back to the client,
-  // which only ever learns whether one is stored.
   notebookLmUrl            String?
   notebookLmKey            String?
   // AI Studio wrapper (VIP-only; gated by WRAPPER_ALLOWED_EMAILS). Non-VIP users
@@ -789,8 +773,8 @@ model UniNotice {
   @@index([userId, postedAt])
 }
 
-/// A NotebookLM notebook made from mirrored portal material — one per folder or
-/// per single file, created on demand from the Uni-Portal tab.
+/// Not in this copy: the table stays, empty and unread. A NotebookLM notebook made from
+/// mirrored portal material, one per folder or per single file.
 ///
 /// `sourceSignature` is what makes the "the folder changed, make a new one"
 /// promise keepable: it is computed from the DURABLE identity of the sources
@@ -1267,10 +1251,9 @@ model ConceptAttachment {
   @@index([userId, semester, subjectMain])
 }
 
-/// NotebookLM notebooks made from Konzept lectures (docs/concepts-notebooklm.md). kind "lecture": the Bibliothek's port,
+/// Not in this copy: the table stays, empty and unread. NotebookLM notebooks made from Konzept lectures. kind "lecture": the Bibliothek's port,
 /// one notebook per lecture titled like it, its PDFs uploaded. kind "video": one per T1 concept of a team upload, the
-/// lecture PDF plus one Video Overview that explains only that concept. The rows are also the work queue:
-/// src/lib/quiz/concept-nlm-sweep.ts claims them by lease, a later sweep resumes from `step`.
+/// lecture PDF plus one Video Overview that explains only that concept. The rows were also the work queue, claimed by lease.
 model ConceptNotebook {
   id          String         @id @default(cuid())
   userId      String

@@ -210,16 +210,7 @@ export interface RundeView {
   /** The only Abo lane is busy with background work. */
   gradingDelayed: boolean;
   summary: RundeSummaryView | null; mockResult: MockResultView | null;
-  /** [2026-11-29] The lectures this open study Runde starts (their first questions, none answered yet) that have a short
-   *  NotebookLM brief made and stored: the screen shows a lecture's brief before the first of its questions it serves, and
-   *  he may skip it. Set only when there is one (`concept-day-overview.ts › rundeIntros`); no switch. */
-  intros?: RundeIntroView[];
 }
-/** [owner, 2026-11-29: „wenn ich Runde starten drücke … das Video … ich es aber auch skippen kann“; the overview text „is good
- *  for the backend but not for visible“] A new lecture's short NotebookLM brief before its first question: the lecture, its
- *  first questions in this Runde (`itemIds`, the Runde's order) and the brief — made and stored in the app (a
- *  ConceptNotebook row id, played from `concept-notebook-contract.ts › videoSrcOf`; a video or an audio). */
-export interface RundeIntroView { lectureId: string; title: string; itemIds: string[]; brief: { id: string; format: "video" | "audio" } }
 
 /** One planned Runde of the day view. */
 export interface RundeSummary {

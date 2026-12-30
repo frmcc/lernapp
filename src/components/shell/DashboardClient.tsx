@@ -15,7 +15,6 @@ import { pageVariants, overlayMotion } from "@/lib/ui/motion";
 import { useToasts, ToastStack } from "@/components/ui/Toast";
 import { useAppShell } from "@/hooks/useAppShell";
 import { useBackgroundTasks } from "@/hooks/useBackgroundTasks";
-import { useNotebookLm } from "@/hooks/useNotebookLm";
 import { useCredits } from "@/hooks/useCredits";
 import { useUploadPipeline } from "@/hooks/useUploadPipeline";
 import { useModelPrefs } from "@/hooks/useModelPrefs";
@@ -62,8 +61,6 @@ export default function DashboardClient({
   initialModulePresets = [],
   initialPassRate30 = null,
   initialShowName = true,
-  notebookLmEnabled = false,
-  notebookLmGranted = false,
   scribbleEnabled = false,
   canManageModels = false,
   aboModels: initialAboModels,
@@ -92,10 +89,6 @@ export default function DashboardClient({
   initialPassRate30?: { passed: number; total: number } | null;
   /** Server-read AppConfig.showName — the sidebar must not flash the name before /api/settings answers. */
   initialShowName?: boolean;
-  notebookLmEnabled?: boolean;
-  /** Whether NotebookLM is granted at all. The toggle only turns it OFF, so
-   *  showing it without a grant would promise something the server ignores. */
-  notebookLmGranted?: boolean;
   scribbleEnabled?: boolean;
   /** May pick models in Settings — mirrors access.selfModels (server re-checks). */
   canManageModels?: boolean;
@@ -141,7 +134,6 @@ export default function DashboardClient({
     scheduleTrayCollapse, trayHoverChange, uploadFocusRef, showDebugPanel, setShowDebugPanel, llmCalls, llmCallsLoading,
     llmCallsError, fetchLlmCalls, requestJobStop,
   } = useBackgroundTasks({ addToast, language, activeTabRef });
-  const { nlmEnabled, nlmBusy, toggleNotebookLmMode } = useNotebookLm({ notebookLmEnabled, addToast, language });
   const {
     tokenBalance, setTokenBalance, showCreditsModal, setShowCreditsModal, isRedirectingCheckout, currencySymbol,
     selectedTier, setSelectedTier, pendingWork, setPendingWork, closeCreditsModal, refreshBalance, handleBuyCredits,
@@ -206,8 +198,7 @@ export default function DashboardClient({
     dismissBgTask, setPendingWork, setShowCreditsModal, refreshBalance, scribbleEnabled,
     symbolCategories, symbolCategory, chooseSymbolCategory, symbolBarDefaultOpen, symbolBarOpenByTask,
     setSymbolOpenForTask, chemRecents, chemEnabled, blockAnswerPaste, revertGuardRef, lastChemFixRef, rememberFormula,
-    // the Bibliothek's NotebookLM controls are his presses: the grant alone (his switch rules only what runs by itself)
-    nlmEnabled: notebookLmGranted, renamePreset,
+    renamePreset,
   });
 
   // [owner, 2026-11-30] the Referat section (docs/concepts-project.md): inert until its tab opens; its Runden open in the desk's Runde view
@@ -401,7 +392,6 @@ export default function DashboardClient({
                   language={language}
                   onCreateQuiz={handleUniCreateQuiz}
                   addToast={addToast}
-                  nlmEnabled={notebookLmGranted}
                   hall={conceptsGranted && CONCEPT_POLICY.hall.on}
                 />
               </motion.div>
@@ -439,8 +429,7 @@ export default function DashboardClient({
 
               <AdvancedSettings
                 settingsTab={settingsTab} language={language} chemEnabled={chemEnabled}
-                toggleChemMode={toggleChemMode} chemBusy={chemBusy} notebookLmGranted={notebookLmGranted} nlmEnabled={nlmEnabled}
-                toggleNotebookLmMode={toggleNotebookLmMode} nlmBusy={nlmBusy} adminSettings={adminSettings}
+                toggleChemMode={toggleChemMode} chemBusy={chemBusy}
               />
 
               {adminSettings && canManageModels && (

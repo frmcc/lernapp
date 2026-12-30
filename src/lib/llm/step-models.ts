@@ -37,7 +37,6 @@ export const PIPELINE_STEPS: { key: string; de: string; en: string }[] = [
   // v1's co-examiners, two or five per run (removed 2026-11-29) — one pin covered the whole stage.
   { key: "copruefer",        de: "Co-Prüfer (alle)",         en: "Co-examiners (all)" },
   { key: "chief_assessor",   de: "Chef-Prüfer (Benotung)",   en: "Chief assessor (grading)" },
-  { key: "notebooklm",       de: "NotebookLM-Prompts",       en: "NotebookLM prompts" },
   { key: "next_quiz",        de: "Nächstes Quiz",            en: "Next quiz" },
   { key: "comprehension",    de: "Verständnis-Quiz",         en: "Comprehension quiz" },
 ];

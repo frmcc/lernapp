@@ -185,9 +185,7 @@ export function BgTaskTray({
                       <div className="flex-1 min-w-0">
                         <div className="flex items-baseline gap-2 min-w-0">
                           <span className="caps-label !text-ink-400 shrink-0">
-                            {t.server === "notebooks"
-                              ? "NotebookLM"
-                              : t.kind === "upload"
+                            {t.kind === "upload"
                               ? "Upload"
                               : (de ? "Bewertung" : "Grading")}
                           </span>

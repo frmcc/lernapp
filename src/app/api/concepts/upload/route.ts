@@ -19,7 +19,6 @@ import { isSupportedUpload } from "@/lib/quiz/upload-contract";
 import { fetchUniMaterial } from "@/lib/uni/uni-material-fetch";
 import { TrainexError } from "@/lib/uni/trainex";
 import { kickOrigin, startDrainIfIdle } from "@/lib/team/team-kick";
-import { sweepConceptNotebooks } from "@/lib/quiz/concept-nlm-sweep";
 import { sweepConceptImages } from "@/lib/quiz/concept-image-sweep";
 import { aiMissing } from "@/lib/llm/ai-setup";
 import { PROFILE_LIMITS } from "@/lib/concepts/concept-profile";
@@ -286,7 +285,7 @@ interface TeamUploadForm {
  * team steps, `done{success, continued, runId, message}` or `error{message, cancelled?}`. The
  * drain starts as soon as the run's tasks are enqueued and outlives the stream through
  * `after()`, registered here while the response is certainly open; after the drain, the same
- * `after()` sweeps the account's NotebookLM notebooks (Kern videos armed when the run closed).
+ * `after()` sweeps the account's Merkbilder (armed when the run closed).
  */
 async function teamUpload(req: NextRequest, f: TeamUploadForm): Promise<Response> {
   const { userId, subjectMain, subjectSub, savedFiles } = f;
@@ -323,7 +322,6 @@ async function teamUpload(req: NextRequest, f: TeamUploadForm): Promise<Response
     await runSettled;
     await cleanupTempFiles(savedFiles);
     await Promise.allSettled(drains);
-    await sweepConceptNotebooks(userId);
     await sweepConceptImages(userId);
   });
   const origin = kickOrigin(req.headers);

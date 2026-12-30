@@ -1,9 +1,8 @@
 "use client";
 // ConceptModuleCard: one module of the team library — name, Teil, exam and „ruht“ chips, the Teil II line, the missing-profile banner,
 // „Prüfung & Profil“, „Zusammenhänge“ (ConceptGraph, its „{n} offen“ badge; P15), „Vorlesungen“, „Übungsblatt hinzufügen“
-// (ConceptSheetUpload, a module with a known procedure), the Nachbauen of its ladder lectures and, with NotebookLM on, its port
-// (ModuleNotebookRow); scrolls into view when the day lands on it (a merge line's way here also lands the keyboard focus).
-// „Alle nachbauen“ and the NotebookLM buttons never leave the focus on the page body. [owner, 2026-11-01] With its host's props,
+// (ConceptSheetUpload, a module with a known procedure) and the Nachbauen of its ladder lectures; scrolls into view when the day lands on it (a merge line's way here also lands the keyboard focus).
+// „Alle nachbauen“ never leaves the focus on the page body. [owner, 2026-11-01] With its host's props,
 // „Nur T1“: a chip while on and the switch under „Lernumfang“ in „Prüfung & Profil“ (ConceptScopeSwitch.tsx › T1OnlySwitch); without them the markup is today's.
 // [owner, 2026-11-24] „Modul pausieren“: the same switch above them all, its chip „Pausiert“.
 // [owner, 2026-11-18] With `onToggleOpen` its count is a button that folds the card to its header band (the whole band
@@ -17,15 +16,13 @@ import { ConceptGraph } from "@/components/concepts/ConceptGraph";
 import { LectureOrderBar, LectureOrderList } from "@/components/concepts/ConceptLectureOrder";
 import { ConceptTeamLectureRow, buildOf, type LectureRows } from "@/components/concepts/ConceptLectureRow";
 import { ModuleRenameForm, type ModuleRenameProps } from "@/components/concepts/ConceptModuleRename";
-import { ModuleNotebookRow } from "@/components/concepts/ConceptNotebookParts";
 import { T1OnlySwitch, sprintNote } from "@/components/concepts/ConceptScopeSwitch";
 import { ConceptSeminarRow } from "@/components/concepts/ConceptSeminarRow";
 import { ConceptSheetUpload } from "@/components/concepts/ConceptSheetUpload";
-import type { ConceptNotebooksHost } from "@/hooks/useConceptNotebooks";
 import type { SheetHost } from "@/hooks/useConceptSheetUpload";
 import { moduleLabel } from "@/lib/concepts/concept-labels";
 import { CONCEPT_POLICY } from "@/lib/concepts/concept-policy";
-import { moduleCardFocusHomes, moduleKeyOf } from "@/lib/concepts/library-sync";
+import { moduleCardFocusHomes } from "@/lib/concepts/library-sync";
 import { fmtPercent } from "@/lib/ui/format";
 import type { SprintState } from "@/lib/concepts/study-views";
 import type { ConceptLectureSummary, ConceptModuleSummary, ModuleSection } from "@/lib/concepts/library-views";
@@ -94,8 +91,6 @@ export interface ConceptModuleCardProps {
   onRebuildAll: () => void;
   /** The missing-profile banner's „Profil ausfüllen“. */
   onFillProfile: () => void;
-  /** NotebookLM (`useConceptNotebooks`): the row „NotebookLM · {r} von {m} Vorlesungen“ and its port; absent or null: no row. */
-  notebooks?: ConceptNotebooksHost | null;
   rows: LectureRows;
   /** „Übungsblatt hinzufügen“'s and „Zusammenhänge“' host — the balance, the credits modal, the deck and the library read anew
    *  (`useConceptDesk.ts`' library bundle); absent: the sections still send, nothing is read anew. */
@@ -134,7 +129,7 @@ export interface ConceptModuleCardProps {
 }
 
 export function ConceptModuleCard({
-  module: m, lectures, language, sections, onSection, focused, landOn, exam, onRebuildAll, onFillProfile, notebooks, rows, sheetHost, seminars, rename, t1Only, onT1Only, t1OnlyBusy,
+  module: m, lectures, language, sections, onSection, focused, landOn, exam, onRebuildAll, onFillProfile, rows, sheetHost, seminars, rename, t1Only, onT1Only, t1OnlyBusy,
   open, onToggleOpen, order, paused, onPaused, catchUp, onCatchUp, parked, sprint, onSprint,
 }: ConceptModuleCardProps) {
   const de = language !== "english"; // German unless the account is English
@@ -155,7 +150,7 @@ export function ConceptModuleCard({
   }, [focused, landOn]);
   // The focus (P13 OPEN (13), the lecture detail's VIS13-1 pattern): the `data-tap` key of the control that has it or was just
   // tapped, null once it left the card by his hand. A render that took that control away — „Alle nachbauen“ once its rebuild
-  // started, a NotebookLM button (its row's or a lecture row's) once pressed — hands the focus to the first of its homes that
+  // started — hands the focus to the first of its homes that
   // takes it (`library-sync.ts › moduleCardFocusHomes`), so his next Tab goes on from there; a row's other keys, a detail's or
   // the sheet section's have homes of their own. No record or no document: nothing.
   const focusKey = useRef<string | null>(null);
@@ -281,21 +276,6 @@ export function ConceptModuleCard({
               </p>
             )}
           </div>
-        )}
-
-        {/* the lectures it renders that have an original: one notebook each, titled as the lecture */}
-        {notebooks && (
-          <ModuleNotebookRow
-            lectureIds={lectures.filter((l) => l.hasSource).map((l) => l.id)}
-            lectures={notebooks.lectures}
-            videos={notebooks.videos}
-            busy={notebooks.busy.has(`module:${moduleKeyOf(m)}`)}
-            cancelBusy={notebooks.busy.has(`cancel:${moduleKeyOf(m)}`)}
-            onPort={(ids) => notebooks.portLectures(ids, `module:${moduleKeyOf(m)}`)}
-            onCancel={(ids) => notebooks.cancel(ids, `cancel:${moduleKeyOf(m)}`)}
-            onResume={(ids) => notebooks.resume(ids, `cancel:${moduleKeyOf(m)}`)}
-            language={language}
-          />
         )}
 
         {exam !== undefined && (

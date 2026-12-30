@@ -10,7 +10,7 @@ import { TrainexClient, TrainexError } from "@/lib/uni/trainex";
 import { dropCachedClient } from "@/lib/uni/uni-sync";
 
 /**
- * The stored TraiNex credentials. WRITE-ONLY like notebookLmKey: no response
+ * The stored TraiNex credentials. WRITE-ONLY: no response
  * ever carries the password — clients only learn whether one is stored.
  */
 

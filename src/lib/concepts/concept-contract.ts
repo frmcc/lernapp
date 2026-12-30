@@ -26,7 +26,7 @@ export const CONCEPT_METER_LABELS = [
   "concept_team_quick", "concept_team_depth", "concept_team_closed", "concept_team_relearn", "concept_team_holdout",
   "concept_team_procedure", "concept_team_integration", "concept_team_check", "concept_team_micro", "concept_team_grader",
   "concept_team_audit", "concept_team_transcriber", "concept_team_goals", "concept_team_hall_memo",
-  "concept_team_attach", "concept_team_lead", "concept_team_brief_design", "concept_team_tutor", "concept_team_follow",
+  "concept_team_attach", "concept_team_lead", "concept_team_tutor", "concept_team_follow",
 ] as const;
 export type ConceptMeterLabel = (typeof CONCEPT_METER_LABELS)[number];
 

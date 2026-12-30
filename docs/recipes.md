@@ -173,20 +173,20 @@ when the route introduces a new auth kind or external caller.
 
 1. Server: `src/lib/uni/trainex.ts › TrainexClient`, `src/lib/uni/uni-sync.ts › runUniSync`,
    `src/lib/uni/uni-material-fetch.ts`,
-   `src/lib/uni/uni-schedule.ts`, `src/lib/uni/uni-notebook.ts`,
+   `src/lib/uni/uni-schedule.ts`,
    `src/lib/uni/uni-gate.ts › uniGate`, `src/lib/platform/uni-crypto.ts`.
-2. Routes: `src/app/api/uni/{credentials,data,file,notebook,sync,worker}/route.ts`;
+2. Routes: `src/app/api/uni/{credentials,data,file,sync,worker}/route.ts`;
    a portal file goes to the upload tab through `src/hooks/useUniHandover.ts` and from there
    into Konzept-Lernen's upload (`src/app/api/quiz/route.ts` answers 410 since v1 left, 2026-11-29).
 3. UI: `src/components/uni/UniPortalPanel.tsx › UniPortalPanel` (its state, sync and
    live timers: `src/hooks/useUniPortalData.ts › useUniPortalData`; row types and
    intervals: `src/lib/uni/uni-portal-rows.ts`; Materialien:
-   `src/components/uni/UniMaterialsView.tsx`; notebook button, empty state, credentials
+   `src/components/uni/UniMaterialsView.tsx`; empty state, credentials
    form: `src/components/uni/UniPortalParts.tsx`), `src/components/uni/UniSchedule.tsx`,
    `src/components/uni/UniEventDialog.tsx`, `src/components/uni/UniMaterialPicker.tsx`; the
    week grid's `uni-cal-*` classes in `src/app/globals.css`; the tab in
    `src/components/shell/DashboardClient.tsx › DashboardClient` (R15).
-4. Schema: `prisma/schema.prisma › UniPortalAccount` … `prisma/schema.prisma › UniNotebook`.
+4. Schema: `prisma/schema.prisma › UniPortalAccount` … `prisma/schema.prisma › UniEvent`.
 5. Local tools: `scripts/{uni-sync-local,uni-connect-local,uni-sync-agent}.ts`.
 
 Invariants: `src/lib/uni/AGENTS.md` (region trap, reconcile-delete,

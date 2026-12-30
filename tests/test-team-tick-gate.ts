@@ -4,8 +4,8 @@
  *
  * Offline, DB-backed like tests/test-team-grade-hold.ts: a throwaway SQLite (`prisma db push`), no dotenv, no Turso, no
  * model call. Pins that every clause flips the verdict and flips back, that open work no clause keeps alive is named in
- * `blind` and never forwarded, that a non-team or ungranted account is ignored, the deliberate deferrals (a quota pause,
- * a render polled lately, a sign-in deferral), that an idle verdict means the tick's own steps would do nothing (no slice,
+ * `blind` and never forwarded, that a non-team or ungranted account is ignored, the deliberate deferral (a quota
+ * pause), that an idle verdict means the tick's own steps would do nothing (no slice,
  * no run), that the gate fails open, and the constants the doc and the Scheduler depend on. Statistics content only
  * (root rule 12).
  */
@@ -31,7 +31,7 @@ const NIGHT = new Date("2026-11-05T02:30:00+01:00");
 const SAT = new Date("2026-11-07T03:00:00+01:00");
 const at = (base: Date, ms: number) => new Date(base.getTime() + ms);
 
-/** The probe's shared state: a uniNotebook.findMany that throws or stalls once (§5). */
+/** The probe's shared state: a uniEvent.findFirst that throws or stalls once (§5). */
 const fault: { mode: "none" | "throw" | "stall" } = { mode: "none" };
 
 async function main() {
@@ -42,16 +42,16 @@ async function main() {
     process.env.DATABASE_URL = dbUrl;
     for (const k of [
       "TURSO_DATABASE_URL", "TURSO_AUTH_TOKEN", "CONCEPT_TEAM_SECRET", "CONCEPT_TEAM_BASE_URL", "NEXTAUTH_URL", "GEMINI_CLI_SESSIONS_PER_LOGIN",
-      "SERVICE_ROLE", "K_SERVICE", "TEAM_TICK_SECRET", "TEAM_TICK_MAIN_URL", "NOTEBOOKLM_API_URL",
+      "SERVICE_ROLE", "K_SERVICE", "TEAM_TICK_SECRET", "TEAM_TICK_MAIN_URL",
     ]) delete process.env[k];
     const { PrismaClient } = await import("@prisma/client");
     const { PrismaBetterSqlite3 } = await import("@prisma/adapter-better-sqlite3");
     const client = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: dbUrl }) });
-    // The fault hook: one uniNotebook.findMany that throws, or answers after 300 ms (the probe budget in §5 is 50 ms).
+    // The fault hook: one uniEvent.findFirst that throws, or answers after 300 ms (the probe budget in §5 is 50 ms).
     (globalThis as { prisma?: unknown }).prisma = client.$extends({
       query: {
-        uniNotebook: {
-          async findMany({ args, query }) {
+        uniEvent: {
+          async findFirst({ args, query }) {
             const mode = fault.mode;
             fault.mode = "none";
             if (mode === "throw") throw new Error("a probe that fails");
@@ -64,19 +64,17 @@ async function main() {
     const { prisma } = await import("../src/lib/db");
     const { CONCEPT_POLICY } = await import("../src/lib/concepts/concept-policy");
     const { createRun, ensurePeriodicRuns } = await import("../src/lib/concepts/concept-team-runs");
-    const { needsSweep } = await import("../src/lib/concepts/concept-notebook-store");
-    const { TEXT, AUTH_TEXTS } = await import("../src/lib/quiz/concept-nlm-text");
     const { startDrainIfIdle } = await import("../src/lib/team/team-kick");
     const gate = await import("../src/lib/team/team-tick-gate");
     const { wakeReasons, TICK_DUTIES } = gate;
     type WakeReason = import("../src/lib/team/team-tick-gate").WakeReason;
     type TeamClock = import("../src/lib/concepts/concept-team-types").TeamClock;
 
-    /* the accounts: one team account with the NotebookLM grant, one ladder account */
+    /* the accounts: one team account, one ladder account */
     const mkUser = async (email: string, team: boolean) => {
       const id = (await prisma.user.create({ data: { email } })).id;
       await prisma.appConfig.create({
-        data: { userId: id, currentSemester: 1, modulePresets: "[]", language: "german", conceptsOverride: team, conceptEngine: team ? "team" : "ladder", notebookLmOverride: true },
+        data: { userId: id, currentSemester: 1, modulePresets: "[]", language: "german", conceptsOverride: team, conceptEngine: team ? "team" : "ladder" },
       });
       return id;
     };
@@ -84,16 +82,13 @@ async function main() {
     const OTHER = await mkUser("gate-ladder@example.test", false);
     const lecture = async (userId: string) => (await prisma.conceptLecture.create({ data: { userId, uploadId: `up-${userId}`, subjectMain: "Statistik I", title: "Streuungsmaße" } })).id;
     const LECTURE = await lecture(U);
-    const LECTURE_OTHER = await lecture(OTHER);
 
     const reset = async () => {
       await prisma.conceptTask.deleteMany({});
       await prisma.conceptRun.deleteMany({});
       await prisma.conceptDrainer.deleteMany({});
       await prisma.backgroundJob.deleteMany({});
-      await prisma.conceptNotebook.deleteMany({});
       await prisma.conceptImage.deleteMany({});
-      await prisma.uniNotebook.deleteMany({});
       await prisma.uniEvent.deleteMany({});
     };
     const exercised = new Set<WakeReason>();
@@ -114,8 +109,6 @@ async function main() {
     };
     const run = async (kind: "upload" | "grade", key: string, task: Record<string, unknown>, userId = U) =>
       (await createRun({ userId, kind, ...(kind === "grade" ? { periodKey: `runde:${key}` } : {}) }, [{ key, role: "verifier", priorityClass: 2, input: {}, ...task } as never])).run;
-    const notebook = (data: Record<string, unknown>, userId = U, lectureId = LECTURE) =>
-      prisma.conceptNotebook.create({ data: { userId, lectureId, kind: "video", conceptId: `c-${Math.random().toString(36).slice(2)}`, title: "Varianz — Streuungsmaße", ...data } });
 
     // §1 every clause flips
     console.log("§1 every clause flips the verdict");
@@ -162,21 +155,6 @@ async function main() {
       await prisma.backgroundJob.updateMany({ data: { createdAt: at(NOON, -50 * MIN), updatedAt: at(NOON, -50 * MIN) } });
       const w = await verdict(NOON);
       check("a v1 podcast 40 min in: job; 50 min in: no job, named blind", v.forward.includes("job") && !w.forward.includes("job") && w.blind.includes("job podcast_audio 50m"), { v, w });
-      await reset();
-    }
-    // `updatedAt` = the build's last write (the start's upsert, then one per uploaded file).
-    const uniNb = (createdAt: Date, updatedAt = createdAt) => prisma.uniNotebook.create({ data: { userId: U, scope: "folder", scopeKey: "Statistik I", title: "Statistik I", status: "pending", createdAt, updatedAt } });
-    await flips("a Uni notebook build started 30 min ago", "uni-notebook", NOON, () => uniNb(at(NOON, -30 * MIN)), () => prisma.uniNotebook.deleteMany({}));
-    {
-      await uniNb(at(NOON, -50 * MIN));
-      const v = await verdict(NOON);
-      check("a Uni notebook build started 50 min ago, nothing since: not forwarded, named blind", !v.forward.includes("uni-notebook") && v.blind.includes("uni-notebook 50m"), v);
-      await reset();
-    }
-    {
-      await uniNb(at(NOON, -90 * MIN), at(NOON, -10 * MIN));
-      const v = await verdict(NOON);
-      check("an org notebook started 90 min ago that uploaded a file 10 min ago: still forwarded", v.forward.includes("uni-notebook"), v);
       await reset();
     }
 
@@ -241,9 +219,6 @@ async function main() {
       check("a running task under a live lease: nothing to recover, nothing ready", !v.forward.length, v);
       await reset();
     }
-    await flips("a NotebookLM kickoff under a live lease", "nlm-kickoff", NOON,
-      () => notebook({ status: "pending", leaseUntil: at(NOON, 5 * MIN) }), () => prisma.conceptNotebook.deleteMany({}));
-    await flips("a due pending notebook row", "nlm-due", NOON, () => notebook({ status: "pending" }), () => prisma.conceptNotebook.deleteMany({}));
     {
       const prevSub = process.env.GEMINI_SUBSCRIPTION_EMAILS;
       process.env.GEMINI_SUBSCRIPTION_EMAILS = "gate-team@example.test";
@@ -270,28 +245,19 @@ async function main() {
       check("…one that started 15 min ago still opens warm (the hall opened late); 25 min ago: no longer", w.forward.includes("lecture") && !x.forward.includes("lecture"), { w, x });
       await reset();
     }
-    const want = new Set<WakeReason>([...Object.values(TICK_DUTIES).flat(), "slice", "job", "uni-notebook", "lecture"]);
+    const want = new Set<WakeReason>([...Object.values(TICK_DUTIES).flat(), "slice", "job", "lecture"]);
     const missing = [...want].filter((r) => !exercised.has(r));
     check("every duty in TICK_DUTIES and every keep-alive clause was exercised above", missing.length === 0, missing);
 
     // §2 scoping
     console.log("§2 scoping");
     await run("upload", "o1", {}, OTHER);
-    await notebook({ status: "pending" }, OTHER, LECTURE_OTHER);
     {
       const v = await verdict(NOON);
-      check("a ladder account's ready task and due notebook row forward nothing", !v.forward.length, v);
+      check("a ladder account's ready task forwards nothing", !v.forward.length, v);
       await prisma.uniEvent.create({ data: { userId: OTHER, uid: "o-e1", start: at(NOON, 10 * MIN), title: "Statistik I — Vorlesung" } });
       const w = await verdict(NOON);
       check("…its next lecture does: the hall opens warm whatever the engine (a flip back to v1 keeps it)", w.forward.join() === "lecture", w);
-      await reset();
-    }
-    await notebook({ status: "pending" });
-    await prisma.appConfig.update({ where: { userId: U }, data: { notebookLmOverride: false } });
-    {
-      const v = await verdict(NOON);
-      check("without the NotebookLM grant a due row forwards nothing (the sweep would return at once)", !v.forward.length, v);
-      await prisma.appConfig.update({ where: { userId: U }, data: { notebookLmOverride: true } });
       await reset();
     }
 
@@ -316,45 +282,6 @@ async function main() {
       check("a code role forwards under any pause", y.forward.includes("ready"), y);
       await reset();
     }
-    {
-      await notebook({ status: "rendering", checkedAt: at(NOON, -5 * MIN), startedAt: at(NOON, -20 * MIN) });
-      const v = await verdict(NOON);
-      check("a render polled 5 min ago: deferred while nobody watches (the sweep would poll it)", !v.forward.includes("nlm-due") && v.deferred.includes("nlm-later") && (await needsSweep(U, NOON)), v);
-      await prisma.conceptDrainer.create({ data: { userId: U, lastActiveAt: at(NOON, -5 * MIN) } });
-      const a = await verdict(NOON);
-      check("…the same render while he read the deck 5 min ago: due at the store's pace (the app is warm anyway)", a.forward.includes("nlm-due") && !a.deferred.includes("nlm-later"), a);
-      await prisma.conceptDrainer.deleteMany({});
-      await prisma.conceptNotebook.updateMany({ data: { checkedAt: at(NOON, -31 * MIN) } });
-      const w = await verdict(NOON);
-      check("…polled 31 min ago: due", w.forward.includes("nlm-due"), w);
-      await prisma.conceptNotebook.updateMany({ data: { checkedAt: at(NOON, -2 * MIN), misses: 1 } });
-      const x = await verdict(NOON);
-      check("…missing, polled 2 min ago: due at the store's own pace", x.forward.includes("nlm-due"), x);
-      await reset();
-      // a sign-in or wrapper outage: every poll fails, the row stays rendering past the 3 h give-up
-      for (const misses of [0, 1]) {
-        await notebook({ status: "rendering", startedAt: at(NOON, -4 * H), checkedAt: at(NOON, -31 * MIN), misses });
-        const y = await verdict(NOON);
-        await prisma.conceptNotebook.updateMany({ data: { checkedAt: at(NOON, -(2 * H + MIN)) } });
-        const z = await verdict(NOON);
-        check(`a render past the give-up (misses ${misses}), polled 31 min ago: deferred; 2 h 1 min ago: due`,
-          !y.forward.includes("nlm-due") && y.deferred.includes("nlm-later") && z.forward.includes("nlm-due"), { y, z });
-        await reset();
-      }
-    }
-    for (const [label, error] of [["a sign-in deferral", AUTH_TEXTS[0]], ["„nicht eingerichtet“", TEXT.noService.de], ["the notebook limit", TEXT.limit.de]] as const) {
-      await notebook({ status: "pending", error, notBefore: at(NOON, -H) });
-      const v = await verdict(NOON);
-      check(`${label} ended 1 h ago: deferred`, !v.forward.includes("nlm-due") && v.deferred.includes("nlm-later"), v);
-      await prisma.conceptNotebook.updateMany({ data: { notBefore: at(NOON, -(2 * H + MIN)) } });
-      const w = await verdict(NOON);
-      check(`${label} ended 2 h 1 min ago: due`, w.forward.includes("nlm-due"), w);
-      await prisma.conceptNotebook.updateMany({ data: { notBefore: at(NOON, -H) } });
-      await notebook({ status: "pending" });
-      const x = await verdict(NOON);
-      check(`…an error-free due row beside it forwards (NOT IN drops NULLs: its own term)`, x.forward.includes("nlm-due"), x);
-      await reset();
-    }
 
     // §4 idle ⇒ the tick is a no-op
     console.log("§4 idle ⇒ the tick's own steps do nothing");
@@ -363,7 +290,6 @@ async function main() {
     const snapshot = async () => JSON.stringify([
       await prisma.conceptRun.findMany({ orderBy: { id: "asc" } }),
       await prisma.conceptTask.findMany({ orderBy: { id: "asc" } }),
-      await prisma.conceptNotebook.findMany({ orderBy: { id: "asc" } }),
     ]);
     const fixtures: [string, () => Promise<unknown>][] = [
       ["an empty account", async () => undefined],
@@ -400,8 +326,8 @@ async function main() {
       let began: boolean | null = null;
       const slice = await startDrainIfIdle(U, "tick", null, { clock, generate: throwing, onStart: (s) => { began = s; } });
       const after = await snapshot();
-      check(`${label}: gate idle, and the tick starts no slice, creates no run and has no sweep to do`,
-        !v.forward.length && !v.deferred.length && slice === null && began === false && after === before && !(await needsSweep(U, NOON)), { v, began, same: after === before });
+      check(`${label}: gate idle, and the tick starts no slice and creates no run`,
+        !v.forward.length && !v.deferred.length && slice === null && began === false && after === before, { v, began, same: after === before });
       await reset();
     }
 
@@ -420,12 +346,7 @@ async function main() {
     check("DAILY_READING_LIVE_MS covers six Abo calls in a row, each with its 30-min backstop", gate.DAILY_READING_LIVE_MS >= 6 * 30 * MIN);
     check("PODCAST_LIVE_MS covers a v1 podcast's 20-min poll", gate.PODCAST_LIVE_MS >= 20 * MIN);
     check("the blind window outlasts every unbeaten job's window", gate.BLIND_WINDOW_MS > gate.DAILY_READING_LIVE_MS && gate.BLIND_WINDOW_MS > gate.PODCAST_LIVE_MS);
-    check("UNI_NOTEBOOK_LIVE_MS covers a folder build", gate.UNI_NOTEBOOK_LIVE_MS >= 20 * MIN);
     check("probe + forward + a cold worker fit the job's 90 s attempt deadline", gate.PROBE_BUDGET_MS + gate.FORWARD_TIMEOUT_MS + 10_000 <= 90_000);
-    check("SLOW_ERRORS holds every sign-in text and both „nicht eingerichtet“ and notebook-limit texts",
-      AUTH_TEXTS.every((t) => gate.SLOW_ERRORS.includes(t)) && [TEXT.noService, TEXT.limit].every((p) => gate.SLOW_ERRORS.includes(p.de) && gate.SLOW_ERRORS.includes(p.en)));
-    check("renders away are polled at least four times inside the 3 h give-up (each poll waits for the next gate run)",
-      (gate.RENDER_POLL_AWAY_MS + gate.GATE_TICK_MS) * 4 <= 3 * H);
     check("the gate's cadence is the job's */10", gate.GATE_TICK_MS === 10 * MIN);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

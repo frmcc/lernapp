@@ -261,8 +261,6 @@ export function ConceptDesk({
                 sheet={sheet}
                 language={language}
                 openResultId={openResultId}
-                intro={runde.intro}
-                onDismissIntro={runde.dismissIntro}
                 mock={sitting ? {
                   remainingMs: mock.remainingMs, submitting: mock.submitting, onConfirmSubmit: mock.confirmSubmit, onCancelSubmit: mock.cancelSubmit,
                   onSubmit: () => { void mock.submit(); },

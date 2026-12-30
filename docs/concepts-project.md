@@ -89,9 +89,7 @@ activeModulesOf` counts no project module — a project never moves a lecture's 
 join his day's (`src/lib/team/team-night-authoring.ts › joinNeeds`, his day's first, so the night's calls go to his day
 first). No run kind and no cap of its own: a project's questions ride the night's
 cap (`docs/concepts-team.md › "Run caps"`). The relearn author, the key re-check and the stale-item pass read his answers account-wide, a project's too.
-NotebookLM makes no video for a project's source by itself (`src/lib/concepts/concept-notebook-store.ts ›
-armUploadVideos`, suite conceptnlm; until 2026-12-30 it did: the store built its module key in a form of its own, so no
-project was ever recognised). The head tutor's brief names an active project as one, with its day and its minutes, never as
+The head tutor's brief names an active project as one, with its day and its minutes, never as
 a module without an exam date; a done one is left out (`src/lib/team/team-lead-brief.ts › buildLeadBrief`).
 
 ## The section
@@ -115,8 +113,7 @@ Step 1 of three, the owner tests each:
 1. **Built**: everything above. No new prompt, no new role, no new run kind.
 2. **Not built — the Rahmen.** The team does not read the task yet: `task` is stored and shown, nothing else. Planned:
    one call that reads the task against the Kern concepts and facts the sources gave and writes the frame — guiding
-   question, outline, key statements, what the sources do not cover — and marks what the task names as foreground. To
-   copy: the lecture brief's single-call run (`docs/concepts-brief.md`).
+   question, outline, key statements, what the sources do not cover — and marks what the task names as foreground.
 3. **Not built — presenting.** „Erkläre frei“ items over a whole section of the outline, audience questions, a run-up
    to the date (the date is a label today: no window, no sweep, no mock reads it), a lead for the project.
 

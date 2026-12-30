@@ -133,15 +133,6 @@ console.log("§1 typed card");
     && count(cm, "rounded-full bg-ink-600") === 3 && count(cm, "rounded-full border border-ink-300") === 1 && cm.includes("aria-label=\"Abruf jetzt ≈ 82 %\""));
   check("taps: none while building; muted only „Wieder abfragen“; a reached depth's dial off the Kern", buttons(card({ concept: concept({ building: true }) })) === "[]"
     && buttons(card({ concept: concept({ muted: true }) })) === show(["Wieder abfragen"]) && T(card({ concept: concept({ isKern: false, depth: dial({ current: 2 }) }) })).includes("Tiefe Erklären"));
-  // „Video erstellen“ (owner 2026-11-25): one NotebookLM video of this concept, his press — only given the press and no video
-  const nb = { id: "N1", kind: "video" as const, lectureId: "L2", conceptId: "C1", title: "Varianz — VL 2", status: "ready" as const, url: "https://notebooklm.google.com/notebook/nb-1",
-    error: null, deferredUntil: null, sourceCount: 1, updatedAt: "" };
-  const mk = card({ onMakeVideo: rec("make") });
-  check("„Video erstellen“ in the header line, key `video:C1`; none without the press, beside a video (its chip instead) or while building; busy: aria-busy",
-    T(mk).includes("Varianz Definition Kern Video erstellen") && M(mk).includes('data-tap="video:C1"') && !T(card()).includes("Video erstellen")
-    && T(card({ onMakeVideo: rec("make"), video: nb })).includes("Video") && !T(card({ onMakeVideo: rec("make"), video: nb })).includes("Video erstellen")
-    && !T(card({ onMakeVideo: rec("make"), concept: concept({ building: true }) })).includes("Video erstellen")
-    && M(card({ onMakeVideo: rec("make"), makeBusy: true })).includes('aria-busy="true"'), T(mk).slice(0, 80));
   presses([[card(), "Aus dem Kern nehmen", 0, tr("concept", "C1", "unplan")], [card(), "Nicht mehr abfragen", 0, tr("concept", "C1", "mute")],
     [card({ concept: concept({ id: "C2", isKern: false }) }), "Einplanen", 0, tr("concept", "C2", "plan")], [card({ concept: concept({ muted: true }) }), "Wieder abfragen", 0, tr("concept", "C1", "unmute")],
     [due, "Trotzdem zeigen", 0, "reveal(\"C1\")"]]);

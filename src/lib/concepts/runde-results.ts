@@ -10,8 +10,8 @@
  */
 // SECTIONS (grep "^// §"): §1 the summary · §2 landed results · §3 appeals, sources
 import { familyLabelOf, resultHeadOf, resultToastText, verdictWordOf } from "@/lib/concepts/concept-labels";
-import { DEEP_FAMILIES, REQUEUE_FAMILY_KEYS, viewOf, type RundePhase, type RundeState } from "@/lib/concepts/runde-state";
-import type { AttemptView, RundeIntroView, RundeItemView, RundeView, SourceRef } from "@/lib/concepts/study-views";
+import { DEEP_FAMILIES, REQUEUE_FAMILY_KEYS, viewOf, type RundeState } from "@/lib/concepts/runde-state";
+import type { AttemptView, RundeItemView, RundeView, SourceRef } from "@/lib/concepts/study-views";
 
 // §1 the summary
 
@@ -214,15 +214,4 @@ export function sourceHref(source: Pick<SourceRef, "lectureId" | "sourceId" | "p
   const query = source.sourceId ? `?source=${encodeURIComponent(source.sourceId)}` : "";
   const page = source.page !== null ? `#page=${source.page}` : "";
   return `/api/concepts/source/${encodeURIComponent(source.lectureId)}${query}${page}`;
-}
-
-/**
- * [2026-11-29] „Überblick zuerst“ inside the Runde: the intro to show INSTEAD of the item on screen — a study Runde, he is
- * about to answer (`answering`), the item is one of a lecture's first questions (`RundeView.intros`), he has not gone on
- * from that lecture's intro in this Runde (`seen`: its lecture ids) and answered none of its first questions yet. Null
- * otherwise: a mock, a verdict, a lecture under way. It is no item — the queue, the progress and the criterion never see it.
- */
-export function introFor(runde: RundeView | null, cursor: string | null, phase: RundePhase, seen: readonly string[]): RundeIntroView | null {
-  if (!runde || runde.mode !== "study" || phase !== "answering" || !cursor) return null;
-  return runde.intros?.find((i) => i.itemIds.includes(cursor) && !seen.includes(i.lectureId) && !runde.attempts.some((a) => i.itemIds.includes(a.itemId))) ?? null;
 }

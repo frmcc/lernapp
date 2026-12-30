@@ -504,7 +504,7 @@ function folderTitleFor(folderDiv: HTMLElement, headers: ReadonlyMap<string, str
  * The section a file container holds: the label of the div's OWN row. The label's cell is the one with this div's toggle
  * (`rel` = the div's id; „[aufklappen] <b>Seminar</b>“) — its text without the toggle, whatever tag the label is written
  * in. A row without a toggle: its first bold text that is no toggle word and no bold file title inside the div. "" when
- * the row names none. Never feeds folderName, whose values key notebooks and deck modules.
+ * the row names none. Never feeds folderName, whose values key deck modules.
  */
 function subfolderTitleFor(folderDiv: HTMLElement): string {
   const row = closestTag(folderDiv, "tr");

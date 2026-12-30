@@ -5,9 +5,7 @@ database, no clock, no model call); the item roles, the item bank and the Runde 
 them (P8), the graders and the night run on those (P9), the Runde's screens and the day view on top (P10). The Runde:
 `docs/concepts-runde.md`; when and how much is asked: `docs/concepts-schedule.md`; queue and roles:
 `docs/concepts-team.md`; the desk, library and exam screens: `docs/concepts-desk.md`; hub: `docs/concepts.md`; the ladder
-engine's run lifecycle and shell couplings: „Leiter-Engine“ below. Its „v1 only (sidelined)“ podcasts row stays the
-ladder's: under engine `team` NotebookLM is coupled again, a video per Kern concept and the Bibliothek's port
-(`docs/concepts-notebooklm.md`, 2026-10-28).
+engine's run lifecycle and shell couplings: „Leiter-Engine“ below.
 
 ## Überblick
 
@@ -290,7 +288,7 @@ commit points.
 | Statistik | fed by the v2 ReviewLog rows, one per touched lecture per batch (`src/lib/reviews/review-query.ts › fetchPassRate30`): level = lowest pre-grading Stufe − 1 (maintenance → 5/6), so the "Tag N" labels hold; passed = that lecture's mean mastery ≥ 80 and no core gap; feedback = code-built text ≤ 1,500 characters in the UI language; itemId = the lecture id; source "concepts"; no v1 edit |
 | push, calendar feed | not in this copy: no notifications, no feeds (`src/app/api/AGENTS.md`) |
 | exams | the ladder's recompute in its own try/catch (v1's recompute and its `rescheduled` count, which it once sat beside, left on 2026-11-29); a concepts count joins the response only when > 0 |
-| tutor, podcasts, Verständnis-Check, comparison mode, explainer | v1 only (sidelined); all left with v1 on 2026-11-29; the NotebookLM settings stay reachable |
+| tutor, podcasts, Verständnis-Check, comparison mode, explainer | v1 only (sidelined); all left with v1 on 2026-11-29 |
 
 **Placement.** New domain `concepts`: data, scheduling, queries and the client contract, no
 prompt text. Prompt-composing code lives in concept-* files under src/lib/quiz and

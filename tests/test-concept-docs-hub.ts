@@ -170,7 +170,7 @@ const LIVE_STEPS: { what: string; words: RegExp[] }[] = [
   { what: "the tick job", words: [/concept-team-tick/] },
   { what: "the walkthrough", words: [/walkthrough/i, /--real/] },
   { what: "the Klausur dates", words: [/Klausur/] },
-  { what: "the switch", words: [/„Konzept-Lernen“ on = Team/, /„Auf Team umstellen“/] },
+  { what: "the switch", words: [/Nothing to do in this copy/, /runs the team from its first visit/] },
   { what: "the profiles, then the upload", words: [/profile/i, /409/, /upload/] },
 ];
 

@@ -100,7 +100,7 @@ export function TaskQueuePanel({
                       ) : (
                         <CheckIcon className="w-3.5 h-3.5 shrink-0 text-(--grade-pass-accent)" strokeWidth={2.4} />
                       )}
-                      <span className="caps-label !text-ink-400 shrink-0">{t.server === "notebooks" ? "NotebookLM" : t.kind === "upload" ? "Upload" : (de ? "Bewertung" : "Grading")}</span>
+                      <span className="caps-label !text-ink-400 shrink-0">{t.kind === "upload" ? "Upload" : (de ? "Bewertung" : "Grading")}</span>
                       <span className="text-[12.5px] font-semibold text-ink-900 truncate flex-1">{t.label}</span>
                       <span className="text-[11px] text-ink-400 tnum shrink-0">{fmtT(t.startedAt)} · {dur(t)}</span>
                       {t.status === "running" && t.jobId && (

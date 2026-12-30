@@ -1,7 +1,6 @@
 "use client";
 // ConceptLibrary: the Bibliothek tab under the concepts grant — semester → module → lecture, concept rows, classic-library switch, empty state;
-// engine "team": semester → one ConceptModuleCard per module with its exam panel (ConceptExamPanel), its „Zusammenhänge“ (only while `CONCEPT_POLICY.connections.on`), its team lecture rows, its „Seminare“ and „Übungsblatt hinzufügen“;
-// with NotebookLM on (`notebooks`) a module's and a lecture's port to NotebookLM and the videos (ConceptNotebookParts).
+// engine "team": semester → one ConceptModuleCard per module with its exam panel (ConceptExamPanel), its „Zusammenhänge“ (only while `CONCEPT_POLICY.connections.on`), its team lecture rows, its „Seminare“ and „Übungsblatt hinzufügen“.
 
 import { useMemo } from "react";
 import { AcademicCapIcon, SparklesIcon } from "@heroicons/react/24/outline";
@@ -183,7 +182,6 @@ function TeamLibrary({ conceptLibrary: cl, team, language, currentSemester }: { 
   const p = cl.profiles;
   const today = studyDayIso();
   const focusKey = focusedModuleKey(cl.focus, team);
-  const nb = cl.notebooks ?? null; // NotebookLM: null while off (a bundle built without it, too)
   const rows: LectureRows = {
     details: cl.details, loadingDetails: cl.loadingDetails, openLectures: cl.openLectures, onToggle: cl.toggleTeamLecture,
     segments: cl.segments, onSegment: cl.setSegment, builds: cl.builds, revealed: cl.revealed, onReveal: cl.reveal,
@@ -192,7 +190,6 @@ function TeamLibrary({ conceptLibrary: cl, team, language, currentSemester }: { 
     onStop: cl.queue.stop, stopArmedId: cl.queue.stopArmedId, onResume: cl.queue.resume,
     // read when called: a section's mapping that ended, its focus switch, attach or remove
     attachHost: { refreshBalance: () => cl.sheetHost.refreshBalance(), reloadDeck: () => cl.sheetHost.reloadDeck(), reloadLecture: (id) => { void cl.loadDetail(id, true); } },
-    notebooks: nb,
     images: cl.images ?? null,
   };
   const examPanel = (m: ConceptModuleSummary) => {
@@ -290,7 +287,6 @@ function TeamLibrary({ conceptLibrary: cl, team, language, currentSemester }: { 
                 parked={m.parked}
                 sprint={m.sprint}
                 onSprint={(on) => { void p.setSprint(m, on); }}
-                notebooks={nb}
                 seminars
                 rows={rows}
                 sheetHost={cl.sheetHost}

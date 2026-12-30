@@ -135,8 +135,6 @@ export const holdoutKey = (mockId: string) => taskKey("ho", mockId);
 export const procedureKey = (sheetSourceId: string) => taskKey("proc", sheetSourceId);
 /** [2026-10-19] A Hörsaal memo: one per page of the deck (a run is one deck and generation). */
 export const hallMemoKey = (page: number) => taskKey("hall", "memo", page);
-/** [2026-11-29] A lecture brief's direction: one per brief row (a run is one brief and design generation). */
-export const briefDesignKey = (briefId: string) => taskKey("brief", briefId);
 /** The one targeted retry of a partial parse ("<key>:r1"; a ":r1" never spawns ":r2"). */
 export const narrowKey = (key: string) => (/:r1$/.test(key) ? null : `${key}:r1`);
 /** [P9h3, R1] A Reader part's one re-read, `<key>:r1` (the Reader never narrows); a re-read gets none. */
@@ -150,7 +148,7 @@ export const RUN_CLASS: Record<RunKind, number> = {
   upload: PRIORITY_CLASS.uploadFirst, import: PRIORITY_CLASS.backfill, sheet: PRIORITY_CLASS.upload,
   grade: PRIORITY_CLASS.interactive, mock: PRIORITY_CLASS.interactive, appeal: PRIORITY_CLASS.interactive,
   merge: PRIORITY_CLASS.upload, night: PRIORITY_CLASS.night, week: PRIORITY_CLASS.week, reverify: PRIORITY_CLASS.upload,
-  hall: PRIORITY_CLASS.uploadFirst, attach: PRIORITY_CLASS.uploadFirst, brief: PRIORITY_CLASS.uploadFirst,
+  hall: PRIORITY_CLASS.uploadFirst, attach: PRIORITY_CLASS.uploadFirst,
 };
 
 /** Priorities inside the upload classes (higher first): the reader, then builders by chunk
@@ -261,12 +259,6 @@ export function hallStart(input: { deckId: string; pages: number }): NewTask[] {
     key: hallMemoKey(i + 1), role: "hall_memo", priorityClass: PRIORITY_CLASS.uploadFirst, priority: -(i + 1),
     input: { deckId: input.deckId, page: i + 1 },
   }));
-}
-
-/** [2026-11-29] A lecture brief's run (docs/concepts-brief.md): its ONE `brief_design` call, no dependency
- *  and no follow-up — the reducer writes the direction onto the brief's row, the NotebookLM sweep does the rest. */
-export function briefStart(input: { briefId: string }): NewTask[] {
-  return [{ key: briefDesignKey(input.briefId), role: "brief_design", priorityClass: PRIORITY_CLASS.uploadFirst, priority: 0, input: { briefId: input.briefId } }];
 }
 
 /** One submitted LLM-graded answer (class 0; priority from `gradingPriority`). */

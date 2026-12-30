@@ -9,7 +9,6 @@ import { ConceptMockConfirm, ConceptMockSitting } from "@/components/concepts/Co
 import { ConceptQuickItem } from "@/components/concepts/ConceptQuickItem";
 import { ConceptRundeBar } from "@/components/concepts/ConceptRundeBar";
 import { ConceptRundeChips, ConceptRundeHeader, ConceptRundeLine } from "@/components/concepts/ConceptRundeHeader";
-import { ConceptRundeIntro } from "@/components/concepts/ConceptRundeIntro";
 import { ConceptRundeSummary } from "@/components/concepts/ConceptRundeSummary";
 import { ConceptReportMenu } from "@/components/concepts/ConceptTrust";
 import { ConceptVerdict } from "@/components/concepts/ConceptVerdict";
@@ -25,7 +24,7 @@ import { answeredAll, answersAt, chainDone, landedResults, progressOf, resultLab
 import {
   answerOf, chainStepOf, criterionNow, currentItem, focusTarget, hasQuickAnswer, rescueOf, summaryWaits, viewOf, type RundeControls, type RundeDraft, type RundeState,
 } from "@/lib/concepts/runde-state";
-import type { AnswerMode, RundeIntroView } from "@/lib/concepts/study-views";
+import type { AnswerMode } from "@/lib/concepts/study-views";
 
 const EMPTY_DRAFT: RundeDraft = {};
 /** Quick items answer in the Runde's own fields; the rest are deep (sheet, chain). */
@@ -74,10 +73,6 @@ export interface ConceptRundeProps {
   openResultId: string | null;
   /** A mock sitting's countdown and „Abgeben“ (`useConceptMock`), used while `runde.mode` is "mock". */
   mock?: { remainingMs: number | null; submitting: boolean; onConfirmSubmit(): void; onCancelSubmit(): void; onSubmit(): void };
-  /** [2026-11-29] „Überblick zuerst“: the intro to show in the item's place (`useConceptRunde`'s `intro`, by
-   *  `runde-results.ts › introFor`), with `onDismissIntro(lectureId)` going on to the item. Absent or null: the item. */
-  intro?: RundeIntroView | null;
-  onDismissIntro?: (lectureId: string) => void;
 }
 
 /**
@@ -89,14 +84,13 @@ export interface ConceptRundeProps {
  * back. A quick item stays above its verdict, locked; a full calculation submits through its confidence,
  * a faded or full one has a working area (`ConceptWorkArea`). A mock sitting (§6.5): sealed answers.
  */
-export function ConceptRunde({ state, controls, drafts, sheet, language, openResultId, mock, intro = null, onDismissIntro }: ConceptRundeProps) {
+export function ConceptRunde({ state, controls, drafts, sheet, language, openResultId, mock }: ConceptRundeProps) {
   const de = language !== "english"; // German unless the account is English
   const rootRef = useRef<HTMLElement>(null);
   const fieldRef = useRef<HTMLElement | null>(null);
   const reasonRef = useRef<HTMLTextAreaElement | null>(null);
   const unsureRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
-  const introRef = useRef<HTMLButtonElement>(null);
   const verdictRef = useRef<HTMLDivElement>(null);
   const blurTimerRef = useRef<number | null>(null);
   const setField = useCallback((el: HTMLElement | null) => { fieldRef.current = el; }, []);
@@ -129,9 +123,6 @@ export function ConceptRunde({ state, controls, drafts, sheet, language, openRes
   if (!checking && sentBy !== null) setSentBy(null);
   const heldBy = sentBy === "check" || sentBy === "dontKnow" ? sentBy : null;
   const picked = checking && sentBy !== null && sentBy !== "check" && sentBy !== "dontKnow" ? sentBy : null;
-  // „Überblick zuerst“: a new lecture's intro stands in the item's place until he goes on (never in a mock)
-  const introUp = !!intro && !!onDismissIntro && phase === "answering" && !sitting;
-  const goOn = () => { if (intro && onDismissIntro) onDismissIntro(intro.lectureId); };
 
   // ---- Focus (spec §6): the target on a phase or cursor change and when a form closes; an open form
   // holding the focus keeps it.
@@ -147,11 +138,6 @@ export function ConceptRunde({ state, controls, drafts, sheet, language, openRes
     if (!target || !root) return;
     // Only a focus inside the open form stays (P10R2-UI-10).
     if (formOpen && document.activeElement?.closest(TRUST_FORM_SELECTOR)) return;
-    if (introUp) {
-      // the intro's „Los geht's“ takes the focus (inside the root: Enter goes on, never a v1 review)
-      (introRef.current ?? root).focus({ preventScroll: true });
-      return;
-    }
     if (phase === "summary") {
       // „Runde fertig“ is read out: its heading takes the focus (inside the root, so Enter stays swallowed) — once: a form
       // he closes further down leaves the focus on its trigger, so he keeps his place in the list.
@@ -178,7 +164,7 @@ export function ConceptRunde({ state, controls, drafts, sheet, language, openRes
     const field = candidates.find((el): el is HTMLElement => !!el && el.isConnected && root.contains(el));
     if (field) field.focus();
     else root.focus({ preventScroll: true });
-  }, [target, phase, cursor, formOpen, sheetItem, sheetEls, introUp]);
+  }, [target, phase, cursor, formOpen, sheetItem, sheetEls]);
   // Whatever unmounts under the focus (a closed result, the picture tap, a sent form), it never stays
   // where Enter starts a v1 review: „Weiter“ under a verdict, else the root (`runde-state.ts › rescueOf`).
   useEffect(() => {
@@ -239,18 +225,6 @@ export function ConceptRunde({ state, controls, drafts, sheet, language, openRes
 
   // ---- Keys (spec §6): one table in runde-state, every hit preventDefault-ed here.
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
-    if (introUp) {
-      // A plain Enter goes on from the intro — unless a control owns it: „Pause“ pauses, and „Los geht's“ goes on by its
-      // own click (once). Every key of the item behind the intro waits until then.
-      const t = e.target instanceof HTMLElement ? e.target : null, owner = !!t?.matches(OWNS_ENTER_SELECTOR);
-      // on the brief's player Enter neither goes on nor reaches the dashboard's shortcut (a v1 review): it is swallowed
-      const onBrief = !!t?.closest("[data-runde-intro-brief]");
-      if (e.key === "Enter" && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.nativeEvent.isComposing) {
-        if (onBrief) e.preventDefault();
-        else if (!owner) { e.preventDefault(); goOn(); }
-      }
-      return;
-    }
     const t = e.target instanceof HTMLElement ? e.target : null;
     const input: KeyInput = {
       key: e.key, code: e.code, metaKey: e.metaKey, ctrlKey: e.ctrlKey, altKey: e.altKey, shiftKey: e.shiftKey, defaultPrevented: e.defaultPrevented,
@@ -366,7 +340,7 @@ export function ConceptRunde({ state, controls, drafts, sheet, language, openRes
         language={language} onPause={() => controls.pause()} moduleShown={moduleShown} parts={headerParts} progress={progress}
         results={results.length} resultsShown={resultsShown} onToggleResults={toggleResults}
         // „⋯“ before an answer: „Melden & überspringen“ (the reducer moves on once reported).
-        report={item && onItem && !introUp && (
+        report={item && onItem && (
           <ConceptReportMenu itemId={item.id} attemptId={null} beforeAnswer reported={reported} removed={item.family === "case_choice"} language={language} actions={controls} trust={state.trust} />
         )}
         line={runde && through !== null && lineShown ? <ConceptRundeLine key={runde.id} through={through} /> : null}
@@ -383,12 +357,9 @@ export function ConceptRunde({ state, controls, drafts, sheet, language, openRes
       )}
       {errorText && <p role="alert" className="mb-3 text-[13px] font-semibold text-(--grade-fail-text)">{errorText}</p>}
 
-      {/* One slot for both (the intro stands where the item's chips would): an added sibling would shift every useId below
-          it, and the study renders are byte-pinned (tests/test-concept-library-8.ts). Keyed by item: a new item's row is
-          dealt with its card (polish P2). */}
-      {introUp && intro
-        ? <ConceptRundeIntro intro={intro} language={language} goRef={introRef} onGo={goOn} />
-        : item && <ConceptRundeChips key={item.id} chips={chips} onLookFirst={lookFirst ? () => controls.study(item.id) : undefined} busy={checking || held} held={held} language={language} />}
+      {/* Keyed by item: a new item's row is dealt with its card (polish P2). An added sibling here would shift every useId
+          below it, and the study renders are byte-pinned (tests/test-concept-library-8.ts). */}
+      {item && <ConceptRundeChips key={item.id} chips={chips} onLookFirst={lookFirst ? () => controls.study(item.id) : undefined} busy={checking || held} held={held} language={language} />}
 
       {/* wait-line-in: shown only if the load outlasts --delay-wait-line (polish P3); in the page from the start */}
       {(phase === "loading" || !runde) && (
@@ -396,7 +367,7 @@ export function ConceptRunde({ state, controls, drafts, sheet, language, openRes
       )}
 
       {/* The item stays above its verdict, locked (book §6.4); inert above a mock's „… trotzdem abgeben?“. */}
-      {item && !introUp && (onItem || (quick && phase === "verdict") || confirming) && (
+      {item && (onItem || (quick && phase === "verdict") || confirming) && (
         <div inert={confirming || undefined}>
           {/* Dealt (polish P2): a new item rises in once (`.tab-panel-in`, no exit, its field mounts in the same commit);
               keyed by item, so its verdict, a chain's next step and a mock's confirm never replay it. */}
@@ -499,7 +470,7 @@ export function ConceptRunde({ state, controls, drafts, sheet, language, openRes
 
       {/* A fact read from a picture, first use (decision (b)): the page only, one tap; shown once
           `controls.confirmImage` posts it. */}
-      {item && !introUp && imageCheck && confirmImage && (
+      {item && imageCheck && confirmImage && (
         <ConceptImageTap page={imageCheck.page} language={language} onTap={(ok) => {
           setTappedFacts((prev) => [...prev, imageCheck.factId]);
           confirmImage(imageCheck.factId, ok);
@@ -511,7 +482,7 @@ export function ConceptRunde({ state, controls, drafts, sheet, language, openRes
       {confirming && sitting && runde ? (
         <ConceptMockConfirm runde={runde} statuses={state.statuses} submitting={sitting.submitting} language={language}
           onSubmit={sitting.onSubmit} onCancelSubmit={sitting.onCancelSubmit} />
-      ) : item && !introUp && (onItem || phase === "verdict" || phase === "sent") && (
+      ) : item && (onItem || phase === "verdict" || phase === "sent") && (
         <ConceptRundeBar
           language={language}
           resting={!onItem}

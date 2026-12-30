@@ -1,12 +1,11 @@
 // Where this one image runs (docs/flat-rate-server.md, docs/infrastructure.md › "The pieces"): the app — on the rented
 // server since 2026-11-26, and on Cloud Run as `srs-saas`, the way back, billed per request since then, so after() work
 // does not finish there — and `srs-saas-uni-eu`, the worker, billed per request
-// (--cpu-throttling): its CPU stops once a response is sent. It gets no GEMINI_API_KEY, no GEMINI_SUBSCRIPTION_EMAILS and
-// no NOTEBOOKLM_*: no account may use the Abo there (src/lib/access/access.ts › accessFor), though the stored logins sit
+// (--cpu-throttling): its CPU stops once a response is sent. It gets no GEMINI_API_KEY, no GEMINI_SUBSCRIPTION_EMAILS:
+// no account may use the Abo there (src/lib/access/access.ts › accessFor), though the stored logins sit
 // in the same database. The worker serves the hourly Uni sweep (api/uni/worker), the team tick's gate
-// (api/concepts/team/gate) and the TV sticks (api/tv/status). Drain slices and NotebookLM sweeps never start there:
-// src/app/api/concepts/team/drain/route.ts answers 404, src/lib/team/team-kick.ts › startDrainIfIdle starts nothing,
-// src/lib/quiz/concept-nlm-sweep.ts › sweepConceptNotebooks returns at once.
+// (api/concepts/team/gate) and the TV sticks (api/tv/status). Drain slices never start there:
+// src/app/api/concepts/team/drain/route.ts answers 404, src/lib/team/team-kick.ts › startDrainIfIdle starts nothing.
 //
 // This copy runs no worker and nothing sets SERVICE_ROLE: every check below answers „the app“. The guards stay because
 // the routes and sweeps are built around them.

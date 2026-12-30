@@ -8,7 +8,6 @@
  */
 import { CONCEPT_ATTACH } from "./quiz-concept-attach.prompt";
 import { CONCEPT_ATTACH_MODULE } from "./quiz-concept-attach-module.prompt";
-import { CONCEPT_BRIEF_DESIGN } from "./quiz-concept-brief-design.prompt";
 import { CONCEPT_BUILD } from "./quiz-concept-build.prompt";
 import { CONCEPT_BUILD_OUTPUT } from "./quiz-concept-build-output.prompt";
 import { CONCEPT_BUILD_CONSTRUCT } from "./quiz-concept-build-construct.prompt";
@@ -50,8 +49,6 @@ import { CONCEPT_TRANSCRIBE } from "./quiz-concept-transcribe.prompt";
 import { CONCEPT_TUTOR } from "./quiz-concept-tutor.prompt";
 import { CONCEPT_VERIFY } from "./quiz-concept-verify.prompt";
 import { MERKBILD_CONCEPT } from "./quiz-merkbild-concept.prompt";
-import { NLM_CONCEPT_VIDEO } from "./quiz-nlm-concept-video.prompt";
-import { NLM_LECTURE_BRIEF } from "./quiz-nlm-lecture-brief.prompt";
 import { STUDENT_CONTEXT } from "./quiz-student-context.prompt";
 
 export const STUDENT_CONTEXT_DE = STUDENT_CONTEXT.de;
@@ -111,18 +108,10 @@ export const QUIZ_PROMPTS_DE = {
   concept_attach_module: CONCEPT_ATTACH_MODULE.de,
   // 2026-11-28: the team lead, at most one call a night (docs/concepts-lead.md).
   concept_lead: CONCEPT_LEAD.de,
-  // 2026-11-29: the brief director, one call per lecture brief (docs/concepts-brief.md).
-  concept_brief_design: CONCEPT_BRIEF_DESIGN.de,
   // 2026-12-30: a module's tutor, one call per module he answered in, and the author of the follow-up questions the head
   // tutor (concept_lead) picks, one call a night (docs/concepts-tutors.md).
   concept_tutor: CONCEPT_TUTOR.de,
   concept_follow_author: CONCEPT_FOLLOW_AUTHOR.de,
-  // 2026-10-28: the NotebookLM video brief of one T1 concept — no model call, filled by code
-  // (src/lib/quiz/concept-nlm-brief.ts › videoBriefFor; not `concept_*`: that prefix needs a flow node).
-  nlm_concept_video: NLM_CONCEPT_VIDEO.de,
-  // 2026-11-29: the frame of a lecture brief's NotebookLM instruction — no model call, filled by code with the brief
-  // director's fields (src/lib/quiz/team-brief-design-io.ts › lectureBriefFor).
-  nlm_lecture_brief: NLM_LECTURE_BRIEF.de,
   // 2026-12-11: Merkbild brief for one concept — passed to headless `agy` (`image-generator` subagent / Nano Banana)
   // via src/lib/quiz/concept-image-prompt.ts › merkbildPromptFor (not `concept_*`: outside the team role flow map).
   merkbild_concept: MERKBILD_CONCEPT.de,
@@ -171,11 +160,8 @@ export const QUIZ_PROMPTS_EN: typeof QUIZ_PROMPTS_DE = {
   concept_attach: CONCEPT_ATTACH.en,
   concept_attach_module: CONCEPT_ATTACH_MODULE.en,
   concept_lead: CONCEPT_LEAD.en,
-  concept_brief_design: CONCEPT_BRIEF_DESIGN.en,
   concept_tutor: CONCEPT_TUTOR.en,
   concept_follow_author: CONCEPT_FOLLOW_AUTHOR.en,
-  nlm_concept_video: NLM_CONCEPT_VIDEO.en,
-  nlm_lecture_brief: NLM_LECTURE_BRIEF.en,
   merkbild_concept: MERKBILD_CONCEPT.en,
 };
 

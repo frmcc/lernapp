@@ -63,10 +63,6 @@
     "sha256": "3ee5b3a7b7771e9a10c9fac116267b38d42ee169837c2af8ddef9e75f0158fbf",
     "bytes": 5283
   },
-  "QUIZ_PROMPTS_DE.concept_brief_design": {
-    "sha256": "99d41af9a12f754208257bb20db1de56f442c2d659d8753dba10b327d3b6e06c",
-    "bytes": 2177
-  },
   "QUIZ_PROMPTS_DE.concept_build": {
     "sha256": "80563f2cc10b13c5a568cdfdea6b700e00d880d3f65dab8cd03251d7081ecce9",
     "bytes": 15263
@@ -231,14 +227,6 @@
     "sha256": "f8ab4d9ccf5077a59085dc818d4c7824e1c17182d224357c93fcfa9f4e4b4f12",
     "bytes": 1117
   },
-  "QUIZ_PROMPTS_DE.nlm_concept_video": {
-    "sha256": "31107b261d5055a722c46c629cf4d6b50969fef1f9b72cf29643f505e575360b",
-    "bytes": 631
-  },
-  "QUIZ_PROMPTS_DE.nlm_lecture_brief": {
-    "sha256": "5851015ff63eea7f656909b8ce335bd51ce5410839a037688c656007bfea4cb3",
-    "bytes": 501
-  },
   "QUIZ_PROMPTS_EN.concept_attach": {
     "sha256": "5518cbdfa793db60c1636ebca0451a9c109b0452b789b5a529a7ffcb7fc26af7",
     "bytes": 4787
@@ -246,10 +234,6 @@
   "QUIZ_PROMPTS_EN.concept_attach_module": {
     "sha256": "00e611e85f59bc976256cf9919122a558281767ca9d564ddb309d8a1c549e9d5",
     "bytes": 5019
-  },
-  "QUIZ_PROMPTS_EN.concept_brief_design": {
-    "sha256": "22b4e7c4ff07bf8925409e2c6d9e18b48f95c6b184b15b28a31f5c5e60430157",
-    "bytes": 2036
   },
   "QUIZ_PROMPTS_EN.concept_build": {
     "sha256": "9026a915e0fb11abea47d86eafa665be6f0d3a3ca6c2b832b9c9e6b9e2f52b64",
@@ -415,14 +399,6 @@
     "sha256": "85ae0c8338c1f1a38780816a3de3c86f5589a7bc84c83785e10a54b072e66c6a",
     "bytes": 1007
   },
-  "QUIZ_PROMPTS_EN.nlm_concept_video": {
-    "sha256": "f1c685a8fdd3a026a0c7bb68846e8b683ea2398e9d7f42a97d1bcb309984a309",
-    "bytes": 601
-  },
-  "QUIZ_PROMPTS_EN.nlm_lecture_brief": {
-    "sha256": "203b462e0841bbf4aac54e3c77b9945b90b211c011b5601d5b8a1b15fdef3cad",
-    "bytes": 458
-  },
   "STUDENT_CONTEXT_DE": {
     "sha256": "8488e4464346730cde22c96d1ff8fc723d3e79f42f6fc4b986657b1022b79714",
     "bytes": 1380
@@ -496,20 +472,20 @@
     "bytes": 818
   },
   "quizPromptsFor(\"englisch\")": {
-    "sha256": "b030a465e50fb7d6779d3039931845144bd64c90367dbf355e8376ef5caaad7b",
-    "bytes": 254645
+    "sha256": "b474dff7b11ea4e706b7638e0e5326878accbb8256f5d3beae9de01d07ea916b",
+    "bytes": 251227
   },
   "quizPromptsFor(\"english\")": {
-    "sha256": "72f2c4c2cc036836d59289ffa5ae0107ef0cfab9eef57dc8ebfa71b9265dc29a",
-    "bytes": 240283
+    "sha256": "3f479e599e0991ce22e4ae52907c706be4b70dc1ae71aed16f6194f3d1935966",
+    "bytes": 237079
   },
   "quizPromptsFor(\"german\")": {
-    "sha256": "b030a465e50fb7d6779d3039931845144bd64c90367dbf355e8376ef5caaad7b",
-    "bytes": 254645
+    "sha256": "b474dff7b11ea4e706b7638e0e5326878accbb8256f5d3beae9de01d07ea916b",
+    "bytes": 251227
   },
   "quizPromptsFor(\"klingonisch\")": {
-    "sha256": "b030a465e50fb7d6779d3039931845144bd64c90367dbf355e8376ef5caaad7b",
-    "bytes": 254645
+    "sha256": "b474dff7b11ea4e706b7638e0e5326878accbb8256f5d3beae9de01d07ea916b",
+    "bytes": 251227
   },
   "studentContextFor(\"englisch\")": {
     "sha256": "8488e4464346730cde22c96d1ff8fc723d3e79f42f6fc4b986657b1022b79714",

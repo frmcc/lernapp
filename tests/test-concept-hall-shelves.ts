@@ -6,7 +6,7 @@
  *  The kind rules alone are `uni`'s; today's Stundenplan slots (a database read) are `concepthall`'s. */
 import { markCounts, pageAtFraction } from "../src/lib/concepts/lecture-hall";
 import {
-  cleanHallTitle, filterShelves, folderCode, hallDateLine, hallDayLabel, hallOrgSources, hallPlanModules, hallPlanShelves, hallSearchKey,
+  cleanHallTitle, filterShelves, folderCode, hallDateLine, hallDayLabel, hallPlanModules, hallPlanShelves, hallSearchKey,
   hallShelves, hallTitle, parseDateText, seriesOf, shelfTitle,
 } from "../src/lib/concepts/lecture-hall-shelves";
 
@@ -246,20 +246,6 @@ function realFolders() {
   check("on the Stundenplan: no organisational folder joins a module by a shared word („Allgemeine Organisation“ and „Allgemeine Statistik“); the module without files keeps its empty card",
     js(view(onPlan)) === js(["module:M1:Analysis I", "module:M24:Statistik I", "module:M25:Allgemeine Statistik", ...ORGA.map((f) => `org:-:${shelfTitle(f)}`)])
     && onPlan.find((s) => s.code === "M25")?.items.length === 0 && onPlan.every((s) => s.items.every((i) => i.portalFolder === undefined)), view(onPlan));
-
-  // The drawer „Organisatorisches“ as one NotebookLM notebook (owner 2026-11-25): exactly its shelves' files, in its order.
-  const events = [
-    { id: "1", uid: "1", start: T(0), end: null, title: "M1 Analysis I/Vorlesung - B2 - Seminarraum 2", location: "", description: "" },
-    { id: "2", uid: "2", start: T(90), end: null, title: "M24 Statistik I/Seminar - B2 - Seminarraum 2", location: "", description: "" },
-  ];
-  const org = hallOrgSources(files, events, today);
-  const orgShelves = hallPlanShelves(files, today, hallPlanModules(events)).filter((s) => s.kind === "org");
-  check("the org notebook's files: every organisational shelf's rows in drawer order, each with its shelf title and day; no module file",
-    js(org.map((o) => o.did)) === js(orgShelves.flatMap((s) => s.items.map((i) => i.did))) && org.length === ORGA.length * 4
-    && org.every((o) => ORGA.map(shelfTitle).includes(o.folder) && o.day === "2026-10-01") && !org.some((o) => /^M(1|24) /.test(o.did)), org.slice(0, 3));
-  const moved = hallOrgSources([...files, R("01. Allgemeine Organisation", "Seminarplan Statistik", "Statistik I")], events, today);
-  check("…a file a subfolder brings to a module's card is no longer organisational",
-    moved.length === org.length && !moved.some((o) => o.did.endsWith("Seminarplan Statistik")), moved.length);
 }
 
 shelves();

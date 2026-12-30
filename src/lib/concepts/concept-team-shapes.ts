@@ -3,7 +3,7 @@
 import { attachStart } from "@/lib/concepts/concept-attach";
 import { PRIORITY_CLASS, type RunKind } from "@/lib/concepts/concept-team-contract";
 import {
-  C1_KEY, C2_KEY, GROUP, INTAKE_KEY, PLAN_NIGHT_KEY, PLAN_WEEK_KEY, SETTLE_KEY, appealKey, appealStart, auditKey, briefStart, buildKey, checkKey,
+  C1_KEY, C2_KEY, GROUP, INTAKE_KEY, PLAN_NIGHT_KEY, PLAN_WEEK_KEY, SETTLE_KEY, appealKey, appealStart, auditKey, buildKey, checkKey,
   crossLinkKey, depthFirstKey, equivalenceKey, gapKey, gradeTask, groupDep, hallStart, importStart, integrationKey, keyRecheckKey, linkKey,
   mergeStart, mockStart, mockSubmitTasks, narrowKey, nightStart, patchVerifyKey, quickKey, readerKey, readerRestKey, recheckVerifyKey,
   regradeTask, relearnKey, repairKey, resolveKey, reverifyStart, sheetStart, taskKey, uploadStart, verifyHalfKey, verifyKey, weekStart,
@@ -108,7 +108,5 @@ export function templateShape(kind: RunKind): DagNode[] {
       return started(hallStart({ deckId: "d1", pages: 3 }));
     case "attach":
       return started(attachStart({ attachmentId: "a1", gen: 1 }));
-    case "brief":
-      return started(briefStart({ briefId: "b1" }));
   }
 }

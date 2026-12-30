@@ -14,8 +14,7 @@
  * secondary one (an icon square on phones).
  *
  * Credentials go to /api/uni/credentials and are write-only — this component
- * never sees a stored password, only "configured as <username>"
- * (the NotebookLM OwnWrapper stance).
+ * never sees a stored password, only "configured as <username>".
  */
 import { motion, AnimatePresence } from "framer-motion";
 import { accordion } from "@/lib/ui/motion";
@@ -36,7 +35,7 @@ import {
   PaperClipIcon,
 } from "@heroicons/react/24/outline";
 
-export default function UniPortalPanel({ language, onCreateQuiz, addToast, nlmEnabled = false, hall = false }: {
+export default function UniPortalPanel({ language, onCreateQuiz, addToast, hall = false }: {
   language: string;
   /**
    * Hand a portal selection to the upload tab: the dashboard switches tabs,
@@ -47,15 +46,12 @@ export default function UniPortalPanel({ language, onCreateQuiz, addToast, nlmEn
   onCreateQuiz?: (opts: { dids: string[]; suggestedSubject?: string }) => void;
   /** The dashboard's toasts: „Alle als gelesen“ answers with „Rückgängig“. */
   addToast: ReturnType<typeof useToasts>["addToast"];
-  /** The NotebookLM grant (his switch rules only what runs by itself, never a press); absent or off, Materialien offers
-   *  no notebook. */
-  nlmEnabled?: boolean;
   /** Konzept-Lernen is on: a Vorlesung or Seminar PDF in Materialien also opens in the Hörsaal. */
   hall?: boolean;
 }) {
   const {
     de, locale, data, today, tab, syncing, syncError, syncBlocked, openMail, setOpenMail, openFolders,
-    toggleFolder, materialSearch, setMaterialSearch, notebookBusy, notebookNote, createNotebook, markOpened,
+    toggleFolder, materialSearch, setMaterialSearch, markOpened,
     markAllRead, showConnect, setShowConnect, refresh, sync, openTab,
   } = useUniPortalData({ language, addToast });
 
@@ -221,20 +217,15 @@ export default function UniPortalPanel({ language, onCreateQuiz, addToast, nlmEn
             <UniMaterialsView
               materials={materials}
               events={events}
-              notebooks={data.notebooks ?? []}
               today={today}
               de={de}
               materialSearch={materialSearch}
               setMaterialSearch={setMaterialSearch}
               // Dropped only where it repeats „N neu“ (every unread file came with this sync); a backlog keeps its number.
               materialsDelta={unreadCount === 0 || (data.summary?.newMaterials ?? 0) !== unreadCount ? materialsDelta : null}
-              notebookNote={notebookNote}
               openFolders={openFolders}
               toggleFolder={toggleFolder}
               onCreateQuiz={onCreateQuiz}
-              nlmEnabled={nlmEnabled}
-              notebookBusy={notebookBusy}
-              createNotebook={createNotebook}
               markOpened={markOpened}
               markAllRead={markAllRead}
               hall={hall}

@@ -57,8 +57,6 @@ it instead:
   ended without a reply (`src/lib/concepts/concept-team-policy.ts › NO_REPLY_CLASSES`) after such an attempt of the same task
   gives its lead call back (`› refundsNoReply`, never below 0): three denials count 1 (run 13 in prod's shape 36 → 34 of 40).
   [credits-run review] So does a failed sign-in (`› isSignInFailure`): waiting for the renewal spends no cap.
-- **Brief** [2026-11-29]. A lecture brief's run is its one `brief_design` call (`TEAM_RUN_CAPS.brief` = 3: the call and its
-  two retries; `docs/concepts-brief.md`).
 - **Nachbauen** [P11]. An import run starts at `TEAM_RUN_CAPS.import`; its intake raises the cap to an upload's for
   the pages it read (the rule above) and writes the import day's caps into the run input
   (`src/lib/team/team-intake.ts › storeImportCaps`). Every import-run task, a night retry too, runs in class 5
@@ -78,10 +76,6 @@ it instead:
   too, 2026-11-05): TWO `attach_reader` calls, its passes (owner B1; `src/lib/concepts/concept-attach.ts › attachStart`),
   cap 4 (`TEAM_RUN_CAPS.attach`: each a retry or format reminder; „Nochmal versuchen“ once to 6), no module credits.
   `docs/concepts-attach.md`.
-- **NotebookLM** [2026-10-28]. Outside every cap: a video or a lecture port is no run and no task, counts in no
-  `callCap`, writes no `TokenUsageLog`, takes no Abo lane and no credits. `settleRun` only arms rows
-  (`src/lib/concepts/concept-notebook-store.ts › armUploadVideos`); the sweep works them against the NotebookLM account's
-  own budget (`› NOTEBOOK_POLICY`). `docs/concepts-notebooklm.md`.
 - **Items and links** [P16, SYS-13 ≡ X15 c]. An upload or import run grants its first questions, their checks and its
   linkers their own allowance, `src/lib/concepts/concept-team-contract.ts › itemLinkAllowance`: max(24, 10 × its topics)
   (`› TEAM_ITEM_LINK_CALLS_MIN`, `› TEAM_ITEM_LINK_CALLS_PER_TOPIC`; run 10: 7 a topic, 2 topics, 12 item + 2 link calls;

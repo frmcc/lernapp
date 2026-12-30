@@ -7,10 +7,9 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypt
  * — and, under its own key domain, for the agy tokens of the extra Gemini-Abo
  * logins (GeminiCliLogin.tokenEnc, src/lib/llm/gemini-cli-logins.ts).
  *
- * The repo precedent for a stored third-party secret (notebookLmKey) is
- * plaintext-but-write-only. A university password is a step more sensitive —
+ * Write-only alone would not be enough: a university password is sensitive —
  * it opens grades, attendance and personal data, and people reuse passwords —
- * so this one is additionally encrypted with a key derived from the
+ * so it is also encrypted with a key derived from the
  * deployment's own secret. That protects the DB file/backup/Turso dump layer;
  * it is NOT a vault (anyone holding both DB and env can decrypt, which the
  * running server must be able to do anyway).

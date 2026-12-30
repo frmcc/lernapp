@@ -204,16 +204,10 @@ const MODULE_CARD_HOMES = ["rebuild-all", "backfill-until", "module-heading"] as
  * Where the focus goes when a module card renders without the control that had it (`lost`, its `data-tap` key; null: the
  * focus is not the card's, so nowhere). „Alle nachbauen“ (`rebuild-all`) goes once its rebuild started: the „Nachhol-Plan“
  * line that now says when it is done (`backfill-until`), else the module's heading (`module-heading`); where the button is
- * still there (a refused or failed start) the button itself. The plan line falls back to the heading. NotebookLM's
- * (`ConceptNotebookParts.tsx`): the key itself (what replaced the control), „Modul übertragen“'s its count line, a lecture
- * row's its sibling in that row's quiet line and the row's title (`lecture:<id>`); then the heading. Every other key — a
+ * still there (a refused or failed start) the button itself. The plan line falls back to the heading. Every other key — a
  * lecture row's own, the lecture detail's, the sheet section's — has homes of its own: none here.
  */
 export function moduleCardFocusHomes(lost: string | null): string[] {
-  if (lost && /^nlm-module(-cancel|-resume)?$/.test(lost)) return [lost, "nlm-module-line", "module-heading"];
-  const [, kind, id] = /^nlm-(videos|lecture):(.+)$/.exec(lost ?? "") ?? [];
-  if (id) return [`nlm-${kind}:${id}`, `nlm-${kind === "videos" ? "lecture" : "videos"}:${id}`, `lecture:${id}`, "module-heading"];
-  if (lost?.startsWith("nlm-")) return [lost, "module-heading"];
   const at = lost === null ? -1 : (MODULE_CARD_HOMES as readonly string[]).indexOf(lost);
   return at < 0 ? [] : MODULE_CARD_HOMES.slice(at);
 }

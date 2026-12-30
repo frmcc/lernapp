@@ -20,7 +20,6 @@ the clock, how to reach each piece, how to verify it is alive.
 |---|---|---|
 | **App** | Cloud Run `srs-saas`, project `your-project-0000`, region **`europe-west3`** (Frankfurt) | the whole Next.js app; since 2026-11-26 the way back and the old address |
 | **Uni worker** | Cloud Run `srs-saas-uni-eu`, project `your-project-0000`, **`europe-west3`**, billed per request | the hourly TraiNex sweep, the server's portal forwards, the team tick's gate (out of use) (below) |
-| **NotebookLM wrapper** | Cloud Run `notebooklm-api`, project `your-nlm-project-0000`, **`europe-west3`** | Konzept-Lernen's videos and the Uni-Portal notebooks (`notebooklm-wrapper.md`); v1's podcasts left 2026-11-29 |
 | **Database** | Turso (libSQL) in prod, `dev-local.db` (better-sqlite3) locally | built 2026-11-29, not switched: `VPS_DB=move` puts it on the rented server (`flat-rate-server.md` › "The database") |
 | **Blob storage** | GCS, archives uploaded source material | |
 | **Cloud Scheduler** | **five** jobs *hosted* in Scheduler location `us-central1`, all calling **Frankfurt** (two more are written up but not created — below) | the app's clock until 2026-11-26: four are paused since, the rented server's cron took over (`flat-rate-server.md`) |
@@ -34,7 +33,7 @@ app runs since 2026-11-26.
 `…-ey.a.run.app` alias, but Google login only redirects correctly to that URL — it
 must match `NEXTAUTH_URL`, which `deploy-gcp.sh` sets to exactly this address.
 
-**Every Cloud Run service — `srs-saas`, `srs-saas-uni-eu`, `notebooklm-api` —
+**Every Cloud Run service — `srs-saas`, `srs-saas-uni-eu` —
 runs in `europe-west3`, and has to stay there**: TraiNex could only be scraped from
 Google's Frankfurt (`src/lib/uni/AGENTS.md`). A service's region says
 nothing about where its image is stored: check the registry *host*
@@ -161,7 +160,7 @@ Why these shapes:
   below): the job calls `POST /api/concepts/team/gate` on `srs-saas-uni-eu`,
   which reads the database (`src/lib/team/team-tick-gate.ts › wakeReasons`) and
   forwards the tick only when it would act — a due night, ready, held or
-  recoverable work, a NotebookLM row due (renders at least 30 min apart) — or work on
+  recoverable work, a Merkbild due — or work on
   `srs-saas` lives on requests (a slice, a beaten job, the Abendkapitel run),
   and 12 min before a Stundenplan event to 20 after. A failed probe forwards; past a failed
   gate `concept-team-backstop` ticks at 02:05 and the alert mails. In between
@@ -253,14 +252,6 @@ Frankfurt through. This copy has no such service: its deploy script, its setting
 to it were removed on 2026-12-30. The server asks the portal itself (`src/lib/uni/AGENTS.md`); what
 is left in the code is the role check that kept night work off that service
 (`src/lib/platform/service-role.ts`) and the team tick's gate, which answers 404 everywhere else.
-
----
-
-## The NotebookLM wrapper
-
-Cloud Run `notebooklm-api` in its own project `your-nlm-project-0000`, `europe-west3`:
-its auth model, its patched fork and the re-login live in
-[`notebooklm-wrapper.md`](./notebooklm-wrapper.md).
 
 ---
 
@@ -400,7 +391,7 @@ gcloud run services describe srs-saas --project your-project-0000 \
 |---|---|---|
 | Client fetch abort | 55 min | `src/lib/jobs/ndjson-stream.ts › STREAM_TIMEOUT_MS` |
 | Cloud Run request (the old address; the rented server has no request cap) | **3600 s — platform maximum** | `deploy-gcp.sh --timeout` |
-| Route `maxDuration` | declared, **no effect** under the standalone server | 3600: `api/concepts/upload`, `api/concepts/grade`, `api/concepts/questions` · 900: `api/uni/notebook` · 600: `api/uni/worker` · 300: `api/uni/sync`, `api/admin/cli-logins`, `api/admin/abo-models`, `api/admin/notebooklm` · ≤ 120: the rest that declare one (read 2026-12-03; v1's routes left 2026-11-29; `docs/map/app.md`) |
+| Route `maxDuration` | declared, **no effect** under the standalone server | 3600: `api/concepts/upload`, `api/concepts/grade`, `api/concepts/questions` · 600: `api/uni/worker` · 300: `api/uni/sync`, `api/admin/cli-logins`, `api/admin/abo-models` · ≤ 120: the rest that declare one (read 2026-12-03; v1's routes left 2026-11-29; `docs/map/app.md`) |
 | The clock's deadline | cron: curl `--max-time`, 60–600 s (`scripts/vps-cron.sh`); Scheduler: 30 min ceiling | per job, hence the 202 + `after()` shape |
 | Gemini API per call | 180 s | `src/lib/llm/gemini-file-transport.ts › CALL_TIMEOUT_MS` |
 | Muse (Meta API) per call, streamed | 15 min, then Gemini | `src/lib/llm/muse-api.ts › MUSE_CALL_TIMEOUT_MS` |

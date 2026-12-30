@@ -150,9 +150,6 @@ export interface SheetRunSummary {
 /** A `hall_memo` task's input (`src/lib/concepts/concept-team-dag.ts › hallStart`): the deck and the one page it explains. */
 export interface HallMemoInput { deckId: string; page: number }
 
-/** A `brief_design` task's input (`src/lib/concepts/concept-team-dag.ts › briefStart`): the brief's ConceptNotebook row. */
-export interface BriefDesignInput { briefId: string }
-
 /* ── merges and the week (P15) ────────────────────────────────────────────────────────── */
 
 /** [P15] A reviser task (concept-team-dag.ts › mergeStart; a merge over MERGE_FACTS_MAX facts splits NEW into two parts). */

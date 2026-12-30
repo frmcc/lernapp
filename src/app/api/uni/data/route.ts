@@ -4,10 +4,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { uniGate } from "@/lib/uni/uni-gate";
 import { uniSyncRunning } from "@/lib/uni/uni-sync";
-import { currentSignature, type NotebookScope } from "@/lib/uni/uni-notebook";
 import { EVENT_LOOKBACK_MS, EVENT_TAKE } from "@/lib/uni/uni-portal-rows";
-import { hallOrgSources } from "@/lib/concepts/lecture-hall-shelves";
-import { berlinParts } from "@/lib/uni/uni-schedule";
 
 /**
  * Everything the Uni-Portal panel renders, in one read. Sizes are naturally
@@ -19,7 +16,7 @@ export async function GET() {
   if ("error" in gate) return gate.error;
   try {
     const userId = gate.userId;
-    const [account, events, materials, messages, notices, notebooks] = await Promise.all([
+    const [account, events, materials, messages, notices] = await Promise.all([
       prisma.uniPortalAccount.findUnique({
         where: { userId },
         select: { username: true, lastSyncAt: true, lastSyncStatus: true, lastSyncSummary: true },
@@ -46,10 +43,6 @@ export async function GET() {
         orderBy: { postedAt: "desc" },
         take: 100,
       }),
-      // Notebooks made from this material. Folders exist only as a grouping
-      // over folderName, so they have no row of their own to hang state on —
-      // one table keyed by (scope, scopeKey) covers folders and files alike.
-      prisma.uniNotebook.findMany({ where: { userId }, take: 500 }),
     ]);
 
     const schedule = events.map((e) => ({
@@ -61,8 +54,6 @@ export async function GET() {
       fileType: m.fileType, sizeMb: m.sizeMb, dateText: m.dateText, uploadedBy: m.uploadedBy,
       isNew: m.isNew, readAt: m.readAt?.toISOString() ?? null, gone: m.gone, linkUrl: m.linkUrl,
     }));
-    // The drawer „Organisatorisches“ as the panel will show it — worked out only when its notebook exists.
-    const org = notebooks.some((n) => n.scope === "org") ? hallOrgSources(materialRows, schedule, berlinParts(Date.now()).dayKey) : [];
 
     let summary: Record<string, unknown> | null = null;
     try {
@@ -83,20 +74,6 @@ export async function GET() {
         dateText: m.dateText, sentAt: m.sentAt?.toISOString() ?? null, body: m.body,
         attachments: safeAttachments(m.attachments),
       })),
-      // `stale` is answered HERE, from the materials already in hand, so the
-      // signature has exactly one implementation and the panel just renders
-      // the verdict.
-      notebooks: notebooks.map((n) => {
-        const now = currentSignature(materials, n.scope as NotebookScope, n.scopeKey, org);
-        return {
-          scope: n.scope, scopeKey: n.scopeKey, title: n.title,
-          notebookUrl: n.notebookUrl, status: n.status, error: n.error,
-          sourceCount: n.sourceCount, createdAt: n.createdAt.toISOString(),
-          // A scope whose sources have vanished entirely is not "stale" —
-          // there is nothing to rebuild from, so the link simply stands.
-          stale: n.status === "ready" && now !== null && now !== n.sourceSignature,
-        };
-      }),
       notices: notices.map((n) => ({
         extId: n.extId, title: n.title, body: n.body, author: n.author,
         dateText: n.dateText, postedAt: n.postedAt?.toISOString() ?? null, gone: n.gone,

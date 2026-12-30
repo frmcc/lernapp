@@ -1,7 +1,7 @@
 "use client";
 // uni · useUniPortalData: the Uni-Portal tab's data — the mirror snapshot, manual, silent and
-// delegated sync, the live refresh and sync timers, the tab switch, the Materialien folders,
-// „gelesen“ and NotebookLM.
+// delegated sync, the live refresh and sync timers, the tab switch, the Materialien folders
+// and „gelesen“.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { useToasts } from "@/components/ui/Toast";
@@ -41,8 +41,6 @@ export function useUniPortalData({ language, addToast }: { language: string; add
   const [materialSearch, setMaterialSearch] = useState("");
   /** Scopes whose "create" request is in flight, so a double tap cannot start
    *  two runs before the server's own guard has a row to see. */
-  const [notebookBusy, setNotebookBusy] = useState<Set<string>>(new Set());
-  const [notebookNote, setNotebookNote] = useState<string | null>(null);
   const [showConnect, setShowConnect] = useState(false);
   const autoSynced = useRef(false);
   const syncingRef = useRef(false);
@@ -226,40 +224,6 @@ export function useUniPortalData({ language, addToast }: { language: string; add
     });
   }, [markRead, addToast, de]);
 
-  /** Starts a NotebookLM notebook for a folder, a file or everything organisational (scope "org", whose files the server
-   *  works out), keyed the way the server keys it; the answer lands in `notebookNote`, the notebook's state in the next
-   *  snapshot. */
-  const createNotebook = useCallback(async (scope: "folder" | "material" | "org", scopeKey: string) => {
-    const id = `${scope}:${scopeKey}`;
-    setNotebookBusy((prev) => new Set(prev).add(id));
-    try {
-      const res = await fetch("/api/uni/notebook", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ scope, scopeKey }),
-      });
-      const body: { error?: string; reason?: string; sources?: number; total?: number } = await res.json().catch(() => ({}));
-      if (res.status === 202) {
-        const n = body.sources ?? 0;
-        // NotebookLM's per-notebook limit cut the oldest files (`src/lib/uni/uni-notebook.ts › NLM_MAX_SOURCES`).
-        const cut = (body.total ?? 0) > n
-          ? (de ? ` (die neuesten ${n} von ${body.total} — mehr nimmt ein NotebookLM-Notebook nicht)` : ` (the newest ${n} of ${body.total} — a NotebookLM notebook takes no more)`)
-          : "";
-        const wait = n > 20 ? (de ? "Das dauert einige Minuten." : "This takes a few minutes.") : (de ? "Das dauert einen Moment." : "This takes a moment.");
-        setNotebookNote(de
-          ? `Notebook wird erstellt — ${n} ${n === 1 ? "Datei wird" : "Dateien werden"} hochgeladen${cut}. ${wait}`
-          : `Creating the notebook — uploading ${n} file${n === 1 ? "" : "s"}${cut}. ${wait}`);
-      } else {
-        setNotebookNote(body.error ?? body.reason ?? (de ? "Notebook konnte nicht gestartet werden" : "Could not start the notebook"));
-      }
-    } catch {
-      setNotebookNote(de ? "Notebook konnte nicht gestartet werden — Netzwerk" : "Could not start the notebook — network");
-    } finally {
-      setNotebookBusy((prev) => { const n = new Set(prev); n.delete(id); return n; });
-      await refresh();
-    }
-  }, [de, refresh]);
-
   useEffect(() => {
     (async () => {
       const d = await refresh();
@@ -333,9 +297,6 @@ export function useUniPortalData({ language, addToast }: { language: string; add
     toggleFolder,
     materialSearch,
     setMaterialSearch,
-    notebookBusy,
-    notebookNote,
-    createNotebook,
     markOpened,
     markAllRead,
     showConnect,

@@ -17,8 +17,6 @@
 | conceptt1only | unit | tests/test-concept-t1-only.ts tests/test-concept-t1-only-2.ts tests/test-concept-t1-only-3.ts tests/test-concept-t1-only-4.ts tests/test-concept-t1-only-5.ts tests/test-concept-t1-only-6.ts tests/test-concept-t1-only-7.ts tests/test-concept-past.ts | src/app/api/concepts/scope/route.ts src/lib/concepts/concept-t1-only.ts prisma/migrations/20261101120000_concept_t1_only/migration.sql prisma/schema.prisma | prisma-cli | no |
 | conceptoverview | unit | tests/test-concept-day-overview.ts | src/app/api/concepts/desk-switch/route.ts | prisma-cli | no |
 | conceptshortstart | unit | tests/test-concept-short-start.ts | — | prisma-cli | no |
-| conceptrundeintro | unit | tests/test-concept-runde-intro.ts | — | prisma-cli | no |
-| conceptbrief | unit | tests/test-concept-brief.ts | prisma/migrations/20261129150000_concept_notebook_instructions/migration.sql | prisma-cli | no |
 | conceptrename | unit | tests/test-concept-module-rename.ts tests/test-concept-module-rename-2.ts | src/lib/concepts/concept-module-rename.ts prisma/schema.prisma | prisma-cli | no |
 | prompts | unit | tests/test-prompt-contract.ts | — | — | no |
 | parity | unit | tests/test-prompt-parity.ts | — | — | no |
@@ -77,13 +75,12 @@
 | concepthallmemo | unit | tests/test-concept-hall-memo.ts | — | prisma-cli | no |
 | conceptattach | unit | tests/test-concept-attach.ts tests/test-concept-attach-2.ts tests/test-concept-attach-3.ts tests/test-concept-attach-4.ts tests/test-concept-attach-5.ts tests/test-concept-attach-6.ts tests/test-concept-attach-7.ts tests/test-concept-attach-8.ts tests/test-concept-attach-view.ts tests/test-concept-attach-view-2.ts tests/test-concept-attach-view-3.ts | — | — | no |
 | conceptattachdb | unit | tests/test-concept-attach-db.ts tests/test-concept-attach-db-2.ts tests/test-concept-attach-db-3.ts tests/test-concept-attach-db-4.ts tests/test-concept-attach-db-5.ts tests/test-concept-attach-db-6.ts tests/test-concept-attach-db-7.ts tests/test-concept-attach-db-8.ts tests/test-concept-attach-db-9.ts tests/test-concept-attach-db-10.ts tests/test-concept-attach-db-11.ts tests/test-concept-attach-db-12.ts | — | prisma-cli | no |
-| conceptnlm | unit | tests/test-concept-nlm.ts tests/test-concept-nlm-2.ts tests/test-concept-nlm-3.ts tests/test-concept-nlm-4.ts tests/test-concept-nlm-5.ts tests/test-concept-nlm-6.ts tests/test-concept-nlm-7.ts tests/test-concept-nlm-8.ts tests/test-concept-nlm-9.ts tests/test-concept-nlm-10.ts | prisma/migrations/20261028180000_concept_notebooks/migration.sql prisma/migrations/20261125160000_concept_notebook_manual/migration.sql prisma/migrations/20261128190000_concept_notebook_video_file/migration.sql prisma/migrations/20261128230000_concept_notebook_fetch_asked/migration.sql prisma/migrations/20261129150000_concept_notebook_instructions/migration.sql | prisma-cli | no |
 | activework | unit | tests/test-active-work.ts | — | prisma-cli | no |
 | concepthallshelves | unit | tests/test-concept-hall-shelves.ts | — | — | no |
 | conceptprocedure | unit | tests/test-concept-procedure.ts tests/test-concept-procedure-2.ts tests/test-concept-procedure-3.ts tests/test-concept-procedure-4.ts tests/test-concept-procedure-5.ts tests/test-concept-procedure-6.ts tests/test-concept-procedure-7.ts tests/test-concept-procedure-7b.ts tests/test-concept-procedure-8.ts tests/test-concept-procedure-9.ts tests/test-concept-procedure-10.ts tests/test-concept-procedure-11.ts tests/test-concept-procedure-12.ts tests/test-concept-procedure-13.ts tests/test-concept-procedure-14.ts tests/test-concept-procedure-15.ts tests/test-concept-procedure-16.ts tests/test-concept-procedure-17.ts tests/test-concept-procedure-18.ts | src/components/concepts/ConceptSheetUpload.tsx src/hooks/useConceptSheetUpload.ts src/components/concepts/ConceptModuleCard.tsx | prisma-cli | no |
 | conceptgraphdb | unit | tests/test-concept-graph-db.ts tests/test-concept-connections-off.ts tests/test-concept-graph-db-2.ts tests/test-concept-graph-db-3.ts tests/test-concept-graph-db-4.ts tests/test-concept-graph-db-5.ts tests/test-concept-graph-db-6.ts tests/test-concept-graph-db-7.ts tests/test-concept-graph-db-8.ts tests/test-concept-graph-db-9.ts tests/test-concept-graph-db-10.ts tests/test-concept-graph-db-11.ts tests/test-concept-graph-db-12.ts tests/test-concept-graph-db-13.ts tests/test-concept-graph-db-14.ts tests/test-concept-graph-resolve.ts tests/test-concept-graph-ui.ts tests/test-concept-graph-ui-2.ts tests/test-concept-graph-ui-3.ts tests/test-concept-graph-ui-4.ts tests/test-concept-graph-e2e.ts tests/test-concept-graph-e2e-2.ts tests/test-concept-graph-e2e-3.ts tests/test-concept-graph-db-15.ts tests/test-concept-graph-db-16.ts tests/test-concept-graph-db-17.ts tests/test-concept-graph-db-18.ts tests/test-concept-graph-db-19.ts | src/app/api/concepts/graph/route.ts src/lib/concepts/concept-team-runs.ts src/lib/concepts/concept-team-periods.ts src/lib/team/team-week.ts src/components/concepts/ConceptLibrary.tsx src/components/concepts/ConceptGraph.tsx src/hooks/useConceptGraph.ts src/components/concepts/ConceptModuleCard.tsx | prisma-cli | no |
 | teamwalk | unit | tests/test-team-walk.ts tests/test-team-walk-2.ts tests/test-team-owner-steps.ts | docs/infrastructure.md tests/fixtures/concept-team-replies.json | prisma-cli | yes |
-| uni | unit | tests/test-uni.ts tests/test-uni-2.ts tests/test-uni-3.ts tests/test-uni-4.ts | — | — | no |
+| uni | unit | tests/test-uni.ts tests/test-uni-2.ts tests/test-uni-3.ts | — | — | no |
 | unischedule | unit | tests/test-uni-schedule.ts | src/app/globals.css | — | no |
 | cli | unit | tests/test-gemini-cli.ts | — | — | no |
 | cliargon | unit | tests/test-cli-argon.ts | — | — | no |
@@ -99,8 +96,6 @@
 | pdf | unit | tests/test-pdf.ts | — | — | no |
 | reading | unit | tests/test-daily-reading.ts | — | — | no |
 | shellmodes | unit | tests/test-shell-modes.ts | src/app/layout.tsx src/app/globals.css src/components/shell/MobileBars.tsx src/components/concepts/ConceptDesk.tsx src/components/jobs/BgTaskTray.tsx src/components/concepts/ConceptDayPlan.tsx src/components/concepts/ConceptRundeBar.tsx src/components/concepts/ConceptGradeBar.tsx | — | no |
-| nlmopts | unit | tests/test-nlm-artifacts.ts | — | — | no |
-| nlmrelogin | unit | tests/test-nlm-relogin.ts | scripts/patch-nlm-wrapper.sh | — | no |
 | structure | guard | tests/test-structure.ts | AGENTS.md package.json tests/suites.json | — | no |
 | docs | guard | tests/test-docs.ts tests/test-concept-docs-hub.ts | docs/INDEX.md AGENTS.md package.json tests/suites.json | — | no |
 | size | guard | tests/test-size.ts | — | — | no |
@@ -180,7 +175,6 @@
 | file | size | purpose | note |
 |---|---|---|---|
 | scripts/new-env.mjs | S | prov · one-time: writes .env from .env.example and generates the secrets a computer can roll itself… | scripts/AGENTS.md |
-| scripts/patch-nlm-wrapper.sh | M | prov · patches the NotebookLM wrapper fork: notebooklm-py pin, web re-login, account switch (/v1/au… | scripts/AGENTS.md |
 | scripts/reconcile-existing-db.mjs | S | prov · historical: apply prisma/reconcile-existing-db.sql to an existing Turso/SQLite database | scripts/AGENTS.md |
 | scripts/setup-stripe.js | S | prov · one-time: create the credit-pack products and prices in Stripe (STRIPE_SECRET_KEY) | scripts/AGENTS.md |
 | scripts/vps-bootstrap.sh | S | prov · one-time setup of the flat-rate server (Docker, swap, firewall, Berlin time); VPS_BOOTSTRAP=… | scripts/AGENTS.md |
@@ -235,7 +229,7 @@
 | AGY_STUB_TIMEOUT | tests/test-cli-logins.ts tests/test-team-lanes.ts | no |
 | AGY_STUB_WAIT | tests/test-cli-login-flow.ts | no |
 | AGY_STUB_WINDOW | tests/test-cli-logins-quota.ts | no |
-| ALLOW_LOCAL_FILE_URLS | src/lib/platform/blob-storage.ts tests/test-concept-brief.ts tests/test-concept-hall-memo.ts +6 | no |
+| ALLOW_LOCAL_FILE_URLS | src/lib/platform/blob-storage.ts tests/test-concept-hall-memo.ts tests/test-concept-hall.ts +3 | no |
 | AUTH_SECRET | src/lib/reviews/calendar-token.ts | no |
 | BACKUP_DIR | scripts/backup-turso.ts scripts/restore-turso.ts | no |
 | CALENDAR_TOKEN_SECRET | src/lib/reviews/calendar-token.ts | no |
@@ -244,8 +238,8 @@
 | CONCEPT_TEAM_SECRET | src/app/api/concepts/team/drain/route.ts src/lib/team/team-kick.ts tests/test-team-tick-gate-2.ts | yes |
 | COPY_FROM_TOKEN | scripts/vps-db-copy.mjs | no |
 | COPY_TO_TOKEN | scripts/vps-db-copy.mjs | no |
-| DATABASE_URL | prisma.config.ts scripts/backup-turso.ts scripts/concept-grade-preview.ts +116 | yes |
-| GCS_BUCKET_NAME | scripts/vps-db.mjs src/lib/platform/blob-storage.ts tests/test-concept-brief.ts +7 | yes |
+| DATABASE_URL | prisma.config.ts scripts/backup-turso.ts scripts/concept-grade-preview.ts +115 | yes |
+| GCS_BUCKET_NAME | scripts/vps-db.mjs src/lib/platform/blob-storage.ts tests/test-team-import-6.ts | yes |
 | GEMINI_API_KEY | scripts/concept-grade-preview.ts scripts/concept-preview.ts scripts/concept-team-walk-env.ts +2 | yes |
 | GEMINI_CLI_ALLOW_ATTACHMENTS | src/lib/llm/gemini-cli-payload.ts | no |
 | GEMINI_CLI_EFFORT_FLASH | tests/test-gemini-cli.ts | no |
@@ -270,15 +264,13 @@
 | K_REVISION | src/app/api/concepts/team/gate/route.ts src/lib/team/team-lease.ts tests/test-team-tick-gate-2.ts | no |
 | K_SERVICE | src/lib/platform/service-role.ts tests/test-team-tick-gate-2.ts | no |
 | LERNEN_NO_BROWSER | scripts/sync-obsidian.ts | no |
-| LOCAL_BLOB_DIR | src/lib/platform/blob-storage.ts tests/test-concept-brief.ts tests/test-concept-hall-memo.ts +4 | no |
+| LOCAL_BLOB_DIR | src/lib/platform/blob-storage.ts tests/test-concept-hall-memo.ts tests/test-concept-hall.ts +1 | no |
 | META_MODEL_API_KEY | scripts/muse-smoke.ts src/lib/llm/muse-api.ts tests/test-muse.ts | yes |
 | MOCK_DUMP | tests/concept-mock-harness.ts | no |
 | NEXTAUTH_SECRET | scripts/seed-dev-local.ts src/lib/platform/uni-crypto.ts src/lib/reviews/calendar-token.ts +8 | yes |
 | NEXTAUTH_URL | scripts/setup-stripe.js src/app/api/checkout/route.ts src/app/api/concepts/obsidian/route.ts +1 | yes |
 | NEXT_PHASE | src/app/api/checkout/route.ts src/app/api/webhook/stripe/route.ts | no |
 | NODE_ENV | scripts/concept-team-walk-env.ts src/lib/db.ts src/lib/llm/ai-setup.ts +2 | no |
-| NOTEBOOKLM_API_KEY | src/lib/notebooklm/notebooklm-endpoint.ts src/lib/notebooklm/notebooklm.ts tests/test-concept-nlm-6.ts | yes |
-| NOTEBOOKLM_API_URL | src/lib/notebooklm/notebooklm-endpoint.ts src/lib/notebooklm/notebooklm.ts tests/test-concept-nlm-6.ts +1 | yes |
 | PATH | scripts/gemini-abo-relay.ts tests/test-cli-argon.ts tests/test-cli-catalogue.ts +8 | no |
 | PUBLIC_ORIGIN | scripts/setup-stripe.js | no |
 | REF_SHA | scripts/locate-range.ts | no |

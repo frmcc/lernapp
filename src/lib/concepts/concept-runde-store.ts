@@ -29,7 +29,6 @@ import { readyWhere } from "@/lib/concepts/concept-team-contract";
 import { PLAN_NIGHT_KEY } from "@/lib/concepts/concept-team-dag";
 import { ensureNightRun } from "@/lib/concepts/concept-team-runs";
 import { bumpExposure } from "@/lib/concepts/concept-items-store";
-import { rundeIntros } from "@/lib/concepts/concept-day-overview";
 import { closeUnfinishedChains, entriesOf, flushHeldGrades, followUpEntry, queueOf, updateRunde, type RundeEntry } from "@/lib/concepts/concept-runde-queue";
 import { DEEPISH } from "@/lib/concepts/concept-attempt-grade";
 import { displayQueue, entryViews, readAttemptViews } from "@/lib/concepts/concept-attempt-views";
@@ -225,16 +224,13 @@ export async function rundeView(userId: string, runde: ConceptRunde, now: Date =
     select: { id: true, itemId: true, status: true, verdict: true, confidence: true, answerMs: true, revealedAt: true, submittedAt: true, stepId: true },
   });
   const busy = ["running", "reducing"];
-  // [2026-11-29] „Überblick zuerst“ inside the Runde: the lectures an open study Runde starts (none of a mock, none once ended)
-  const introsDue = runde.mode === "study" && runde.status === "open";
-  const [items, attempts, waiting, background, grading, intros] = await Promise.all([
+  const [items, attempts, waiting, background, grading] = await Promise.all([
     entryViews(userId, runde, null, now),
     readAttemptViews(userId, rows.filter((a) => !a.revealedAt).map((a) => a.id), now),
     // a grade waiting on its own notBefore (the 30 s hold, a backoff) waits for no lane ([owner, 2026-10-23])
     prisma.conceptTask.count({ where: { userId, priorityClass: 0, status: { in: ["queued", "parked"] }, ...readyWhere(now), run: { kind: "grade", periodKey: `runde:${runde.id}` } } }),
     prisma.conceptTask.count({ where: { userId, priorityClass: { gte: 1 }, status: { in: busy }, laneId: { startsWith: "abo:" } } }),
     prisma.conceptTask.count({ where: { userId, priorityClass: 0, status: { in: busy } } }),
-    introsDue ? rundeIntros(userId, entriesOf(runde), new Set(rows.map((a) => a.itemId))) : Promise.resolve([]),
   ]);
   const sealed = runde.mode === "mock" && runde.status === "open";
   const queue = sealed ? queueOf(runde) : displayQueue(queueOf(runde), rows);
@@ -245,6 +241,5 @@ export async function rundeView(userId: string, runde: ConceptRunde, now: Date =
     serverNow: now.toISOString(), startedAt: runde.startedAt.toISOString(), endsAt: runde.endsAt ? runde.endsAt.toISOString() : null, predicted: runde.predicted,
     items, queue, attempts, pending, gradingDelayed: pending > 0 && waiting > 0 && background > 0 && grading === 0,
     summary: !sealed && (runde.status !== "open" || !queue.length) ? summaryOf(rows, families, opts.next ?? null) : null, mockResult: null,
-    ...(intros.length ? { intros } : {}),
   };
 }

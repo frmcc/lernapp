@@ -108,7 +108,7 @@ function main() {
   console.log("[owner, 2026-11-06] a role's own pick in Settings (Flash or Argon) wins, at either tier");
   const listed = TEAM_ROLE_GROUPS.flatMap((g) => g.roles.map((r) => r.role));
   const known = [...listed, ...TEAM_ROLES_UNLISTED];
-  check("the sheet lists every team role exactly once, but the four this copy never runs", known.length === TEAM_ROLES.length && new Set(known).size === known.length && TEAM_ROLES.every((r) => known.includes(r)),
+  check("the sheet lists every team role exactly once, but the three this copy never runs", known.length === TEAM_ROLES.length && new Set(known).size === known.length && TEAM_ROLES.every((r) => known.includes(r)),
     TEAM_ROLES.filter((r) => !known.includes(r)));
   check("it offers only the Abo's floating Flash and Argon, both selectable ids",
     TEAM_ROLE_MODELS.map((m) => m.id).join() === "gemini-cli-flash-latest,gemini-cli-argon-latest" && TEAM_ROLE_MODELS.every((m) => SUBSCRIPTION_MODELS.some((s) => s.id === m.id)));
@@ -118,19 +118,18 @@ function main() {
     TIERS.every((t) => teamModelFor("reader", t, own) === "gemini-cli-argon-latest" && teamModelFor("reader", t, own, TEAM_ABO_FLASH_MODEL, false) === "gemini-cli-argon-latest"
       && teamModelFor("reader", t, own, TEAM_ABO_FLASH_MODEL, true, ["reader"]) === "gemini-cli-argon-latest"));
   check("every other role resolves as before (the Themen-Scan pick) — but the ones with a default of their own", TEAM_ROLES.filter((r) => r !== "reader" && !TEAM_ROLE_DEFAULTS[r]).every((r) => TIERS.every((t) => teamModelFor(r, t, own) === "gemini-cli-flash-latest")));
-  console.log("[owner, 2026-11-29] the brief director's own default: Gemini 4 Neon at medium, until he sets something for the role");
-  const NEON = "gemini-cli-exact-gemini-4-neon", bk = teamRoleStepKey("brief_design"), briefCfg = { defaultModel: "gemini-cli-flash-latest", stepModels: { topic_scan: "gemini-cli-flash-latest" } };
-  check("nothing set for the role on an Abo account: Neon at medium, at either tier, whatever „Alle Rollen“ says", JSON.stringify(TEAM_ROLE_DEFAULTS.brief_design) === JSON.stringify({ model: NEON, effort: "medium", de: "Gemini 4 Neon", en: "Gemini 4 Neon" })
-    && TIERS.every((t) => teamModelFor("brief_design", t, briefCfg) === `${NEON}-medium` && teamModelFor("brief_design", t, own) === `${NEON}-medium`));
-  check("[owner, 2026-12-30] the tutors run on Neon too: the module tutor and the head tutor think at high, the follow-up author at medium; no other role has a default",
-    Object.keys(TEAM_ROLE_DEFAULTS).sort().join() === "author_follow,brief_design,lead,tutor" && (["tutor", "lead"] as const).every((r) => TIERS.every((t) => teamModelFor(r, t, briefCfg) === `${NEON}-high`))
-    && TIERS.every((t) => teamModelFor("author_follow", t, briefCfg) === `${NEON}-medium`));
+  console.log("[owner, 2026-12-30] a role's own default: Gemini 4 Neon at the role's level, until the account sets something for it");
+  const NEON = "gemini-cli-exact-gemini-4-neon", fk = teamRoleStepKey("author_follow"), bare = { defaultModel: "gemini-cli-flash-latest", stepModels: { topic_scan: "gemini-cli-flash-latest" } };
+  check("nothing set for the role on an Abo account: Neon at medium, at either tier, whatever „Alle Rollen“ says", JSON.stringify(TEAM_ROLE_DEFAULTS.author_follow) === JSON.stringify({ model: NEON, effort: "medium", de: "Gemini 4 Neon", en: "Gemini 4 Neon" })
+    && TIERS.every((t) => teamModelFor("author_follow", t, bare) === `${NEON}-medium` && teamModelFor("author_follow", t, own) === `${NEON}-medium`));
+  check("the module tutor and the head tutor think at high, the follow-up author at medium; no other role has a default",
+    Object.keys(TEAM_ROLE_DEFAULTS).sort().join() === "author_follow,lead,tutor" && (["tutor", "lead"] as const).every((r) => TIERS.every((t) => teamModelFor(r, t, bare) === `${NEON}-high`)));
   check("his own pick for the role replaces the model (no level carried over), his own level the level; a model-wide level for Neon does not outrank the role's default",
-    teamModelFor("brief_design", "flash", { ...briefCfg, stepModels: { ...briefCfg.stepModels, [bk]: "gemini-cli-argon-latest" } }) === "gemini-cli-argon-latest"
-    && teamModelFor("brief_design", "flash", { ...briefCfg, stepModels: { ...briefCfg.stepModels, [`effort:step:${bk}`]: "high" } }) === `${NEON}-high`
-    && teamModelFor("brief_design", "flash", { ...briefCfg, stepModels: { ...briefCfg.stepModels, [`effort:model:${NEON}`]: "xhigh" } }) === `${NEON}-medium`);
+    teamModelFor("author_follow", "flash", { ...bare, stepModels: { ...bare.stepModels, [fk]: "gemini-cli-argon-latest" } }) === "gemini-cli-argon-latest"
+    && teamModelFor("author_follow", "flash", { ...bare, stepModels: { ...bare.stepModels, [`effort:step:${fk}`]: "high" } }) === `${NEON}-high`
+    && teamModelFor("author_follow", "flash", { ...bare, stepModels: { ...bare.stepModels, [`effort:model:${NEON}`]: "xhigh" } }) === `${NEON}-medium`);
   check("an account whose team does not run on the Abo never lands on it by this default (root rule 2)",
-    teamModelFor("brief_design", "flash", { defaultModel: "gemini-flash-latest", stepModels: {} }) === "gemini-flash-latest" && !isGeminiCliModel(teamModelFor("brief_design", "flash", { defaultModel: "muse-spark", stepModels: {} })));
+    teamModelFor("author_follow", "flash", { defaultModel: "gemini-flash-latest", stepModels: {} }) === "gemini-flash-latest" && !isGeminiCliModel(teamModelFor("author_follow", "flash", { defaultModel: "muse-spark", stepModels: {} })));
   check("a role's Flash pick follows a concrete TEAM_ABO_FLASH_MODEL like the Themen-Scan pick does; its Argon never",
     teamModelFor("grader_micro", "flash", own, "gemini-cli-3.8-flash") === aboFlashModel("gemini-cli-3.8-flash") && teamModelFor("reader", "pro", own, "gemini-cli-3.8-flash") === "gemini-cli-argon-latest");
   check("the floor binds the Argon pick (the team's rules: no ladder, no API) and still never a pro id",

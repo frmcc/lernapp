@@ -1,6 +1,6 @@
 /**
  * A shared database harness (once the module page's suite `moduledb`, whose seeded world went with that page on 2026-11-24;
- * suites conceptnlm and activework use what is left): a throwaway SQLite (`prisma db push`), no dotenv, no Turso, no model
+ * suite activework uses what is left): a throwaway SQLite (`prisma db push`), no dotenv, no Turso, no model
  * call; the client on `globalThis.prisma` before the modules under test load, every SQL statement kept in `queryLog`.
  */
 import { execFileSync } from "node:child_process";

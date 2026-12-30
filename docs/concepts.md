@@ -78,13 +78,6 @@ A first AI area (a story per slide) was built and removed again (2026-10-19); st
 „Zum Merken“, one Abo call per slide as a team run of kind `hall`, no migration:
 `docs/concepts-hall.md`.
 
-**NotebookLM** (owner, 2026-10-28; narrowed 2026-11-25): when a team upload run closes and his switch is
-on, each Kern concept gets a notebook with the lecture PDF and one explainer Video Overview of that
-concept only, one video at a time, minutes apart; „Video erstellen“ picks any concept; the
-Bibliothek ports a lecture or a whole module, one notebook per lecture titled like it. Gate: the
-`notebookLm` grant, `concepts`, engine `team`; his switch rules only the automatic videos. No model
-call (`docs/concepts-notebooklm.md`).
-
 **Referat projects** (owner, 2026-11-30): a section of its own for a Referat or project prepared over months — pick the
 module, type the task, add sources. A project is a module of its own that rests in every plan of his days and is planned
 alone on its own minutes; its sources run through the team upload, its Runden through the Runde routes, and the night
@@ -155,8 +148,6 @@ covers its tables (`scripts/backup-turso.ts › TABLES`).
   never a call per concept or question (`docs/concepts-team.md › "Leiter-Engine"`). The team is a
   queue of tasks whose DAG code expands, each run under a call cap
   (`docs/concepts-team.md › "Run caps"`, with its item and link allowance).
-  NotebookLM's videos and lecture ports make no model call and sit outside every budget
-  (`docs/concepts-notebooklm.md`).
 
 | | ladder (`ladder`) | team (`team`) |
 |---|---|---|
@@ -222,13 +213,10 @@ covers its tables (`scripts/backup-turso.ts › TABLES`).
 | `docs/concepts-widget.md` | the phone's „Heute“ widget: its feed, the links it opens, pairing |
 | `docs/concepts-obsidian.md` | the Obsidian export: the vault's notes, which stored links show (and why the question engine's partners stayed), the sync script on his Mac |
 | `docs/concepts-hall.md` | the Hörsaal-Modus: slides opened from the Uni-Portal's Materialien, decks, read state, the slide keys, „!“/„?“ marks, the pipeline handover, the planned steps |
-| `docs/concepts-notebooklm.md` | NotebookLM: a notebook and an explainer video per T1 concept of a team upload, the Bibliothek's port of a lecture or module, their row queue, limits and risks |
 | `docs/concepts-tutors.md` | the tutors: who reads his own words and says how he thinks, the proof every statement needs, the follow-up question that quotes him, „Antworten“ on a note; what is unmeasured |
 | `docs/concepts-lead.md` | the head tutor (the team lead): the nightly brief code counts, the one call that reads it, its notes on the Heute desk, what keeps years of nights from piling up |
-| `docs/concepts-video-files.md` | the stored videos: a finished NotebookLM video downloaded into the app's storage, „Video ansehen“ and the player in the Bibliothek, why the bucket and not his Drive |
 | `docs/concepts-project.md` | Referat projects: a project is a module of its own — its section, its sources through the team upload, its own minutes and Runden, the plan's scope that keeps it out of Heute, the night's needs for it; what is built (step 1) and what is not (the Rahmen, presenting) |
 | `docs/concepts-sprint.md` | „Klausur-Sprint“ per module: nothing until 30 days before its exam, then planned alone with no minute limit, what carries the exam first; the simulator's numbers |
-| `docs/concepts-brief.md` | a lecture's short NotebookLM brief (video or audio): one team call writes its direction, NotebookLM makes it, played in the Bibliothek and in the Runde's intro; what is built and what is not |
 | `docs/concepts-merkbild.md` | Merkbilder (visual mnemonics via Nano Banana on the personal Gemini-Abo): upload arming, Abo-only sweep, private serving, Runde reveal and Bibliothek card view |
 | `docs/concepts-items-suites.md` | what the item suites pin |
 

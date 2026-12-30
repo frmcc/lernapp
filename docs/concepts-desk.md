@@ -109,9 +109,7 @@ their own (below). Why, and what was measured: `docs/decisions.md` 2026-12-01.
 - **Überblick zuerst — removed** [owner, 2026-11-29, the day it was built]. A switch that showed, in a module's card on
   Heute (and for a few hours inside the Runde), the stored overview of each lecture whose first questions the day's Runden
   hold: its line of argument, else its summary, and its Kern names. He found the text „good for the backend but not for
-  visible“ and had it removed: no switch, no block, no day-view field. Do not rebuild it. The overview is the brief
-  director's input (`docs/concepts-brief.md`), and a new lecture's intro inside a Runde is its short NotebookLM brief alone
-  (`docs/concepts-runde.md › "On screen"`). `AppConfig.conceptOverviewFirst` stays in the schema, unread (a column prod
+  visible“ and had it removed: no switch, no block, no day-view field. Do not rebuild it. `AppConfig.conceptOverviewFirst` stays in the schema, unread (a column prod
   has is never dropped); the route's body refuses its old name. Suite `conceptoverview` guards that it stays out.
 - **Kurzstart** [owner, 2026-11-29: „Yes, build it“ — starting is the costly part] — the day's first Runde as a short
   one. The desk's own switch (`ConceptDayOverview.tsx › ShortStartSwitch`, the hook's `shortStart`; on a phone it

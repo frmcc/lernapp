@@ -25,15 +25,4 @@ export GEMINI_SUBSCRIPTION_EMAILS="guest@local.test"
 export GEMINI_CLI_LOCAL_LOGIN="1"
 export GEMINI_CLI_OAUTH_CREDS=""
 export GEMINI_CLI_RELAY_URL=""
-# NotebookLM, same idea: .env points at the operator's wrapper = the owner's
-# PROD Google account. With the NotebookLM grant on, a local Konzept upload,
-# Bibliothek port or library poll would create real notebooks and videos there.
-# "" reads as unset (src/lib/notebooklm/notebooklm-endpoint.ts › envEndpoint):
-# the sweep returns at once and v1 podcasts fail closed; an own wrapper URL
-# saved in that account's Settings still applies. Opt in deliberately with
-# DEV_LOCAL_REAL_NOTEBOOKLM=1 (`:-` because of `set -u`).
-if [ "${DEV_LOCAL_REAL_NOTEBOOKLM:-}" != "1" ]; then
-  export NOTEBOOKLM_API_URL=""
-  export NOTEBOOKLM_API_KEY=""
-fi
 exec npx next dev -p 3002

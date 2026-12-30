@@ -39,14 +39,13 @@ export const TEAM_ROLE_MODELS: readonly { id: string; de: string; en: string }[]
 ];
 
 /**
- * [owner, 2026-11-29: „the creative structure for the brief should be made by neon medium thinking“] What a role runs
+ * What a role runs
  * while the account has set NOTHING for it — a catalogue pick (`src/lib/llm/gemini-cli-exact.ts`) and its thinking level.
  * Only for an account whose team runs on the Gemini-Abo (`team-models.ts › teamModelFor`: another provider's account
  * never lands on an Abo model by a default). The sheet names it as the role's „Standard“, and a model or a level picked there
  * wins.
  */
 export const TEAM_ROLE_DEFAULTS: Partial<Record<TeamRole, { model: string; effort: AgyEffort; de: string; en: string }>> = {
-  brief_design: { model: "gemini-cli-exact-gemini-4-neon", effort: "medium", de: "Gemini 4 Neon", en: "Gemini 4 Neon" },
   // [owner, 2026-12-30: „These cli calls i will be using there are gemini neon“] the tutors, their head and the follow-up author
   tutor: { model: "gemini-cli-exact-gemini-4-neon", effort: "high", de: "Gemini 4 Neon", en: "Gemini 4 Neon" },
   lead: { model: "gemini-cli-exact-gemini-4-neon", effort: "high", de: "Gemini 4 Neon", en: "Gemini 4 Neon" },
@@ -59,9 +58,9 @@ export interface TeamRolePick {
   en: string;
 }
 
-/** The roles the sheet leaves out: this copy never runs them (no Prüffragen search, the Hörsaal, the link questions and the
- *  NotebookLM briefs are off), so a row would be a switch without a wire. */
-export const TEAM_ROLES_UNLISTED: readonly TeamRole[] = ["goal_reader", "author_integration", "hall_memo", "brief_design"];
+/** The roles the sheet leaves out: this copy never runs them (no Prüffragen search, the Hörsaal and the link questions
+ *  are off), so a row would be a switch without a wire. */
+export const TEAM_ROLES_UNLISTED: readonly TeamRole[] = ["goal_reader", "author_integration", "hall_memo"];
 
 /** Every other team role once, grouped as the pipeline runs: read, facts, questions, grading (titles from the flow nodes). */
 export const TEAM_ROLE_GROUPS: readonly { de: string; en: string; roles: readonly TeamRolePick[] }[] = [

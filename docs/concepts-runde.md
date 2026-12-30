@@ -189,27 +189,6 @@ hooks decide) and `src/lib/concepts/runde-results.ts` (what the views read).
   `src/components/concepts/ConceptRundeRail.tsx › ConceptRundeRail`, what he answered and is on, then the open items
   one row per kind („Kurzfrage × 8“). A chain's earlier steps never
   show as results, rows or toasts.
-- **A new lecture's brief before its first question** [owner, 2026-11-29: „wenn ich Runde starten drücke … das Video …
-  ich es aber auch skippen kann“] — also when the widget opens a Runde. An open study Runde's view carries `intros`
-  (`src/lib/concepts/concept-day-overview.ts › rundeIntros`) for each lecture one of its intake entries starts, of which
-  he has never answered a question — in this Runde or any other: a lecture is new once, though its new facts are spread
-  over sibling Runden and days — AND which has a short NotebookLM brief made and stored in the app
-  (`docs/concepts-brief.md`): the lecture's title, those questions' ids and the brief. No switch rules it (a brief exists
-  because he pressed for it), and the lecture's overview text is not shown: the first version (the same day) showed it
-  under a switch „Überblick zuerst“ (removed since), and he found it „good for the backend but not for visible“ — it is the brief director's
-  input. No read once every first question was answered, one read for an account without a stored brief; never a mock,
-  never an ended Runde. `runde-results.ts › introFor` picks the one for the item on screen while he is about to answer,
-  and `ConceptRunde` shows `src/components/concepts/ConceptRundeIntro.tsx › ConceptRundeIntro` IN THE ITEM'S PLACE: the
-  question, its chips, „Erst ansehen“, the report menu, the picture tap and the action bar are not rendered. The brief
-  (a video or an audio with the native controls, from the app's own address) never starts by itself and nothing waits
-  for it. „Los geht's“ (in a bar of its own at the action bar's sticky place) or a plain Enter goes on — that is the
-  skip: the root's `onKeyDown` takes the key before `keyAction`, but never from a control that owns Enter („Pause“
-  pauses, the button goes on by its own click), and on the brief's player a plain Enter is swallowed; no listener; the
-  button holds the focus. It is no item: the reducer, the queue, the progress and the criterion never see it;
-  `src/hooks/useConceptRunde.ts` (`intro`, `dismissIntro`) keeps the lectures he went on from for this Runde and
-  restarts the answer clock, so the time he watched is never the item's `answerMs`. A Runde that starts two lectures
-  with a brief each shows two intros, each once; a reload before his first answer shows it again. Suite
-  `conceptrundeintro`.
 - **Picture tap** (decision (b)): an item's `imageCheck` asks „Aus einem Bild gelesen — stimmt das
   mit Folie {p}?“ (`src/components/concepts/ConceptImageTap.tsx › ConceptImageTap`, once per fact in a Runde) while
   `RundeControls.confirmImage` is set: under engine `team` it posts `image_ok` / `image_wrong` to the tracking route

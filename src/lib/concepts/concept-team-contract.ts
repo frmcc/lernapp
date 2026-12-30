@@ -15,8 +15,8 @@ import { CONCEPT_POLICY } from "@/lib/concepts/concept-policy";
 /* ── roles, tiers, statuses ───────────────────────────────────────────────────────────── */
 
 /** The LLM roles: knowledge (reader, transcriber … reviser), authors, the item checker, graders, the Hörsaal memo and the
- *  attach reader; [2026-11-28] the team lead; [2026-11-29] the brief director; [2026-12-30] a module's tutor and the author
- *  of the follow-up questions (appended last). */
+ *  attach reader; [2026-11-28] the team lead; [2026-12-30] a module's tutor and the author of the follow-up
+ *  questions (appended last). */
 export const TEAM_ROLES = [
   "goal_reader", "reader", "transcriber", "builder", "verifier", "linker", "reviser",
   "author_quick", "author_depth", "author_closed", "author_relearn", "author_holdout",
@@ -25,7 +25,6 @@ export const TEAM_ROLES = [
   "hall_memo",
   "attach_reader",
   "lead",
-  "brief_design",
   "tutor", "author_follow",
 ] as const;
 export type TeamRole = (typeof TEAM_ROLES)[number];
@@ -33,10 +32,10 @@ export type TeamRole = (typeof TEAM_ROLES)[number];
  *  test's micro calls took a median 180 s (p90 234 s) on the Abo at high effort, 8 of 121 ran into the old 4 min and left their answers
  *  ungraded; now 90/160 s, so 8 min. The roles whose deadline stays clamp(3 × p95, 4 min, 20 min)
  *  (`concept-team-policy.ts › roleDeadlineMs`): the graders and the appeal (he waits for them), the
- *  Hörsaal memo and the brief director (one short reply, his press waits for it). Every other model role may run the 20 min ceiling — at high effort the Abo's
+ *  Hörsaal memo (one short reply, his press waits for it). Every other model role may run the 20 min ceiling — at high effort the Abo's
  *  flash writes up to ≈ 46k tokens a builder call, and 4 of the first 6 builder calls of a 21-page
  *  preview (agy 1.3.1) ran into the old 11 min (3 × p95), one chunk on all three attempts. */
-export const SHORT_DEADLINE_ROLES: ReadonlySet<TeamRole> = new Set<TeamRole>(["grader_micro", "grader_deep", "grader_audit", "appeal", "hall_memo", "brief_design"]);
+export const SHORT_DEADLINE_ROLES: ReadonlySet<TeamRole> = new Set<TeamRole>(["grader_micro", "grader_deep", "grader_audit", "appeal", "hall_memo"]);
 /** The code steps of a run (the code lane; no model call). */
 export const CODE_ROLES = ["intake", "barrier", "plan_night", "plan_week", "assemble_mock", "resolve"] as const;
 export type CodeRole = (typeof CODE_ROLES)[number];
@@ -66,10 +65,10 @@ export function siblingWhere(role: string, now: Date) {
   return role === "grader_micro" ? { ...ready, OR: [...ready.OR, HELD_TASK] } : ready;
 }
 export type ParkReason = "quota" | "long_park" | "credits";
-export type RunKind = "upload" | "import" | "sheet" | "grade" | "mock" | "appeal" | "merge" | "night" | "week" | "reverify" | "hall" | "attach" | "brief";
+export type RunKind = "upload" | "import" | "sheet" | "grade" | "mock" | "appeal" | "merge" | "night" | "week" | "reverify" | "hall" | "attach";
 export type RunStatus = "queued" | "running" | "parked" | "done" | "degraded" | "failed" | "cancelled";
 /** Why a drain was started or noted (`ConceptDrainer.kickReason`). */
-export type KickReason = "upload" | "grade" | "deck" | "poll" | "tick" | "continue" | "resume" | "appeal" | "report" | "tap" | "import" | "sheet" | "regrade" | "hall" | "attach" | "brief";
+export type KickReason = "upload" | "grade" | "deck" | "poll" | "tick" | "continue" | "resume" | "appeal" | "report" | "tap" | "import" | "sheet" | "regrade" | "hall" | "attach";
 /** Claim order: lower first. 0 = he waits for it (graders, appeal, equivalence checks). */
 export const PRIORITY_CLASS = { interactive: 0, uploadFirst: 1, upload: 2, night: 3, week: 4, backfill: 5 } as const;
 export type PriorityClass = (typeof PRIORITY_CLASS)[keyof typeof PRIORITY_CLASS];
@@ -183,11 +182,6 @@ export const ROLE_STATIC: Record<TeamRole, RoleStatic> = {
   // inputs changed (`concept-lead-brief.ts › leadDue`); it reads code's brief and the tutors' pictures, writes notes and picks the answers to ask back about. Degrades: a
   // failed call leaves no note that night. Its model and level: Settings › „KI“ › „Je Aufgabe“ › „Haupttutor“.
   lead: role("flash", "next_quiz", "concept_team_lead", ["concept_lead", "concept_language"], 60, 150, "lead"),
-  // [2026-11-29] The brief director (docs/concepts-brief.md): ONE call per lecture brief — it reads the
-  // lecture's stored line of argument, Kern and learning goals (no file) and writes the creative direction NotebookLM's
-  // short video or audio brief gets as its instruction. Degrades: a failed call leaves the brief row with a retryable
-  // error, never a brief without a direction. Priors until the first Abo runs measure them.
-  brief_design: role("flash", "next_quiz", "concept_team_brief_design", ["concept_brief_design", "concept_language"], 30, 90, "author"),
   // [2026-12-30] The tutors (docs/concepts-tutors.md): a module's tutor reads his real answers and says how he thinks — one
   // call per module he answered in, planned by `plan_night`; the follow-up author writes the questions the head tutor (role
   // `lead`) comes back with, ONE call a night. Both degrade: no picture or no follow-up that night, everything else as always.
@@ -199,11 +193,11 @@ export const ROLE_STATIC: Record<TeamRole, RoleStatic> = {
 
 /** Calls per run. An upload's cap grows with the larger of its text and content pages (`teamRunCap`), a Hörsaal
  *  deck's with its pages (`hallRunCap`, `hall` its cap for one page); every other kind is fixed (`attach`: its two mapping
- *  passes, each with one retry or format reminder; `brief`: one lecture brief's one direction call and its two retries). „Fortsetzen“ raises a
+ *  passes, each with one retry or format reminder). „Fortsetzen“ raises a
  *  stopped run's cap once by 50 %. [owner, 2026-10-23] A Runde's grade run 80 (was 40): every typed answer reaches the AI.
  *  [2026-12-30] A night 38 (was 30): the tutors' ≤ 7 calls and one retry come on top, never out of the authors' 30. */
 export const TEAM_RUN_CAPS: Record<RunKind, number> = {
-  upload: 40, import: 40, sheet: 20, grade: 80, mock: 40, appeal: 3, merge: 4, night: 38, week: 12, reverify: 10, hall: 2, attach: 4, brief: 3,
+  upload: 40, import: 40, sheet: 20, grade: 80, mock: 40, appeal: 3, merge: 4, night: 38, week: 12, reverify: 10, hall: 2, attach: 4,
 };
 /** An upload gets TEAM_RUN_CAPS.upload per started block of this many pages (the larger of its
  *  text and content pages) … */

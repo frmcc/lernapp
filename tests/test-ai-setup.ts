@@ -127,7 +127,7 @@ async function child() {
   const access = accessFor(after.user, after.config);
   check("then: Konzept-Lernen on the team engine, own models, handwriting, no bill, the subscription without a paid fallback",
     access.concepts && access.conceptEngine === "team" && access.selfModels && access.scribble && !access.billed && access.subscriptionProvider && access.subscriptionOnly, access);
-  check("…and nothing this copy leaves out", !access.notebookLm && !access.uniPortal && !access.chem);
+  check("…and nothing this copy leaves out", !access.uniPortal && !access.chem);
   check("…on the subscription's Flash", after.config?.aiModel === SOURCE_MODEL.abo);
   check("it is set up now; a second visit writes nothing", !ownerNeedsSetup(after.user, after.config));
   check("the clock finds this account and no other", (await teamUsers()).map((u) => u.id).join() === owner.id);

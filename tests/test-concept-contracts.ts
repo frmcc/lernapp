@@ -155,14 +155,14 @@ console.log("roles and run caps");
 const KNOW: TeamRole[] = ["goal_reader", "reader", "transcriber", "builder", "verifier", "linker", "reviser"];
 const AUTHOR: TeamRole[] = ["author_quick", "author_depth", "author_closed", "author_relearn", "author_holdout", "author_procedure", "author_integration", "item_check"];
 const GRADE: TeamRole[] = ["grader_micro", "grader_deep", "grader_audit", "appeal"];
-const HALL: TeamRole[] = ["hall_memo"], ATTACH: TeamRole[] = ["attach_reader"], LEAD: TeamRole[] = ["lead"], BRIEF: TeamRole[] = ["brief_design"], TUTORS: TeamRole[] = ["tutor", "author_follow"];
-check("25 roles = knowledge (the goal reader first) + authoring + grading + the Hörsaal memo + the attach reader (2026-10-28) + the team lead (2026-11-28) + the brief director (2026-11-29) + the module tutor and the follow-up author (last, 2026-12-30); 6 code roles apart", eq(Object.keys(R).sort(), [...KNOW, ...AUTHOR, ...GRADE, ...HALL, ...ATTACH, ...LEAD, ...BRIEF, ...TUTORS].sort()) &&
-  TEAM_ROLES.length === 25 && TEAM_ROLES[0] === "goal_reader" && eq(TEAM_ROLES.slice(-6), [...HALL, ...ATTACH, ...LEAD, ...BRIEF, ...TUTORS]) && CODE_ROLES.length === 6 && CODE_ROLES.every((c) => !(TEAM_ROLES as readonly string[]).includes(c)));
+const HALL: TeamRole[] = ["hall_memo"], ATTACH: TeamRole[] = ["attach_reader"], LEAD: TeamRole[] = ["lead"], TUTORS: TeamRole[] = ["tutor", "author_follow"];
+check("24 roles = knowledge (the goal reader first) + authoring + grading + the Hörsaal memo + the attach reader (2026-10-28) + the team lead (2026-11-28) + the module tutor and the follow-up author (last, 2026-12-30); 6 code roles apart", eq(Object.keys(R).sort(), [...KNOW, ...AUTHOR, ...GRADE, ...HALL, ...ATTACH, ...LEAD, ...TUTORS].sort()) &&
+  TEAM_ROLES.length === 24 && TEAM_ROLES[0] === "goal_reader" && eq(TEAM_ROLES.slice(-5), [...HALL, ...ATTACH, ...LEAD, ...TUTORS]) && CODE_ROLES.length === 6 && CODE_ROLES.every((c) => !(TEAM_ROLES as readonly string[]).includes(c)));
 check("decision (c): KNOWLEDGE_PRO_TIERS puts the verifier and the construct builder on pro; ROLE_STATIC.verifier follows it",
   KNOWLEDGE_PRO_TIERS.verifier && KNOWLEDGE_PRO_TIERS.constructBuilder && knowledgeTier("verifier") === "pro" && knowledgeTier("constructBuilder") === "pro" &&
   R.verifier.tier === knowledgeTier("verifier"));
 check("flash: the goal reader, item check, quick author, micro grader (the verifier only when KNOWLEDGE_PRO_TIERS sends it back)", eq(TEAM_ROLES.filter((r) => R[r].tier === "flash").sort(),
-  ["attach_reader", "author_follow", "author_quick", "brief_design", "goal_reader", "grader_micro", "hall_memo", "item_check", "lead", "tutor", ...(KNOWLEDGE_PRO_TIERS.verifier ? [] : ["verifier"])].sort()));
+  ["attach_reader", "author_follow", "author_quick", "goal_reader", "grader_micro", "hall_memo", "item_check", "lead", "tutor", ...(KNOWLEDGE_PRO_TIERS.verifier ? [] : ["verifier"])].sort()));
 check("the Hörsaal memo (2026-10-19): flash in the hall phase, degrades, composes concept_hall_memo + concept_language",
   R.hall_memo.tier === "flash" && R.hall_memo.phase === "hall" && R.hall_memo.onFail === "degrade" && R.hall_memo.stepKey === "next_quiz" &&
   R.hall_memo.meterLabel === "concept_team_hall_memo" && eq([...R.hall_memo.promptKeys], ["concept_hall_memo", "concept_language"]));
@@ -185,7 +185,7 @@ check("step keys by family, flash topic_scan, all existing",
   eq(keysOf(KNOW), ["blueprint"]) && eq(keysOf(AUTHOR), ["next_quiz"]) && eq(keysOf(GRADE), ["copruefer"]) && FLASH_STEP_KEY === "topic_scan" &&
   [...keysOf([...TEAM_ROLES]), FLASH_STEP_KEY].every((k) => stepKeys.has(k)));
 const labels = TEAM_ROLES.map((r) => R[r].meterLabel);
-check("one real meter label per role, every team label used", new Set(labels).size === 25 &&
+check("one real meter label per role, every team label used", new Set(labels).size === 24 &&
   labels.every((l) => (METER as readonly string[]).includes(l)) && R.appeal.meterLabel === "concept_appeal" &&
   METER.filter((l) => l.startsWith("concept_team_")).every((l) => labels.includes(l)));
 check("only the reader fails its run; 3 attempts; priors",
@@ -201,7 +201,7 @@ check("knowledge prompts end with grounding, the others with concept_language",
 check("class 0 interactive … 5 backfill; parked is not terminal", PRIORITY_CLASS.interactive === 0 && PRIORITY_CLASS.backfill === 5 &&
   eq([...TERMINAL_TASK_STATUSES].sort(), ["cancelled", "done", "failed", "skipped"]));
 // [owner, 2026-10-23] a Runde's grade run 80: every typed answer reaches the AI (D4); [2026-12-30] a night 38: 30 and the tutors' 8
-check("fixed caps", eq(TEAM_RUN_CAPS, { upload: 40, import: 40, sheet: 20, grade: 80, mock: 40, appeal: 3, merge: 4, night: 38, week: 12, reverify: 10, hall: 2, attach: 4, brief: 3 }));
+check("fixed caps", eq(TEAM_RUN_CAPS, { upload: 40, import: 40, sheet: 20, grade: 80, mock: 40, appeal: 3, merge: 4, night: 38, week: 12, reverify: 10, hall: 2, attach: 4 }));
 check("upload 40 per started 30 text pages, ≤ 120", eq([1, 30, 31, 60, 61, 90, 400].map((n) => teamRunCap("upload", n)), [40, 40, 80, 80, 120, 120, 120]));
 check("no usable page count = 1 page; other kinds ignore pages", [undefined, 0, -3, Number.NaN, Infinity].every((n) => teamRunCap("upload", n) === 40) &&
   (Object.keys(TEAM_RUN_CAPS) as RunKind[]).filter((k) => k !== "upload").every((k) => teamRunCap(k, 500) === TEAM_RUN_CAPS[k]));
@@ -218,11 +218,11 @@ check("team labels only for engine team; English only for \"english\"",
   eq(conceptUploadSteps("german", "team"), ["Folien Seite für Seite gelesen", "Vorlesung kartiert", "Fakten aus den Folien", "Gegen die Folien geprüft", "Karten gebaut und geplant"]) &&
   conceptUploadSteps("english", "team") === CONCEPT_TEAM_UPLOAD_STEPS.en && CONCEPT_TEAM_UPLOAD_STEPS.en[4] === "Cards built and scheduled" &&
   conceptUploadSteps("de", "team") === CONCEPT_TEAM_UPLOAD_STEPS.de && CONCEPT_TEAM_UPLOAD_STEPS.en.length === 5 && CONCEPT_UPLOAD_DONE_STEP === 6);
-check("ladder budget and labels unchanged; 24 team labels appended (P9b the transcriber's, the goal reader's, the Hörsaal memo's, 2026-10-28 the attach reader's, 2026-11-28 the team lead's, 2026-11-29 the brief director's, 2026-12-30 the module tutor's and the follow-up author's last)", eq(CONCEPT_CALL_BUDGET, { upload: 2, batch: 2, refill: 1, appeal: 1 }) &&
-  eq(METER.slice(0, 4), ["concept_inventory", "concept_questions", "concept_grade", "concept_appeal"]) && METER.length === 28 &&
-  new Set(METER).size === 28 && METER.slice(4).every((l) => l.startsWith("concept_team_")) && METER[20] === "concept_team_transcriber" && METER[21] === "concept_team_goals" &&
-  METER[22] === "concept_team_hall_memo" && METER[23] === "concept_team_attach" && METER[24] === "concept_team_lead" && METER[25] === "concept_team_brief_design" &&
-  METER[26] === "concept_team_tutor" && METER[27] === "concept_team_follow");
+check("ladder budget and labels unchanged; 23 team labels appended (P9b the transcriber's, the goal reader's, the Hörsaal memo's, 2026-10-28 the attach reader's, 2026-11-28 the team lead's, 2026-12-30 the module tutor's and the follow-up author's last)", eq(CONCEPT_CALL_BUDGET, { upload: 2, batch: 2, refill: 1, appeal: 1 }) &&
+  eq(METER.slice(0, 4), ["concept_inventory", "concept_questions", "concept_grade", "concept_appeal"]) && METER.length === 27 &&
+  new Set(METER).size === 27 && METER.slice(4).every((l) => l.startsWith("concept_team_")) && METER[20] === "concept_team_transcriber" && METER[21] === "concept_team_goals" &&
+  METER[22] === "concept_team_hall_memo" && METER[23] === "concept_team_attach" && METER[24] === "concept_team_lead" &&
+  METER[25] === "concept_team_tutor" && METER[26] === "concept_team_follow");
 const libraryCount = (r: ConceptLibraryResponse) => (r.engine === "team" ? r.modules.length + r.lectures.length : r.lectures.length);
 check("library answers told apart by engine", libraryCount({ lectures: [] }) === 0 && libraryCount({ engine: "team", modules: [], lectures: [] }) === 0);
 

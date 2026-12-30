@@ -261,18 +261,6 @@ export function hallPlanShelves<M extends HallUniMaterial>(materials: readonly M
   return [...shelvesOf(placed, today, (name) => planCodes.get(name) ?? null), ...absent].sort(shelfOrder);
 }
 
-/** A file of the Materialien drawer „Organisatorisches“: `folder` its shelf's title, `day` its portal date. */
-export interface HallOrgSource { did: string; folder: string; day: string | null }
-/** The files of every organisational shelf on this term's Stundenplan (`hallPlanShelves`), in shelf and row order — what
- *  the drawer shows, and what its one NotebookLM notebook reads (owner 2026-11-25: „all the organisational stuff into a
- *  single notebook“; `src/lib/uni/uni-notebook.ts › resolveOrgTarget`). The server and the panel read the same rows and
- *  the same Stundenplan window, so both name the same files. */
-export function hallOrgSources(materials: readonly HallUniMaterial[], events: readonly ScheduleEvent[], today: string): HallOrgSource[] {
-  return hallPlanShelves(materials, today, hallPlanModules(events))
-    .filter((s) => s.kind === "org")
-    .flatMap((s) => s.items.map((i) => ({ did: i.did, folder: s.title, day: i.day })));
-}
-
 /** The shelves with only the rows the query finds, in shelf, group and row order. Every token must hit: a bare number
  *  equals a number of the row's own title ("1" never finds 10), a letters+digits token is a word-bounded phrase ("m8",
  *  "vl07"), anything else a substring ("entwicklung" finds „Sprachentwicklung“). */

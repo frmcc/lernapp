@@ -13,7 +13,6 @@
  "src/lib/concepts/concept-facts.ts",
  "src/lib/concepts/concept-image-contract.ts",
  "src/lib/concepts/concept-labels.ts",
- "src/lib/concepts/concept-notebook-contract.ts",
  "src/lib/concepts/concept-policy.ts",
  "src/lib/concepts/concept-profile.ts",
  "src/lib/concepts/concept-project.ts",

@@ -1,12 +1,7 @@
 "use client";
-// AdvancedSettings: the Advanced tab of Settings — the chemistry and NotebookLM switches. Models: AiSettings.tsx.
+// AdvancedSettings: the Advanced tab of Settings — the chemistry switch. Models: AiSettings.tsx.
 
-import {
-  SpeakerWaveIcon,
-  BeakerIcon,
-} from "@heroicons/react/24/outline";
-import NotebookLmStatus from "@/components/notebooklm/NotebookLmStatus";
-import type { UseNotebookLmResult } from "@/hooks/useNotebookLm";
+import { BeakerIcon } from "@heroicons/react/24/outline";
 import type { UseSemesterSettingsResult } from "@/hooks/useSemesterSettings";
 import type { UseAnswerToolsResult } from "@/hooks/useAnswerTools";
 
@@ -16,17 +11,9 @@ export interface AdvancedSettingsProps {
   chemEnabled: UseAnswerToolsResult["chemEnabled"];
   toggleChemMode: UseAnswerToolsResult["toggleChemMode"];
   chemBusy: UseAnswerToolsResult["chemBusy"];
-  notebookLmGranted: boolean;
-  nlmEnabled: UseNotebookLmResult["nlmEnabled"];
-  toggleNotebookLmMode: UseNotebookLmResult["toggleNotebookLmMode"];
-  nlmBusy: UseNotebookLmResult["nlmBusy"];
-  adminSettings: boolean;
 }
 
-export function AdvancedSettings({
-  settingsTab, language, chemEnabled, toggleChemMode, chemBusy, notebookLmGranted, nlmEnabled,
-  toggleNotebookLmMode, nlmBusy, adminSettings,
-}: AdvancedSettingsProps) {
+export function AdvancedSettings({ settingsTab, language, chemEnabled, toggleChemMode, chemBusy }: AdvancedSettingsProps) {
   return (
     <>
       {/* The first child drops its divider — the tab bar already separates. */}
@@ -67,53 +54,6 @@ export function AdvancedSettings({
             : "Chemistry typing assist (h2so4 → H₂SO₄, -> → →), the symbol bar's chemistry row, and chemistry rendering and grading in your answers."}
         </p>
       </div>
-
-      {/* NotebookLM — user preference (AppConfig.notebookLmMode). Since
-          2026-11-25 (owner: „too many signals to the account“) it rules only
-          what NotebookLM does by itself: Konzept-Lernen's Kern videos after an upload
-          (src/lib/concepts/concept-notebook-auto.ts). His presses — the
-          Uni-Portal's notebooks, the Bibliothek's port, „Kern-Videos
-          erstellen“, a card's „Video erstellen“, „nochmal“ — need the grant
-          alone, so the copy says they stay. Only offered where the grant
-          exists: the preference can only switch it OFF (see access.ts). */}
-      {notebookLmGranted && (
-      <div className="pt-6 border-t border-(--hairline-card)">
-        <h5 className="caps-label mb-3">NotebookLM</h5>
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <SpeakerWaveIcon className="w-[18px] h-[18px] shrink-0 text-ink-400" strokeWidth={1.6} />
-            <span className="text-sm text-ink-900 font-medium">
-              {nlmEnabled
-                ? language === "german" ? "Automatisch an" : "Automatic on"
-                : language === "german" ? "Automatisch aus" : "Automatic off"}
-            </span>
-          </div>
-          <button
-            onClick={toggleNotebookLmMode}
-            role="switch"
-            aria-checked={nlmEnabled}
-            aria-busy={nlmBusy}
-            disabled={nlmBusy}
-            aria-label={language === "german" ? "Automatisches NotebookLM umschalten" : "Toggle automatic NotebookLM"}
-            className="shrink-0 cursor-pointer disabled:cursor-wait p-2 -m-2 rounded-full"
-          >
-            <span className={`w-9 h-[22px] rounded-full relative inline-block transition-colors ${nlmEnabled ? "bg-ink-900" : "bg-[color-mix(in_srgb,var(--foreground)_18%,transparent)]"}`}>
-              <span className={`absolute top-1/2 left-[3px] -translate-y-1/2 w-4 h-4 rounded-full ${nlmEnabled ? "bg-paper-1" : "bg-(--switch-knob)"} shadow-[0_1px_2px_var(--overlay)] transition-transform ${nlmBusy ? "animate-pulse" : ""} ${nlmEnabled ? "translate-x-[calc(1.25rem-6px)]" : ""}`}></span>
-            </span>
-          </button>
-        </div>
-        <p className="text-xs text-ink-600 mt-3 leading-relaxed">
-          {language === "german"
-            ? "An: Nach jedem Konzept-Upload entsteht je Kern-Konzept ein Notebook mit Erklärvideo — eins nach dem anderen, mit ein paar Minuten Abstand. Aus: nichts davon entsteht von selbst; automatische Videos in der Warteschlange warten, bis du wieder einschaltest. Was du selbst drückst, geht immer: die Notebook-Knöpfe im Uni-Portal, „NotebookLM“ und „Kern-Videos erstellen“ in der Bibliothek, „Video erstellen“ an einem Konzept."
-            : "On: after each concept upload, one notebook with an explainer video per Kern concept — one after another, a few minutes apart. Off: none of that happens by itself; queued automatic videos wait until you switch it back on. What you press yourself always works: the notebook buttons in the Uni portal, “NotebookLM” and “Create Kern videos” in the library, “Create video” on a concept."}
-        </p>
-        {/* Health of the wrapper behind all of it. Shown even when the
-            switch is off: the toggle governs whether we USE NotebookLM,
-            this governs whether a notebook can be created at all, and
-            conflating the two is what hid a month of silence. */}
-        <NotebookLmStatus language={language} isAdmin={adminSettings} />
-      </div>
-      )}
 
               </div>
       </section>

@@ -179,32 +179,6 @@
    "group": "unit"
   },
   {
-   "alias": "conceptrundeintro",
-   "files": [
-    "tests/test-concept-runde-intro.ts"
-   ],
-   "textPins": [],
-   "needs": [
-    "prisma-cli"
-   ],
-   "timing": false,
-   "group": "unit"
-  },
-  {
-   "alias": "conceptbrief",
-   "files": [
-    "tests/test-concept-brief.ts"
-   ],
-   "textPins": [
-    "prisma/migrations/20261129150000_concept_notebook_instructions/migration.sql"
-   ],
-   "needs": [
-    "prisma-cli"
-   ],
-   "timing": false,
-   "group": "unit"
-  },
-  {
    "alias": "conceptrename",
    "files": [
     "tests/test-concept-module-rename.ts",
@@ -1131,33 +1105,6 @@
    "group": "unit"
   },
   {
-   "alias": "conceptnlm",
-   "files": [
-    "tests/test-concept-nlm.ts",
-    "tests/test-concept-nlm-2.ts",
-    "tests/test-concept-nlm-3.ts",
-    "tests/test-concept-nlm-4.ts",
-    "tests/test-concept-nlm-5.ts",
-    "tests/test-concept-nlm-6.ts",
-    "tests/test-concept-nlm-7.ts",
-    "tests/test-concept-nlm-8.ts",
-    "tests/test-concept-nlm-9.ts",
-    "tests/test-concept-nlm-10.ts"
-   ],
-   "textPins": [
-    "prisma/migrations/20261028180000_concept_notebooks/migration.sql",
-    "prisma/migrations/20261125160000_concept_notebook_manual/migration.sql",
-    "prisma/migrations/20261128190000_concept_notebook_video_file/migration.sql",
-    "prisma/migrations/20261128230000_concept_notebook_fetch_asked/migration.sql",
-    "prisma/migrations/20261129150000_concept_notebook_instructions/migration.sql"
-   ],
-   "needs": [
-    "prisma-cli"
-   ],
-   "timing": false,
-   "group": "unit"
-  },
-  {
    "alias": "activework",
    "files": [
     "tests/test-active-work.ts"
@@ -1283,8 +1230,7 @@
    "files": [
     "tests/test-uni.ts",
     "tests/test-uni-2.ts",
-    "tests/test-uni-3.ts",
-    "tests/test-uni-4.ts"
+    "tests/test-uni-3.ts"
    ],
    "textPins": [],
    "needs": [],
@@ -1465,28 +1411,6 @@
     "src/components/concepts/ConceptDayPlan.tsx",
     "src/components/concepts/ConceptRundeBar.tsx",
     "src/components/concepts/ConceptGradeBar.tsx"
-   ],
-   "needs": [],
-   "timing": false,
-   "group": "unit"
-  },
-  {
-   "alias": "nlmopts",
-   "files": [
-    "tests/test-nlm-artifacts.ts"
-   ],
-   "textPins": [],
-   "needs": [],
-   "timing": false,
-   "group": "unit"
-  },
-  {
-   "alias": "nlmrelogin",
-   "files": [
-    "tests/test-nlm-relogin.ts"
-   ],
-   "textPins": [
-    "scripts/patch-nlm-wrapper.sh"
    ],
    "needs": [],
    "timing": false,

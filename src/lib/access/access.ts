@@ -50,10 +50,6 @@ export function geminiSubscriptionEmail(email: string | null | undefined): boole
 export interface EffectiveAccess {
   plan: PlanId;
   billed: boolean;
-  notebookLm: boolean;
-  /** The GRANT alone, without the user's off-switch — the UI needs this to
-   *  decide whether to offer the toggle at all. */
-  notebookLmGranted: boolean;
   chem: boolean;
   scribble: boolean;
   selfModels: boolean;
@@ -100,8 +96,6 @@ export interface EffectiveAccess {
 
 type UserBits = { email?: string | null; plan?: string | null } | null | undefined;
 type CfgBits = {
-  notebookLmOverride?: boolean | null;
-  notebookLmMode?: boolean | null;
   chemOverride?: boolean | null;
   scribbleOverride?: boolean | null;
   modelOverride?: boolean | null;
@@ -114,7 +108,6 @@ type CfgBits = {
 
 export function accessFor(user: UserBits, cfg: CfgBits): EffectiveAccess {
   const plan = normalizePlan(user?.plan);
-  const notebookLmGranted = cfg?.notebookLmOverride ?? false;
   // Computed once and shared by `subscriptionProvider` and `subscriptionOnly`,
   // so the grant and the gate are literally the same boolean.
   const subscriptionProvider = (cfg?.modelOverride ?? false) && geminiSubscriptionEmail(user?.email);
@@ -125,9 +118,6 @@ export function accessFor(user: UserBits, cfg: CfgBits): EffectiveAccess {
     plan,
     // Billing is the ONLY thing `plan` still decides — no grant can waive it.
     billed: BILLED[plan],
-    // NotebookLM: the user preference may only ever turn it OFF.
-    notebookLm: notebookLmGranted && (cfg?.notebookLmMode ?? true),
-    notebookLmGranted,
     // Chemistry genuinely is two-directional.
     chem: cfg?.chemMode ?? (cfg?.chemOverride ?? false),
     scribble: cfg?.scribbleOverride ?? false,
@@ -161,7 +151,7 @@ export function accessFor(user: UserBits, cfg: CfgBits): EffectiveAccess {
 
 // Exported only so test:access can pin the real object, not a look-alike.
 export const FAIL_CLOSED: EffectiveAccess = {
-  plan: "standard", billed: true, notebookLm: false, notebookLmGranted: false, chem: false, scribble: false, selfModels: false,
+  plan: "standard", billed: true, chem: false, scribble: false, selfModels: false,
   // Failing closed here keeps the API fallback, so a broken lookup can
   // never turn a working run into a hard failure.
   subscriptionOnly: false,
@@ -184,10 +174,9 @@ async function readAccess(userId: string): Promise<EffectiveAccess | null> {
       plan: true,
       appConfig: {
         select: {
-          notebookLmOverride: true, notebookLmMode: true,
           // A column missing from THIS select is written by Settings and then
-          // silently ignored by every pipeline — the exact bug d04f38b fixed
-          // for notebookLmMode. src/app/page.tsx selects only the grants it shows.
+          // silently ignored by every pipeline. src/app/page.tsx selects only
+          // the grants it shows.
           chemOverride: true, scribbleOverride: true, modelOverride: true,
           chemMode: true,
           subscriptionOnlyOverride: true, uniPortalOverride: true,

@@ -56,7 +56,7 @@ Visual mnemonics („Merkbilder“) generated through the Antigravity CLI's buil
 ## Pixel Via note
 
 If the owner's Pixel „Via ohne Medien“ profile blocks `<img>` requests to `/api/concepts/images/*`, the app already
-serves bytes from its own origin (`/api/concepts/images/<id>`), mirroring `/api/concepts/notebooks/video` so a Via
+serves bytes from its own origin (`/api/concepts/images/<id>`), so a Via
 allowlist rule can permit it cleanly without exposing bucket URLs.
 
 ## Suite

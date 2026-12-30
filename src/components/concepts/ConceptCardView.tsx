@@ -1,6 +1,6 @@
 "use client";
-// ConceptCardView: one concept's typed card in the team library — KIND, Kern, its NotebookLM video (ConceptVideoChip), facets with
-// page chips, partners, history, memory, depth and its taps, under the due veil; a stored video plays under the header (ConceptVideoPlayer). Also exported: ConceptCardDetail (a v1 card's fields, the ladder row's and a legacy
+// ConceptCardView: one concept's typed card in the team library — KIND, Kern, facets with page chips,
+// partners, history, memory, depth and its taps, under the due veil. Also exported: ConceptCardDetail (a v1 card's fields, the ladder row's and a legacy
 // concept's), ConceptPageChip (a page link) and ConceptVeilNote („Heute fällig — erst abrufen, dann nachsehen.“ + „Trotzdem zeigen“).
 
 import { PhotoIcon } from "@heroicons/react/24/outline";
@@ -8,11 +8,8 @@ import ChemText from "@/components/chem/ChemText";
 import { Tip } from "@/components/ui/Tooltip";
 import { ConceptDepthDial } from "@/components/concepts/ConceptLevelStepper";
 import { ConceptImageChip, ConceptMakeImageChip, ConceptMerkbild } from "@/components/concepts/ConceptMerkbild";
-import { ConceptMakeVideoChip, ConceptVideoChip } from "@/components/concepts/ConceptNotebookParts";
-import { ConceptVideoPlayer } from "@/components/concepts/ConceptVideoPlayer";
 import { planFor, type ConceptCard, type Stufe } from "@/lib/concepts/concept-card";
 import type { ConceptImageView } from "@/lib/concepts/concept-image-contract";
-import type { ConceptNotebookView, VideoPlayerHost } from "@/lib/concepts/concept-notebook-contract";
 import { EDGE_LABEL, FACET_LABEL, KIND_LABEL, MEMORY_STATE_LABEL, label, moduleTag } from "@/lib/concepts/concept-labels";
 import { sourceHref } from "@/lib/concepts/runde-results";
 import { fmtPercent } from "@/lib/ui/format";
@@ -178,18 +175,6 @@ export interface ConceptCardViewProps {
   /** The lecture's facts' sources by fact id: a page chip links its cited fact's file, and a line citing a fact read from a
    *  picture says „aus Bild gelesen“. */
   sources?: ReadonlyMap<string, SourceRef>;
-  /** The concept's NotebookLM video (its row; absent or null: none), its „nochmal“ out (`videoBusy`: a spinner) and its
-   *  „Video: nochmal“ (absent: a quiet chip). */
-  video?: ConceptNotebookView | null;
-  videoBusy?: boolean;
-  onRetryVideo?: (id: string) => void;
-  /** „Video erstellen“ while it has no video (a built team concept; absent: none) and that press out (`makeBusy`). */
-  onMakeVideo?: (conceptId: string) => void;
-  makeBusy?: boolean;
-  /** The videos' player: with it a ready video gets „Video ansehen“ and plays under the card's header (its file fetched on
-   *  the press when it is not in the app yet; `fetchBusy`: that press is out); absent: its notebook link. */
-  player?: VideoPlayerHost;
-  fetchBusy?: boolean;
   /** The concept's Merkbild (visual mnemonic) and its actions (`useConceptImages`). */
   image?: ConceptImageView | null;
   imageBusy?: boolean;
@@ -198,7 +183,7 @@ export interface ConceptCardViewProps {
   onRetryImage?: (id: string) => void;
 }
 
-export function ConceptCardView({ concept: c, language, revealed, onReveal, onTrack, capBlocked, lectureId, sourceId, sources, video, videoBusy, onRetryVideo, onMakeVideo, makeBusy, player, fetchBusy, image, imageBusy, onMakeImage, onRegenerateImage, onRetryImage }: ConceptCardViewProps) {
+export function ConceptCardView({ concept: c, language, revealed, onReveal, onTrack, capBlocked, lectureId, sourceId, sources, image, imageBusy, onMakeImage, onRegenerateImage, onRetryImage }: ConceptCardViewProps) {
   const de = language !== "english"; // German unless the account is English
   // Due today and not looked at: the facets — and the partners' „Unterschied“, what an Abgrenzen item asks — stay veiled.
   const veiled = !c.building && c.dueToday && !revealed;
@@ -207,20 +192,15 @@ export function ConceptCardView({ concept: c, language, revealed, onReveal, onTr
   const facetLabels = FACET_LABEL[c.kind] ?? {};
   // The dial where depth is practised (a Kern with a target) or was reached; a concept without one stays plain.
   const depth = c.depth && (c.depth.current > 0 || (c.isKern && c.depth.target > 0)) ? c.depth : null;
-  // Its video is open here (one card at a time: `useConceptNotebooks › player`).
-  const watching = video?.status === "ready" && player?.open === c.id;
   return (
     <article className="rounded-[14px] border border-(--hairline-card) bg-paper-0 p-3.5 sm:p-4" aria-label={c.name}>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <h3 data-tap={`head:${c.id}`} tabIndex={-1} className="min-w-0 mr-0.5 font-display text-[17px] leading-snug tracking-[-0.01em] text-ink-900 break-words outline-none" style={{ fontWeight: 480 }}>{c.name}</h3>
         <span className="pill">{label(KIND_LABEL, c.kind, de)}</span>
         {c.isKern && <span className="pill pill-outline">{de ? "Kern" : "Core"}</span>}
-        {video ? <ConceptVideoChip video={video} busy={videoBusy} onRetry={onRetryVideo} language={language} watching={watching} onWatch={player?.toggle} />
-          : onMakeVideo && !c.building ? <ConceptMakeVideoChip conceptId={c.id} busy={makeBusy} onMake={onMakeVideo} language={language} /> : null}
         {image ? <ConceptImageChip image={image} busy={imageBusy} onRegenerate={onRegenerateImage} onRetry={onRetryImage} language={language} />
           : onMakeImage && !c.building ? <ConceptMakeImageChip conceptId={c.id} busy={imageBusy} onMake={onMakeImage} language={language} /> : null}
       </div>
-      {watching && video && player && <ConceptVideoPlayer video={video} language={language} takePlay={player.takePlay} onFetch={player.fetchAgain} fetchBusy={fetchBusy} />}
 
       {/* Not built yet: no facets to show and no tap (the tracking route answers 409 „state“ until its build commits). */}
       {c.building ? (

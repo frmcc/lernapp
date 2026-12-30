@@ -62,11 +62,11 @@ export interface LlmCallRow {
 /** What still runs server-side for him (GET /api/jobs/active, `src/lib/jobs/active-work.ts › activeWork`): a reload
  *  empties the registry, not the server — these come back as tray rows (`mergeActive`). */
 export interface ActiveWorkItem {
-  /** Stable across reads: `job:<id>`, `run:<id>`, `notebooks`. */
+  /** Stable across reads: `job:<id>`, `run:<id>`. */
   key: string;
-  source: "job" | "run" | "notebooks";
+  source: "job" | "run";
   kind: BgTask["kind"];
-  /** job: its BackgroundJob type; run: its RunKind; notebooks: "notebooks". */
+  /** job: its BackgroundJob type; run: its RunKind. */
   type: string;
   /** What he recognises it by: the subject (and part), the run's label. */
   label: string;
@@ -76,9 +76,6 @@ export interface ActiveWorkItem {
   count?: number;
   /** run only: waiting for quota or a sign-in (status parked). */
   parked?: boolean;
-  /** notebooks only: rows being made now, rows waiting (queued or deferred). */
-  making?: number;
-  waiting?: number;
   startedAt: string;
 }
 
@@ -87,13 +84,6 @@ const UNNAMED_SLACK_MS = 5_000;
 
 /** A server row's caption, label and line, in his language. */
 function activeText(item: ActiveWorkItem, de: boolean): { label: string; message: string } {
-  if (item.source === "notebooks") {
-    const parts = [
-      item.making ? (de ? `${item.making} ${item.making === 1 ? "entsteht" : "entstehen"}` : `${item.making} in progress`) : "",
-      item.waiting ? (de ? `${item.waiting} ${item.waiting === 1 ? "wartet" : "warten"}` : `${item.waiting} waiting`) : "",
-    ].filter(Boolean);
-    return { label: de ? "Videos & Notebooks" : "Videos & notebooks", message: parts.join(" · ") };
-  }
   if (item.source === "run") {
     const doing: Record<string, readonly [string, string]> = {
       upload: ["Wird gebaut", "Being built"], import: ["Wird nachgebaut", "Being rebuilt"],

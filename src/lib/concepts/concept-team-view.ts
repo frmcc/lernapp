@@ -182,7 +182,7 @@ const KIND_LABEL: Record<RunKind, { de: string; en: string }> = {
   grade: { de: "Bewertung", en: "Grading" }, mock: { de: "Probeklausur", en: "Mock exam" }, appeal: { de: "Einspruch", en: "Appeal" },
   merge: { de: "Zusammenführen", en: "Merge" }, night: { de: "Nachtlauf", en: "Night run" }, week: { de: "Wochenlauf", en: "Weekly run" },
   reverify: { de: "Nachprüfung", en: "Re-check" }, hall: { de: "Hörsaal", en: "Lecture hall" },
-  attach: { de: "Anhang zuordnen", en: "Attachment mapping" }, brief: { de: "Brief-Regie", en: "Brief direction" },
+  attach: { de: "Anhang zuordnen", en: "Attachment mapping" },
 };
 /** A run kind's label; a stored row of a kind this build does not know shows its raw kind instead of breaking the whole
  *  list. */

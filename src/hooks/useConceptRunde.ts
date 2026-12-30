@@ -8,7 +8,6 @@ import { useConceptPending } from "@/hooks/useConceptPending";
 import { composeAnswer, hasAnswer } from "@/lib/concepts/answer-compose";
 import type { ReportReason } from "@/lib/concepts/concept-item-contract";
 import { reportThanks } from "@/lib/concepts/concept-labels";
-import { introFor } from "@/lib/concepts/runde-results";
 import {
   INITIAL_RUNDE_STATE, acceptPoll, attemptBody, chainStepOf, rundeReducer, shouldEnd,
   type RundeAnswer, type RundeControls, type RundeDraft, type RundeState, type TrustForm,
@@ -506,18 +505,7 @@ export function useConceptRunde({
   ]);
 
   const shown = useMemo(() => shownDrafts(drafts, answered, state), [drafts, answered, state]);
-  // ---- „Überblick zuerst“ inside the Runde ([owner, 2026-11-29]): a new lecture's intro before its first question. It is no
-  // item: the reducer, the queue and the progress never see it; going on only records the lecture for this Runde and
-  // restarts the answer clock, so the time he read the intro is never the item's answer time.
-  const [introSeen, setIntroSeen] = useState<{ rundeId: string; lectures: readonly string[] }>({ rundeId: "", lectures: [] });
-  const introRundeId = state.runde?.id ?? "";
-  const intro = active ? introFor(state.runde, state.cursor, state.phase, introSeen.rundeId === introRundeId ? introSeen.lectures : []) : null;
-  const dismissIntro = useCallback((lectureId: string) => {
-    setIntroSeen((prev) => ({ rundeId: introRundeId, lectures: [...(prev.rundeId === introRundeId ? prev.lectures : []), lectureId] }));
-    if (clockRef.current.key) clockRef.current = clockShown(clockRef.current.key, Date.now(), clockHidden(document.visibilityState, activeTabRef.current));
-  }, [introRundeId, activeTabRef]);
-
-  return { state, dispatch, loaded, controls, drafts: shown, openResultId, liveText, refetch, save: submit, intro, dismissIntro };
+  return { state, dispatch, loaded, controls, drafts: shown, openResultId, liveText, refetch, save: submit };
 }
 
 export type UseConceptRundeResult = ReturnType<typeof useConceptRunde>;

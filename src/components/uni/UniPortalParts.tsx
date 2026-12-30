@@ -1,81 +1,18 @@
 "use client";
 
 /**
- * Uni-Portal building blocks used by the panel and its materials view: NotebookButton (the
- * NotebookLM control in a module card's footer and atop the drawer „Organisatorisches“),
- * EmptyState (a tab with nothing to show yet) and ConnectCard (the TraiNex credentials form,
+ * Uni-Portal building blocks used by the panel and its materials view: EmptyState (a tab with nothing to show yet) and ConnectCard (the TraiNex credentials form,
  * connect and change/disconnect).
  */
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowPathIcon,
-  ArrowTopRightOnSquareIcon,
   CalendarDaysIcon,
   LinkIcon,
 } from "@heroicons/react/24/outline";
-import { Tip } from "@/components/ui/Tooltip";
 import { accordion } from "@/lib/ui/motion";
-import { ARM_CONFIRM_MS, type UniNotebookRow } from "@/lib/uni/uni-portal-rows";
-
-/**
- * The NotebookLM control in a module card's footer — the quiet text button of its neighbours (SY5).
- * Five states, and the one that matters is `stale`: once the folder's material has changed,
- * the link steps aside for an offer to build a fresh notebook. The old one is not deleted —
- * it may hold the owner's own notes by then — it just stops being what this folder points at.
- */
-export function NotebookButton({ de, entry, busy, onCreate, createTip }: {
-  de: boolean;
-  entry: UniNotebookRow | undefined;
-  busy: boolean;
-  onCreate: () => void;
-  /** The tip of the create state; a module card's by default. */
-  createTip?: string;
-}) {
-  // the ring inside the plate, as UniMaterialsView › QUIET: the footer's first action meets the card's clipping corner
-  const base = "btn-ghost tap-target focus-visible:outline-offset-[-2px]";
-  const pending = busy || entry?.status === "pending";
-  if (!pending && entry?.status === "ready" && entry.notebookUrl && !entry.stale) {
-    return (
-      <Tip label={de ? `Notebook mit ${entry.sourceCount} Quelle(n) öffnen` : `Open the notebook with ${entry.sourceCount} source(s)`}>
-        <a href={entry.notebookUrl} target="_blank" rel="noopener noreferrer" className={base}>
-          NotebookLM
-          <ArrowTopRightOnSquareIcon aria-hidden className="w-3 h-3" strokeWidth={2} />
-        </a>
-      </Tip>
-    );
-  }
-  const isStale = entry?.status === "ready" && entry.stale;
-  const isError = entry?.status === "error";
-  // One button in every state — while a notebook is being created it stays a
-  // (non-acting) button instead of turning into a span, so a keyboard press on
-  // it keeps its focus. Tip, not a native title.
-  return (
-    <Tip label={
-      // A long build (the drawer „Organisatorisches“) counts its uploads on the row: the minute poll shows them.
-      pending ? (entry?.status === "pending" && entry.sourceCount > 0
-        ? (de ? `Wird erstellt — ${entry.sourceCount} Datei(en) schon drin` : `Being created — ${entry.sourceCount} file(s) in so far`)
-        : (de ? "Wird erstellt" : "Being created"))
-      : isStale ? (de ? "Das Material hat sich geändert — neues Notebook erstellen (das alte bleibt bestehen)" : "The material changed — create a new notebook (the old one stays)")
-      : isError ? (entry?.error ?? (de ? "Erneut versuchen" : "Try again"))
-      : (createTip ?? (de ? "NotebookLM-Notebook aus diesem Modul erstellen" : "Create a NotebookLM notebook from this module"))
-    }>
-      <button
-        type="button"
-        onClick={() => { if (!pending) onCreate(); }}
-        aria-disabled={pending || undefined}
-        aria-busy={pending || undefined}
-        className={pending ? `${base} is-quiet !cursor-default` : isError ? `${base} !text-(--grade-fail-text)` : base}
-      >
-        {pending && <ArrowPathIcon aria-hidden className="w-3 h-3 animate-spin" strokeWidth={2} />}
-        {pending ? (de ? "NotebookLM entsteht…" : "Creating NotebookLM…")
-          : isStale ? (de ? "NotebookLM neu erstellen" : "Recreate NotebookLM")
-          : isError ? (de ? "NotebookLM: nochmal" : "NotebookLM: retry")
-          : (de ? "NotebookLM erstellen" : "Create NotebookLM")}
-      </button>
-    </Tip>
-  );
-}
+import { ARM_CONFIRM_MS } from "@/lib/uni/uni-portal-rows";
 
 export function EmptyState({ icon: Icon, title, text }: { icon: typeof CalendarDaysIcon; title: string; text: string }) {
   return (

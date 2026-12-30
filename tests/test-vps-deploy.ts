@@ -41,7 +41,7 @@ const ENV_FILE = [
   "ADMIN_EMAILS=chef@example.test", "GEMINI_SUBSCRIPTION_EMAILS=chef@example.test",
   "GOOGLE_SERVICE_ACCOUNT_EMAIL=files@standin-project.iam.gserviceaccount.com",
   String.raw`GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIstandin0004\n-----END PRIVATE KEY-----\n"`,
-  `NOTEBOOKLM_API_KEY='o$wner "x"@example.test'`, "META_MODEL_API_KEY='LLM|123|standin0005'",
+  `TV_STATUS_EMAIL='o$wner "x"@example.test'`, "META_MODEL_API_KEY='LLM|123|standin0005'",
   "CONCEPT_TEAM_SECRET=standin-team-0006", "ALLOW_LOCAL_FILE_URLS=1", "GEMINI_CLI_LOCAL_LOGIN=1",
 ].join("\n") + "\n";
 
@@ -247,7 +247,7 @@ function main() {
     check("…the env file has deploy-gcp.sh's names in order plus SPEECH_PROJECT_ID, written owner-only", env.trimEnd().split("\n").map((l) => l.split("=")[0]).join(" ") === [...gcpNames, "SPEECH_PROJECT_ID"].join(" ")
       && (r.ssh.find((c) => c.argv.includes("app.env.new"))?.argv.includes("umask 077") ?? false));
     check("…values are literal: escaped line breaks, a $ and quotes arrive as written", valueOf(env, "GOOGLE_PRIVATE_KEY") === String.raw`-----BEGIN PRIVATE KEY-----\nMIIstandin0004\n-----END PRIVATE KEY-----\n`
-      && valueOf(env, "NOTEBOOKLM_API_KEY") === 'o$wner "x"@example.test', { key: valueOf(env, "GOOGLE_PRIVATE_KEY"), quoted: valueOf(env, "NOTEBOOKLM_API_KEY") });
+      && valueOf(env, "TV_STATUS_EMAIL") === 'o$wner "x"@example.test', { key: valueOf(env, "GOOGLE_PRIVATE_KEY"), quoted: valueOf(env, "TV_STATUS_EMAIL") });
     check("…the computed values: the new origin, the b64: Meta key, the speech project", valueOf(env, "NEXTAUTH_URL") === ORIGIN
       && valueOf(env, "META_MODEL_API_KEY") === `b64:${Buffer.from("LLM|123|standin0005").toString("base64")}` && valueOf(env, "SPEECH_PROJECT_ID") === "standin-project", env.split("\n").filter((l) => /^(NEXTAUTH_URL|SPEECH)/.test(l)));
     check("…a name outside the allowlist never reaches the server", !env.includes("ALLOW_LOCAL_FILE_URLS") && !env.includes("GEMINI_CLI_LOCAL_LOGIN"));

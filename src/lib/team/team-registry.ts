@@ -5,7 +5,6 @@ import { CODE_ROLES, TEAM_ROLES, type CodeRole, type TaskRole, type TeamRole } f
 import type { CodeTaskModule, TeamRoleModule, TeamRoleRegistry } from "@/lib/concepts/concept-team-types";
 import { appealIO, auditIO, deepIO, microIO } from "@/lib/grading/team-grade-io";
 import { attachIO } from "@/lib/quiz/team-attach-io";
-import { briefDesignIO } from "@/lib/quiz/team-brief-design-io";
 import { depthIO, relearnIO } from "@/lib/quiz/team-depth-io";
 import { holdoutIO } from "@/lib/quiz/team-exam-io";
 import { goalsIO } from "@/lib/quiz/team-goals-io";
@@ -19,7 +18,6 @@ import { closedIO, itemCheckIO, quickIO } from "@/lib/quiz/team-items-io";
 import { procedureIO } from "@/lib/quiz/team-procedure-io";
 import { transcriberIO } from "@/lib/quiz/team-transcribe-io";
 import { attachReducer } from "@/lib/team/team-attach-reducer";
-import { briefDesignReducer } from "@/lib/team/team-brief-design-reducer";
 import { depthReducer, relearnReducer } from "@/lib/team/team-depth-reducers";
 import { withDepthLoop } from "@/lib/team/team-depth-rejections";
 import { holdoutReducer } from "@/lib/team/team-exam-reducers";
@@ -75,9 +73,7 @@ import { resolveModule, withRecheck } from "@/lib/team/team-resolve";
  * [2026-10-28] The attach reader joined (`team-attach-io.ts › attachIO` with `team-attach-reducer.ts › attachReducer`): one
  * attached Kontrollfragen or seminar file, two calls (two passes, unioned by code). [2026-11-28] The team lead joined
  * (`team-lead-io.ts › leadIO` with `team-lead-reducer.ts › leadReducer`): at most one call a night, notes only.
- * [2026-11-29] The brief director joined (`team-brief-design-io.ts › briefDesignIO` with `team-brief-design-reducer.ts ›
- * briefDesignReducer`): one call per lecture brief, the direction NotebookLM's short brief is made from. [2026-12-30] The
- * tutors joined (`team-tutor-io.ts › tutorIO`, `› followIO` with `team-tutor-reducers.ts › tutorReducer`, `› followReducer`):
+ * [2026-12-30] The tutors joined (`team-tutor-io.ts › tutorIO`, `› followIO` with `team-tutor-reducers.ts › tutorReducer`, `› followReducer`):
  * one call per module he answered in, and one for the follow-up questions the lead picks.
  */
 
@@ -143,8 +139,6 @@ export const TEAM_ROLE_MODULES: TeamRoleRegistry = {
   attach_reader: { role: "attach_reader", ...attachIO, ...attachReducer },
   // the team lead (2026-11-28), since 2026-12-30 the head tutor: at most one call a night
   lead: { role: "lead", ...leadIO, ...leadReducer },
-  // the brief director (2026-11-29): one call per lecture brief, its direction onto the brief's NotebookLM row
-  brief_design: { role: "brief_design", ...briefDesignIO, ...briefDesignReducer },
   // the module tutors and the follow-up author (2026-12-30): the lead above is their head tutor
   tutor: { role: "tutor", ...tutorIO, ...tutorReducer },
   author_follow: { role: "author_follow", ...followIO, ...followReducer },

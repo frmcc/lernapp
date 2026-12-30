@@ -350,15 +350,13 @@ async function deleteOneLecture(userId: string, id: string, now: Date, opts: Del
   await cancelRunsForLecture(userId, id, now).catch((e) => console.error(`[concept-store] stopping the runs of lecture ${id} failed:`, e));
   const rehome = await rehomeMergesBeforeDelete(userId, id, now);
   const knowledge = await lectureKnowledgeRefs(userId, id);
-  // Its NotebookLM rows and Merkbilder cascade with it: their stored files are listed first and removed
-  // once it is gone — a failure there is logged, never the delete's (the notebooks themselves stay in NotebookLM).
-  const videoFiles = (await prisma.conceptNotebook.findMany({ where: { userId, lectureId: id, videoFile: { not: null } }, select: { videoFile: true } })
-    .catch(() => [])).flatMap((r) => (r.videoFile ? [r.videoFile] : []));
+  // Its Merkbilder cascade with it: their stored files are listed first and removed once it is gone — a failure there is
+  // logged, never the delete's.
   const imageFiles = (await prisma.conceptImage.findMany({ where: { userId, lectureId: id, imageFile: { not: null } }, select: { imageFile: true } })
     .catch(() => [])).flatMap((r) => (r.imageFile ? [r.imageFile] : []));
   const gone = await prisma.conceptLecture.deleteMany({ where: { id, userId } });
   if (!gone.count) return null;
-  for (const r of await Promise.allSettled([...videoFiles, ...imageFiles].map((url) => (opts.removeFile ?? deleteFile)(url)))) {
+  for (const r of await Promise.allSettled(imageFiles.map((url) => (opts.removeFile ?? deleteFile)(url)))) {
     if (r.status === "rejected") console.error(`[concept-store] removing a stored media file of lecture ${id} failed:`, r.reason);
   }
   const siblings = await prisma.conceptLecture.count({ where: { userId, uploadId: lecture.uploadId } });

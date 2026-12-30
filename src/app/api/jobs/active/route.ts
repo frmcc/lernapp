@@ -8,7 +8,7 @@ import { activeWork } from "@/lib/jobs/active-work";
 /**
  * GET → `{ items: ActiveWorkItem[] }`: what still runs server-side for the signed-in user (`src/lib/jobs/active-work.ts ›
  * activeWork`) — the background-task tray reads it on load and while a restored row shows, so a reload never hides a
- * running upload, build or NotebookLM video (owner, 2026-11-01). Session → 401; tenant-scoped; private, no-store.
+ * running upload or build (owner, 2026-11-01). Session → 401; tenant-scoped; private, no-store.
  */
 export async function GET() {
   const session = await getServerSession(authOptions);

@@ -15,7 +15,6 @@ The closed vocabulary (`tests/guards/domains.json`). One word per product area, 
 | grading | Bewertung: the ladder's grader, the team's graders, the result card | ✓ | ✓ | concepts/grade, grade/shortcut (410 stub) | conceptgrade, conceptbatch, teamgrading | `src/lib/grading/AGENTS.md` |
 | jobs | BackgroundJob stop/heartbeat, NDJSON streams, task tray, Warteschlange | ✓ | ✓ | jobs/cancel, debug/llm-calls | cancel, heartbeat | — |
 | llm | LLM dispatch, Gemini-Abo (agy) and Muse (Meta API) providers, logins, models | ✓ | ✓ | admin/cli-logins | cli, cliserial, catalogue, clilogins, cliflow, muse | `src/lib/llm/AGENTS.md` |
-| notebooklm | NotebookLM wrapper, videos, its re-login | ✓ | ✓ | notebooklm/status, admin/notebooklm | nlmopts, nlmrelogin | — |
 | platform | file storage, secret sealing | ✓ | — | — | — | — |
 | prompts | all server prompt text | ✓ | — | — | parity, prompts, snapshot | `src/lib/prompts/AGENTS.md` |
 | quiz | Konzept-Lernen's generation (ladder upload and writer, team roles), the answer card | ✓ | ✓ | quiz, quiz/submit (410 stubs) | conceptparse, teamupload | `src/lib/quiz/AGENTS.md` |
@@ -85,7 +84,7 @@ domain cycle is fixed by moving the shared code into the domain the others impor
 |---|---|
 | `SETUP.md` | setting up a new server from nothing |
 | `docs/traps.md` | before touching a Prisma query, a date helper the planner reaches, `src/app/globals.css`, a team-run fixture or the upload stream |
-| `docs/flat-rate-server.md`, `docs/infrastructure.md`, `docs/notebooklm-wrapper.md` | the server: commands, database, files, backups; the original's former Cloud Run setup, not used here; the NotebookLM wrapper, not set up here |
+| `docs/flat-rate-server.md`, `docs/infrastructure.md` | the server: commands, database, files, backups; the original's former Cloud Run setup, not used here |
 | `docs/llm-providers.md` | dispatch, models, the Abo, logins, metering |
 | `docs/recipes.md` | a multi-file change: grant, route, model, prompt key, suite, split |
 | `docs/decisions.md` | before proposing a design — it may already be rejected |
@@ -93,7 +92,7 @@ domain cycle is fixed by moving the shared code into the domain the others impor
 | `docs/concepts-team{,-models,-queue,-upload,-findings}.md` | team engine, ladder budget; models per role; queue, drainer; upload; findings |
 | `docs/concepts-{team,knowledge,items,schedule}-suites.md` | suite pins |
 | `docs/concepts-{knowledge,settle,schedule,depth,transition,exam,format,algorithm}.md` | binding: pages, anchors, slots; settle; dials, planner; depth; Umstieg; exams, mocks, a module's pause and rename; ticked practice by exam format; how to change the algorithm |
-| `docs/concepts-{items,runde,sheet,attach,graph,desk,widget,obsidian,hall,item-authors,item-checks,grading,notebooklm,video-files,brief,lead,tutors,merkbild}.md` | items; Runde; sheets; seminars; graph; desk, exam UI; phone widget; Obsidian export; Hörsaal; authors; checks; grading; NotebookLM; its stored videos; a lecture's short brief; the team lead and its notes; the tutors who read his answers; Merkbilder (a picture per concept) |
+| `docs/concepts-{items,runde,sheet,attach,graph,desk,widget,obsidian,hall,item-authors,item-checks,grading,lead,tutors,merkbild}.md` | items; Runde; sheets; seminars; graph; desk, exam UI; phone widget; Obsidian export; Hörsaal; authors; checks; grading; the team lead and its notes; the tutors who read his answers; Merkbilder (a picture per concept) |
 | `docs/concepts-project.md` | Referat projects: a module of its own with its own section, sources, minutes and Runden; the plan's scope that keeps it out of his days; what is built and what is not |
 | `docs/concepts-sprint.md` | „Klausur-Sprint“: a module learned only in the last month before its exam; its phases, its plan, the simulator's numbers |
 | `docs/glossary.md` | a German UI word, or which domain owns a concept |
