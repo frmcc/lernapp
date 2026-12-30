@@ -1,0 +1,477 @@
+// "Konto hinzufügen": mints a Gemini-Abo login inside the container (runGeminiCliLoginFlow,
+// deliverGeminiCliLoginCode). Caller: api/admin/cli-logins. Suite: test:cliflow.
+import { spawn, type ChildProcess } from "node:child_process";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { prisma } from "@/lib/db";
+import { cliEnv, createBlankCliHome } from "./gemini-cli-runtime";
+import {
+  invalidateGeminiCliLoginCache,
+  normalizeCliToken,
+  normalizeLoginEmail,
+  sealCliToken,
+  tokenLoginsEnabled,
+} from "./gemini-cli-logins";
+
+/**
+ * "Konto hinzufügen" — a Gemini-Abo login minted INSIDE the container, so the
+ * owner never handles a token file: click, sign in with Google, paste one
+ * code, done. The result is a GeminiCliLogin row (gemini-cli-logins.ts) — for
+ * the server login's own account too: that row then SUPERSEDES the env token
+ * (gemini-cli-logins.ts › supersedesBuiltin), which is how a dead
+ * GEMINI_CLI_OAUTH_CREDS is renewed without a redeploy — and how a server
+ * login removed in /admin comes back (the row stands in, removed or not).
+ *
+ * WHAT agy ACTUALLY DOES, measured against 1.1.21 on 2026-09-15 (the shape
+ * everything below is built on — re-measure before "tidying" any of it):
+ *
+ *   • Print mode on a terminal-like stdin prints
+ *       Authentication required. Please visit the URL to log in:
+ *         https://accounts.google.com/o/oauth2/auth?…&redirect_uri=https://antigravity.google/oauth-callback&…
+ *       Waiting for authentication (timeout 60s)...
+ *       Or, paste the authorization code here and press Enter:
+ *     The redirect is NOT a loopback: Google sends the browser to a hosted
+ *     page on antigravity.google, which displays the code with a "Copy to
+ *     Clipboard" button and hands it to nobody — no relay to localhost, no
+ *     postMessage to the opener (its source was read). So the code cannot
+ *     reach this server on its own: ONE paste by the owner is inherent, and
+ *     everything else is automated around it.
+ *   • The paste prompt reads from stdin only when stdin is a terminal. A pipe
+ *     makes agy give up in under a second ("Run 'agy' to log in"); /dev/null
+ *     waits but cannot be written to. Hence `script`: agy runs under a
+ *     pseudo-terminal, and the code is typed into it. A fake code typed this
+ *     way produced `oauth2: "invalid_grant" "Malformed auth code."` — the
+ *     input path is real; only Google's verdict differs for a real code.
+ *   • The 60 s window is a constant (no flag, no env var found), counted from
+ *     the moment the URL is printed. The panel shows the countdown; expiry is
+ *     a plain retry.
+ *   • On Linux without a keyring the credential lands as a FILE in $HOME
+ *     (docs/llm-providers.md §2) — the very artifact the dispatcher needs. On
+ *     macOS it goes to the Keychain, so this flow is gated to where token
+ *     logins run (tokenLoginsEnabled): the Mac would mint something unusable.
+ *   • `-p "reply with OK"` is only the vehicle for the login: the moment the
+ *     token file exists the process is killed, before the generation it would
+ *     otherwise run. The account's address comes out of the token itself
+ *     (id_token's email claim, or `id_token_email` since agy 1.1.28;
+ *     google_accounts.json, then Google's userinfo as the fallbacks), so the
+ *     owner types nothing.
+ *
+ * CLOUD RUN: the paste is a second HTTP request and may land on another
+ * instance than the one holding the waiting agy. The code therefore travels
+ * through GeminiCliLoginFlow.code (a DB row the agy instance polls), never
+ * through instance memory — no session affinity to rely on. The start request
+ * itself STREAMS (url → exchanging → done/failed) and is by construction served
+ * by the instance that runs agy.
+ */
+
+export type GeminiCliLoginFlowEvent =
+  | { event: "url"; flowId: string; url: string; expiresAt: string }
+  | { event: "exchanging"; flowId: string }
+  | { event: "done"; flowId: string; email: string; outcome: "added" | "renewed" }
+  | { event: "failed"; flowId: string | null; error: string };
+
+/** agy's own wait for the code, measured; counted from the printed URL. */
+export const AGY_AUTH_WINDOW_MS = 60_000;
+/** The whole flow's ceiling — the URL wait plus the exchange plus slack. */
+const FLOW_CAP_MS = 3 * 60_000;
+const POLL_MS = 500;
+const OUTPUT_CAP = 64_000;
+const CODE_MAX_CHARS = 512;
+
+/** Where agy writes the credential on Linux, in the order to look (§2). */
+const TOKEN_FILES = [
+  path.join(".gemini", "antigravity-cli", "antigravity-oauth-token"),
+  path.join(".gemini", "oauth_creds.json"),
+];
+/** The last resort for the account's address (emailForCredential). */
+const USERINFO_URL = "https://www.googleapis.com/oauth2/v2/userinfo";
+const USERINFO_TIMEOUT_MS = 8_000;
+/** agy's state dirs that never hold a credential — skipped by the fallback scan. */
+const SCAN_SKIP = new Set(["builtin", "updater", "cache", "knowledge", "config", "log", "logs", "projects"]);
+
+const ESC = String.fromCharCode(27);
+const BEL = String.fromCharCode(7);
+const ANSI_RE = new RegExp(`${ESC}\\[[0-9;?]*[A-Za-z]|${ESC}\\][^${BEL}]*${BEL}|${ESC}[=>]`, "g");
+const GOOGLE_URL_RE = /https:\/\/accounts\.google\.com\/[^\s'"<>]+/;
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const errText = (err: unknown): string => (err instanceof Error ? err.message : String(err)).slice(0, 200);
+const stripAnsi = (s: string): string => s.replace(ANSI_RE, "");
+
+/** One login at a time per instance: a second agy would fight the first for
+ *  the owner's attention, and the panel has exactly one code field. */
+let activeFlowId: string | null = null;
+
+// ── Spawning ─────────────────────────────────────────────────────────────────
+
+/** agy under a pseudo-terminal. `script` is bsdutils on Debian (essential —
+ *  named in the Dockerfile anyway) and ships with macOS, with different
+ *  spellings: util-linux takes the command as one string (-c), BSD script
+ *  takes it as arguments.
+ *
+ *  The `< <(cat)` is not decoration: Node's stdio "pipes" are socket pairs,
+ *  and BSD script dies on one at once ("tcgetattr/ioctl: Operation not
+ *  supported on socket", measured) while it is happy with a real pipe — which
+ *  is what the shell hands it here. The code typed in below travels
+ *  Node → cat → pipe → script → pty → agy. Process substitution rather than
+ *  `cat |`, because bash waits for every member of a pipeline and cat never
+ *  ends on its own (its stdin is this process): with the pipeline, agy's
+ *  exit was invisible until the flow's own ceiling. Same shape on Linux, so
+ *  the Mac suite exercises exactly what the container runs. Its own process
+ *  group, so one kill takes bash, cat, script and agy together. */
+function spawnLogin(home: string, workDir: string): ChildProcess {
+  const agyArgs = ["-p", "reply with OK", "--output-format", "json", "--print-timeout", "2m", "--log-file", os.devNull];
+  const quote = (s: string) => `'${s.replace(/'/g, "'\\''")}'`;
+  const agyCommand = ["agy", ...agyArgs].map(quote).join(" ");
+  const pipeline = process.platform === "darwin"
+    ? `script -q ${os.devNull} ${agyCommand} < <(cat)`
+    : `script -qec ${quote(agyCommand)} ${os.devNull} < <(cat)`;
+  return spawn("bash", ["-c", pipeline], {
+    cwd: workDir,
+    // BROWSER: agy tries to open the URL itself; /usr/bin/true swallows that
+    // where a launcher exists at all. TERM=dumb keeps the escape codes down.
+    env: { ...cliEnv(home), BROWSER: "/usr/bin/true", TERM: "dumb" },
+    stdio: ["pipe", "pipe", "pipe"],
+    detached: true,
+  });
+}
+
+function killTree(child: ChildProcess): void {
+  if (child.pid !== undefined) {
+    try {
+      process.kill(-child.pid, "SIGKILL");
+    } catch {
+      try { child.kill("SIGKILL"); } catch { /* already gone */ }
+    }
+  }
+  child.stdin?.destroy();
+  child.stdout?.destroy();
+  child.stderr?.destroy();
+}
+
+// ── Harvesting ───────────────────────────────────────────────────────────────
+
+/** The file's content if it is a credential (a JSON object with a token in
+ *  it), else null — a half-written file simply reads as "not yet". */
+async function readIfCredential(file: string): Promise<string | null> {
+  try {
+    const st = await fs.stat(file);
+    if (!st.isFile() || st.size === 0 || st.size > 65_536) return null;
+    const raw = await fs.readFile(file, "utf8");
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    const keys = Object.keys(parsed as object);
+    return keys.some((k) => k === "token" || k === "refresh_token" || k === "access_token") ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The credential agy wrote into `home`, if any. The two documented paths
+ *  first; then a shallow scan of `.gemini/`, because "which file" is the one
+ *  thing about agy's file storage that was never pinned down (§2). */
+async function findCredential(home: string): Promise<{ file: string; raw: string } | null> {
+  for (const rel of TOKEN_FILES) {
+    const raw = await readIfCredential(path.join(home, rel));
+    if (raw) return { file: rel, raw };
+  }
+  const walk = async (dir: string, depth: number): Promise<{ file: string; raw: string } | null> => {
+    if (depth > 3) return null;
+    let entries: import("node:fs").Dirent[];
+    try {
+      entries = await fs.readdir(dir, { withFileTypes: true });
+    } catch {
+      return null;
+    }
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (SCAN_SKIP.has(entry.name)) continue;
+        const hit = await walk(full, depth + 1);
+        if (hit) return hit;
+      } else if (entry.isFile() && !/\.(db|pbtxt|lock|timestamp|txt|md)$/.test(entry.name)) {
+        const raw = await readIfCredential(full);
+        if (raw) return { file: path.relative(home, full), raw };
+      }
+    }
+    return null;
+  };
+  return walk(path.join(home, ".gemini"), 0);
+}
+
+/** The `email` claim of a Google id_token (a JWT; only the payload is read —
+ *  nothing here needs to verify it, the token came out of agy's own login). */
+function emailFromIdToken(idToken: unknown): string | null {
+  if (typeof idToken !== "string") return null;
+  const parts = idToken.split(".");
+  if (parts.length < 2) return null;
+  try {
+    const payload = JSON.parse(Buffer.from(parts[1].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8")) as { email?: unknown };
+    return normalizeLoginEmail(payload?.email);
+  } catch {
+    return null;
+  }
+}
+
+/** Google's own answer for whose access token this is — the endpoint the
+ *  classic Gemini CLI asks before it writes google_accounts.json. The token
+ *  goes in the header, never the URL. */
+async function emailFromUserinfo(token: unknown): Promise<string | null> {
+  const accessToken = token && typeof token === "object" ? (token as { access_token?: unknown }).access_token : null;
+  if (typeof accessToken !== "string" || !accessToken) return null;
+  try {
+    const res = await fetch(USERINFO_URL, {
+      headers: { authorization: `Bearer ${accessToken}` },
+      signal: AbortSignal.timeout(USERINFO_TIMEOUT_MS),
+    });
+    if (!res.ok) return null;
+    return normalizeLoginEmail(((await res.json()) as { email?: unknown })?.email);
+  } catch {
+    return null;
+  }
+}
+
+/** The account a credential belongs to, from the file first. agy 1.1.21 wrote
+ *  an `id_token` (a JWT naming the account); since 1.1.28 the file carries the
+ *  address as `id_token_email` and the JWT is "legacy", left out of new logins
+ *  (both field names read out of the 1.4.12 binary on 2026-11-03, after a 1.4
+ *  login was refused for want of an e-mail). google_accounts.json may not exist
+ *  yet when the flow kills agy, so Google's userinfo answers last. */
+async function emailForCredential(raw: string, home: string): Promise<string | null> {
+  let fields: { id_token?: unknown; id_token_email?: unknown; token?: unknown } = {};
+  try {
+    fields = JSON.parse(raw) as typeof fields;
+  } catch { /* fall through */ }
+  const fromFile = emailFromIdToken(fields?.id_token) ?? normalizeLoginEmail(fields?.id_token_email);
+  if (fromFile) return fromFile;
+  try {
+    const accounts = JSON.parse(await fs.readFile(path.join(home, ".gemini", "google_accounts.json"), "utf8")) as { active?: unknown };
+    const active = normalizeLoginEmail(accounts?.active);
+    if (active) return active;
+  } catch { /* fall through */ }
+  return emailFromUserinfo(fields?.token);
+}
+
+/** Every account alike, the server login's own included: its row supersedes the
+ *  env token instead of joining it, so that account never holds two turns.
+ *  GlobalConfig.builtinLoginRemoved is left as it is — the row counts either
+ *  way, and deleting it later removes the account again. */
+async function storeLogin(email: string, token: string, ownerUserId: string | null): Promise<"added" | "renewed"> {
+  const existing = await prisma.geminiCliLogin.findUnique({ where: { email }, select: { id: true } });
+  const now = new Date();
+  await prisma.geminiCliLogin.upsert({
+    where: { email },
+    create: { email, tokenEnc: sealCliToken(token), lastOkAt: now, ownerUserId },
+    // A fresh login starts clean and back in the rotation: the old token's
+    // errors say nothing about this one. The reservation follows the choice
+    // made for THIS login — re-logging a known account is how it moves.
+    update: { tokenEnc: sealCliToken(token), enabled: true, lastOkAt: now, lastErrorAt: null, lastError: null, ownerUserId },
+  });
+  invalidateGeminiCliLoginCache();
+  return existing ? "renewed" : "added";
+}
+
+/** One line for the panel out of agy's output — after the URL and the typed
+ *  code have been removed from it. */
+function describeFailure(output: string, typedCode: string | null, exitedWithoutCode: boolean): string {
+  const lines = stripAnsi(output)
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !GOOGLE_URL_RE.test(l) && !(typedCode && l.includes(typedCode)));
+  const joined = lines.join("\n");
+  if (/invalid_grant|Malformed auth code|token exchange failed/i.test(joined)) {
+    return "Google hat den Code abgelehnt — war er vollständig kopiert? Nochmal starten und den Code frisch einfügen.";
+  }
+  if (exitedWithoutCode && /timed out/i.test(joined)) {
+    return "Zeit abgelaufen: agy wartet höchstens 60 Sekunden auf den Code. Nochmal starten — Anmeldung und Einfügen zügig hintereinander.";
+  }
+  const last = [...lines].reverse().find((l) => /error|failed|invalid|denied|timed out/i.test(l));
+  return `Anmeldung fehlgeschlagen${last ? `: ${last.slice(0, 200)}` : ""}.`;
+}
+
+// ── The flow ─────────────────────────────────────────────────────────────────
+
+/**
+ * Run one login. Events go to `onEvent` in order: `url` (open it in the
+ * popup), `exchanging` (the pasted code is being redeemed), then exactly one
+ * of `done` / `failed`. Resolves when the flow is over and everything it made
+ * — the process, its HOME, its workspace — is gone. Never rejects; every
+ * problem is a `failed` event, because the panel is the only reader.
+ */
+export async function runGeminiCliLoginFlow(
+  onEvent: (e: GeminiCliLoginFlowEvent) => void,
+  signal?: AbortSignal,
+  /** `ownerUserId`: reserve the resulting login for that app account; null =
+   *  shared (gemini-cli-logins.ts). */
+  flowOpts: { ownerUserId?: string | null } = {},
+): Promise<void> {
+  if (!tokenLoginsEnabled()) {
+    onEvent({ event: "failed", flowId: null, error: "Auf diesem Rechner nicht möglich — hinzugefügte Logins entstehen und laufen nur auf dem Server." });
+    return;
+  }
+  if (activeFlowId) {
+    onEvent({ event: "failed", flowId: null, error: "Gerade läuft schon eine Anmeldung — erst die abschließen." });
+    return;
+  }
+
+  let flowId: string;
+  try {
+    await prisma.geminiCliLoginFlow.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 24 * 3_600_000) } } }).catch(() => {});
+    flowId = (await prisma.geminiCliLoginFlow.create({ data: {} })).id;
+  } catch (err) {
+    onEvent({ event: "failed", flowId: null, error: `Die Anmeldung konnte nicht angelegt werden (${errText(err)}) — ist die Migration schon auf dieser Datenbank?` });
+    return;
+  }
+  activeFlowId = flowId;
+
+  let home: string | null = null;
+  let workDir: string | null = null;
+  let child: ChildProcess | null = null;
+  let output = "";
+  let exited: number | null | "running" = "running";
+  let spawnFailure: string | null = null;
+  let typedCode: string | null = null;
+  let urlSent = false;
+
+  const record = (status: "done" | "failed", data: { email?: string; error?: string }) =>
+    prisma.geminiCliLoginFlow.update({ where: { id: flowId }, data: { status, code: null, ...data } }).catch(() => {});
+  const fail = async (error: string) => {
+    await record("failed", { error });
+    onEvent({ event: "failed", flowId, error });
+  };
+
+  try {
+    home = await createBlankCliHome();
+    workDir = await fs.mkdtemp(path.join(os.tmpdir(), "gemini-cli-login-"));
+    child = spawnLogin(home, workDir);
+    const proc = child;
+    proc.on("error", (err: NodeJS.ErrnoException) => {
+      spawnFailure = err.code === "ENOENT"
+        ? "Das Terminal-Werkzeug `script` fehlt auf diesem Server (Paket bsdutils) — ohne Terminal nimmt agy keinen Code an."
+        : `agy ließ sich nicht starten: ${errText(err)}`;
+      exited = null;
+    });
+    // `exit`, not `close`: the substituted cat inherits stderr and outlives
+    // bash, so the streams close only once the group is killed below.
+    proc.on("exit", (code) => { exited = code; });
+    const onData = (d: Buffer) => { output = (output + d.toString("utf8")).slice(-OUTPUT_CAP); };
+    proc.stdout?.on("data", onData);
+    proc.stderr?.on("data", onData);
+    const started = Date.now();
+
+    for (;;) {
+      await sleep(POLL_MS);
+      if (signal?.aborted) {
+        await fail("Abgebrochen — die Verbindung zum Browser ist weg.");
+        return;
+      }
+      if (spawnFailure) {
+        await fail(spawnFailure);
+        return;
+      }
+      if (!urlSent) {
+        const m = GOOGLE_URL_RE.exec(stripAnsi(output));
+        if (m) {
+          urlSent = true;
+          onEvent({ event: "url", flowId, url: m[0], expiresAt: new Date(Date.now() + AGY_AUTH_WINDOW_MS - 2_000).toISOString() });
+        }
+      }
+      // The credential first: agy writes it and then starts the generation
+      // the prompt asked for, which nobody wants — kill it the moment the file
+      // is there.
+      const credential = await findCredential(home);
+      if (credential) {
+        killTree(proc);
+        const check = normalizeCliToken(credential.raw);
+        if (!check.ok) {
+          await fail(`agy hat eine Tokendatei unerwarteter Form geschrieben (${credential.file}): ${check.reason}`);
+          return;
+        }
+        const email = await emailForCredential(check.token, home);
+        if (!email) {
+          await fail("Das Konto ließ sich nicht erkennen (keine E-Mail im Token) — das Token wurde verworfen. Notfalls unten manuell mit E-Mail einfügen.");
+          return;
+        }
+        const outcome = await storeLogin(email, check.token, flowOpts.ownerUserId ?? null);
+        await record("done", { email });
+        console.log(`[GeminiCLI] login flow: ${email} ${outcome}`);
+        onEvent({ event: "done", flowId, email, outcome });
+        return;
+      }
+      if (exited !== "running") {
+        await fail(describeFailure(output, typedCode, typedCode === null));
+        return;
+      }
+      if (urlSent && typedCode === null) {
+        const row = await prisma.geminiCliLoginFlow.findUnique({ where: { id: flowId }, select: { code: true } }).catch(() => null);
+        if (row?.code) {
+          typedCode = row.code;
+          proc.stdin?.write(`${row.code}\n`);
+          // Consumed: the row must not keep a single-use code around.
+          await prisma.geminiCliLoginFlow.update({ where: { id: flowId }, data: { status: "exchanging", code: null } }).catch(() => {});
+          onEvent({ event: "exchanging", flowId });
+        }
+      }
+      if (Date.now() - started > FLOW_CAP_MS) {
+        await fail("Abgebrochen nach drei Minuten — nochmal starten.");
+        return;
+      }
+    }
+  } catch (err) {
+    await fail(`Anmeldung fehlgeschlagen: ${errText(err)}`);
+  } finally {
+    if (child) killTree(child);
+    if (workDir) await fs.rm(workDir, { recursive: true, force: true }).catch(() => {});
+    if (home) await fs.rm(home, { recursive: true, force: true }).catch(() => {});
+    activeFlowId = null;
+  }
+}
+
+// ── The paste ────────────────────────────────────────────────────────────────
+
+/** The code out of whatever the owner pasted: the bare code from "Copy to
+ *  Clipboard", or the whole callback URL from the address bar (its `code`
+ *  param, already URL-decoded). Null when it is neither. */
+export function parseAuthorizationCode(raw: string): string | null {
+  let s = raw.trim();
+  if (!s) return null;
+  if (/^https?:\/\//i.test(s) || /[?&]code=/.test(s)) {
+    try {
+      const url = new URL(/^https?:\/\//i.test(s) ? s : `https://x/?${s.replace(/^[?&]/, "")}`);
+      s = url.searchParams.get("code") ?? "";
+    } catch {
+      return null;
+    }
+  }
+  if (/%[0-9A-Fa-f]{2}/.test(s)) {
+    try { s = decodeURIComponent(s); } catch { /* keep as pasted */ }
+  }
+  // A code has no whitespace inside it; a sentence does.
+  if (/\s/.test(s) || s.length < 8 || s.length > CODE_MAX_CHARS || !/^[A-Za-z0-9._~/+=-]+$/.test(s)) return null;
+  return s;
+}
+
+export type DeliverCodeResult = { ok: true } | { ok: false; reason: string; status?: string };
+
+/** Hand the pasted code to the flow — from ANY instance: it goes into the row
+ *  the agy instance polls. Exactly once: a second paste, a paste after expiry
+ *  or after success is refused with the reason. */
+export async function deliverGeminiCliLoginCode(flowId: string, raw: string): Promise<DeliverCodeResult> {
+  const code = parseAuthorizationCode(raw);
+  if (!code) {
+    return { ok: false, reason: "Das sieht nicht nach einem Google-Code aus — auf Googles Seite „Copy to Clipboard“ drücken und hier einfügen." };
+  }
+  const updated = await prisma.geminiCliLoginFlow.updateMany({ where: { id: flowId, status: "waiting", code: null }, data: { code } });
+  if (updated.count === 1) return { ok: true };
+  const row = await prisma.geminiCliLoginFlow.findUnique({ where: { id: flowId }, select: { status: true, error: true } });
+  if (!row) return { ok: false, reason: "Unbekannte Anmeldung — nochmal starten." };
+  if (row.status === "failed") return { ok: false, status: row.status, reason: row.error || "Diese Anmeldung ist schon gescheitert — nochmal starten." };
+  if (row.status === "done") return { ok: false, status: row.status, reason: "Diese Anmeldung ist schon abgeschlossen." };
+  return { ok: false, status: row.status, reason: "Der Code wurde schon übermittelt — einen Moment." };
+}
+
+/** For a panel whose stream broke: the row's verdict, readable from any instance. */
+export function geminiCliLoginFlowStatus(flowId: string) {
+  return prisma.geminiCliLoginFlow.findUnique({ where: { id: flowId }, select: { status: true, email: true, error: true } });
+}

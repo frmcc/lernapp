@@ -1,0 +1,542 @@
+{
+  "CATALOGUE_SYSTEM_INSTRUCTION": {
+    "sha256": "a8e8a90235c5334ed759b22ed92185e700b4bdcb27029a7a661948c3ec250335",
+    "bytes": 1100
+  },
+  "CHEM_NOTATION_GRADING": {
+    "sha256": "e2dfb72850c947a2467a0e9ff3e94f41f0a1f4911ea7cf6aac31a8605a0f7e3c",
+    "bytes": 2096
+  },
+  "CHEM_NOTATION_GRADING_EN": {
+    "sha256": "59681fa415dc2f7d37d839543f564bea8e82950e6519604cb7cb92dbaf5bc835",
+    "bytes": 1961
+  },
+  "GRADE_PROMPTS_DE.concept_appeal": {
+    "sha256": "b1c1b14030100ab058f756431fa4873eb2166587378e7d0c77673792d5b93f85",
+    "bytes": 5974
+  },
+  "GRADE_PROMPTS_DE.concept_deep_grade": {
+    "sha256": "202c695d636b47134ec72753d4a74fd2d94ad051b9cb73c939506ba87d341901",
+    "bytes": 13902
+  },
+  "GRADE_PROMPTS_DE.concept_grade": {
+    "sha256": "ce4010553a0b62768acdeac4ebb728eed38322a62bee9fe3cd2e7293360a84da",
+    "bytes": 7259
+  },
+  "GRADE_PROMPTS_DE.concept_micro_grade": {
+    "sha256": "fd90889ca0c0f2ed5822a08ce0a30b41a40eb0ac84064fa9391dc3f342edce24",
+    "bytes": 10305
+  },
+  "GRADE_PROMPTS_EN.concept_appeal": {
+    "sha256": "998533e913088f1743366eff42bd0f1bd92c1c10ba6c5e52e8b89dc27fa42cf7",
+    "bytes": 5536
+  },
+  "GRADE_PROMPTS_EN.concept_deep_grade": {
+    "sha256": "32ed13ff196d9b322df2d78c0a47cb16dbcf5eeef7f0febbe536d5e07177d19c",
+    "bytes": 13039
+  },
+  "GRADE_PROMPTS_EN.concept_grade": {
+    "sha256": "40fb0ee73935aca647f48b4a4e11c4b35b1c27df1c7338d167af1c9e7198c8ef",
+    "bytes": 6914
+  },
+  "GRADE_PROMPTS_EN.concept_micro_grade": {
+    "sha256": "a05993b9395b61bf37b26d2bec9e9648309fe8f0bcb9dd33a9c88b1c63afdef1",
+    "bytes": 9699
+  },
+  "JUDGE_SYSTEM": {
+    "sha256": "e8724fee1282a8325bb01897a5b72420f98a471cd794e30f24907469c6965c2c",
+    "bytes": 1197
+  },
+  "MATH_NOTATION_GRADING": {
+    "sha256": "21778e6a6e1296f5b111f496f9c9d82ba5354b782c95f41020e0327ec7ebe5bd",
+    "bytes": 824
+  },
+  "MATH_NOTATION_GRADING_EN": {
+    "sha256": "dc5daca977c6df4f9252e090609d3b291464fd6c37149a7c236caef93698ba76",
+    "bytes": 762
+  },
+  "PSYCH_DIDACTICS_GRADING": {
+    "sha256": "3e779dfed75c7995f384ad57108156fb574520dda5ea31ef4ba1248c4299cb5e",
+    "bytes": 818
+  },
+  "PSYCH_DIDACTICS_GRADING_EN": {
+    "sha256": "090c31324843abff29d375fd706da826bb0560f1bdb287aba19b836e4f30bf15",
+    "bytes": 800
+  },
+  "QUIZ_PROMPTS_DE.concept_attach": {
+    "sha256": "46510dec14a1a5e3253b6744ec38675362ecd82bfae8232b037103a85858d78e",
+    "bytes": 5060
+  },
+  "QUIZ_PROMPTS_DE.concept_attach_module": {
+    "sha256": "3ee5b3a7b7771e9a10c9fac116267b38d42ee169837c2af8ddef9e75f0158fbf",
+    "bytes": 5283
+  },
+  "QUIZ_PROMPTS_DE.concept_brief_design": {
+    "sha256": "99d41af9a12f754208257bb20db1de56f442c2d659d8753dba10b327d3b6e06c",
+    "bytes": 2177
+  },
+  "QUIZ_PROMPTS_DE.concept_build": {
+    "sha256": "80563f2cc10b13c5a568cdfdea6b700e00d880d3f65dab8cd03251d7081ecce9",
+    "bytes": 15263
+  },
+  "QUIZ_PROMPTS_DE.concept_build_construct": {
+    "sha256": "534db901a64ffb207a38e9bd2a9fe3013095a2de8fc53f6df1e49def13f8c6f2",
+    "bytes": 3646
+  },
+  "QUIZ_PROMPTS_DE.concept_build_output": {
+    "sha256": "5fdb84f2531143ab07c4106ecaf54825d7eb7de1ed00378a13f3ceb604101118",
+    "bytes": 6181
+  },
+  "QUIZ_PROMPTS_DE.concept_build_precision": {
+    "sha256": "41e25b28410e3e649447b3ec835698e4804017a74dec81425b4523fed4779716",
+    "bytes": 5619
+  },
+  "QUIZ_PROMPTS_DE.concept_build_procedure": {
+    "sha256": "a063f8f84fab5e12ac6777a26c606e1ba15a959554da295de595686f60f84e30",
+    "bytes": 3346
+  },
+  "QUIZ_PROMPTS_DE.concept_build_study": {
+    "sha256": "f8522cc428fc2dabdb89b66f9f2730023f3debe1072b105fb8e9a4ef05af1502",
+    "bytes": 3457
+  },
+  "QUIZ_PROMPTS_DE.concept_build_theory": {
+    "sha256": "e39ef5f82bec96a0592ac27491c18b15c5932f0a0a7d57162dc6ab94a946a378",
+    "bytes": 3425
+  },
+  "QUIZ_PROMPTS_DE.concept_closed_author": {
+    "sha256": "964c3a7a256f7a2123e2cef766c54055925aa97f8d2d455247c92eb1f7f70065",
+    "bytes": 7010
+  },
+  "QUIZ_PROMPTS_DE.concept_depth_author": {
+    "sha256": "979a0e76bfab5330686103827a73af7dc7075e8d1c373a6711a250617c864cb2",
+    "bytes": 12144
+  },
+  "QUIZ_PROMPTS_DE.concept_depth_forms": {
+    "sha256": "43db4859d7c7a5b41a802ab94f426aa127544beca212841859fb59c000d774b8",
+    "bytes": 7594
+  },
+  "QUIZ_PROMPTS_DE.concept_follow_author": {
+    "sha256": "37b3823a9aba4488fd84c11d594cc98a8c4ef1a586cb3b00425b6821d79836ea",
+    "bytes": 2650
+  },
+  "QUIZ_PROMPTS_DE.concept_goals": {
+    "sha256": "b386654a024dea70754e0edc012d0ff7e574f6bc78828b308f7c886832d8d763",
+    "bytes": 4234
+  },
+  "QUIZ_PROMPTS_DE.concept_grounding": {
+    "sha256": "7a6a8e8a6d8786c2274883e35f0996cce9db3caf2a1f317ba96664bc8fb4f695",
+    "bytes": 6087
+  },
+  "QUIZ_PROMPTS_DE.concept_hall_memo": {
+    "sha256": "89fbcfd70b34ad80826a9dfe1f372906ccd4a59d4452b9a28b6b2049e92d1f30",
+    "bytes": 1356
+  },
+  "QUIZ_PROMPTS_DE.concept_holdout_author": {
+    "sha256": "c441e6595b195f3b597b92066f947a1b68b0ad9d8b25e0521ad606b6b4d736b3",
+    "bytes": 16062
+  },
+  "QUIZ_PROMPTS_DE.concept_integrator": {
+    "sha256": "375460dba2217af571f2502ddfc1a13e3778af8424f34073bb7137e54e2412cf",
+    "bytes": 10795
+  },
+  "QUIZ_PROMPTS_DE.concept_inventory": {
+    "sha256": "f411d3aa3f78706ba77a9c81c8530e178afae52e3785f523ea7c53758a8e8d56",
+    "bytes": 7368
+  },
+  "QUIZ_PROMPTS_DE.concept_item_check": {
+    "sha256": "8763fed68d367ebb84fa91c8b4fa561e0f31a9316a8f13afa7fbc769327c665b",
+    "bytes": 8854
+  },
+  "QUIZ_PROMPTS_DE.concept_kind_forms": {
+    "sha256": "767bc131b98569cd3b28ed85197fd31b63ece57c0f9a51024f4b0c86b77f6834",
+    "bytes": 2124
+  },
+  "QUIZ_PROMPTS_DE.concept_language": {
+    "sha256": "3db30bacc130493f255ebc5059f89fec5923e521f3541e9e7491e35fab823416",
+    "bytes": 413
+  },
+  "QUIZ_PROMPTS_DE.concept_lead": {
+    "sha256": "6df5d7ab438fb4f2c6231e3acf4b6e78026c78003e7e60777a25315287d94dab",
+    "bytes": 5970
+  },
+  "QUIZ_PROMPTS_DE.concept_level_1": {
+    "sha256": "07ea4083e8b69c58fa8ef97d5489a8254feebb78a457c95408ac0d95f43b7ad6",
+    "bytes": 1127
+  },
+  "QUIZ_PROMPTS_DE.concept_level_2": {
+    "sha256": "9a96bc4bfd9c6d785c6bfdc89356d23334db3555920af6d3a22964eb1d81ad63",
+    "bytes": 1684
+  },
+  "QUIZ_PROMPTS_DE.concept_level_3": {
+    "sha256": "672ffa93dffa8ebd400727ccd01c85f7d8d7b8a186912c87ad292f8fcc466331",
+    "bytes": 1922
+  },
+  "QUIZ_PROMPTS_DE.concept_level_4": {
+    "sha256": "2e9c20a6f9f032ea7d486224f2fe8e4ebfb5c54fd313a628fc2da7311fbd6831",
+    "bytes": 2014
+  },
+  "QUIZ_PROMPTS_DE.concept_level_5": {
+    "sha256": "238ffe11eaef03856e1556b715951dff8094f0b2caa2d5d99cdfe40125b3fde3",
+    "bytes": 2639
+  },
+  "QUIZ_PROMPTS_DE.concept_link": {
+    "sha256": "64e91e3ad1cba7276db4d14c667a831f4cbdc2a0e59bde82e04eecb2ab6743c1",
+    "bytes": 5010
+  },
+  "QUIZ_PROMPTS_DE.concept_procedure_author": {
+    "sha256": "98c71e39be1173a2ed7320ceb888384b6ee39cfc4496eb634fc5ab9b5e8591bb",
+    "bytes": 11319
+  },
+  "QUIZ_PROMPTS_DE.concept_questions": {
+    "sha256": "c7d579e58f24b427e5bd50cd452da5a99ffb3a95ca4f2c3fa4c35898f26628fd",
+    "bytes": 6156
+  },
+  "QUIZ_PROMPTS_DE.concept_quick_author": {
+    "sha256": "156356e284b4cb564e752761a926f332b969091a7f105e456998376021ba31eb",
+    "bytes": 15822
+  },
+  "QUIZ_PROMPTS_DE.concept_read": {
+    "sha256": "ebb3f96b98e748409afddb2158430da8eb0a7041283e4b94ca43cbd765fbcfc5",
+    "bytes": 16351
+  },
+  "QUIZ_PROMPTS_DE.concept_read_goals": {
+    "sha256": "b550a98c18d5aae46accdf4f1cddcac8901d95addbd6e5d9f19c906fd85b4f48",
+    "bytes": 1658
+  },
+  "QUIZ_PROMPTS_DE.concept_relearn": {
+    "sha256": "30139a4953df8130cadbded2b26cb7c44a968b9282a28c6e10edf8854e13f972",
+    "bytes": 2161
+  },
+  "QUIZ_PROMPTS_DE.concept_relearn_author": {
+    "sha256": "91af1201bbc37870cb7a835e3ea2b769f0fe5697e87ad7bec0b5577f1013b1f4",
+    "bytes": 8638
+  },
+  "QUIZ_PROMPTS_DE.concept_revise": {
+    "sha256": "10a49bae3255e25a95b05c7ce3eccad2da5598143b43ac57ac172bd0f5006b36",
+    "bytes": 5209
+  },
+  "QUIZ_PROMPTS_DE.concept_team_data": {
+    "sha256": "5ca11084852b4b27920513de2cc5a2d4a344770fc378bb9121dbccb15a3e1aad",
+    "bytes": 980
+  },
+  "QUIZ_PROMPTS_DE.concept_team_retry": {
+    "sha256": "8204be15e891d60d6a39822d427fa745eb4dd27a8cf2bf0c24cd5f820c31ece1",
+    "bytes": 1038
+  },
+  "QUIZ_PROMPTS_DE.concept_transcribe": {
+    "sha256": "ac602bf0bb7a6f654d85d028475d43a8e835c47e1cdaae0cc11dfe27c63157cb",
+    "bytes": 5973
+  },
+  "QUIZ_PROMPTS_DE.concept_tutor": {
+    "sha256": "239e8e932cb2248c865462acaa7f495b9f595d90df6383d811972f0cc33f1e2a",
+    "bytes": 5481
+  },
+  "QUIZ_PROMPTS_DE.concept_verify": {
+    "sha256": "2df94af7d5806c0a23acd59022fef969bbf1dbef8f4dfb067d1bd2dd98b882b2",
+    "bytes": 8142
+  },
+  "QUIZ_PROMPTS_DE.merkbild_concept": {
+    "sha256": "f8ab4d9ccf5077a59085dc818d4c7824e1c17182d224357c93fcfa9f4e4b4f12",
+    "bytes": 1117
+  },
+  "QUIZ_PROMPTS_DE.nlm_concept_video": {
+    "sha256": "31107b261d5055a722c46c629cf4d6b50969fef1f9b72cf29643f505e575360b",
+    "bytes": 631
+  },
+  "QUIZ_PROMPTS_DE.nlm_lecture_brief": {
+    "sha256": "5851015ff63eea7f656909b8ce335bd51ce5410839a037688c656007bfea4cb3",
+    "bytes": 501
+  },
+  "QUIZ_PROMPTS_EN.concept_attach": {
+    "sha256": "5518cbdfa793db60c1636ebca0451a9c109b0452b789b5a529a7ffcb7fc26af7",
+    "bytes": 4787
+  },
+  "QUIZ_PROMPTS_EN.concept_attach_module": {
+    "sha256": "00e611e85f59bc976256cf9919122a558281767ca9d564ddb309d8a1c549e9d5",
+    "bytes": 5019
+  },
+  "QUIZ_PROMPTS_EN.concept_brief_design": {
+    "sha256": "22b4e7c4ff07bf8925409e2c6d9e18b48f95c6b184b15b28a31f5c5e60430157",
+    "bytes": 2036
+  },
+  "QUIZ_PROMPTS_EN.concept_build": {
+    "sha256": "9026a915e0fb11abea47d86eafa665be6f0d3a3ca6c2b832b9c9e6b9e2f52b64",
+    "bytes": 14202
+  },
+  "QUIZ_PROMPTS_EN.concept_build_construct": {
+    "sha256": "1caff7916cfbe8cda4d71b5b7c79e715a502efadc84885adef2791d4a29d14d1",
+    "bytes": 3462
+  },
+  "QUIZ_PROMPTS_EN.concept_build_output": {
+    "sha256": "81d6b44722050f339877972664e58727729648b7abba42414760c813ec6f56c3",
+    "bytes": 5782
+  },
+  "QUIZ_PROMPTS_EN.concept_build_precision": {
+    "sha256": "b71a5334c0af227ef2da66207bda90546f23f230da381fa058e57e7a909385e5",
+    "bytes": 5485
+  },
+  "QUIZ_PROMPTS_EN.concept_build_procedure": {
+    "sha256": "7873703ed225ed158f1b3fc58ab1e245b49a63e4c457a293d11b4f5d6c8b66ad",
+    "bytes": 3095
+  },
+  "QUIZ_PROMPTS_EN.concept_build_study": {
+    "sha256": "4a154ed20fa605774ea961494ca924eee74335bb90b45d282cbd16f944403a76",
+    "bytes": 3231
+  },
+  "QUIZ_PROMPTS_EN.concept_build_theory": {
+    "sha256": "11713b599e92d14bf9e970903f208f25cf5f2fe6a57b0a9b91a1fc35cb1e8563",
+    "bytes": 3164
+  },
+  "QUIZ_PROMPTS_EN.concept_closed_author": {
+    "sha256": "1c4fbfac6dd40f3b7aa7cdc67707ddf4f76220b92e7f8b8a28b5d98976760c63",
+    "bytes": 6564
+  },
+  "QUIZ_PROMPTS_EN.concept_depth_author": {
+    "sha256": "7deb5f13385fc4b9e58c3d6a2a945f214dd0dd4775eb8557a67a7767663a7cc2",
+    "bytes": 11451
+  },
+  "QUIZ_PROMPTS_EN.concept_depth_forms": {
+    "sha256": "129ced305293420e4d3372c6d339cee265a86e8f263ffd5bfe43b8f520ed1a14",
+    "bytes": 7129
+  },
+  "QUIZ_PROMPTS_EN.concept_follow_author": {
+    "sha256": "b04b1a130c3446f1c8287ee09038f3b28730e33693a0396ce0a1a8bd97ee99b2",
+    "bytes": 2449
+  },
+  "QUIZ_PROMPTS_EN.concept_goals": {
+    "sha256": "8e64a1ae73c8264ab85d02dc3a9a8610ebd68e8fdf9464119907f3d7bc3f713a",
+    "bytes": 4155
+  },
+  "QUIZ_PROMPTS_EN.concept_grounding": {
+    "sha256": "e156be2f7d902997b06bbced71cce6b39af03700c0ecfd1418ea8fb68cf6e90e",
+    "bytes": 5835
+  },
+  "QUIZ_PROMPTS_EN.concept_hall_memo": {
+    "sha256": "7de81f643f41ae498029978c529e3e40b19da2e48eaccf8de1d5eec777a58245",
+    "bytes": 1316
+  },
+  "QUIZ_PROMPTS_EN.concept_holdout_author": {
+    "sha256": "6f5b4fb3b09af642823f37c17c0aec03a611924476eaeb4723ae37fe8f40bcbe",
+    "bytes": 15258
+  },
+  "QUIZ_PROMPTS_EN.concept_integrator": {
+    "sha256": "02f4f48c0c1be4040565bcb32192e7e57e8fafb7cd36e9e9856a0159ff52e4b3",
+    "bytes": 9962
+  },
+  "QUIZ_PROMPTS_EN.concept_inventory": {
+    "sha256": "41bd53b8dbfc4e0a2a5d4ad8d410f995cce125cfe7d728a69820a2f6dde2d950",
+    "bytes": 6821
+  },
+  "QUIZ_PROMPTS_EN.concept_item_check": {
+    "sha256": "ecd6cbe607a728b0a6164455ace1e5c102922d71d90ce0c19320949c859ac569",
+    "bytes": 8470
+  },
+  "QUIZ_PROMPTS_EN.concept_kind_forms": {
+    "sha256": "5cbb83fdabcb0fbc97f92517334b9a4e0c4f2797be89d6d689aa9e59ae476029",
+    "bytes": 2007
+  },
+  "QUIZ_PROMPTS_EN.concept_language": {
+    "sha256": "0cfdc7467d018d6d6ddfc00a428b68a64a8d3d935f59726691649fe86bf9a309",
+    "bytes": 369
+  },
+  "QUIZ_PROMPTS_EN.concept_lead": {
+    "sha256": "9ff42cf0f7bcdac1010c0f89fa5f680d231fe01c74959f65147cbd022921a035",
+    "bytes": 5716
+  },
+  "QUIZ_PROMPTS_EN.concept_level_1": {
+    "sha256": "089b0cc71c5fb21fe88927ec95273f3d67c70e92758150441365dc1ceee76558",
+    "bytes": 1107
+  },
+  "QUIZ_PROMPTS_EN.concept_level_2": {
+    "sha256": "0a9b8973184e5ee23eefc2512a3509cd808cb9941b1f64a75defb41652f11d2b",
+    "bytes": 1638
+  },
+  "QUIZ_PROMPTS_EN.concept_level_3": {
+    "sha256": "e4d362103412111271f8f73c8af1ac110b032dd0d463ba979bca786ed165bc60",
+    "bytes": 1899
+  },
+  "QUIZ_PROMPTS_EN.concept_level_4": {
+    "sha256": "3d7c14c2e03b1e072f1f4d3189ba03d75841483b20d55d46574344fee15144fd",
+    "bytes": 1923
+  },
+  "QUIZ_PROMPTS_EN.concept_level_5": {
+    "sha256": "ed6e53f1162fea37a9f5d2aacc38813ceb4b34af6bff461783276db39659503b",
+    "bytes": 2562
+  },
+  "QUIZ_PROMPTS_EN.concept_link": {
+    "sha256": "da1451e79ed13cfc7af50291cd14cb854b62dd31a65a25af00bf217d29cedbe3",
+    "bytes": 4753
+  },
+  "QUIZ_PROMPTS_EN.concept_procedure_author": {
+    "sha256": "a4183e440a4e2289f309d52fe132b38f46c79e01e35ccdd90a60881624a6121d",
+    "bytes": 10565
+  },
+  "QUIZ_PROMPTS_EN.concept_questions": {
+    "sha256": "7806019ddd4813635e1af3abc7cc798abf82b6baecd1787a4e925aff58d4b78b",
+    "bytes": 5894
+  },
+  "QUIZ_PROMPTS_EN.concept_quick_author": {
+    "sha256": "ae8e6ee2363088865277e67b36b67f85edcfdcf7c0125b32934efb161ca856f9",
+    "bytes": 14688
+  },
+  "QUIZ_PROMPTS_EN.concept_read": {
+    "sha256": "90f2dd823e2db10d1ba32048d5e75ea60df265c243e0f14aac969bbba8cdf2e4",
+    "bytes": 15351
+  },
+  "QUIZ_PROMPTS_EN.concept_read_goals": {
+    "sha256": "c9444a532ad929a7056fecf8ca52a35130852deaf9b0b593f4dd07e4ba74ff50",
+    "bytes": 1604
+  },
+  "QUIZ_PROMPTS_EN.concept_relearn": {
+    "sha256": "8cdabdaf7639fc613f6ccf6d05977d916ddb389454d22da1a9b8133d1442fc7e",
+    "bytes": 2006
+  },
+  "QUIZ_PROMPTS_EN.concept_relearn_author": {
+    "sha256": "23de30eb318b88bbf1149d8c671b51e29ecb8fff7558fa100b45727cb5bf4760",
+    "bytes": 8029
+  },
+  "QUIZ_PROMPTS_EN.concept_revise": {
+    "sha256": "6e3e0220e800728523e8d97a7650c739648072665fc48b5800f5617ee09faf37",
+    "bytes": 5002
+  },
+  "QUIZ_PROMPTS_EN.concept_team_data": {
+    "sha256": "63f6b354a6f56e1a1922acb40d91aa2ff63122c60300be16d1760e0417e66fe1",
+    "bytes": 881
+  },
+  "QUIZ_PROMPTS_EN.concept_team_retry": {
+    "sha256": "eca559dd71d6dbbf130365265b4a0f43b188847a7eb86d8dfcaaf913b4f5cbf0",
+    "bytes": 962
+  },
+  "QUIZ_PROMPTS_EN.concept_transcribe": {
+    "sha256": "d83b339005ca08ed8b032dff332ed0c5c787307b34ff642f081f041e8acedc82",
+    "bytes": 5460
+  },
+  "QUIZ_PROMPTS_EN.concept_tutor": {
+    "sha256": "72df952b13f0e5343d45da1d1ffe244698675a2c896beeb6bebd18225e1dee40",
+    "bytes": 5205
+  },
+  "QUIZ_PROMPTS_EN.concept_verify": {
+    "sha256": "b32ba8058d07f914a420bca27e401d933f36248a3538a7e71112bafb178726bb",
+    "bytes": 7859
+  },
+  "QUIZ_PROMPTS_EN.merkbild_concept": {
+    "sha256": "85ae0c8338c1f1a38780816a3de3c86f5589a7bc84c83785e10a54b072e66c6a",
+    "bytes": 1007
+  },
+  "QUIZ_PROMPTS_EN.nlm_concept_video": {
+    "sha256": "f1c685a8fdd3a026a0c7bb68846e8b683ea2398e9d7f42a97d1bcb309984a309",
+    "bytes": 601
+  },
+  "QUIZ_PROMPTS_EN.nlm_lecture_brief": {
+    "sha256": "203b462e0841bbf4aac54e3c77b9945b90b211c011b5601d5b8a1b15fdef3cad",
+    "bytes": 458
+  },
+  "SHORTLIST_SYSTEM": {
+    "sha256": "7816743ee839b9a038de70009bc8025e53250721cb208737f2de1eb73dfa361c",
+    "bytes": 1350
+  },
+  "STUDENT_CONTEXT_DE": {
+    "sha256": "8488e4464346730cde22c96d1ff8fc723d3e79f42f6fc4b986657b1022b79714",
+    "bytes": 1380
+  },
+  "STUDENT_CONTEXT_EN": {
+    "sha256": "c3c67e6d01552416facf31e59cf7541d3097c533147c221517946ed5866e4ef4",
+    "bytes": 1388
+  },
+  "chemNotationGradingFor(\"englisch\")": {
+    "sha256": "e2dfb72850c947a2467a0e9ff3e94f41f0a1f4911ea7cf6aac31a8605a0f7e3c",
+    "bytes": 2096
+  },
+  "chemNotationGradingFor(\"english\")": {
+    "sha256": "59681fa415dc2f7d37d839543f564bea8e82950e6519604cb7cb92dbaf5bc835",
+    "bytes": 1961
+  },
+  "chemNotationGradingFor(\"german\")": {
+    "sha256": "e2dfb72850c947a2467a0e9ff3e94f41f0a1f4911ea7cf6aac31a8605a0f7e3c",
+    "bytes": 2096
+  },
+  "chemNotationGradingFor(\"klingonisch\")": {
+    "sha256": "e2dfb72850c947a2467a0e9ff3e94f41f0a1f4911ea7cf6aac31a8605a0f7e3c",
+    "bytes": 2096
+  },
+  "gradePromptsFor(\"englisch\")": {
+    "sha256": "a208a221108a28160d4f1850a062a6683061b6289188859089c28afe56316ad7",
+    "bytes": 37862
+  },
+  "gradePromptsFor(\"english\")": {
+    "sha256": "e06bc1c0c500efe4a8e3d168b6cc96ebfae5c4649074e0198728116250f0797e",
+    "bytes": 35613
+  },
+  "gradePromptsFor(\"german\")": {
+    "sha256": "a208a221108a28160d4f1850a062a6683061b6289188859089c28afe56316ad7",
+    "bytes": 37862
+  },
+  "gradePromptsFor(\"klingonisch\")": {
+    "sha256": "a208a221108a28160d4f1850a062a6683061b6289188859089c28afe56316ad7",
+    "bytes": 37862
+  },
+  "mathNotationGradingFor(\"englisch\")": {
+    "sha256": "21778e6a6e1296f5b111f496f9c9d82ba5354b782c95f41020e0327ec7ebe5bd",
+    "bytes": 824
+  },
+  "mathNotationGradingFor(\"english\")": {
+    "sha256": "dc5daca977c6df4f9252e090609d3b291464fd6c37149a7c236caef93698ba76",
+    "bytes": 762
+  },
+  "mathNotationGradingFor(\"german\")": {
+    "sha256": "21778e6a6e1296f5b111f496f9c9d82ba5354b782c95f41020e0327ec7ebe5bd",
+    "bytes": 824
+  },
+  "mathNotationGradingFor(\"klingonisch\")": {
+    "sha256": "21778e6a6e1296f5b111f496f9c9d82ba5354b782c95f41020e0327ec7ebe5bd",
+    "bytes": 824
+  },
+  "psychDidacticsGradingFor(\"englisch\")": {
+    "sha256": "3e779dfed75c7995f384ad57108156fb574520dda5ea31ef4ba1248c4299cb5e",
+    "bytes": 818
+  },
+  "psychDidacticsGradingFor(\"english\")": {
+    "sha256": "090c31324843abff29d375fd706da826bb0560f1bdb287aba19b836e4f30bf15",
+    "bytes": 800
+  },
+  "psychDidacticsGradingFor(\"german\")": {
+    "sha256": "3e779dfed75c7995f384ad57108156fb574520dda5ea31ef4ba1248c4299cb5e",
+    "bytes": 818
+  },
+  "psychDidacticsGradingFor(\"klingonisch\")": {
+    "sha256": "3e779dfed75c7995f384ad57108156fb574520dda5ea31ef4ba1248c4299cb5e",
+    "bytes": 818
+  },
+  "quizPromptsFor(\"englisch\")": {
+    "sha256": "b030a465e50fb7d6779d3039931845144bd64c90367dbf355e8376ef5caaad7b",
+    "bytes": 254645
+  },
+  "quizPromptsFor(\"english\")": {
+    "sha256": "72f2c4c2cc036836d59289ffa5ae0107ef0cfab9eef57dc8ebfa71b9265dc29a",
+    "bytes": 240283
+  },
+  "quizPromptsFor(\"german\")": {
+    "sha256": "b030a465e50fb7d6779d3039931845144bd64c90367dbf355e8376ef5caaad7b",
+    "bytes": 254645
+  },
+  "quizPromptsFor(\"klingonisch\")": {
+    "sha256": "b030a465e50fb7d6779d3039931845144bd64c90367dbf355e8376ef5caaad7b",
+    "bytes": 254645
+  },
+  "studentContextFor(\"englisch\")": {
+    "sha256": "8488e4464346730cde22c96d1ff8fc723d3e79f42f6fc4b986657b1022b79714",
+    "bytes": 1380
+  },
+  "studentContextFor(\"english\")": {
+    "sha256": "c3c67e6d01552416facf31e59cf7541d3097c533147c221517946ed5866e4ef4",
+    "bytes": 1388
+  },
+  "studentContextFor(\"german\")": {
+    "sha256": "8488e4464346730cde22c96d1ff8fc723d3e79f42f6fc4b986657b1022b79714",
+    "bytes": 1380
+  },
+  "studentContextFor(\"klingonisch\")": {
+    "sha256": "8488e4464346730cde22c96d1ff8fc723d3e79f42f6fc4b986657b1022b79714",
+    "bytes": 1380
+  }
+}

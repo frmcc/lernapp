@@ -1,0 +1,7 @@
+# ops · the server database's nightly backup; deploy-vps.sh copies it to /etc/cron.d/srs-db (local time = Europe/Berlin, scripts/vps-bootstrap.sh)
+#
+# Its own file, apart from scripts/vps-crontab (the Scheduler's jobs, minute for
+# minute): this one is no Scheduler job, and it runs whether the clock is on or not.
+# Before VPS_DB=first it does nothing (scripts/vps-db.sh › backup). 03:30: after the
+# night's team work, before the study day starts at 04:00.
+30 3 * * * root /opt/srs/vps-db.sh backup

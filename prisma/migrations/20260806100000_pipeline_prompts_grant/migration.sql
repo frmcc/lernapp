@@ -1,0 +1,21 @@
+-- Who may read the raw system prompts behind the pipeline explainer in
+-- Settings ("Wie das System arbeitet").
+--
+-- The explainer itself — the flowchart, what each step does, what it reads,
+-- which model it runs on — stays open to every signed-in user: it describes
+-- what the account is already paying for. Only the PROMPT TEXT sits behind
+-- this grant, because that text is the product's pedagogy and not a fact
+-- about the account.
+--
+-- Grant-only, like ledgerStepOverride and coExaminers5Override: no
+-- env-allowlist half and no user preference, so nobody can unlock it for
+-- themselves. Unlike those two it costs nothing to switch on — it adds no
+-- model call and changes no pipeline behaviour. It is purely a disclosure
+-- decision, which is exactly the kind only the owner can make per person.
+--
+-- Admin emails resolve to true without a row (see src/lib/access.ts), so the
+-- owner never has to grant it to themselves.
+--
+-- NOT NULL DEFAULT false, so every existing account keeps seeing the diagram
+-- and no prompts until the owner says otherwise. Additive ALTER TABLE only.
+ALTER TABLE "AppConfig" ADD COLUMN "pipelinePromptsOverride" BOOLEAN NOT NULL DEFAULT false;

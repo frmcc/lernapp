@@ -1,0 +1,17 @@
+-- "Gemini-Abo only": a gemini-cli-* step that the subscription cannot serve
+-- FAILS instead of falling back to the metered Gemini API (see the dispatch in
+-- src/lib/gemini-retry.ts).
+--
+-- The inverse of the two grants in 20260805120000: those add calls, this one
+-- refuses to make them. It trades the provider guarantee ("a run never dies on
+-- a provider; the worst case is that it costs money") for "it never costs
+-- money", which is only a trade the owner can make per person.
+--
+-- NOT NULL DEFAULT false, so nothing changes for any existing row, and the
+-- resolver additionally requires the account to be on GEMINI_SUBSCRIPTION_EMAILS
+-- before the flag has any effect at all.
+--
+-- Additive ALTER TABLE only. (A raw INSERT INTO "AppConfig" would have to
+-- supply "updatedAt" as epoch-millis — it is NOT NULL with no SQL default,
+-- Prisma fills it in application code. See migration 20260731170000.)
+ALTER TABLE "AppConfig" ADD COLUMN "subscriptionOnlyOverride" BOOLEAN NOT NULL DEFAULT false;

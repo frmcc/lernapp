@@ -1,0 +1,28 @@
+# systemd-Unit für das Gemini-Abo-Relay auf einer Always-on-Linux-Box
+# (Raspberry Pi / Mini-PC). Installation übernimmt scripts/relay-box-setup.sh;
+# von Hand:
+#   sudo cp scripts/gemini-abo-relay.service /etc/systemd/system/
+#   sudo systemctl enable --now gemini-abo-relay
+#   journalctl -u gemini-abo-relay -f
+[Unit]
+Description=Gemini-Abo Relay (agy executor for the SRS app)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# %h expandiert NICHT in system units — der Setup-Script ersetzt __USER__/__REPO__.
+User=__USER__
+WorkingDirectory=__REPO__
+ExecStart=/usr/bin/env npx tsx scripts/gemini-abo-relay.ts
+Restart=always
+RestartSec=15
+# agy liegt nach dem offiziellen Installer in ~/.local/bin (der Relay-Prozess
+# prependet das selbst nochmal — doppelt hält besser bei systemd-PATHs).
+Environment=PATH=/home/__USER__/.local/bin:/usr/local/bin:/usr/bin:/bin
+# Keyring/D-Bus der Login-Session erreichbar machen (agy-Auth): die Box läuft
+# mit aktiviertem Auto-Login für __USER__, lingering an (loginctl enable-linger).
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/%U/bus
+
+[Install]
+WantedBy=multi-user.target

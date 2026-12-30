@@ -1,0 +1,9 @@
+{
+  "id": "lernen-sync",
+  "name": "Lernen Sync",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Keeps one folder of this vault in step with your study app: modules, lectures and concepts as linked notes. What you write under each note stays.",
+  "author": "Lernen",
+  "isDesktopOnly": false
+}

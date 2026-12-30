@@ -1,0 +1,22 @@
+# ops · HTTPS front of the flat-rate server: the app's site, and db.<domain> for the database; deploy-vps.sh copies it to /opt/srs/Caddyfile
+#
+# Caddy fetches and renews the certificate for {$SRS_DOMAIN} by itself (ports 80
+# and 443 must reach this box, and the name must point at it).
+#
+# flush_interval -1: the app streams progress lines for up to an hour
+# (src/lib/jobs/ndjson-stream.ts). Nothing is buffered, and a client that hangs
+# up — an iPad that cuts the stream — does not cancel the request behind it.
+#
+# No `encode`: the Next.js server compresses its own responses.
+{$SRS_DOMAIN} {
+	reverse_proxy app:3000 {
+		flush_interval -1
+	}
+}
+
+# The database (scripts/vps-compose.yml › db): the deploy's migration and the tools on
+# your computer reach it here. The database itself refuses every request without
+# its token. Before VPS_DB=first nothing answers behind this name (502).
+db.{$SRS_DOMAIN} {
+	reverse_proxy db:8080
+}

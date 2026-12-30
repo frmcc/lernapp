@@ -1,0 +1,2019 @@
+// The one schema (prisma/AGENTS.md). Models are grouped by domain; never reorder them.
+// SECTIONS (grep "^// §"):
+//   §1 Auth · §2 Study core: SRS items · §3 Jobs and push · §4 Billing: Stripe events
+//   §5 Settings and grants · §6 Study core: exams and review log · §7 Billing and usage
+//   §8 Reading · §9 Uni-Portal · §10 Gemini-CLI logins · §11 Comparison mode · §12 Konzept-Lernen (v2)
+//   §13 Konzept-Lernen (team engine): sources, knowledge graph, items, scheduler, agent queue (docs/concepts-team.md)
+//   §14 Modul-Space: module links, to-dos and notes (the page was removed 2026-11-24; his rows are kept)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// §1 Auth
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime  @default(now())
+  // Account tier ("branch"): "standard" | "vip" | "personal". What each plan
+  // includes is defined ONCE in src/lib/access/plans.ts; per-user extras live on
+  // AppConfig (*Override columns). Assigned from /admin.
+  plan          String    @default("standard")
+
+  accounts      Account[]
+  sessions      Session[]
+  srsItems      SRSItem[]
+  reviewLogs    ReviewLog[]
+  appConfig     AppConfig?
+  exams         Exam[]
+  pushSubs      PushSubscription[]
+  jobs          BackgroundJob[]
+  tokenLogs     TokenUsageLog[]
+  purchases     CreditPurchase[]
+  libraryBooks  LibraryBook[]
+  dailyReadings DailyReading[]
+  uniPortal     UniPortalAccount?
+  uniEvents     UniEvent[]
+  uniMaterials  UniMaterial[]
+  uniMessages   UniMessage[]
+  uniNotices    UniNotice[]
+  uniNotebooks  UniNotebook[]
+  /// Gemini-Abo logins reserved for this account (gemini-cli-logins.ts).
+  cliLogins     GeminiCliLogin[]
+  /// Comparison-mode runs (Vergleichsmodus, src/lib/llm/compare-lanes.ts).
+  compareRuns   CompareRun[]
+  /// Konzept-Lernen (v2, docs/concepts.md): lectures and graded batches.
+  conceptLectures ConceptLecture[]
+  conceptBatches  ConceptBatch[]
+  /// Konzept-Lernen team engine (§13, docs/concepts-team.md).
+  conceptSources        ConceptSource[]
+  conceptItems          ConceptItem[]
+  conceptRunden         ConceptRunde[]
+  conceptModuleProfiles ConceptModuleProfile[]
+  conceptMocks          ConceptMock[]
+  conceptRuns           ConceptRun[]
+  conceptDrainer        ConceptDrainer?
+  conceptLeadNotes      ConceptLeadNote[]
+  conceptProjects       ConceptProject[]
+  conceptHallDecks      ConceptHallDeck[]
+  conceptAttachments    ConceptAttachment[]
+  conceptNotebooks      ConceptNotebook[]
+  conceptImages         ConceptImage[]
+  /// Modul-Space (§14): the page is gone, his rows are kept.
+  moduleLinks           ModuleLink[]
+  moduleTodos           ModuleTodo[]
+  moduleNotes           ModuleNote[]
+  tokenBalance  Float              @default(50000) // Default starting free credits
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// §2 Study core: SRS items
+model SRSItem {
+  id          String   @id @default(cuid())
+  subjectMain String // Equivalent to Google Sheet Column A
+  subjectSub  String // Equivalent to Google Sheet Column B
+  createdAt   DateTime @default(now()) // Column C
+
+  tutorPromptUrl               String? // Column D - legacy, now stores item ID for URL
+  tutorPromptContent           String? // Quiz-phase tutor prompt (pre-grading), served via /tutor/[id]
+  // Assessment-phase tutor prompt (post-grading) — loaded once the examiner's
+  // per-task assessment exists. Old items without it fall back to the quiz prompt.
+  tutorPromptAssessmentContent String?
+
+  semester Int @default(1) // Tracks which semester this module belongs to
+
+  currentLevel   Int      @default(0) // Column E
+  nextReviewDate DateTime // Column F
+  // Monotonic optimistic-lock counter, bumped on every grading write. Guards
+  // concurrent gradings of the SAME item regardless of PASS/REPEAT (currentLevel
+  // alone can't — a REPEAT doesn't change it).
+  version        Int      @default(0)
+
+  quiz1Url String?
+  quiz2Url String?
+  quiz3Url String?
+  quiz4Url String?
+  quiz5Url String?
+  quiz6Url String? // Mastery Stage 1 (Tag 180)
+  quiz7Url String? // Mastery Stage 2 (Tag 365)
+
+  sourceMaterialUrl     String?
+  sourceMaterialContent String?
+
+  // Didactic Context (Added to give Grader context)
+  blueprint      String?
+  coverageLedger String?
+
+  // Grading History and Explainer Prompts (Phase 2 additions)
+  lastFeedback     String?
+  lastVideoPrompt1 String?
+  lastVideoPrompt2 String?
+
+  // NotebookLM Podcast Integration
+  notebookId        String?
+  prePodcastPrompt  String?
+  postPodcastPrompt String?
+  prePodcastUrl     String?
+  postPodcastUrl    String?
+  videoUrl          String?
+
+  // Comprehension check (library "weak-spot quiz"): latest score only —
+  // each run overwrites. Kept OUT of the SRS schedule and review stats.
+  comprehensionScore    Float?
+  comprehensionPassed   Boolean?
+  comprehensionAt       DateTime?
+  comprehensionFeedback String?
+  comprehensionQuizText String?
+
+  // Exam-aware scheduling: nextReviewDate is the EFFECTIVE date (what the UI
+  // and due-queries use); this column keeps the PURE ladder date it was
+  // derived from. The exam layer owns no state — deleting/changing an exam
+  // re-derives nextReviewDate from here, restoring the ladder exactly.
+  // NULL on rows graded before the feature: treat nextReviewDate as the ladder.
+  ladderDueDate DateTime?
+
+  // Answered-quiz snapshot (revisit feature): JSON with the quiz text as it was
+  // answered, the student's per-task answers, free text and size-capped sketches.
+  // Latest attempt only — overwritten on every grade, in the same transaction as
+  // lastFeedback so the pair always describes the same attempt. Regular and
+  // comprehension runs are kept apart, mirroring lastFeedback/comprehensionFeedback.
+  lastAnswersJson          String?
+  comprehensionAnswersJson String?
+
+  // Comparison mode (Vergleichsmodus, src/lib/llm/compare-lanes.ts), an owner-only
+  // dev option: the model this module's lane was generated on — every later AI
+  // step of the module stays on it — and the id the lanes of one upload share.
+  // Both NULL on every ordinary module.
+  compareModel String?
+  compareGroup String?
+
+  // Relationship to User for future multi-tenant support
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, nextReviewDate])
+  @@index([userId, semester, subjectMain])
+  @@index([tutorPromptUrl])
+}
+
+// §3 Jobs and push
+model PushSubscription {
+  id        String   @id @default(cuid())
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model BackgroundJob {
+  id          String    @id @default(cuid())
+  type        String // "quiz_generation" | "grading" · Konzept-Lernen ladder: "concept_upload" | "concept_grade" | "concept_questions" · team engine: "concept_team_upload" | "concept_team_import" | "concept_team_sheet"
+  status      String    @default("pending") // pending, processing, done, error, cancelled
+  subjectMain String
+  subjectSub  String    @default("Module")
+  itemId      String? // for grading jobs, references SRSItem
+  error       String?
+  /// The debug panel's stop button. Set via POST /api/jobs/cancel; the
+  /// pipelines poll it between steps (src/lib/jobs/pipeline-cancel.ts) and abort
+  /// with status "cancelled". A DB flag, not in-process state, because the
+  /// stop request and the running pipeline can land on different instances.
+  cancelRequested Boolean @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now()) @updatedAt // heartbeat for stale-job detection
+  completedAt DateTime?
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status, createdAt])
+}
+
+// §4 Billing: Stripe events
+/// Processed Stripe webhook events — idempotency guard against retries/replays.
+model StripeEvent {
+  id        String   @id // Stripe event id (evt_...)
+  type      String
+  createdAt DateTime @default(now())
+}
+
+// §5 Settings and grants
+model AppConfig {
+  id                       String   @id @default(cuid())
+  currentSemester          Int      @default(1)
+  modulePresets            String   @default("[]") // JSON string array
+  language                 String   @default("german") // german or english
+  // Didactic study profile: "universal" (default — subject adapts to the
+  // material) or "psych" (psychology-specialised quiz/grading addenda).
+  // Assigned per user from /admin only; users never see or set this.
+  studyProfile             String   @default("universal")
+  // Home-screen / PWA icon choice (all users): "glass" (default) or "pink".
+  // Drives a per-user apple-touch-icon in the root layout.
+  logo                     String   @default("glass")
+  // Whether the sidebar's identity strip names the account (its Google name and e-mail),
+  // all users (Settings › Darstellung). false = the avatar alone, nothing on screen that
+  // reads as a name (owner, 2026-11-01). Display only: no pipeline reads it.
+  showName                 Boolean  @default(true)
+  aiModel                  String   @default("gemini-3.5-flash")
+  // Per-step model overrides (VIP-only): JSON map { "<step key>": "<model id>" };
+  // a step not listed uses aiModel. Non-VIP users are always on gemini-3.5-flash.
+  stepModels               String   @default("{}")
+  // Admin per-user model pin (SaaS /admin). When true, this user's own
+  // aiModel/stepModels are used regardless of VIP status. When false, a non-VIP
+  // user follows the global non-VIP defaults (GlobalConfig). VIP users always
+  // use their own config, so this flag only changes non-VIP behaviour.
+  modelOverride            Boolean  @default(false)
+  // Admin per-user grants (SaaS /admin). Effective enablement is the env/VIP
+  // allowlist OR this flag, so the owner can switch a feature on for anyone
+  // from the panel without redeploying an env var. wrapperOverride turns the
+  // user into a wrapper VIP (their calls try the proxy first, official-API
+  // fallback); notebookLmOverride enables NotebookLM podcast/video prompts.
+  wrapperOverride          Boolean  @default(false)
+  notebookLmOverride       Boolean  @default(false)
+  chemOverride             Boolean  @default(false)
+  scribbleOverride         Boolean  @default(false)
+  // The coverage ledger as its OWN generation call (src/lib/quiz/coverage-ledger.ts)
+  // instead of the fourth output block of the quiz prompt. Grant-only, no
+  // env-allowlist half and no user preference: it adds one metered call per
+  // quiz, so nobody may switch it on for themselves. Off = the single-call
+  // behaviour every account has today.
+  ledgerStepOverride       Boolean  @default(false)
+  // Five co-examiners in the grading pipeline instead of two, each grading its
+  // own slice of ~2 tasks. Same grant shape and the same reason: it turns the
+  // two parallel examiner calls into five, each carrying the source material.
+  coExaminers5Override     Boolean  @default(false)
+  // NO API FALLBACK: a gemini-cli-* step that the subscription cannot serve
+  // FAILS instead of being served by the metered Gemini API. The opposite kind
+  // of grant to the two above — it removes spend rather than adding it, at the
+  // cost of the guarantee that a run never dies on a provider. Only ever
+  // effective for accounts on GEMINI_SUBSCRIPTION_EMAILS (see access.ts), so
+  // ticking it for someone without the subscription cannot brick their runs.
+  subscriptionOnlyOverride Boolean  @default(false)
+  /// Ensemble quiz generation: an architect plans every task, then up to five
+  /// authors write two each, sequentially (src/lib/quiz/quiz-generators5.ts). Adds
+  /// up to 7 calls per quiz; every failure falls back to the one-shot path.
+  generators5Override Boolean @default(false)
+  /// Ensemble blueprint generation: five builders write the blueprint's ten
+  /// sections in sequence, each seeing the finished earlier sections, plus an
+  /// ID-linker call (src/lib/quiz/blueprint-builders.ts). Six calls instead of
+  /// one, the builders carrying the source material; every failure falls back
+  /// to the one-shot path.
+  blueprint4Override Boolean @default(false)
+  // Lets this account read the raw system prompts behind each step of the
+  // pipeline explainer in Settings. The DIAGRAM is open to everyone; only the
+  // prompt text is gated, because it is the product's pedagogy rather than a
+  // fact about the account. Grant-only, default off, no user preference —
+  // nobody may unlock it for themselves. Admin emails have it implicitly
+  // (src/lib/access/access.ts).
+  pipelinePromptsOverride  Boolean  @default(false)
+  // Abendkapitel — the nightly chapter recommendation (docs/daily-reading.md).
+  // Admin grant, default off, NO user-facing half, deliberately: the library is
+  // one person's books, and this is what keeps the feature single-tenant.
+  dailyReadingOverride     Boolean  @default(false)
+  // Uni-Portal — the TraiNex campus-system mirror (Stundenplan, Lernmaterial,
+  // TraiNex-Mails, Aktuelles) as its own sidebar tab. Admin grant, default off,
+  // NO user-facing half: the sync logs into ONE person's university account
+  // with credentials that person entered, so it is single-tenant by nature —
+  // the grant only decides who sees the tab at all.
+  uniPortalOverride        Boolean  @default(false)
+  // Dormant since 2026-11-01: the Outlook sidebar link and its grant were removed
+  // at the owner's request. Prod has the column (migration 20260916160000_outlook_link),
+  // so it stays; nothing reads or writes it.
+  outlookOverride          Boolean  @default(false)
+  // Konzept-Lernen (v2) — per-concept spaced repetition beside v1
+  // (docs/concepts.md). Admin grant, default off; with it off v1 is unchanged.
+  // The two caps are the owner's workload defaults (docs/concepts.md §2 decision 1):
+  // questions per day and A concepts per upload; adjustable from step 6.
+  conceptsOverride         Boolean  @default(false)
+  conceptDailyCap          Int      @default(60)
+  conceptACap              Int      @default(6)
+  // Konzept-Lernen engine switch (docs/concepts-team.md): "ladder" (default, the
+  // engine above) | "team" (the queued agent team). Admin-only, resolved ONLY by
+  // src/lib/access/access.ts (effective "team" needs the concepts grant as well).
+  // Rollback = flip back: team code never writes the ladder's columns. The two caps
+  // above stay the ladder's; conceptKernCap is the team's Kern concepts per upload, null
+  // = CONCEPT_POLICY.kern.capDefault (only his budget stepper writes a number; readers
+  // resolve it through concept-policy.ts › kernCapOf, clamped 1–6), conceptCalendar its
+  // StudyCalendar JSON (null = defaults). Neither default is stored, so a changed policy
+  // default reaches every account that never chose one.
+  conceptEngine            String   @default("ladder")
+  conceptCalendar          String?
+  conceptKernCap           Int?
+  // „Nur T1“ per module (owner, 2026-11-01; src/lib/concepts/concept-t1-only.ts): JSON map
+  // { "<semester>|<subjectMain>": { "on": boolean, "at": ISO } }, null = every module plans as always.
+  // While on, that module's memory rows that are neither a core nor tier T1 rest (no candidate,
+  // no debt, never demoted) — read-time only, no memory row is written; an entry switched off is
+  // kept, its `at` restarting the chronic-debt clock. One column: a write is one compare-and-set.
+  conceptT1Only            String?
+  // „Überblick zuerst“ (his switch on the Heute desk, 2026-11-29; src/lib/concepts/concept-day-overview.ts): while on, a
+  // module card on „Heute“ shows the stored overview (line of argument, Kern) of each lecture whose first questions its
+  // Runden hold. Display only: nothing is planned, asked or graded differently, and off sends the day view unchanged.
+  conceptOverviewFirst     Boolean  @default(false)
+  // „Kurzstart“ (his second desk switch, 2026-11-29; src/lib/concepts/concept-rounds.ts › SHORT_FIRST): while on, the day's
+  // first Runde is a short one (about five quick cards) until any Runde was started. Only the split of the day's planned
+  // items into Runden differs — the plan, its dates and grades are the same; off, the Runden are the ones before the switch.
+  conceptShortStart        Boolean  @default(false)
+  // Chemistry mode as a USER preference (the one AI-adjacent setting users may
+  // flip themselves): null = follow the grants (allowlist/plan/chemOverride),
+  // true/false = the user's explicit choice, which wins in both directions.
+  chemMode                 Boolean?
+  // NotebookLM podcast briefs as a USER preference, same shape as chemMode:
+  // null = follow the grants (allowlist/plan/notebookLmOverride), true/false =
+  // the user's explicit choice, which wins in both directions. Switching it off
+  // removes a whole LLM step from every generation, so it is a cost lever, not
+  // just a display toggle.
+  notebookLmMode           Boolean?
+  // BRING YOUR OWN NotebookLM wrapper. Both null (the normal case) = this user
+  // runs on the operator's service, i.e. the NOTEBOOKLM_API_URL / _API_KEY of
+  // the deployment. Set the URL and their podcasts are created in THEIR own
+  // NotebookLM account instead, on a service they host and pay for.
+  //
+  // Deliberately NOT the same shape for Antigravity: that credential is a full
+  // Google OAuth token, so users who want their own AI run their own instance
+  // (see /setup). A wrapper URL plus its shared key is a smaller blast radius —
+  // it reaches one NotebookLM automation service, not a Google account.
+  //
+  // notebookLmKey is WRITE-ONLY in the UI: it is never sent back to the client,
+  // which only ever learns whether one is stored.
+  notebookLmUrl            String?
+  notebookLmKey            String?
+  // AI Studio wrapper (VIP-only; gated by WRAPPER_ALLOWED_EMAILS). Non-VIP users
+  // never consult these — they always use the official Gemini API.
+  wrapperMode              String   @default("all") // DEPRECATED (superseded by wrapperModules); kept for migration safety
+  // Per-module wrapper on/off: JSON map { "<module name>": true }. A module NOT
+  // listed (or false) uses the native Gemini API. Replaces the old global 3-way
+  // wrapperMode. VIP-gated: non-VIP users never route through the proxy no matter
+  // what is ticked. The native File API upload still runs on any native/fallback
+  // call, so fallback works regardless of these toggles.
+  wrapperModules           String   @default("{}")
+  fileTransport            String   @default("inline") // "inline" (base64 in request) or "file_api" (File API upload + fileData URI)
+  apiToken                 String?  @unique
+  // Bumped to revoke read-only calendar-feed tokens: the calendar token is
+  // signed over "<userId>:<calendarTokenVersion>", so incrementing this
+  // invalidates every previously-shared feed URL for this user. Version 0 keeps
+  // the legacy userId-only signature so existing subscriptions keep working.
+  calendarTokenVersion     Int      @default(0)
+  // The phone's „Heute“ widget (src/lib/concepts/widget-feed.ts): SHA-256 of the token the widget
+  // made for itself and he confirmed in the signed-in app. Read-only (today's Runden per
+  // module); a new pairing replaces it, null = no widget.
+  widgetTokenHash          String?  @unique
+  // Gemini-Abo rotation for an account that has logins of its OWN
+  // (GeminiCliLogin.ownerUserId): the login its most recent module took its
+  // turn on. Accounts on the shared pool use GlobalConfig.cliLoginCursor.
+  cliLoginCursor           String?
+  // Comparison mode (Vergleichsmodus): while on, every generation and grading
+  // runs once per model in compareModels (JSON array of model ids). An owner-only
+  // dev option — the e-mail gate is src/lib/llm/compare-lanes.ts, not a grant.
+  compareMode              Boolean  @default(false)
+  compareModels            String   @default("[]")
+  // The Statistik tab's filter (src/lib/reviews/stats-filter.ts), a VIEW and never a delete: no ReviewLog row is touched
+  // (the Abendkapitel, the calendar feed, the feedback history and the library's ×N markers read them whole). JSON
+  // { "since": ISO | null, "hidden": [module names] } or null = count everything. `since` is the reset point — the tab and
+  // the dashboard's pass-rate card count only reviews completed at or after it; `hidden` are module names
+  // (ReviewLog.subjectMain) both leave out until shown again. One column, so a write is one compare-and-set on a string.
+  statsFilter              String?
+  userId                   String   @unique
+  user                     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  updatedAt                DateTime @updatedAt
+}
+
+// Owner-managed global defaults — a single row (id = "global"). Currently holds
+// the model config the SaaS pipeline applies to every non-VIP user that has no
+// individual override (present and future), set from the /admin panel.
+// The id has no default: the 20260712050000_admin_models table never had one,
+// and every writer names it (GLOBAL_ID).
+model GlobalConfig {
+  id               String   @id
+  nonVipAiModel    String   @default("gemini-3.5-flash")
+  nonVipStepModels String   @default("{}") // JSON map { "<step key>": "<model id>" }
+  // Gemini-Abo login rotation (src/lib/llm/gemini-cli-logins.ts): the id of the
+  // login the most recent module took its turn on — "builtin" for the
+  // deployment's own login. Null until the first module claims a turn. This
+  // is the SHARED pool's cursor; an account with logins of its own keeps its
+  // cursor on AppConfig.cliLoginCursor.
+  cliLoginCursor   String?
+  // The deployment's own login (GEMINI_CLI_OAUTH_CREDS) reserved for one app
+  // account, like a stored login's ownerUserId. Null = shared.
+  builtinLoginUserId String?
+  // The deployment's own login removed in /admin: in no pool until restored
+  // there. builtinLoginUserId is kept, so a restore brings the reservation back.
+  // Deleting a stored login with its address sets it too.
+  builtinLoginRemoved Boolean @default(false)
+  // Gemini-Abo catalogue picks (src/lib/llm/gemini-cli-exact.ts): the lines of
+  // Antigravity's model list the owner switched on in /admin — JSON
+  // [{ "id": "<agy id>", "label": "<Google's label>" }], offered in every Abo picker.
+  aboModels        String   @default("[]")
+  updatedAt        DateTime @updatedAt
+}
+
+// §6 Study core: exams and review log
+// An exam ("Klausur", "Midterm", …) for one module (subjectMain within a
+// semester). Purely an INPUT to scheduling: nextReviewDate is re-derived from
+// SRSItem.ladderDueDate whenever exams change, so create/edit/delete are
+// always fully reversible. Multiple exams per module are expected (midterm +
+// final) — the soonest upcoming one governs the compression.
+model Exam {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  semester    Int
+  subjectMain String
+  label       String   @default("Klausur")
+  date        DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([userId, semester, subjectMain])
+}
+
+model ReviewLog {
+  id          String   @id @default(cuid())
+  subjectMain String
+  subjectSub  String
+  level       Int // The level they were at when they reviewed
+  passed      Boolean // Did they pass or repeat?
+  completedAt DateTime @default(now())
+  // Feedback history: the full Remediation Brief of THIS review, so grading
+  // no longer overwrites the past (SRSItem.lastFeedback only holds the latest).
+  feedback    String?
+  // The SRSItem this review belongs to (soft reference — logs survive item deletion).
+  itemId      String?
+  // Who wrote the row: null = v1, "concepts" = Konzept-Lernen (v2; itemId is then
+  // the ConceptLecture id).
+  source      String?
+  userId      String
+  User        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([itemId])
+  @@index([userId, completedAt])
+}
+
+// §7 Billing and usage
+model TokenUsageLog {
+  id              String   @id @default(cuid())
+  userId          String
+  action          String // e.g. "quiz_generation", "grade_review"
+  // Gemini model the call ran on (null for flat-rate rows and legacy entries) —
+  // per-model margin auditing in the admin panel needs this.
+  model           String?
+  // Which backend actually served the call:
+  //   "official"   — the Gemini API (real money out of pocket)
+  //   "gemini-cli" — the Gemini-Abo subscription (no credits)
+  //   "meta"       — the Meta Model API, Muse models (real money out of pocket)
+  //   older rows: "wrapper" / "fallback" (the removed AI-Studio proxy) and
+  //   "claude" (the removed Claude-Abo)
+  // null for flat-rate rows, grants/refunds, and pre-update legacy entries.
+  backend         String?
+  inputTokens     Int
+  outputTokens    Int
+  creditsDeducted Float
+  createdAt       DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([userId, createdAt])
+}
+
+// One row per PAID Stripe checkout — the queryable revenue ledger behind the
+// admin panel (StripeEvent only dedupes webhook deliveries; it has no amount).
+model CreditPurchase {
+  id             String   @id @default(cuid())
+  userId         String
+  // Stripe checkout session id (cs_...) — unique so webhook retries can't
+  // double-insert; written in the same transaction as the balance increment.
+  sessionId      String   @unique
+  tier           String? // tier1..tier4, null for legacy/unknown sessions
+  credits        Int // user-facing credits granted
+  amountCents    Int // gross amount paid, in the smallest currency unit
+  currency       String   @default("eur")
+  createdAt      DateTime @default(now())
+  // Stripe PaymentIntent (pi_...) for this purchase — the key a refund/dispute
+  // webhook (charge.refunded / charge.dispute.created) uses to find the grant
+  // to claw back. Nullable: legacy rows predate this column.
+  paymentIntent  String?
+  // Cumulative credits (in balance tokens) already clawed back from this
+  // purchase. Reversal is computed as target-minus-this delta, so repeated or
+  // partial refund events can never double-deduct.
+  reversedTokens Int      @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([paymentIntent])
+}
+
+// ── Abendkapitel: the private reading library (docs/daily-reading.md) ────────
+//
+// SINGLE-TENANT, PERMANENTLY. Cutting a chapter out of a book you own, for
+// yourself, is fine; running that as a service for other people is not. The
+// `dailyReadingOverride` admin grant is what keeps it the former — it has no
+// user-facing half, the same shape as ledgerStep, and must never grow one.
+
+// §8 Reading
+/// One book in the owner's library. The file itself lives in GCS; Drive is
+/// only the inbox it arrived through.
+model LibraryBook {
+  id          String           @id @default(cuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  author      String           @default("")
+  format      String           @default("epub") // "epub" | "pdf"
+  /// Canonical GCS URL, same shape and privacy as SRSItem's sourceMaterialUrl.
+  fileUrl     String
+  /// Where it came from, when that was Drive. Provenance only.
+  driveFileId String?
+  /// How the chapters were found: "ncx" | "nav.xhtml" | "spine". "spine" means
+  /// the book named no chapters and they were derived from its document splits,
+  /// so a chapter may run on into the next — see src/lib/reading/epub.ts.
+  navKind     String           @default("ncx")
+  pageCount   Int? // pdf only
+  /// pdf only — printed page → file page. THE trap of the PDF path: guessing it
+  /// serves twenty pages of the wrong chapter and nothing downstream notices.
+  pageOffset  Int?
+  /// pending | indexed | needs_review | unindexed. Only `indexed` books enter
+  /// the nightly catalogue; refusal is a first-class outcome, never a guess.
+  status      String           @default("pending")
+  error       String?
+  wordCount   Int              @default(0)
+  indexedAt   DateTime?
+  createdAt   DateTime         @default(now())
+  chapters    LibraryChapter[]
+
+  /// Re-running the indexer over the same file must update, not duplicate.
+  @@unique([userId, fileUrl])
+  @@index([userId, status])
+}
+
+/// One chapter, as the catalogue sees it. The nightly selector reads ~1.200 of
+/// these lines instead of 700.000 words of book — that split is what makes the
+/// whole feature fit in a context window.
+model LibraryChapter {
+  id           String      @id @default(cuid())
+  bookId       String
+  book         LibraryBook @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  /// Index into the parsed book's chapter list — the stable handle.
+  ///
+  /// Byte offsets are deliberately NOT stored. The book is re-parsed from GCS
+  /// whenever a chapter is cut, so a fix to the boundary logic reaches every
+  /// chapter of every book at once instead of needing the library re-indexed.
+  ordinal      Int
+  title        String
+  wordCount    Int         @default(0)
+  startPage    Int? // pdf only
+  endPage      Int? // pdf only
+  /// 2–4 sentences, written once at ingestion by one text-only Abo call.
+  summary      String      @default("")
+  /// JSON string array of concept tags — what the SQL pre-filter matches on.
+  tags         String      @default("[]")
+  /// Set when this chapter has been served, so §4's 90-day exclusion can see it
+  /// without scanning DailyReading.
+  lastServedAt DateTime?
+
+  @@unique([bookId, ordinal])
+  @@index([bookId])
+}
+
+/// One evening's recommendation. `@@unique([userId, forDate])` is what makes the
+/// nightly job idempotent: with the subscriptionOnly grant a failed Abo call
+/// FAILS rather than being billed, so Cloud Scheduler's retry is doing real
+/// work and must not produce a second chapter for the same day.
+model DailyReading {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Midnight of the day this recommendation is for.
+  forDate        DateTime
+  /// Soft reference to LibraryChapter — same stance as ReviewLog.itemId: a
+  /// re-indexed library must not delete the reading history.
+  chapterId      String
+  /// English (owner's language decision, 2026-08-12), shown on the dashboard card.
+  rationale      String    @default("")
+  /// JSON string array — the three questions to read the chapter against.
+  focusQuestions String    @default("[]")
+  /// The three finalists and their verdicts, for auditing a bad pick later.
+  candidatesJson String    @default("[]")
+  /// The cut chapter in GCS, and the copy dropped where the Boox syncs.
+  extractUrl     String?
+  driveFileId    String?
+  /// 20:00 — before this the card is a teaser, after it the chapter unlocks.
+  revealAt       DateTime
+  /// pending | ready | error | skipped (no assessments that day)
+  status         String    @default("pending")
+  error          String?
+  readAt         DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@unique([userId, forDate])
+  @@index([userId, forDate])
+}
+
+// §9 Uni-Portal
+/// The TraiNex (university campus system) link of ONE account. Credentials are
+/// entered by the user in the Uni-Portal tab, used exclusively by the
+/// server-side sync (src/lib/uni/uni-sync.ts), AES-256-GCM encrypted at rest
+/// (src/lib/platform/uni-crypto.ts) and never returned to any client — routes only ever
+/// answer "configured or not".
+model UniPortalAccount {
+  id              String    @id @default(cuid())
+  userId          String    @unique
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  username        String
+  passwordEnc     String
+  lastSyncAt      DateTime?
+  /// "ok" or a human-readable error from the last sync attempt (both languages
+  /// are rendered client-side from a code where possible; free text is German).
+  lastSyncStatus  String?
+  /// Cross-machine sync queue of exactly one slot: an in-app sync whose egress
+  /// Cloudflare blocks (a datacentre region TraiNex refuses — not production,
+  /// which runs in europe-west3) and that no uni worker takes sets this
+  /// instead; the hourly uni-portal-sync sweep (api/uni/worker) or the
+  /// optional Mac agent (scripts/uni-sync-agent.ts) serves it. "Pending" means
+  /// syncRequestedAt > lastSyncAt — a completed sync consumes the request by
+  /// moving lastSyncAt past it. Same DB-flag pattern as
+  /// BackgroundJob.cancelRequested.
+  syncRequestedAt DateTime?
+  /// JSON counts of the last successful sync, e.g. {"events":12,"materials":122}.
+  lastSyncSummary String    @default("{}")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+/// One Stundenplan entry, from the portal's own iCal export (the one stable,
+/// machine-readable surface TraiNex offers). `uid` is the ICS UID when present,
+/// otherwise a content hash — either way the upsert key for re-syncs.
+model UniEvent {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  uid         String
+  start       DateTime
+  end         DateTime?
+  title       String
+  location    String    @default("")
+  description String    @default("")
+  syncedAt    DateTime  @default(now())
+
+  @@unique([userId, uid])
+  @@index([userId, start])
+}
+
+/// One file in the portal's Lernmaterial archive. `did` is TraiNex's stable
+/// file id; the volatile per-session download token (did_sec) is deliberately
+/// NOT stored — /api/uni/file re-resolves it live at download time.
+model UniMaterial {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  did         String
+  folderName  String
+  title       String
+  filename    String   @default("")
+  /// PDF/DOCX/… or "LINK" for an archive entry that is a URL rather than a file.
+  fileType    String   @default("")
+  /// Where a "LINK" entry points. Null for real files, and also for link rows
+  /// whose target the university filled in with prose instead of a URL.
+  linkUrl     String?
+  sizeMb      Float?
+  /// Upload date as the portal prints it (dd.mm.yyyy) — display string, not math.
+  dateText    String   @default("")
+  uploadedBy  String   @default("")
+  /// Bold on the portal = "noch nicht angeschaut" — mirrored as a NEU badge.
+  isNew       Boolean  @default(false)
+  firstSeenAt DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+  /// Vanished from the portal on a later sync. Kept, never deleted: the mirror
+  /// is also an archive of things the university takes down.
+  gone        Boolean  @default(false)
+  /// The archive subfolder inside folderName ("Allgemein", "Seminar"): the `<b>` of the folder div's own row
+  /// (`src/lib/uni/trainex.ts › subfolderTitleFor`); "" when the row names none, or until the next sync fills it.
+  subfolder   String   @default("")
+  /// When he opened the file or marked it read IN THE APP (2026-10-24). App-side only: the sync never writes it and
+  /// TraiNex never learns it. Unread = isNew && !gone && readAt null (`src/lib/uni/uni-material-kinds.ts › isUnread`).
+  readAt      DateTime?
+
+  @@unique([userId, did])
+  @@index([userId, folderName])
+}
+
+/// One TraiNex-Mail from the Maileingang. The portal deletes mail contents
+/// after 6 months and subjects after 12 — this table is what makes them
+/// permanent. Attachments stay links into the portal (JSON [{fn,url}]): the
+/// endpoint is capability-URL style and needs no session.
+model UniMessage {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mid         String
+  subject     String
+  sender      String    @default("")
+  senderEmail String    @default("")
+  /// As printed ("Mi., 19.08.2026 um 11:34 Uhr") — the sort key below is parsed
+  /// from it once at sync time.
+  dateText    String    @default("")
+  sentAt      DateTime?
+  body        String    @default("")
+  attachments String    @default("[]")
+  syncedAt    DateTime  @default(now())
+
+  @@unique([userId, mid])
+  @@index([userId, sentAt])
+}
+
+/// One Aktuelles announcement (the portal's bulletin board). extId is the
+/// portal's message container id.
+model UniNotice {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  extId       String
+  title       String
+  body        String    @default("")
+  author      String    @default("")
+  dateText    String    @default("")
+  postedAt    DateTime?
+  firstSeenAt DateTime  @default(now())
+  lastSeenAt  DateTime  @default(now())
+  gone        Boolean   @default(false)
+
+  @@unique([userId, extId])
+  @@index([userId, postedAt])
+}
+
+/// A NotebookLM notebook made from mirrored portal material — one per folder or
+/// per single file, created on demand from the Uni-Portal tab.
+///
+/// `sourceSignature` is what makes the "the folder changed, make a new one"
+/// promise keepable: it is computed from the DURABLE identity of the sources
+/// (did + the portal's own date + size), never from `lastSeenAt` (rewritten on
+/// every sync) or `isNew` (flips when the file is opened in TraiNex). A stored
+/// signature that no longer matches the folder's current one is the whole
+/// staleness test.
+model UniNotebook {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// "folder" | "material" | "org" (the Materialien drawer „Organisatorisches“ in one notebook)
+  scope           String
+  /// The folder name, the material's did, or "org".
+  scopeKey        String
+  title           String
+  notebookId      String?
+  /// Full https://notebooklm.google.com/notebook/<id> — the codebase stores
+  /// notebook links as URLs everywhere else too.
+  notebookUrl     String?
+  sourceSignature String    @default("")
+  sourceCount     Int       @default(0)
+  /// pending | ready | error
+  status          String    @default("pending")
+  error           String?
+  createdAt       DateTime  @default(now())
+  completedAt     DateTime?
+  updatedAt       DateTime  @updatedAt
+
+  /// One notebook per folder / per file at a time — the idempotency guard the
+  /// button leans on, same stance as DailyReading's @@unique([userId, forDate]).
+  @@unique([userId, scope, scopeKey])
+  @@index([userId, scope])
+}
+
+// §10 Gemini-CLI logins
+/// An EXTRA Antigravity (agy) login for the Gemini-Abo provider — another
+/// Google account whose subscription the dispatcher rotates onto, one module
+/// per turn (src/lib/llm/gemini-cli-logins.ts). Added and removed in /admin.
+///
+/// The deployment's own login (GEMINI_CLI_OAUTH_CREDS / keychain / relay) is
+/// deliberately NOT a row: it is the rotation's first member by definition, and
+/// its credential never leaves the environment.
+model GeminiCliLogin {
+  id          String    @id @default(cuid())
+  /// The Google account the token belongs to — the panel's label, and what the
+  /// spawned agy is told is its active account (google_accounts.json).
+  email       String    @unique
+  /// AES-256-GCM ciphertext (uni-crypto.ts, own key domain) of a LINUX-issued
+  /// ~/.gemini/antigravity-cli/antigravity-oauth-token. Write-only: the API
+  /// never sends it back, not even to the admin.
+  tokenEnc    String
+  /// A paused login stays stored but leaves the rotation.
+  enabled     Boolean   @default(true)
+  /// The app account this login is RESERVED for. An account that owns logins
+  /// rotates over those alone — never the shared pool, never the server login
+  /// unless that is reserved for it too — so two people on two app accounts
+  /// cannot land on each other's subscription. Null = shared: available to
+  /// every allowlisted account that owns nothing. SetNull, so deleting an app
+  /// account returns its logins to the shared pool instead of losing tokens.
+  ownerUserId String?
+  owner       User?     @relation(fields: [ownerUserId], references: [id], onDelete: SetNull)
+  /// Outcome of the last real call (or panel check) on this login. Best effort,
+  /// written after the fact, never read by the dispatcher.
+  lastUsedAt  DateTime?
+  lastOkAt    DateTime?
+  lastErrorAt DateTime?
+  lastError   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([ownerUserId])
+}
+
+/// One "Konto hinzufügen" run in /admin — agy's Google login driven inside the
+/// container (src/lib/llm/gemini-cli-login-flow.ts). The row exists for ONE reason:
+/// the authorization code the owner pastes may reach a different Cloud Run
+/// instance than the one holding the waiting agy, so it is handed over here and
+/// the agy instance polls for it. Never holds a token; `code` is cleared as soon
+/// as it has been typed into agy. Rows older than a day are pruned on the next run.
+model GeminiCliLoginFlow {
+  id        String   @id @default(cuid())
+  /// waiting | exchanging | done | failed
+  status    String   @default("waiting")
+  code      String?
+  /// The account the login turned out to be (from the token's id_token).
+  email     String?
+  error     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// §11 Comparison mode
+/// One model's run inside a comparison (Vergleichsmodus): the owner-only dev option
+/// that repeats a generation or a grading once per selected model
+/// (src/lib/llm/compare-lanes.ts). The rows of one action share `groupId`. Upload
+/// lanes are real modules (`itemIds`). Of a grading or a Verständnis-Check only the
+/// PRIMARY run is applied to the module; every other lane is a SHADOW whose output
+/// lives here and nowhere else, so it can never move a schedule.
+model CompareRun {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  groupId     String
+  /// upload | grade | comprehension_quiz | comprehension_grade
+  kind        String
+  /// The model the lane ran on. With `ownSettings` it is only the account's default
+  /// model: that primary ran on the account's own model settings, per-step picks
+  /// included, instead of one forced model.
+  model       String
+  ownSettings Boolean   @default(false)
+  /// The run the app applied (the saved grade, the saved quiz). Upload lanes are all
+  /// primary: each one is a real module.
+  primary     Boolean   @default(false)
+  /// running | done | error
+  status      String    @default("running")
+  error       String?
+  /// The graded or checked module; for an upload lane its first module.
+  itemId      String?
+  /// Upload lanes: JSON array of the module ids the lane created.
+  itemIds     String?
+  /// "Modul — Vorlesung", for the viewer.
+  label       String?
+  isPass      Boolean?
+  score       Float?
+  /// The grading's feedback as the result screen shows it (summary, brief, per task).
+  feedback    String?
+  /// The follow-up quiz a grading wrote, or the quiz a Verständnis-Check lane generated.
+  output      String?
+  /// JSON: per model call, what actually served it — fallbacks included, so a lane
+  /// that quietly ran on another model says so.
+  served      String?
+  durationMs  Int?
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  @@index([userId, createdAt])
+  @@index([groupId])
+  @@index([itemId, kind])
+}
+
+// §12 Konzept-Lernen (v2)
+
+/// One topic of an uploaded lecture in Konzept-Lernen (docs/concepts.md). Never an SRSItem.
+model ConceptLecture {
+  id                    String    @id @default(cuid())
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  uploadId              String // the concept_upload job id; the 1–3 topic lectures of one upload share it
+  semester              Int       @default(1) // AppConfig.currentSemester at upload
+  subjectMain           String // module = Exam key
+  title                 String // this topic's TITLE (KERNTHEMA rule, 2–8 words); the form sends subjectSub ""
+  summary               String    @default("") // 3–6 sentences for this topic: lecture-level context for writer + grader
+  notation              String    @default("") // notation/terminology conventions of the upload, ≤ 600 chars
+  language              String    @default("german") // language of the material and cards; questions follow the request language
+  status                String    @default("building") // building | ready (building only spans the concept writes)
+  sourceMaterialContent String? // SAME JSON as SRSItem: {fileUrl, files[], filesExpected?, text?}; shared by the upload's topic lectures
+  legacyItemId          String? // SRSItem it was imported from (soft, no FK; step 8)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  orderAt               DateTime? // [owner, 2026-11-18] his order's time for its upload (concept-lecture-order.ts): „VL n“ sorts by it; null = createdAt
+  // Team engine (§13). Defaults = a ladder lecture. A team lecture is status "ready" from
+  // its first write (the building sweep never deletes a slow build); progress is buildState.
+  lane                  String    @default("ladder") // ladder | team (birth lane)
+  kind                  String    @default("lecture") // lecture | sheet
+  moduleCode            String    @default("") // AUTHORITATIVE module code (editable; a rename updates every copy)
+  teil                  Int       @default(0) // 0 whole module | 1 | 2 (Teilklausur)
+  argument              String    @default("[]") // JSON [{step, text, pages}]: the lecture's line of argument
+  discipline            String    @default("")
+  examHints             String    @default("[]") // located HINT quotes with pages
+  goals                 String    @default("[]") // the lecturer's verified objectives and check questions with the ids of this lecture's units naming them (concept-goals.ts)
+  buildState            String    @default("legacy") // legacy | building | facts | ready | degraded | importing
+  buildRunId            String? // soft ConceptRun
+  coverage              String    @default("{}") // JSON {contentPages, coveredPages, textPages, figurePages, figureConfirmed, textlessPages, factsVerified, factsDropped, lectureShare}
+  concepts              Concept[]
+  items                 ConceptItem[]
+  notebooks             ConceptNotebook[]
+  images                ConceptImage[]
+
+  @@index([userId, semester, subjectMain])
+  @@index([userId, createdAt])
+  @@index([uploadId])
+}
+
+/// The scheduled card. Root rule 4: ladderDueDate = pristine plan, nextReviewDate = derived.
+model Concept {
+  id                 String            @id @default(cuid())
+  userId             String // tenant scope; cascade comes via the lecture
+  lectureId          String
+  lecture            ConceptLecture    @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+  semester           Int // copied from the lecture (Exam key, no join)
+  subjectMain        String
+  handle             String // "K1"… assigned in code, numbered across the upload; the LLM's reference
+  name               String
+  rank               String // A | B | C (after SAME_AS mapping and the A cap)
+  rankBeforeSameAs   String? // the inventory's rank before SAME_AS mapping (re-track when the original is deleted)
+  kind               String            @default("Other") // Definition|Theory|Model|Study|Finding|Method|Mechanism|Example|Other
+  tricky             Boolean           @default(false) // two first questions (≤ 3 per upload)
+  card               String // mini-blueprint JSON {v:1,…}: every card has PLAN_1…PLAN_5 and EVIDENCE (concept-card.ts)
+  sameAsId           String? // earlier concept of the module this one repeats (soft)
+  tracked            Boolean           @default(false) // scheduled? rank A at upload; B/C after promotion or "Einplanen"
+  trackedReason      String? // rank | promoted | user | muted (muted is sticky: never a candidate, never promoted)
+  level              Int               @default(1) // Stufe 1..5
+  phase              String            @default("review") // review | relearn
+  maintenance        Int               @default(0) // passes at Stufe 5 (0 → next gap 180 d, ≥ 1 → 365 d)
+  lapseCount         Int               @default(0) // lifetime lapses (leech from 4)
+  lapseStreak        Int               @default(0) // consecutive lapses at the current level
+  cycle              Int               @default(1) // the open question cycle
+  cycleSize          Int               @default(1) // questions this cycle needs (1 | 2)
+  ladderDueDate      DateTime? // null until first tracked; kept on untrack (reversible)
+  nextReviewDate     DateTime? // derived by the exam layer; null until first tracked
+  examKey            String? // "<semester>|<subjectMain>@<yyyy-mm-dd>": the exam the four fields below belong to
+  examConsolidateDay DateTime? // planned consolidation pull (Berlin day); null = none
+  examRefreshDay     DateTime? // planned final refresh (Berlin day); null = none or unplaced
+  examConsolidatedAt DateTime? // day the consolidation was consumed
+  examRefreshedAt    DateTime? // day the final refresh was consumed
+  lastMastery        Int?
+  lastOutcome        String? // up | skip | maintain | relearned | lapse
+  lastGradedAt       DateTime?
+  lastGapNote        String? // grader's core-gap line → the relearn question
+  nextFocus          String? // grader's NEXT_FOCUS → the next question
+  rideScores         String            @default("[]") // JSON [{at, score, questionId}], last 6 (B/C); cleared on every tracking change
+  writeFailCount     Int               @default(0) // consecutive failed question writes for this concept
+  lastWriteFailAt    DateTime?
+  version            Int               @default(0) // per-row compare-and-set
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  // Team engine (§13). Defaults = today's behaviour. Team code never writes the ladder
+  // columns above (level, phase, cycle, both dates, exam columns, tracked): a rollback
+  // resumes from them.
+  lane                String    @default("ladder") // ladder (born in the ladder engine, adopted under "team") | team (born in a team upload, always tracked=false)
+  cardKind            String? // CardKind
+  moduleCode          String    @default("") // AUTHORITATIVE; ladder rows filled lazily by ensureModuleCodes
+  tier                String? // T1 | T2 | T3: THE unit tier of the concept
+  emphasis            Int       @default(0) // code emphasis score 0–5
+  kern                Boolean   @default(false) // THE Kern flag: on the depth dial
+  kernLocked          Boolean   @default(false) // he swapped it; a later Reader never overrides
+  depthFull           Boolean   @default(false) // one of the upload's ≤ 2 Study/Theory/Method Kern with target depth 4
+  pageFrom            Int? // located pages
+  pageTo              Int?
+  cardRev             Int       @default(0) // current ConceptCardRevision.rev; 0 = v1 card only
+  buildState          String    @default("") // "" (ladder) | pending | built | empty | unbuilt
+  mergedIntoId        String? // soft; set by an applied merge
+  runId               String? // soft ConceptRun that built it
+  depth               Int       @default(0) // depth being worked 1–4 (0 = not on the dial yet / waiting for its first deep item)
+  depthPasses         Int       @default(0) // counted passes at depth (≤ 2)
+  depthLastPassAt     DateTime? // study day (Berlin day start) of the last counted pass
+  depthLastDeepAt     DateTime? // last graded deep item of any form (cadence clock)
+  depthRoute          String? // DepthRoute
+  depthRoutePartnerId String?
+  depthRouteAt        DateTime?
+  depthLastForm       String?
+  dialsAdoptedAt      DateTime? // set by adoptLegacyConcepts
+  questions          ConceptQuestion[]
+  revisions          ConceptCardRevision[]
+  facts              ConceptFact[]
+  factSets           ConceptFactSet[]
+  procedures         ConceptProcedure[]
+  edgesFrom          ConceptEdge[]         @relation("conceptEdgeFrom")
+  edgesTo            ConceptEdge[]         @relation("conceptEdgeTo")
+  memories           ConceptMemory[]
+
+  @@unique([lectureId, handle])
+  @@index([userId, tracked, nextReviewDate])
+  @@index([userId, semester, subjectMain])
+  @@index([userId, lane, moduleCode])
+}
+
+/// A disposable rendering of a concept at a level. History is kept; only the lecture cascade deletes it.
+model ConceptQuestion {
+  id          String    @id @default(cuid())
+  userId      String
+  conceptId   String
+  concept     Concept   @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  lectureId   String // soft copy for grouping
+  cycle       Int
+  slot        Int       @default(1) // 1 | 2 (two angles)
+  rev         Int       @default(0) // a writer creates latestRev + 1 (0 when none), only after a void
+  level       Int // Stufe it was written for
+  kind        String    @default("normal") // first | normal | relearn | maintenance
+  angle       String?
+  operation   String? // a COGNITIVE_OPS id
+  alsoTests   String    @default("[]") // JSON: ride-along concept ids
+  text        String
+  expected    String    @default("") // hidden points for the grader, never sent to the client (docs/concepts.md decision 3)
+  status      String    @default("open") // open | grading | graded | void
+  claimJobId  String? // the grading run (= ConceptBatch.id); kept after grading for reconcile's liveness check
+  claimedAt   DateTime?
+  batchId     String? // soft ref ConceptBatch
+  answerText  String? // typed + scribble note, as graded
+  mastery     Int? // 0..100, primary concept only
+  coreGap     Boolean?
+  coreGapNote String?
+  alsoScores  String? // JSON {conceptId: score}
+  feedback    String? // prose with the co_pruefer labels (Nachziehen works)
+  model       String?
+  createdAt   DateTime  @default(now())
+  gradedAt    DateTime?
+
+  @@unique([conceptId, cycle, slot, rev]) // idempotent writes, repairs and replacements
+  @@index([userId, status])
+  @@index([conceptId, createdAt])
+  @@index([batchId])
+  @@index([lectureId])
+}
+
+/// One graded batch = one grader call. Its id IS the BackgroundJob id of the run.
+model ConceptBatch {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status        String    @default("grading") // grading | graded | done | error | cancelled
+  examMode      Boolean   @default(false) // unwritten since 2026-11-29 (Klausurmodus removed); kept: prod has the column
+  language      String    @default("german")
+  questionIds   String    @default("[]") // JSON, batch order = Q1..Qn
+  questionCount Int       @default(0)
+  gradedCount   Int       @default(0)
+  summary       String? // BATCH_SUMMARY
+  outcomes      String    @default("[]") // JSON per concept: before{level,phase,ladder,next}, after{…}, outcome, mastery, examPulled, promoted
+  sketches      String? // JSON {questionId: [{label, data, mimeType}]}, ≤ 2,500,000 base64 chars; kept on the newest 20 batches per user
+  missing       Int       @default(0) // slots the writer stage left as question debt
+  spent         Float     @default(0) // onSpend sum, persisted after each metered call (refund bookkeeping)
+  createdAt     DateTime  @default(now())
+  completedAt   DateTime?
+
+  @@index([userId, createdAt])
+}
+
+// §13 Konzept-Lernen (team engine): sources, knowledge graph, items, scheduler, agent queue (docs/concepts-team.md)
+
+/// One uploaded file (lecture PDF or DOCX, Übungsblatt, Musterlösung); pages extracted once at upload. Module = its lectures' moduleCode (D37).
+model ConceptSource {
+  id             String              @id @default(cuid())
+  userId         String
+  user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  uploadId       String              // = ConceptRun.id = BackgroundJob.id = ConceptLecture.uploadId
+  ordinal        Int
+  kind           String              @default("lecture") // lecture | sheet | solution (textbooks out of scope, D60)
+  name           String
+  mimeType       String
+  format         String              // pdf | docx (D46)
+  layout         String              @default("document") // slide | handout | document
+  pageCount      Int
+  textPages      Int                 @default(0)
+  semester       Int
+  subjectMain    String
+  archiveUrl     String?
+  sha256         String
+  extractor      String              @default("") // extraction version
+  stats          String              @default("{}") // {textPages, tablePages, figurePages, textlessPages, words}
+  examLiterature Boolean             @default(false)
+  createdAt      DateTime            @default(now())
+  pages          ConceptSourcePage[]
+
+  @@index([userId, uploadId])
+}
+
+model ConceptSourcePage {
+  id          String        @id @default(cuid())
+  sourceId    String
+  source      ConceptSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  userId      String
+  page        Int           // 1-based file index (pseudo-page for docx without page breaks), never the printed folio
+  label       String?       // printed slide number
+  title       String        @default("")
+  text        String        @default("") // as extracted (normalised only at match time)
+  tableText   String        @default("") // one line per table row, cells " | "
+  words       Int           @default(0)
+  hasTable    Boolean       @default(false)
+  figureHeavy Boolean       @default(false)
+  textless    Boolean       @default(false)
+
+  @@unique([sourceId, page])
+  @@index([userId])
+}
+
+/// Hörsaal-Modus (docs/concepts-hall.md): a slide deck followed live in the lecture — a PDF from the Uni-Portal
+/// (`origin` "uni", `originId` the material's did) or uploaded in the hall (`origin` "upload", `originId` its sha256),
+/// archived like any upload. The same material or file opens the same deck again.
+model ConceptHallDeck {
+  id         String             @id @default(cuid())
+  userId     String
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  origin     String             // uni | upload
+  originId   String             // UniMaterial.did | the file's sha256
+  title      String
+  module     String             @default("") // the portal folder (a module suggestion for the pipeline); "" for an upload
+  fileName   String
+  archiveUrl String
+  sha256     String
+  pageCount  Int
+  openedAt   DateTime           @default(now()) // last opened (a uni deck's first opening also marks its UniMaterial read)
+  createdAt  DateTime           @default(now())
+  marks      ConceptSlideMark[]
+  /// Built for the story (step 2, removed 2026-10-19: docs/concepts-hall.md › "The story, removed"). storyRunId and
+  /// storyGen serve again: the deck's current memo run and its generation (docs/concepts-hall.md › "Step 2: Zum Merken");
+  /// storyScript stays dormant (prod has it, migration 20261016170000_concept_hall_story).
+  storyRunId  String?
+  storyGen    Int                @default(0)
+  storyScript String             @default("")
+  slides      ConceptHallSlide[]
+
+  @@unique([userId, origin, originId])
+  @@index([userId, openedAt])
+}
+
+/// A slide of a hall deck marked during the lecture — "stress" („!“, the lecturer stressed it) or "unclear" („?“,
+/// not understood). One row per slide and kind; a second press deletes it.
+model ConceptSlideMark {
+  id        String          @id @default(cuid())
+  userId    String
+  deckId    String
+  deck      ConceptHallDeck @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  page      Int             // 1-based page of the deck's PDF
+  kind      String          // stress | unclear
+  markedAt  DateTime        // the key press (the device's clock; a press made offline arrives later)
+  createdAt DateTime        @default(now())
+
+  @@unique([deckId, page, kind])
+  @@index([userId])
+}
+
+/// Dormant since 2026-10-19: the removed Hörsaal story's slide rows (docs/concepts-hall.md › "Step 2 removed") — each page's
+/// extracted text and the story written for it. Prod has the table (migration 20261016170000_concept_hall_story), so it
+/// stays; nothing reads or writes it.
+model ConceptHallSlide {
+  id        String          @id @default(cuid())
+  deckId    String
+  deck      ConceptHallDeck @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  page      Int             // 1-based page of the deck's PDF
+  title     String          @default("")
+  text      String          @default("")
+  tableText String          @default("")
+  textless  Boolean         @default(false) // no text to write a story about (a picture or a blank page)
+  skip      Boolean         @default(false) // the script's triage: title, agenda, literature, organisation, thanks
+  exam      Boolean         @default(false) // the script's triage: objectives or exam hints on this slide
+  chapter   Int?            // the script's chapter (1-based), null without a script
+  dogma     String          @default("")
+  story     String          @default("")
+  plain     String          @default("") // the Klartext line
+  runId     String?
+  updatedAt DateTime        @updatedAt
+
+  @@unique([deckId, page])
+}
+
+/// Kontrollfragen or seminar slides attached to a team upload (owner, 2026-10-27; docs/concepts-team-upload.md ›
+/// "Kontrollfragen und Seminare"): the file's pages extracted once, and the attach reader's verified mapping onto the
+/// upload's topic lectures. It creates no ConceptLecture, Concept or ConceptSource and is not counted by uploadCapsFor.
+model ConceptAttachment {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  uploadId    String   // soft: the target upload, whose 1–3 topic lectures are the targets; scope module: "module:<semester>|<subjectMain>" (concept-attach.ts › moduleAttachKey)
+  scope       String   @default("upload") // upload | module (a seminar of the whole module, owner 2026-11-05: kind seminar, foreground only)
+  semester    Int
+  subjectMain String
+  kind        String   // kontrollfragen | seminar
+  name        String
+  format      String   // pdf | docx | deck (no file: the upload's own check questions read again, sha256 "deck:<uploadId>")
+  sha256      String
+  uniDid      String?  // the UniMaterial.did when picked from the Uni-Portal, null for an upload
+  pageCount   Int
+  pages       String   @default("[]") // SERVER ONLY: JSON [{page,title,text,tableText,textless}], at most 40 entries
+  gen         Int      @default(1) // the mapping generation: the run's periodKey is attach:<id>:<gen>
+  runId       String?  // soft: the ConceptRun of gen
+  focusOn     Boolean  @default(true) // his switch
+  mapping     String   @default("") // SERVER ONLY: the verified AttachMapping JSON of the last mapped generation; "" = none yet
+  version     Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, uploadId, sha256])
+  @@index([userId, semester, subjectMain])
+}
+
+/// NotebookLM notebooks made from Konzept lectures (docs/concepts-notebooklm.md). kind "lecture": the Bibliothek's port,
+/// one notebook per lecture titled like it, its PDFs uploaded. kind "video": one per T1 concept of a team upload, the
+/// lecture PDF plus one Video Overview that explains only that concept. The rows are also the work queue:
+/// src/lib/quiz/concept-nlm-sweep.ts claims them by lease, a later sweep resumes from `step`.
+model ConceptNotebook {
+  id          String         @id @default(cuid())
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lectureId   String
+  lecture     ConceptLecture @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+  kind        String // lecture | video | brief_video | brief_audio (a lecture's short brief; conceptId "")
+  conceptId   String         @default("") // video: the Concept (soft, re-pointed after a rebuild); "" for a lecture notebook
+  conceptKey  String         @default("") // video: concept-reader-join.ts › unitNameKey of its name (the module-wide repeat guard)
+  title       String // the notebook's title in NotebookLM
+  status      String         @default("pending") // pending | rendering | ready | error | cancelled
+  step        String         @default("") // "" | creating | created | uploaded: where a resumed kickoff picks up
+  notebookId  String?        @unique // one notebook, one row: a create's orphan is adopted by one row only
+  notebookUrl String? // https://notebooklm.google.com/notebook/<id>
+  taskId      String? // video: the artifact task (notebooklm-py's task_id = the artifact id)
+  style       String? // video: the VideoStyle member name it was rendered in
+  sourceCount Int            @default(0)
+  attempts    Int            @default(0) // kickoffs that failed (a third failure is final)
+  misses      Int            @default(0) // consecutive not_found polls after the task was seen
+  error       String? // user-facing text only
+  notBefore   DateTime? // deferred (quota, sign-in, a retry) until
+  leaseUntil  DateTime? // a sweep owns the row until
+  checkedAt   DateTime? // the last completion poll
+  startedAt   DateTime? // video: generation triggered
+  completedAt DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  manual      Boolean        @default(false) // his press (a lecture notebook, a picked or a lecture's videos, „nochmal“); false: armed by an upload's close
+  videoFile   String? // video: its MP4 in the app's storage once downloaded from NotebookLM (the watch button plays this)
+  videoBytes  Int            @default(0) // video: the stored file's size
+  fetchTries  Int            @default(0) // video: downloads that failed (the fifth is final: the notebook link stays)
+  fetchAfter  DateTime? // video: the download's next try
+  fetchAsked  DateTime? // video: he pressed „Video ansehen“ before its file was stored (fetched first, the player waits)
+  instructions String? // brief: the instruction NotebookLM gets (the brief director's fields in code's frame); null until that call is through, and no sweep claims the row before
+
+  @@unique([lectureId, kind, conceptId])
+  @@index([userId, kind, status])
+}
+
+/// Immutable typed-card revisions; Concept.cardRev points at the current one.
+model ConceptCardRevision {
+  id        String   @id @default(cuid())
+  userId    String
+  conceptId String
+  concept   Concept  @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  rev       Int
+  cardKind  String
+  card      String   // TypedCard JSON {v: 2, …}; facets are a view over verified facts
+  reason    String   // build | repair | merge | appeal | fix | backfill
+  sourceId  String?
+  taskId    String?  // soft ConceptTask
+  note      String   @default("") // e.g. "Präzisierung VL 7 vs. VL 3"
+  createdAt DateTime @default(now())
+
+  @@unique([conceptId, rev])
+  @@index([userId])
+}
+
+/// One anchored, checkable proposition (span-grounded tuple).
+model ConceptFact {
+  id           String   @id @default(cuid())
+  userId       String
+  conceptId    String
+  concept      Concept  @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  lectureId    String   // soft: lecture of the anchor page (survives a merge move)
+  moduleCode   String   @default("") // copy of Concept.moduleCode (D37 rename list)
+  sourceId     String?  // soft
+  runId        String?  // soft
+  handle       String   // "F12", code-assigned, unique per concept (display; prompts use call-local keys)
+  ordinal      Int      @default(0)
+  type         String   // FactType
+  facet        String
+  tier         String   @default("T2")
+  subject      String
+  relation     String   @default("")
+  value        String   @default("")
+  qualifier    String   @default("")
+  direction    String   @default("none")
+  system       String?  // ClinicalSystem (criteria)
+  variant      String?  // "sd_denominator=n-1" when a PROC variant cites this fact
+  setId        String?  // soft ConceptFactSet
+  setPos       Int?
+  alsoCalled   String   @default("[]")
+  keySlot      String   @default("subject") // KeySlot (keySlotOf(type), overridable by author) — O17
+  persons      String   @default("{}") // FactPersons JSON {required, optional} for attribution facts — O17, K-B6
+  subjectFrom  String   @default("anchor") // anchor | title (R1: SUBJECT covered by the page title / preceding heading)
+  accept       String   @default("[]") // SERVER ONLY: JSON AcceptForm[] (key + page-origin + verified equivalents)
+  text         String   // renderFact
+  anchor       String   // verbatim, ≤ 25 words
+  page         Int      // code-assigned by locateAnchor
+  anchorKind   String   @default("text") // text | table_row | figure
+  match        String   @default("exact") // AnchorLevel
+  status       String   @default("anchored") // FactStatus
+  risk         Boolean  @default(false) // HIGH_RISK_TYPES, or a FRAMING_CUE near the anchor (R2)
+  framed       Boolean  @default(false) // a FRAMING_CUE (Mythos, früher nahm man an, …) in the anchor line, the line before or the page title
+  unsuitableForms String @default("[]") // K-R8: item forms rejected twice for this fact ("reverse" | "forward" | "sc")
+  verifiedBy   String?  // flash | pro | student
+  verifyQuote  String?
+  note         String?  // drop reason, MISSING/WHY, quote_invalid, verify_failed, table_unconfirmed
+  dupOfId      String?
+  refinesId    String?
+  revFrom      Int      @default(1)
+  revTo        Int?
+  buildTaskId  String?
+  verifyTaskId String?
+  muted        Boolean  @default(false)
+  version      Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([conceptId, handle])
+  @@index([conceptId, status])
+  @@index([userId, lectureId])
+  @@index([userId, moduleCode, status])
+  @@index([runId])
+}
+
+/// A set that IS the construct (stages, phases, criteria). Members are ConceptFact rows with setId/setPos.
+model ConceptFactSet {
+  id         String   @id @default(cuid())
+  userId     String
+  conceptId  String
+  concept    Concept  @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  lectureId  String
+  runId      String?
+  handle     String   // "S1"
+  name       String
+  ordered    Boolean  @default(false)
+  tier       String   @default("T2")
+  size       Int
+  status     String   // complete | partial | dropped
+  page       Int?
+  anchor     String?
+  muted      Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([conceptId, handle])
+  @@index([userId, lectureId])
+}
+
+/// A calculation procedure of a Procedure-KIND concept (lecture PROC block or Übungsblatt mapping).
+model ConceptProcedure {
+  id                 String   @id @default(cuid())
+  userId             String
+  conceptId          String
+  concept            Concept  @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  handle             String   // "P1"
+  variants           String   @default("{}") // JSON {key: {value, factId}} — only variants whose cited fact is verified and carries a VARIANT_CUE
+  workedExamplePages String   @default("[]")
+  generatorId        String?  // later: code catalogue id
+  paramSpec          String   @default("{}")
+  golden             String   @default("none") // none | pass | fail
+  stage              Int      @default(1) // copy of the memory stage for display (1 worked · 2 faded · 3 full, D60)
+  status             String   @default("active")
+  builtBy            String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([conceptId, handle])
+}
+
+/// Typed edges across lectures and modules, keyed by module code.
+model ConceptEdge {
+  id              String    @id @default(cuid())
+  userId          String
+  fromId          String
+  from            Concept   @relation("conceptEdgeFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  toId            String
+  to              Concept   @relation("conceptEdgeTo", fields: [toId], references: [id], onDelete: Cascade)
+  type            String    // EdgeType
+  basis           String    // source | reasoning | builder | name
+  feature         String    @default("")
+  prediction      String    @default("")
+  why             String    @default("")
+  factIds         String    @default("[]")
+  fromModule      String    @default("")
+  toModule        String    @default("")
+  status          String    // active | proposed | accepted | applied | rejected | removed
+  origin          String    // reader | builder | linker | code | legacy
+  sourceLectureId String?
+  taskId          String?
+  decidedAt       DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@unique([fromId, toId, type])
+  @@index([userId, status])
+  @@index([userId, fromModule, status])
+  @@index([toId])
+}
+
+/// Memory state per retrievable unit (fact, set, Kern core, procedure). Root rule 4.
+model ConceptMemory {
+  id                String    @id @default(cuid())
+  userId            String
+  conceptId         String
+  concept           Concept   @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  lectureId         String    // soft
+  semester          Int
+  subjectMain       String
+  moduleCode        String    @default("") // copy (D37 rename list)
+  unitKind          String    // fact | set | core | procedure
+  unitId            String    // ConceptFact | ConceptFactSet | Concept (core) | ConceptProcedure id
+  tier              String    @default("T2") // the UNIT's tier (a fact's own tier); Kern is joined from Concept.kern (O19)
+  factType          String?
+  pairKey           String?   // sorted ids of the concept and its CONFUSED_WITH partner
+  phase             String    @default("new") // new | learning | review | relearn
+  stability         Float     @default(1)
+  reps              Int       @default(0)
+  lapses            Int       @default(0)
+  stage             Int       @default(0) // procedure fading stage 1–3
+  sweepOnly         Boolean   @default(false) // T3, chronic T2 debt (K-L3) and backfilled T2 (K-L6): recognition sweeps before the exam only
+  muted             Boolean   @default(false)
+  lastReviewAt      DateTime?
+  lastConfidence    String?
+  lastSource        String?   // code_recall | code_closed | micro | deep | mock
+  lastForm          String?
+  lastCorrect       Boolean?
+  highConfError     Boolean   @default(false) // confirmed confident error → next-day priority
+  ladderDueDate     DateTime? // PRISTINE: the memory rule's levelled plan (intake day for new units)
+  nextReviewDate    DateTime? // DERIVED: study-day mask, window, pull
+  examId            String?   // soft Exam: the exam the window was planned for
+  windowDay         DateTime?
+  windowDoneAt      DateTime?
+  pullDay           DateTime?
+  pullDoneAt        DateTime?
+  pullReason        String?   // teil_prereq
+  ruleVersion       Int       @default(1)
+  prevLadderDueDate DateTime? // reversible switch to a later fitted model (not built now)
+  prevRuleVersion   Int?
+  focus             String    @default("") // '' | fg | bg | up | add: the attachment focus (src/lib/concepts/concept-focus-store.ts); bg = it made this spaced row sweep-only, up = it lifted this born-sweep row to spaced, add = it created this row
+  focusAt           DateTime? // the focus layer last changed this row's study role (sweep, restore, lift, add, release): chronic debt counts overdue from here
+  version           Int       @default(0)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@unique([unitKind, unitId])
+  @@index([userId, nextReviewDate])
+  @@index([userId, semester, subjectMain])
+  @@index([conceptId])
+}
+
+/// Every practice item of the team engine (all families). Secrets never leave the server before grading.
+model ConceptItem {
+  id               String           @id @default(cuid())
+  userId           String
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  semester         Int
+  subjectMain      String
+  moduleCode       String           @default("") // copy (D37 rename list)
+  lectureId        String?
+  lecture          ConceptLecture?  @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+  conceptId        String?          // soft primary concept (null for integration items)
+  runId            String?
+  family           String           // ItemFamily
+  lane             String           // ItemLane
+  depth            Int?
+  form             String?          // DepthForm | IntegrationForm | ForwardForm | ProcedureStage
+  operation        String?          // COGNITIVE_OPS id
+  cardKind         String?
+  examFormat       String?          // ExamFormat bucket (mock blueprint, format lane)
+  text             String           // cue / stem / statement body / chain step 1
+  payload          String           @default("{}") // public: option texts without flags, set count/order, procedure layout, chain step count
+  secret           String           // SERVER ONLY: ItemSecret JSON
+  targets          String           @default("{}") // ItemTargets JSON
+  cardRev          Int?
+  gradingMode      String           @default("grounded") // grounded | legacy
+  status           String           @default("verifying") // ItemStatus
+  holdout          Boolean          @default(false)
+  lectureOnly      Boolean          @default(false) // world lens disagreed → „Laut Vorlesung:“ at serve time
+  parentAttemptId  String?
+  legacyQuestionId String?
+  authorRole       String?
+  authorTaskId     String?
+  checkTaskId      String?
+  promptKey        String?
+  servedModel      String?
+  checkNote        String?
+  rejectReason     String?
+  exposures        Int              @default(0)
+  lastServedAt     DateTime?
+  expiresDay       Int?             // retry and integration items retire after this study day (an integration item is kept for the next Saturday once)
+  reportCount      Int              @default(0)
+  dedupeKey        String           // q:<rev>:<factId> | d:<conceptId>:<depth>:<needId> | legacy:<questionId> | retry:<attemptId> …
+  version          Int              @default(0)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  attempts         ConceptAttempt[]
+  flags            ConceptItemFlag[]
+  calibration      ConceptCalibrationAnswer[]
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, status, family])
+  @@index([userId, semester, subjectMain])
+  @@index([conceptId])
+  @@index([lectureId])
+}
+
+/// One submitted answer (a chain step is its own row).
+model ConceptAttempt {
+  id              String      @id @default(cuid())
+  userId          String
+  itemId          String
+  item            ConceptItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  clientAttemptId String
+  rundeId         String?     // soft ConceptRunde
+  mockId          String?     // soft ConceptMock — THE mock link (O18)
+  runId           String?     // soft grading ConceptRun
+  stepId          String?
+  studyDay        Int         // concept-days.ts › studyDayNumber(submittedAt)
+  mode            String      @default("practice") // practice | mock (mock results sealed until submit)
+  climbContext    String      @default("spaced") // ClimbContext (O18): spaced | in_session | override | mock | refresh
+  requeueIndex    Int         @default(0)
+  formKey         String      @default("") // CONCEPT_POLICY.minutesPrior key (planner medians)
+  answerMs        Int?
+  answerText      String      @default("")
+  answerPayload   String      @default("{}")
+  sketches        String?     // ≤ 6 images, ≤ 2,500,000 base64 chars in total; the newest 20 attempts with images keep them (D47)
+  confidence      String?
+  guessFlag       Boolean     @default(false)
+  gaveUp          Boolean     @default(false)
+  examMode        Boolean     @default(false) // unwritten since 2026-11-29 (Klausurmodus removed); kept: prod has the column
+  revealedAt      DateTime?
+  submittedAt     DateTime    @default(now())
+  status          String      @default("pending") // pending | graded | ungraded | void (O4: ungraded never counts; one-tap regrade)
+  priority        Int         @default(0)
+  grader          String      @default("code") // code | micro | deep | override
+  verdict         String?
+  codeResult      String?     // TermMatch | SetMatch | ChoiceMatch | NumberMatch JSON
+  recall          Int?
+  op              String?
+  mastery         Int?
+  elements        String?     // ElementMark[] JSON (verified quotes)
+  coreGap         Boolean?
+  coreGapQuote    String?
+  coreGapNote     String?
+  confusedWith    String?     // partner concept id
+  contradicts     String?
+  problem         Boolean?
+  problemNote     String?
+  nextFocus       String?
+  retryPrompt     String?
+  feedback        String?
+  points          Float?
+  errorRoute      String?
+  transcriptBased Boolean     @default(false)
+  gradeTaskId     String?
+  servedModel     String?
+  cardRev         Int?
+  gradedAt        DateTime?
+  audit           String      @default("none") // none | pending | confirmed | disputed
+  auditTaskId     String?
+  auditResult     String?
+  depthAppliedAt  DateTime?   // D18 deferral
+  confidentError  String      @default("no") // no | checking | confirmed | refuted
+  appeal          String      @default("none") // none | pending | kept | raised | lowered
+  appealText      String?
+  appealTaskId    String?
+  appealNote      String?
+  signalSentAt    DateTime?
+  seen            Boolean     @default(false)
+  version         Int         @default(0)
+  createdAt       DateTime    @default(now())
+
+  @@unique([userId, clientAttemptId])
+  @@index([userId, submittedAt])
+  @@index([userId, status])
+  @@index([userId, studyDay])
+  @@index([itemId])
+  @@index([rundeId])
+}
+
+model ConceptItemFlag {
+  id         String      @id @default(cuid())
+  userId     String
+  itemId     String
+  item       ConceptItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  attemptId  String?
+  kind       String      // report | slide_differs | meant_that | equivalence | key_recheck
+  reason     String?     // ReportReason
+  note       String      @default("")
+  answer     String?
+  status     String      @default("open") // open | resolved | dismissed
+  resolution String?     // JSON
+  taskIds    String      @default("[]")
+  createdAt  DateTime    @default(now())
+  resolvedAt DateTime?
+
+  @@index([userId, status])
+  @@index([itemId])
+}
+
+/// Later-phase tooling (charter F): constructed answers of known verdict.
+model ConceptCalibrationAnswer {
+  id              String      @id @default(cuid())
+  userId          String
+  itemId          String
+  item            ConceptItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  variant         String      // gold | flipped | no_ruleout | padded | offcard_ok | vague | canary
+  answer          String
+  expectedVerdict String      // pass | fail
+  ownerVerdict    String?
+  results         String      @default("[]")
+  createdAt       DateTime    @default(now())
+
+  @@index([userId, variant])
+}
+
+/// A study round (~11 min, one module) or a mock sitting; items frozen at start.
+model ConceptRunde {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key         String    // "<semester>|<subjectMain>#<n>@<yyyy-mm-dd>" or "mock:<mockId>"
+  mode        String    @default("study") // study | mock
+  mockId      String?
+  semester    Int
+  subjectMain String
+  studyDay    Int
+  items       String    @default("[]") // JSON [{itemId, unitKind, unitId, planKind, criterion}]
+  queue       String    @default("[]") // remaining item ids in code order
+  requeues    String    @default("[]") // JSON [{itemId, count}]
+  status      String    @default("open") // open | done | abandoned | submitted
+  predicted   Int?
+  startedAt   DateTime  @default(now())
+  endsAt      DateTime?
+  endedAt     DateTime?
+  version     Int       @default(0)
+
+  @@unique([userId, key])
+  @@index([userId, studyDay])
+}
+
+/// Exam profile of one module × Teil (O23): teil 0 = whole module, 1 / 2 = Teilklausur I / II; examId selects the Exam row.
+model ConceptModuleProfile {
+  id               String    @id @default(cuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  semester         Int
+  subjectMain      String
+  moduleCode       String    // the editable module code; a change runs renameModuleCode (D37)
+  teil             Int       @default(0)
+  examId           String?   // soft Exam (the Exam table gains no column)
+  formatMix        String    @default("{}")
+  durationMin      Int?
+  aids             String    @default("[]")
+  literature       String    @default("{\"slides\":true,\"chapters\":[]}")
+  teilScope        String    @default("own") // own | cumulative
+  software         String?   // spss | r | none
+  successorCode    String?
+  hasAltklausur    Boolean   @default(false)
+  source           String?   // trainex | lecturer | altklausur | estimate
+  note             String    @default("")
+  confirmedAt      DateTime?
+  windowPlannedFor String?   // "<examId>#<studyDay>"
+  version          Int       @default(0)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([userId, semester, subjectMain, teil])
+  @@index([userId, moduleCode])
+}
+
+model ConceptMock {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  semester       Int
+  subjectMain    String
+  moduleCode     String    @default("") // copy (D37 rename list)
+  teil           Int       @default(0)
+  examId         String    // soft Exam
+  kind           String    @default("app") // app | paper
+  plannedDay     DateTime?
+  pinned         Boolean   @default(false) // he moved it (O22)
+  status         String    @default("planned") // planned | proposed (weekend fallback, O22) | ready | running | submitted | graded | skipped
+  durationMin    Int       // written at planning: the profile's durationMin ?? CONCEPT_POLICY.mock.defaultMinutes (no DB default)
+  blueprint      String    @default("{}")
+  itemIds        String    @default("[]")
+  rundeId        String?
+  predictedScore Int?
+  score          Int?
+  startedAt      DateTime?
+  submittedAt    DateTime?
+  gradedAt       DateTime?
+  version        Int       @default(0)
+  createdAt      DateTime  @default(now())
+
+  @@unique([userId, examId, kind])
+  @@index([userId, plannedDay])
+}
+
+/// One unit of team work grouping its tasks (an upload, a Runde's grading, a night).
+model ConceptRun {
+  id            String        @id @default(cuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind          String        // RunKind
+  status        String        @default("queued")
+  jobId         String?       // upload/import/sheet: id = jobId
+  periodKey     String?       // night:<yyyy-mm-dd> | week:<yyyy-Www> | import:<lectureId> | runde:<id> | mock:<id> — idempotent
+  label         String        @default("")
+  subjectMain   String?
+  language      String        @default("german")
+  priorityClass Int
+  callCap       Int
+  callCount     Int           @default(0)
+  dagVersion    Int           @default(1)
+  input         String        @default("{}")
+  summary       String        @default("{}")
+  error         String?
+  createdAt     DateTime      @default(now())
+  startedAt     DateTime?
+  completedAt   DateTime?
+  updatedAt     DateTime      @updatedAt
+  tasks         ConceptTask[]
+
+  @@unique([userId, kind, periodKey])
+  @@index([userId, status])
+  @@index([jobId])
+}
+
+/// THE QUEUE: one agent call (or code step) as a durable row.
+model ConceptTask {
+  id            String     @id @default(cuid())
+  runId         String
+  run           ConceptRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  userId        String
+  key           String     // deterministic node key inside the run
+  role          String     // TaskRole
+  tier          String?
+  groupKey      String?    // barrier group
+  priorityClass Int
+  priority      Int        @default(0)
+  status        String     @default("queued")
+  deps          String     @default("[]")
+  depsPending   Int        @default(0)
+  onDepFail     String     @default("skip")
+  input         String     @default("{}") // refs only
+  keyMap        String?    // call-local key → row id map written at compose (reducers resolve with it)
+  leadTaskId    String?    // grader_micro coalescing: the task whose call served this one
+  attempts      Int        @default(0)
+  maxAttempts   Int        @default(3)
+  calls         Int        @default(0)
+  parkCount     Int        @default(0)
+  parkReason    String?
+  notBefore     DateTime?
+  drainerId     String?
+  claimedAt     DateTime?
+  leaseUntil    DateTime?
+  deadlineMs    Int?
+  avoidLoginId  String?
+  laneId        String?
+  loginEmail    String?
+  model         String?
+  servedModel   String?
+  provider      String?
+  promptHash    String?
+  inputTokens   Int?
+  outputTokens  Int?
+  credits       Float      @default(0)
+  startedAt     DateTime?
+  finishedAt    DateTime?
+  ms            Int?
+  output        String?    // raw reply ≤ 200,000 chars; nulled 30 days after finishedAt
+  parsed        String?
+  reducedAt     DateTime?
+  reduceTries   Int        @default(0)
+  warnings      String     @default("[]")
+  error         String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@unique([runId, key])
+  @@index([userId, status, depsPending, priorityClass, priority])
+  @@index([runId, status])
+  @@index([status, leaseUntil])
+}
+
+/// One drainer per user: lease, heartbeat, kick and sitting signals.
+model ConceptDrainer {
+  id              String    @id @default(cuid())
+  userId          String    @unique
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  holder          String?
+  baseUrl         String?   // origin of the request that started the drain (D30)
+  sliceStartedAt  DateTime?
+  heartbeatAt     DateTime?
+  leaseUntil      DateTime?
+  kickedAt        DateTime?
+  kickReason      String?
+  lastActiveAt    DateTime?
+  quotaPauseUntil DateTime?
+  slices          Int       @default(0)
+  updatedAt       DateTime  @updatedAt
+}
+
+/// [2026-11-28] The team lead's logbook (docs/concepts-lead.md): what the nightly `lead` call saw and said. `kind` "brief":
+/// the facts code computed for it that night (`data`: JSON, numbers and names only; the next night's deltas and the
+/// „did anything change“ signature read it). `kind` "note": one message under a stable `topic` — `audience` "student" is
+/// shown on the Heute desk until he marks it read, answers it (`data`.reply) or it expires, "team" stays in the logbook.
+/// `kind` "picture" [2026-12-30, docs/concepts-tutors.md]: what a module's tutor read from his answers (`data`), rewritten
+/// whole. `key` is `brief:<studyDay>`, `note:<topic>` or `picture:<semester>|<subjectMain>`: ONE row per topic, a later night updates or closes it
+/// instead of writing it again; the reducer deletes rows past the policy's keep days, so the table stays bounded.
+model ConceptLeadNote {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key       String    // brief:<studyDay> | note:<topic> | picture:<module>
+  studyDay  Int       // the study day the night planned (concept-days.ts); a note: the day it was last written
+  kind      String    // brief | note | picture
+  audience  String    @default("team") // student | team
+  author    String    @default("lead") // lead (later: a module lead, module:<key>)
+  topic     String    @default("")
+  text      String    @default("") // a note's message, in his language
+  why       String    @default("") // a note: the numbers it rests on
+  data      String    @default("{}") // brief: the snapshot; note: {state?, action?, reply?}; picture: ModulePicture
+  status    String    @default("open") // open | read | closed | expired
+  model     String?   // the model that served the call
+  taskId    String?   // soft ConceptTask
+  expiresAt DateTime?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([userId, key])
+  @@index([userId, kind, status])
+}
+
+/// [owner, 2026-11-30] A Referat or project he prepares (docs/concepts-project.md). It is a module of its OWN:
+/// `semester` and `subjectMain` are its module key, fixed at creation, and every source, unit, item and Runde of it carries
+/// that key — so it rests in every plan of his normal days (`concept-project-scope.ts`) and is planned alone, on its own
+/// `minutes`, in the Referat section. `parentSubject` is the uni module he picked, a label only. `task` is his text of the
+/// task and its frame; `dueDate` the presentation day (never an Exam row: his calendar and exam periods must not move).
+model ConceptProject {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  semester      Int       // the key's semester: AppConfig.currentSemester at creation, never moved by a later semester
+  subjectMain   String    // the key's name, unique per account: "Referat · <title>" (concept-project.ts › projectSubjectOf)
+  parentSubject String    @default("") // the module it belongs to (a label; "" = none)
+  title         String
+  task          String    @default("") // the task and its frame, as he gave them
+  dueDate       DateTime? // the presentation day (Berlin noon), null = not set
+  minutes       Int       @default(20) // its own minutes a day, outside the day's budget
+  status        String    @default("active") // active | done (done: nothing is planned, every row stays)
+  version       Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([userId, semester, subjectMain])
+  @@index([userId, status])
+}
+
+/// [owner, 2026-12-11] One „Merkbild“ (mnemonic illustration) for a Konzept-Lernen concept (docs/concepts-merkbild.md),
+/// generated through the owner's Antigravity CLI (`agy` built-in `image-generator` / Nano Banana) and stored privately
+/// in the app's blob storage. Armed automatically for each Kern concept when a team upload closes
+/// (`concept-team-runs.ts › settleRun`), or on demand from any concept card in the Bibliothek. Shown on answer reveal
+/// in a Runde (ConceptVerdict / ConceptDeepResult) and in the Bibliothek (under the due veil in ConceptCardView).
+model ConceptImage {
+  id          String         @id @default(cuid())
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lectureId   String
+  lecture     ConceptLecture @relation(fields: [lectureId], references: [id], onDelete: Cascade)
+  /// Soft reference to Concept (re-pointed on rebuild via conceptKey, like ConceptNotebook.conceptId).
+  conceptId   String
+  /// Normalized concept name (`unitNameKey`) — deduplicates across rebuilds and same-module repeats.
+  conceptKey  String         @default("")
+  /// pending | ready | error
+  status      String         @default("pending")
+  /// Manual request („Merkbild erstellen“ / „Neues Merkbild“) vs automatic upload arming.
+  manual      Boolean        @default(false)
+  /// Storage URL (private GCS object, or dev-local file://) once generated.
+  imageFile   String?
+  /// MIME type of stored bytes ("image/jpeg" | "image/png" | "image/webp").
+  mimeType    String?
+  imageBytes  Int?
+  /// Short alt text stored when generated (only shown after reveal or under the card's due veil).
+  altText     String         @default("")
+  attempts    Int            @default(0)
+  error       String?
+  notBefore   DateTime?
+  leaseUntil  DateTime?
+  createdAt   DateTime       @default(now())
+  completedAt DateTime?
+  updatedAt   DateTime       @updatedAt
+
+  @@unique([lectureId, conceptId])
+  @@index([userId, status, notBefore])
+  @@index([userId, conceptId])
+  @@index([userId, lectureId])
+}
+
+// §14 Modul-Space: module links, to-dos and notes (the page was removed 2026-11-24; his rows are kept)
+// The page /modul was removed on the owner's word (docs/decisions.md): no route reads or writes these tables any more. The tables and his rows stay (never drop what prod
+// has); a module's rename still moves its link and its subject anchors (src/lib/concepts/concept-module-rename.ts).
+
+/// His decision which TraiNex module a Konzept-Lernen subject belongs to (owner, 2026-10-20). `code` is a TraiNex code
+/// ("M24"), never a copy of a Konzept moduleCode — not on the D37 rename list. "" kept the subject apart from TraiNex.
+model ModuleLink {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  semester    Int
+  subjectMain String
+  code        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, semester, subjectMain])
+}
+
+/// A to-do he wrote in a module's space, under the anchor it was written to. Read by no prompt, tutor, grader or planner.
+model ModuleTodo {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  anchor    String    // "c:M24" (a TraiNex code) | "s:1|Statistik I" (semester|subject)
+  rowKey    String    // the device's key: a replayed create landed once
+  text      String    // 1…TODO_TEXT_MAX chars, one line
+  dueDay    String?   // "YYYY-MM-DD", a study day (concept-calendar.ts › isIsoDay); null = no day
+  doneAt    DateTime? // null = open
+  ref       String    @default("") // "" typed | "hall:<deckId>#<page>" | "goal:<uploadId>|<key>"
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([userId, rowKey])
+  @@index([userId, anchor])
+}
+
+/// A note he wrote in a module's space: plain text, many per module, under the anchor it was written to. Read by no
+/// prompt, tutor or grader. `version` is compare-and-set across laptop and phone.
+model ModuleNote {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  anchor    String
+  rowKey    String
+  body      String   @default("")
+  version   Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, rowKey])
+  @@index([userId, anchor])
+}

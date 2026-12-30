@@ -1,0 +1,4 @@
+# docs/map is generated (npm run map). Two branches that both regenerated it used to stop every merge on a
+# conflict nobody could resolve by reading; `union` keeps both sides instead, and the next `npm run map`
+# (part of npm run fix:generated) writes the true file. tests/test-map.ts warns while it is stale.
+docs/map/*.md merge=union

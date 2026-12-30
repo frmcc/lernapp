@@ -1,0 +1,10 @@
+-- HISTORICAL NO-OP (2026-07-29). This migration originally re-added
+-- SRSItem.tutorPromptAssessmentContent and SRSItem.version to reconcile a
+-- drifted production DB -- but both columns are already created by earlier
+-- migrations in this history (20260712000000_add_assessment_tutor_prompt and
+-- 20260709130000_reconcile_schema_drift). The duplicate ALTERs made the whole
+-- history unreplayable under standard Prisma tooling (P3006 duplicate column
+-- in the shadow DB, breaking migrate dev and migrate deploy on clean DBs);
+-- only the tolerant custom runner could apply it. The statements protected
+-- nothing on a clean replay, so they were removed. DBs that already recorded
+-- this migration as applied are unaffected -- it is tracked by name.

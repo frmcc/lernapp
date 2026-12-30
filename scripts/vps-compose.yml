@@ -1,0 +1,93 @@
+# ops · the containers on the flat-rate server: the app image, Caddy for HTTPS and (profile db) the database; deploy-vps.sh copies it to /opt/srs/compose.yml
+#
+# `srs-app:live` is the image deploy-vps.sh built on the server from the Dockerfile
+# (`srs-app:prev` is the one before it: ROLLBACK=1 ./deploy-vps.sh).
+#
+# The app's environment is /opt/srs/app.env, written by deploy-vps.sh from the
+# allowlist in deploy-gcp.sh › ENV_NAMES. `format: raw` takes every value
+# literally — no quotes stripped, no `$` expanded.
+#
+# Port 3000 is not published: only Caddy reaches the app. No memory limit and no
+# request timeout — the box is the limit, and a long generation simply runs.
+name: srs
+
+services:
+  app:
+    image: srs-app:live
+    restart: unless-stopped
+    env_file:
+      - path: /opt/srs/app.env
+        format: raw
+    # Uploads and generated files live on the server's own disk (src/lib/platform/blob-storage.ts ›
+    # diskRoot): /opt/srs/files, owned by the app's user, made by deploy-vps.sh › ship_server_files.
+    # A deploy never touches it; it is part of what to back up (docs/flat-rate-server.md › "The files").
+    environment:
+      STORAGE_DIR: /data/files
+    volumes:
+      - /opt/srs/files:/data/files
+    expose:
+      - "3000"
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SRS_DOMAIN: ${SRS_DOMAIN:?SRS_DOMAIN fehlt (compose.env)}
+    volumes:
+      - /opt/srs/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # The database (docs/flat-rate-server.md › "The database"): Turso's own open-source
+  # server, pinned to a release and its digest. In the `db` profile only: deploy-vps.sh
+  # switches the profile on once /opt/srs/db/jwt.pub is a real Ed25519 public key
+  # (VPS_DB=first makes it), so the server never starts without one. Every request
+  # then needs the token signed with that key. No port is published: the app reaches
+  # it as http://db:8080, your computer through Caddy (db.<domain>), the
+  # nightly backup from a throwaway container on this network. Standalone: no gRPC
+  # listener, no replication. The response caps are raised over sqld's 10MB/32MB, so
+  # a large read that works on Turso cannot start failing here.
+  db:
+    image: ghcr.io/tursodatabase/libsql-server:v0.24.32@sha256:dedf5273da945d90f3b85fe367ed8f821349117ac2c488bf43c4a6bf9f2123e0
+    profiles: ["db"]
+    restart: unless-stopped
+    environment:
+      SQLD_NODE: "standalone"
+      SQLD_DB_PATH: "/var/lib/sqld/iku.db"
+      SQLD_HTTP_LISTEN_ADDR: "0.0.0.0:8080"
+      SQLD_AUTH_JWT_KEY_FILE: "/run/srs-db/jwt.pub"
+      SQLD_MAX_RESPONSE_SIZE: "64MB"
+      SQLD_MAX_TOTAL_RESPONSE_SIZE: "256MB"
+    volumes:
+      - db_data:/var/lib/sqld
+      - /opt/srs/db/jwt.pub:/run/srs-db/jwt.pub:ro
+    expose:
+      - "8080"
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  caddy_data:
+  caddy_config:
+  db_data:

@@ -1,0 +1,1621 @@
+{
+ "version": 1,
+ "suites": [
+  {
+   "alias": "chem",
+   "files": [
+    "tests/test-chem-markup.ts",
+    "tests/test-periodic.ts",
+    "tests/test-chem-input.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "tickgate",
+   "files": [
+    "tests/test-team-tick-gate.ts",
+    "tests/test-team-tick-gate-2.ts"
+   ],
+   "textPins": [
+    "docs/infrastructure.md",
+    "deploy-gcp.sh",
+    "src/app/api/concepts/team/drain/route.ts",
+    "src/lib/team/team-kick.ts"
+   ],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "vpsdeploy",
+   "files": [
+    "tests/test-vps-deploy.ts"
+   ],
+   "textPins": [
+    "deploy-vps.sh",
+    "deploy-gcp.sh",
+    "scripts/vps-cron.sh",
+    "scripts/vps-crontab",
+    "scripts/vps-compose.yml",
+    "scripts/vps-Caddyfile",
+    "scripts/vps-bootstrap.sh",
+    "docs/infrastructure.md",
+    "scripts/vps-db.sh",
+    "scripts/vps-db.mjs",
+    "scripts/vps-db-crontab",
+    "scripts/vps-db-copy.mjs",
+    "docs/flat-rate-server.md",
+    "src/lib/uni/trainex.ts"
+   ],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "vpsdb",
+   "files": [
+    "tests/test-vps-db.ts"
+   ],
+   "textPins": [
+    "scripts/vps-db.sh",
+    "scripts/vps-db.mjs",
+    "scripts/vps-db-copy.mjs"
+   ],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "tvstatus",
+   "files": [
+    "tests/test-tv-status.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "widgetfeed",
+   "files": [
+    "tests/test-widget-feed.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "obsidian",
+   "files": [
+    "tests/test-obsidian.ts",
+    "tests/test-obsidian-notes.ts",
+    "tests/test-obsidian-db.ts",
+    "tests/test-obsidian-sync.ts",
+    "tests/test-obsidian-plugin.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "statsfilter",
+   "files": [
+    "tests/test-stats-filter.ts",
+    "tests/test-stats-filter-2.ts"
+   ],
+   "textPins": [
+    "src/lib/reading/daily-reading.ts",
+    "src/app/api/calendar/done/route.ts",
+    "src/lib/concepts/concept-merge-rows.ts",
+    "src/lib/concepts/concept-review-log.ts",
+    "src/lib/concepts/concept-commit.ts",
+    "src/lib/reviews/stats-query.ts",
+    "src/lib/reviews/review-query.ts",
+    "src/app/api/stats/route.ts",
+    "src/hooks/useStatsFilter.ts",
+    "src/components/reviews/StatsManage.tsx",
+    "prisma/migrations/20261025120000_stats_filter/migration.sql",
+    "prisma/schema.prisma"
+   ],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptt1only",
+   "files": [
+    "tests/test-concept-t1-only.ts",
+    "tests/test-concept-t1-only-2.ts",
+    "tests/test-concept-t1-only-3.ts",
+    "tests/test-concept-t1-only-4.ts",
+    "tests/test-concept-t1-only-5.ts",
+    "tests/test-concept-t1-only-6.ts",
+    "tests/test-concept-t1-only-7.ts",
+    "tests/test-concept-past.ts"
+   ],
+   "textPins": [
+    "src/app/api/concepts/scope/route.ts",
+    "src/lib/concepts/concept-t1-only.ts",
+    "prisma/migrations/20261101120000_concept_t1_only/migration.sql",
+    "prisma/schema.prisma"
+   ],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptoverview",
+   "files": [
+    "tests/test-concept-day-overview.ts"
+   ],
+   "textPins": [
+    "src/app/api/concepts/desk-switch/route.ts"
+   ],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptshortstart",
+   "files": [
+    "tests/test-concept-short-start.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptrundeintro",
+   "files": [
+    "tests/test-concept-runde-intro.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptbrief",
+   "files": [
+    "tests/test-concept-brief.ts"
+   ],
+   "textPins": [
+    "prisma/migrations/20261129150000_concept_notebook_instructions/migration.sql"
+   ],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptrename",
+   "files": [
+    "tests/test-concept-module-rename.ts",
+    "tests/test-concept-module-rename-2.ts"
+   ],
+   "textPins": [
+    "src/lib/concepts/concept-module-rename.ts",
+    "prisma/schema.prisma"
+   ],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "prompts",
+   "files": [
+    "tests/test-prompt-contract.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "parity",
+   "files": [
+    "tests/test-prompt-parity.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "snapshot",
+   "files": [
+    "tests/test-prompt-snapshot.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "cancel",
+   "files": [
+    "tests/test-pipeline-cancel.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "heartbeat",
+   "files": [
+    "tests/test-job-heartbeat.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": true,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptparse",
+   "files": [
+    "tests/test-concept-parse.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "concepts",
+   "files": [
+    "tests/test-concept-ladder.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptflow",
+   "files": [
+    "tests/test-concept-flow.ts",
+    "tests/test-concept-flow-roles.ts"
+   ],
+   "textPins": [
+    "src/lib/explainer/concept-flow-map.ts",
+    "src/lib/explainer/concept-team-flow.ts",
+    "src/lib/explainer/concept-team-flow-knowledge.ts"
+   ],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptgrade",
+   "files": [
+    "tests/test-concept-grade.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptstore",
+   "files": [
+    "tests/test-concept-store.ts",
+    "tests/test-concept-loop.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptbatch",
+   "files": [
+    "tests/test-concept-batch.ts",
+    "tests/test-concept-review.ts",
+    "tests/test-concept-errors.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptcontracts",
+   "files": [
+    "tests/test-concept-contracts.ts",
+    "tests/test-concept-contracts-facts.ts",
+    "tests/test-concept-practice-shares.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "access",
+   "files": [
+    "tests/test-access.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "teamqueue",
+   "files": [
+    "tests/test-team-queue.ts",
+    "tests/test-team-tokens.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "teampolicy",
+   "files": [
+    "tests/test-team-policy.ts",
+    "tests/test-team-policy-width.ts",
+    "tests/test-team-policy-p9h2.ts",
+    "tests/test-team-policy-p9h3.ts",
+    "tests/test-team-policy-p9i2.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "teamdrain",
+   "files": [
+    "tests/test-team-drain.ts",
+    "tests/test-team-drain-width.ts",
+    "tests/test-team-models.ts",
+    "tests/test-team-drain-p9h3.ts",
+    "tests/test-team-drain-p9i2.ts",
+    "tests/test-team-exec-p9h6.ts",
+    "tests/test-team-exec-p16.ts",
+    "tests/test-team-push-p16.ts",
+    "tests/test-team-grade-hold.ts",
+    "tests/test-team-stranded.ts",
+    "tests/test-team-exec-nothing.ts"
+   ],
+   "textPins": [
+    "src/app/api/admin/models/route.ts"
+   ],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "teamstall",
+   "files": [
+    "tests/test-team-reduce-stall.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": true,
+   "group": "unit"
+  },
+  {
+   "alias": "teamlanes",
+   "files": [
+    "tests/test-team-lanes.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli",
+    "grep"
+   ],
+   "timing": true,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptmemory",
+   "files": [
+    "tests/test-concept-memory.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptdepth",
+   "files": [
+    "tests/test-concept-depth.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptminutes",
+   "files": [
+    "tests/test-concept-minutes.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptwindow",
+   "files": [
+    "tests/test-concept-window.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptsim",
+   "files": [
+    "tests/test-concept-sim.ts",
+    "tests/test-concept-sim-sets.ts",
+    "tests/test-concept-algorithm.ts"
+   ],
+   "textPins": [
+    "src/lib/concepts/concept-t1-only.ts",
+    "docs/concepts-algorithm.md",
+    "src/lib/concepts/AGENTS.md",
+    "AGENTS.md"
+   ],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptpages",
+   "files": [
+    "tests/test-concept-pages.ts",
+    "tests/test-concept-pages-headers.ts",
+    "tests/test-concept-pages-p9h5.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptanchor",
+   "files": [
+    "tests/test-concept-anchor.ts",
+    "tests/test-concept-anchor-edges.ts",
+    "tests/test-concept-anchor-lines.ts",
+    "tests/test-concept-anchor-p9d.ts",
+    "tests/test-concept-anchor-p9f.ts",
+    "tests/test-concept-anchor-p9g.ts",
+    "tests/test-concept-anchor-p9h2.ts",
+    "tests/test-concept-anchor-p9h5.ts",
+    "tests/test-concept-sections-p9h5.ts",
+    "tests/test-concept-anchor-p9h5b.ts",
+    "tests/test-concept-anchor-nested.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptknowledge",
+   "files": [
+    "tests/test-concept-knowledge.ts",
+    "tests/test-concept-coverage.ts",
+    "tests/test-concept-reader-join.ts",
+    "tests/test-concept-build-reduce.ts",
+    "tests/test-concept-verify.ts",
+    "tests/test-concept-graph.ts",
+    "tests/test-concept-settle.ts",
+    "tests/test-concept-reader-p9b.ts",
+    "tests/test-concept-settle-order.ts",
+    "tests/test-concept-settle-sets.ts",
+    "tests/test-concept-settle-p9d.ts",
+    "tests/test-concept-fact-checks.ts",
+    "tests/test-concept-conditions-p9e.ts",
+    "tests/test-concept-settle-p9e.ts",
+    "tests/test-concept-review-p9e.ts",
+    "tests/test-concept-settle-p9f.ts",
+    "tests/test-concept-settle-p9g.ts",
+    "tests/test-concept-kern-handover.ts",
+    "tests/test-concept-reader-reread.ts",
+    "tests/test-team-knowledge-p9h5.ts",
+    "tests/test-concept-build-p9h5b.ts",
+    "tests/test-concept-settle-p9h5b.ts",
+    "tests/test-concept-kern-p9h6.ts",
+    "tests/test-concept-kern-pool-p9h6.ts",
+    "tests/test-concept-build-p9h6.ts",
+    "tests/test-team-coverage-p9h6.ts",
+    "tests/test-team-unwritten-p9h6.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "teamknowio",
+   "files": [
+    "tests/test-team-knowledge-io.ts",
+    "tests/test-team-knowledge-parse.ts",
+    "tests/test-team-knowledge-p9f.ts",
+    "tests/test-team-reader-argv.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptknowstore",
+   "files": [
+    "tests/test-concept-knowledge-store.ts",
+    "tests/test-concept-upload-store.ts",
+    "tests/test-concept-member-rows.ts",
+    "tests/test-concept-row-reconcile.ts",
+    "tests/test-team-knowledge-reads.ts",
+    "tests/test-concept-core-p9h.ts",
+    "tests/test-concept-core-paths-p9h.ts",
+    "tests/test-concept-core-p9h3.ts",
+    "tests/test-concept-core-p9h4.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptdials",
+   "files": [
+    "tests/test-concept-dials.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "teamupload",
+   "files": [
+    "tests/test-team-upload.ts",
+    "tests/test-team-upload-refusals.ts",
+    "tests/test-team-upload-edges.ts",
+    "tests/test-team-upload-stops.ts",
+    "tests/test-team-upload-p9b.ts",
+    "tests/test-team-upload-p9c.ts",
+    "tests/test-team-upload-transcripts.ts",
+    "tests/test-team-upload-p9d.ts",
+    "tests/test-team-upload-items-p9e.ts",
+    "tests/test-team-upload-refill-p9f.ts",
+    "tests/test-team-upload-items-p9f.ts",
+    "tests/test-team-upload-p9g.ts",
+    "tests/test-team-upload-p9h.ts",
+    "tests/test-team-upload-fallback-p9h.ts",
+    "tests/test-team-upload-p9h2.ts",
+    "tests/test-team-upload-core-p9h2.ts",
+    "tests/test-team-upload-reread-p9h3.ts",
+    "tests/test-team-knowledge-p9h4.ts",
+    "tests/test-team-upload-p9h5.ts",
+    "tests/test-team-cap-p9h5b.ts",
+    "tests/test-team-golive-p16.ts",
+    "tests/test-team-upload-split.ts",
+    "tests/test-team-upload-verify-split.ts",
+    "tests/test-team-upload-linker-off.ts",
+    "tests/test-team-upload-reads.ts",
+    "tests/test-team-upload-gap-failed.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptmatch",
+   "files": [
+    "tests/test-concept-match.ts",
+    "tests/test-concept-match-p9f.ts",
+    "tests/test-concept-match-p9g.ts",
+    "tests/test-concept-match-fair-p9h2.ts",
+    "tests/test-concept-frames-p9h2.ts",
+    "tests/test-concept-match-fair-p9h3.ts",
+    "tests/test-concept-grade-p9h4.ts",
+    "tests/test-concept-grade-p9h4r.ts",
+    "tests/test-concept-grade-p9h5.ts",
+    "tests/test-concept-grade-p9h5-fronts.ts",
+    "tests/test-concept-grade-p9h5b.ts",
+    "tests/test-concept-grade-fair-1019.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptitems",
+   "files": [
+    "tests/test-concept-items.ts",
+    "tests/test-concept-item-words.ts",
+    "tests/test-concept-items-p9c.ts",
+    "tests/test-concept-items-p9h2.ts",
+    "tests/test-concept-check13-p9h6.ts",
+    "tests/test-concept-case-twin.ts",
+    "tests/test-concept-case-serve.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptverdicts",
+   "files": [
+    "tests/test-concept-verdicts.ts",
+    "tests/test-concept-ai-verdict.ts",
+    "tests/test-concept-ai-verdict-2.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptsession",
+   "files": [
+    "tests/test-concept-session.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "teamitemsio",
+   "files": [
+    "tests/test-team-items-io.ts",
+    "tests/test-team-items-drafts.ts",
+    "tests/test-team-items-p9b.ts",
+    "tests/test-team-items-p9c.ts",
+    "tests/test-team-items-p9d.ts",
+    "tests/test-team-items-p9d-rules.ts",
+    "tests/test-team-items-p9e.ts",
+    "tests/test-team-items-p9f.ts",
+    "tests/test-team-items-p9g.ts",
+    "tests/test-team-items-p9h.ts",
+    "tests/test-team-items-p9h2.ts",
+    "tests/test-team-items-p9h2r.ts",
+    "tests/test-team-items-p9h3.ts",
+    "tests/test-team-items-p9h4.ts",
+    "tests/test-team-context-p9h4.ts",
+    "tests/test-team-items-p9h4r.ts",
+    "tests/test-team-items-p9h5.ts",
+    "tests/test-team-items-p9h5b.ts",
+    "tests/test-team-twins-p9h5b.ts",
+    "tests/test-concept-sets-p9h6.ts",
+    "tests/test-team-keys-p9h6.ts",
+    "tests/test-concept-sets-p9h6r.ts",
+    "tests/test-team-items-p9h6r.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptattempts",
+   "files": [
+    "tests/test-concept-attempts.ts",
+    "tests/test-concept-attempts-p9h2.ts",
+    "tests/test-concept-grade-hold.ts",
+    "tests/test-concept-attempts-d6.ts",
+    "tests/test-concept-attempts-review.ts",
+    "tests/test-concept-attempts-midrunde.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptplandb",
+   "files": [
+    "tests/test-concept-plan-db.ts",
+    "tests/test-concept-plan-db-p9h2.ts",
+    "tests/test-concept-exam-format.ts",
+    "tests/test-concept-case-ticks.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "teamgradeio",
+   "files": [
+    "tests/test-team-grade-io.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "teamdepthio",
+   "files": [
+    "tests/test-team-depth-io.ts",
+    "tests/test-team-depth-drafts.ts",
+    "tests/test-team-depth-db.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "teamgrading",
+   "files": [
+    "tests/test-team-grading.ts",
+    "tests/test-team-grade-review.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptproject",
+   "files": [
+    "tests/test-concept-project.ts",
+    "tests/test-concept-project-upload.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "teamnight",
+   "files": [
+    "tests/test-team-night.ts",
+    "tests/test-concept-case-night.ts",
+    "tests/test-team-night-cores.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "teamlead",
+   "files": [
+    "tests/test-team-lead.ts",
+    "tests/test-team-lead-db.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "teamtranscribe",
+   "files": [
+    "tests/test-team-transcribe.ts",
+    "tests/test-team-transcribe-guard.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "teamgoals",
+   "files": [
+    "tests/test-team-goals.ts",
+    "tests/test-team-goals-upload.ts",
+    "tests/test-team-goals-argv.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "teammeasure",
+   "files": [
+    "tests/test-concept-team-measure.ts",
+    "tests/test-concept-preview-login.ts",
+    "tests/test-concept-team-measure-p9h2.ts",
+    "tests/test-concept-team-measure-p9h3.ts",
+    "tests/test-concept-team-measure-p9h4.ts",
+    "tests/test-concept-team-measure-p9h5.ts",
+    "tests/test-concept-team-build-lines-p9h5b.ts"
+   ],
+   "textPins": [
+    "scripts/concept-team-preview.ts",
+    "scripts/concept-item-preview.ts"
+   ],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptimage",
+   "files": [
+    "tests/test-concept-image-facts.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptui",
+   "files": [
+    "tests/test-concept-ui.ts",
+    "tests/test-concept-ui-2.ts",
+    "tests/test-concept-ui-3.ts",
+    "tests/test-concept-ui-4.ts",
+    "tests/test-concept-ui-5.ts",
+    "tests/test-concept-ui-6.ts",
+    "tests/test-concept-ui-results.ts",
+    "tests/test-concept-ui-results-2.ts",
+    "tests/test-concept-ui-results-3.ts",
+    "tests/test-concept-ui-results-4.ts",
+    "tests/test-concept-ui-runde.ts",
+    "tests/test-concept-ui-runde-2.ts",
+    "tests/test-concept-ui-day.ts",
+    "tests/test-concept-ui-day-2.ts",
+    "tests/test-concept-ui-day-3.ts",
+    "tests/test-concept-ui-day-4.ts",
+    "tests/test-concept-ui-hooks.ts",
+    "tests/test-concept-ui-hooks-2.ts",
+    "tests/test-concept-ui-queue.ts",
+    "tests/test-concept-ui-queue-2.ts",
+    "tests/test-concept-ui-queue-3.ts"
+   ],
+   "textPins": [
+    "src/components/concepts/ConceptTrust.tsx",
+    "src/components/concepts/ConceptRunde.tsx",
+    "src/components/concepts/ConceptConfidence.tsx",
+    "src/lib/concepts/concept-attempt-grade.ts",
+    "src/hooks/useConceptRunde.ts",
+    "src/hooks/useConceptQueue.ts",
+    "src/hooks/useConceptDesk.ts",
+    "src/components/concepts/ConceptRundeSummary.tsx",
+    "src/components/concepts/ConceptDesk.tsx"
+   ],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptadopt",
+   "files": [
+    "tests/test-concept-adopt.ts",
+    "tests/test-concept-adopt-2.ts",
+    "tests/test-concept-adopt-3.ts",
+    "tests/test-concept-adopt-4.ts",
+    "tests/test-concept-adopt-5.ts",
+    "tests/test-concept-adopt-6.ts",
+    "tests/test-concept-adopt-7.ts",
+    "tests/test-concept-set-price.ts",
+    "tests/test-concept-runde-drafts.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "teamimport",
+   "files": [
+    "tests/test-team-import.ts",
+    "tests/test-team-import-2.ts",
+    "tests/test-team-import-3.ts",
+    "tests/test-team-import-4.ts",
+    "tests/test-team-import-5.ts",
+    "tests/test-team-import-6.ts",
+    "tests/test-team-import-7.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptexamdb",
+   "files": [
+    "tests/test-concept-exam-db.ts",
+    "tests/test-concept-exam-db-2.ts",
+    "tests/test-concept-exam-db-3.ts",
+    "tests/test-concept-exam-db-4.ts",
+    "tests/test-concept-exam-db-5.ts",
+    "tests/test-concept-exam-db-6.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptmock",
+   "files": [
+    "tests/test-concept-mock.ts",
+    "tests/test-concept-mock-2.ts",
+    "tests/test-concept-mock-3.ts",
+    "tests/test-concept-mock-4.ts",
+    "tests/test-concept-mock-5.ts",
+    "tests/test-concept-mock-6.ts",
+    "tests/test-concept-mock-7.ts",
+    "tests/test-concept-mock-8.ts",
+    "tests/test-concept-mock-9.ts",
+    "tests/test-concept-mock-10.ts",
+    "tests/test-concept-mock-11.ts",
+    "tests/test-concept-mock-12.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptlibrary",
+   "files": [
+    "tests/test-concept-library.ts",
+    "tests/test-concept-library-2.ts",
+    "tests/test-concept-library-3.ts",
+    "tests/test-concept-library-4.ts",
+    "tests/test-concept-library-5.ts",
+    "tests/test-concept-library-6.ts",
+    "tests/test-concept-library-7.ts",
+    "tests/test-concept-library-8.ts",
+    "tests/test-concept-library-9.ts",
+    "tests/test-concept-library-10.ts",
+    "tests/test-concept-library-11.ts",
+    "tests/test-concept-library-12.ts",
+    "tests/test-concept-library-13.ts",
+    "tests/test-concept-library-14.ts",
+    "tests/test-concept-library-15.ts",
+    "tests/test-concept-library-16.ts",
+    "tests/test-concept-library-17.ts",
+    "tests/test-concept-library-18.ts",
+    "tests/test-concept-library-19.ts",
+    "tests/test-concept-library-calibration.ts",
+    "tests/test-concept-library-marks.ts",
+    "tests/test-concept-library-tracking.ts",
+    "tests/test-concept-or-depth.ts",
+    "tests/test-concept-desk-first-load.ts",
+    "tests/test-concept-library-20.ts"
+   ],
+   "textPins": [
+    "src/lib/concepts/library-sync.ts",
+    "src/lib/concepts/concept-plan-load.ts"
+   ],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "concepthall",
+   "files": [
+    "tests/test-concept-hall.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "concepthallmemo",
+   "files": [
+    "tests/test-concept-hall-memo.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptattach",
+   "files": [
+    "tests/test-concept-attach.ts",
+    "tests/test-concept-attach-2.ts",
+    "tests/test-concept-attach-3.ts",
+    "tests/test-concept-attach-4.ts",
+    "tests/test-concept-attach-5.ts",
+    "tests/test-concept-attach-6.ts",
+    "tests/test-concept-attach-7.ts",
+    "tests/test-concept-attach-8.ts",
+    "tests/test-concept-attach-view.ts",
+    "tests/test-concept-attach-view-2.ts",
+    "tests/test-concept-attach-view-3.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptattachdb",
+   "files": [
+    "tests/test-concept-attach-db.ts",
+    "tests/test-concept-attach-db-2.ts",
+    "tests/test-concept-attach-db-3.ts",
+    "tests/test-concept-attach-db-4.ts",
+    "tests/test-concept-attach-db-5.ts",
+    "tests/test-concept-attach-db-6.ts",
+    "tests/test-concept-attach-db-7.ts",
+    "tests/test-concept-attach-db-8.ts",
+    "tests/test-concept-attach-db-9.ts",
+    "tests/test-concept-attach-db-10.ts",
+    "tests/test-concept-attach-db-11.ts",
+    "tests/test-concept-attach-db-12.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptnlm",
+   "files": [
+    "tests/test-concept-nlm.ts",
+    "tests/test-concept-nlm-2.ts",
+    "tests/test-concept-nlm-3.ts",
+    "tests/test-concept-nlm-4.ts",
+    "tests/test-concept-nlm-5.ts",
+    "tests/test-concept-nlm-6.ts",
+    "tests/test-concept-nlm-7.ts",
+    "tests/test-concept-nlm-8.ts",
+    "tests/test-concept-nlm-9.ts",
+    "tests/test-concept-nlm-10.ts"
+   ],
+   "textPins": [
+    "prisma/migrations/20261028180000_concept_notebooks/migration.sql",
+    "prisma/migrations/20261125160000_concept_notebook_manual/migration.sql",
+    "prisma/migrations/20261128190000_concept_notebook_video_file/migration.sql",
+    "prisma/migrations/20261128230000_concept_notebook_fetch_asked/migration.sql",
+    "prisma/migrations/20261129150000_concept_notebook_instructions/migration.sql"
+   ],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "activework",
+   "files": [
+    "tests/test-active-work.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "concepthallshelves",
+   "files": [
+    "tests/test-concept-hall-shelves.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptprocedure",
+   "files": [
+    "tests/test-concept-procedure.ts",
+    "tests/test-concept-procedure-2.ts",
+    "tests/test-concept-procedure-3.ts",
+    "tests/test-concept-procedure-4.ts",
+    "tests/test-concept-procedure-5.ts",
+    "tests/test-concept-procedure-6.ts",
+    "tests/test-concept-procedure-7.ts",
+    "tests/test-concept-procedure-7b.ts",
+    "tests/test-concept-procedure-8.ts",
+    "tests/test-concept-procedure-9.ts",
+    "tests/test-concept-procedure-10.ts",
+    "tests/test-concept-procedure-11.ts",
+    "tests/test-concept-procedure-12.ts",
+    "tests/test-concept-procedure-13.ts",
+    "tests/test-concept-procedure-14.ts",
+    "tests/test-concept-procedure-15.ts",
+    "tests/test-concept-procedure-16.ts",
+    "tests/test-concept-procedure-17.ts",
+    "tests/test-concept-procedure-18.ts"
+   ],
+   "textPins": [
+    "src/components/concepts/ConceptSheetUpload.tsx",
+    "src/hooks/useConceptSheetUpload.ts",
+    "src/components/concepts/ConceptModuleCard.tsx"
+   ],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptgraphdb",
+   "files": [
+    "tests/test-concept-graph-db.ts",
+    "tests/test-concept-connections-off.ts",
+    "tests/test-concept-graph-db-2.ts",
+    "tests/test-concept-graph-db-3.ts",
+    "tests/test-concept-graph-db-4.ts",
+    "tests/test-concept-graph-db-5.ts",
+    "tests/test-concept-graph-db-6.ts",
+    "tests/test-concept-graph-db-7.ts",
+    "tests/test-concept-graph-db-8.ts",
+    "tests/test-concept-graph-db-9.ts",
+    "tests/test-concept-graph-db-10.ts",
+    "tests/test-concept-graph-db-11.ts",
+    "tests/test-concept-graph-db-12.ts",
+    "tests/test-concept-graph-db-13.ts",
+    "tests/test-concept-graph-db-14.ts",
+    "tests/test-concept-graph-resolve.ts",
+    "tests/test-concept-graph-ui.ts",
+    "tests/test-concept-graph-ui-2.ts",
+    "tests/test-concept-graph-ui-3.ts",
+    "tests/test-concept-graph-ui-4.ts",
+    "tests/test-concept-graph-e2e.ts",
+    "tests/test-concept-graph-e2e-2.ts",
+    "tests/test-concept-graph-e2e-3.ts",
+    "tests/test-concept-graph-db-15.ts",
+    "tests/test-concept-graph-db-16.ts",
+    "tests/test-concept-graph-db-17.ts",
+    "tests/test-concept-graph-db-18.ts",
+    "tests/test-concept-graph-db-19.ts"
+   ],
+   "textPins": [
+    "src/app/api/concepts/graph/route.ts",
+    "src/lib/concepts/concept-team-runs.ts",
+    "src/lib/concepts/concept-team-periods.ts",
+    "src/lib/team/team-week.ts",
+    "src/components/concepts/ConceptLibrary.tsx",
+    "src/components/concepts/ConceptGraph.tsx",
+    "src/hooks/useConceptGraph.ts",
+    "src/components/concepts/ConceptModuleCard.tsx"
+   ],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "teamwalk",
+   "files": [
+    "tests/test-team-walk.ts",
+    "tests/test-team-walk-2.ts",
+    "tests/test-team-owner-steps.ts"
+   ],
+   "textPins": [
+    "docs/infrastructure.md",
+    "tests/fixtures/concept-team-replies.json"
+   ],
+   "needs": [
+    "prisma-cli"
+   ],
+   "timing": true,
+   "group": "unit"
+  },
+  {
+   "alias": "uni",
+   "files": [
+    "tests/test-uni.ts",
+    "tests/test-uni-2.ts",
+    "tests/test-uni-3.ts",
+    "tests/test-uni-4.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "unischedule",
+   "files": [
+    "tests/test-uni-schedule.ts"
+   ],
+   "textPins": [
+    "src/app/globals.css"
+   ],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "cli",
+   "files": [
+    "tests/test-gemini-cli.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "cliargon",
+   "files": [
+    "tests/test-cli-argon.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "clistall",
+   "files": [
+    "tests/test-cli-stall.ts"
+   ],
+   "textPins": [
+    "src/lib/llm/gemini-cli-process.ts"
+   ],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "cliserial",
+   "files": [
+    "tests/test-cli-serial.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "python3"
+   ],
+   "timing": true,
+   "group": "unit"
+  },
+  {
+   "alias": "catalogue",
+   "files": [
+    "tests/test-cli-catalogue.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "cliexact",
+   "files": [
+    "tests/test-cli-exact.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "clilogins",
+   "files": [
+    "tests/test-cli-logins.ts",
+    "tests/test-cli-logins-quota.ts"
+   ],
+   "textPins": [
+    "src/app/api/admin/cli-logins/route.ts"
+   ],
+   "needs": [
+    "prisma-cli",
+    "grep"
+   ],
+   "timing": true,
+   "group": "unit"
+  },
+  {
+   "alias": "cliflow",
+   "files": [
+    "tests/test-cli-login-flow.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli",
+    "script",
+    "base64"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "cliquota",
+   "files": [
+    "tests/test-cli-quota.ts",
+    "tests/test-cli-quota-total.ts"
+   ],
+   "textPins": [],
+   "needs": [
+    "prisma-cli",
+    "grep"
+   ],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "muse",
+   "files": [
+    "tests/test-muse.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "epub",
+   "files": [
+    "tests/test-epub.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "pdf",
+   "files": [
+    "tests/test-pdf.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "library",
+   "files": [
+    "tests/test-library.ts"
+   ],
+   "textPins": [
+    "src/app/api/library/sync/route.ts",
+    "src/app/api/library/books/route.ts"
+   ],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "reading",
+   "files": [
+    "tests/test-daily-reading.ts",
+    "tests/test-daily-reading-size.ts"
+   ],
+   "textPins": [
+    "src/components/reading/DailyReadingCard.tsx",
+    "src/app/api/library/daily/route.ts",
+    "src/app/page.tsx"
+   ],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "shellmodes",
+   "files": [
+    "tests/test-shell-modes.ts"
+   ],
+   "textPins": [
+    "src/app/layout.tsx",
+    "src/app/globals.css",
+    "src/components/shell/MobileBars.tsx",
+    "src/components/concepts/ConceptDesk.tsx",
+    "src/components/jobs/BgTaskTray.tsx",
+    "src/components/concepts/ConceptDayPlan.tsx",
+    "src/components/concepts/ConceptRundeBar.tsx",
+    "src/components/concepts/ConceptGradeBar.tsx"
+   ],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "nlmopts",
+   "files": [
+    "tests/test-nlm-artifacts.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "nlmrelogin",
+   "files": [
+    "tests/test-nlm-relogin.ts"
+   ],
+   "textPins": [
+    "scripts/patch-nlm-wrapper.sh"
+   ],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "structure",
+   "files": [
+    "tests/test-structure.ts"
+   ],
+   "textPins": [
+    "AGENTS.md",
+    "package.json",
+    "tests/suites.json"
+   ],
+   "needs": [],
+   "timing": false,
+   "group": "guard"
+  },
+  {
+   "alias": "docs",
+   "files": [
+    "tests/test-docs.ts",
+    "tests/test-concept-docs-hub.ts"
+   ],
+   "textPins": [
+    "docs/INDEX.md",
+    "AGENTS.md",
+    "package.json",
+    "tests/suites.json"
+   ],
+   "needs": [],
+   "timing": false,
+   "group": "guard"
+  },
+  {
+   "alias": "size",
+   "files": [
+    "tests/test-size.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "guard"
+  },
+  {
+   "alias": "map",
+   "files": [
+    "tests/test-map.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "guard"
+  },
+  {
+   "alias": "runner",
+   "files": [
+    "tests/test-runner.ts"
+   ],
+   "textPins": [
+    "tests/run.mjs",
+    "deploy-gcp.sh"
+   ],
+   "needs": [],
+   "timing": false,
+   "group": "guard"
+  },
+  {
+   "alias": "conceptsprint",
+   "files": [
+    "tests/test-concept-sprint.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "teamtutor",
+   "files": [
+    "tests/test-team-tutor-db.ts",
+    "tests/test-team-tutor.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "conceptmerkbild",
+   "files": [
+    "tests/test-concept-merkbild.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "diskstorage",
+   "files": [
+    "tests/test-disk-storage.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  }
+ ]
+}

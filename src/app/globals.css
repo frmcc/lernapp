@@ -1,0 +1,2083 @@
+/* SECTIONS */
+/* §1 Tailwind import, variants and registered properties · §2 Tailwind theme tokens */
+/* §3 Base layer: paper and ink tokens · §4 Base layer: accents · §5 Base layer: secret designs */
+/* §6 Base layer: element styles · §7 Utilities layer: component classes */
+/* §8 Quiz guard, pressed chips, pills, button sizes, quiet buttons, tooltips and appearance fade · §9 Keyframes, scrollbars and short viewports */
+/* §10 Reduced motion and print · §11 Chem mode KaTeX · §12 Uni-Portal Stundenplan */
+/* §13 App shell: safe areas and phones */
+
+/* §1 Tailwind import, variants and registered properties */
+@import "tailwindcss";
+
+/* `short:` — viewports too short for a comfortable centered modal (landscape
+   phones, height ≤ 600px). Used to compact the Settings sheet header there.
+   iPad/desktop (height > 600) and portrait phones keep the full header. */
+@custom-variant short (@media (max-height: 600px));
+
+/* Shell modes on <html> (src/hooks/useAppShell.ts › shellModes). `side-collapsed:` while the desktop sidebar is
+   collapsed to its icons (data-sidebar, set before first paint by src/app/layout.tsx; always paired with `md:`, so the
+   phone menu that shares its body never collapses); `zen:` in the „Fokusmodus“ (data-focus): all but the cards. */
+@custom-variant side-collapsed (html[data-sidebar="collapsed"] &);
+@custom-variant zen (html[data-focus] &);
+
+/* ============================================================
+   SRS Master — "Paper & Ember" + Appearance system
+   Warm paper neutrals, ink-dark text, ONE scarce accent.
+   Theme (paper/ink/auto) and Accent (amber/slate/eucalyptus/
+   heather/graphite) flip CSS VARIABLES only — components stay
+   untouched.
+   Accent appears ONLY on: brand mark · the primary action ·
+   due-now signals · the earned pass moment.
+   ============================================================ */
+
+/* Registered gradient stops so gradients can crossfade on theme/accent switch */
+@property --a-g1 { syntax: "<color>"; inherits: true; initial-value: #f7bc5a; }
+@property --a-g2 { syntax: "<color>"; inherits: true; initial-value: #ef9f1f; }
+@property --a-g3 { syntax: "<color>"; inherits: true; initial-value: #de850b; }
+@property --a-lamp { syntax: "<color>"; inherits: true; initial-value: rgba(239, 159, 31, 0.09); }
+
+/* §2 Tailwind theme tokens */
+@theme {
+  /* Every Tailwind color token points at a semantic variable, so
+     bg-paper-1 / text-ink-600 / text-amber-500 re-light with the theme. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  /* Paper surfaces */
+  --color-paper-0: var(--paper-0);
+  --color-paper-1: var(--paper-1);
+  --color-paper-2: var(--paper-2);
+
+  /* Ink text ramp */
+  --color-ink-900: var(--ink-900);
+  --color-ink-700: var(--ink-700);
+  --color-ink-600: var(--ink-600);
+  --color-ink-400: var(--ink-400);
+  --color-ink-300: var(--ink-300);
+
+  /* Hairlines & control borders */
+  --color-hairline: var(--hairline);
+  --color-hairline-card: var(--hairline-card);
+  --color-line: var(--line);
+
+  /* Accent (historically "amber") — follows data-accent */
+  --color-amber-300: var(--accent-100);
+  --color-amber-400: var(--a-g1);
+  --color-amber-500: var(--a-g2);
+  --color-amber-600: var(--a-g3);
+  --color-amber-700: var(--accent-text-strong);
+
+  /* Status (grade colors NEVER re-hue with the accent) */
+  --color-sage-600: var(--grade-pass-accent);
+  --color-sage-700: var(--grade-pass-text);
+  --color-clay-600: var(--grade-fail-accent);
+  --color-clay-700: var(--grade-fail-text);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  /* Quiet, physical default transitions. */
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* §3 Base layer: paper and ink tokens */
+@layer base {
+  :root {
+    /* ---------- PAPER (default theme) — neutrals ---------- */
+    --background: #f6f3ec;
+    --foreground: #211b12;
+
+    --paper-0: #f6f3ec;
+    --paper-1: #fffefb;
+    --paper-2: #f1ece2;
+    --paper-hover: #fbf9f4;
+    --paper-tutor: #faf7f0;
+
+    --ink-900: #211b12;
+    --ink-700: color-mix(in srgb, var(--ink-900) 50%, var(--ink-600)); /* reading tone (SY9): follows every theme's 900/600 */
+    --ink-600: #625849; /* secondary text: 5.9–6.9:1 on paper surfaces, a clear step above ink-400 */
+    --ink-400: #73695b; /* tertiary labels: 4.57–5.3:1 on every paper surface (CC-2; AA since 2026-12-30) */
+    --ink-300: #c4baa9; /* strokes and glyphs; functional text uses ink-400 (SY9) */
+
+    --hairline: rgba(33, 27, 18, 0.07);
+    --hairline-card: rgba(33, 27, 18, 0.08);
+    --line: rgba(33, 27, 18, 0.13);
+
+    /* Focus is ink, never the accent (SY1): a ring that clears 3:1, a halo for fields */
+    --focus-ring: color-mix(in srgb, var(--ink-900) 60%, transparent);
+    --focus-halo: color-mix(in srgb, var(--ink-900) 6%, transparent);
+
+    /* Warm-tinted elevation (never gray) */
+    --shadow-e1: 0 1px 2px rgba(50, 38, 20, 0.04);
+    --shadow-e2: 0 1px 2px rgba(50, 38, 20, 0.05), 0 14px 36px -22px rgba(50, 38, 20, 0.2);
+    --shadow-e2-hover: 0 2px 4px rgba(50, 38, 20, 0.06), 0 20px 44px -20px rgba(50, 38, 20, 0.28);
+    --shadow-e3: 0 2px 6px rgba(50, 38, 20, 0.06), 0 24px 56px -24px rgba(50, 38, 20, 0.32);
+    /* EL-13: the "ink chip" drop shadow shared by the tooltip and the undo
+       pill — the two dark-surface overlays. Tokenized so retuning one keeps
+       the other in sync, and so it joins the dark shadow ramp in ink theme. */
+    --shadow-ink-chip: 0 6px 16px -6px rgba(33, 27, 18, 0.4);
+
+    /* Chart & misc neutrals (ink theme re-tunes these) */
+    --chip-hover: #e9e2d4;
+    --chart-zero: #e6e0d2;   /* heatmap empty cells — darkened so heat-1 separates (CC-9) */
+    --chart-stub: #e4dccd;   /* zero-day bar stubs */
+    --track: #ebe5d8;        /* progress tracks */
+    --switch-knob: var(--paper-1); /* switch OFF knob (SY10) */
+    --icon-folder: #c4b7a0;
+    --heat-future-border: rgba(33, 27, 18, 0.06);
+    --scrollbar: rgba(33, 27, 18, 0.16);
+    --scrollbar-hover: rgba(33, 27, 18, 0.3);
+
+    /* ---------- ACCENT — amber (default), paper tuning ---------- */
+    --a-g1: #f7bc5a;
+    --a-g2: #ef9f1f;
+    --a-g3: #de850b;
+    --a-lamp: rgba(239, 159, 31, 0.09);
+    --accent-100: #fbd38d;                       /* pale tint (strike-throughs etc.) */
+    --accent-text: #a15e03;                      /* quiet links, wordmark italic — == accent-text-strong so amber passes AA like the other four accents (CC-4) */
+    --accent-text-strong: #a15e03;               /* text on washes, active states */
+    --accent-on: #2a1d07;                        /* text ON the accent gradient */
+    /* Accent text on the INVERTED ink-900 pill (undo toast): the pill flips per
+       theme, so this comes from the OPPOSITE theme's accent tuning (CC-1). */
+    --accent-on-surface-inverse: #f0ac42;        /* amber ink tuning — 8.69:1 on #211b12 */
+    --accent-wash: rgba(239, 159, 31, 0.14);     /* avatar / stronger chip fill */
+    --accent-glow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 5px 12px -3px rgba(217, 125, 6, 0.45);
+
+    /* Derived accent tints — identical math for every accent */
+    --accent-wash-soft: color-mix(in srgb, var(--a-g2) 10%, transparent);
+    --accent-wash-softer: color-mix(in srgb, var(--a-g2) 8%, transparent);
+    --accent-border-soft: color-mix(in srgb, var(--a-g2) 22%, transparent);
+    --accent-border: color-mix(in srgb, var(--a-g2) 35%, transparent);
+    --accent-border-strong: color-mix(in srgb, var(--a-g2) 55%, transparent);
+    --accent-ring: color-mix(in srgb, var(--a-g2) 18%, transparent);
+    --accent-ring-soft: color-mix(in srgb, var(--a-g2) 30%, transparent);
+    --accent-heat-1: color-mix(in srgb, var(--a-g2) 40%, transparent); /* steepened from 28% (CC-9) */
+    --accent-heat-2: color-mix(in srgb, var(--a-g2) 50%, transparent);
+    --accent-heat-3: color-mix(in srgb, var(--a-g2) 72%, transparent);
+    --grade-pass-wash-strong: color-mix(in srgb, var(--grade-pass-accent) 22%, transparent);
+    --grade-fail-wash-strong: color-mix(in srgb, var(--grade-fail-accent) 22%, transparent);
+    --line-soft: rgba(33, 27, 18, 0.10);
+    --overlay: rgba(33, 27, 18, 0.32);
+    --shadow-lift: 0 6px 18px -8px rgba(50, 38, 20, 0.25);
+
+    /* ---------- GRADES — sage/clay in every theme × accent ---------- */
+    --grade-pass-text: #4a6845;
+    --grade-pass-accent: #5e7d58;
+    --grade-pass-wash: rgba(94, 125, 88, 0.14);
+    --grade-pass-border: rgba(94, 125, 88, 0.3);
+    --grade-fail-text: #96543c;
+    --grade-fail-accent: #b06a4e;
+    --grade-fail-wash: rgba(176, 106, 78, 0.12);
+    --grade-fail-border: rgba(176, 106, 78, 0.25);
+    --grade-mid: #b87f1e;                        /* 50–79% pass-rate band — ~2.9:1 vs paper-2 track, 3.4:1 vs card (CC-7) */
+
+    /* Legacy aliases (older call sites) */
+    --ember-300: var(--accent-100);
+    --ember-400: var(--a-g1);
+    --ember-500: var(--a-g2);
+    --ember-600: var(--a-g3);
+    --ember-700: var(--accent-text-strong);
+    --amber-wash: var(--accent-wash-soft);
+    --amber-wash-border: var(--accent-border-soft);
+    --sage-600: var(--grade-pass-accent);
+    --sage-700: var(--grade-pass-text);
+    --sage-wash: var(--grade-pass-wash);
+    --clay-600: var(--grade-fail-accent);
+    --clay-700: var(--grade-fail-text);
+    --clay-wash: var(--grade-fail-wash);
+    --text-primary: var(--ink-900);
+    --text-secondary: var(--ink-600);
+    --text-tertiary: var(--ink-400);
+
+    /* Motion (mirrors src/lib/ui/motion.ts) */
+    --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-cinematic-soft: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --dur-hover: 150ms;
+    /* A wait line shows only after this (`.wait-line-in`): a quick load never flashes it. */
+    --delay-wait-line: 300ms;
+    /* A button whose send is running stays this far down (the Runde's [aria-busy], polish P4): past the 0.985 tap. */
+    --press-held: 0.97;
+    /* The house tap (motion.ts: presses 120ms, scale 0.985; DUR.fast): an item's option under the finger (polish P10). */
+    --press-tap: 0.985;
+    --dur-press: 120ms;
+    /* DUR.base and DUR.gentle; the pass's stamp (polish P5): the check lands a beat after the tint starts, from this scale. */
+    --dur-base: 240ms;
+    --dur-gentle: 320ms;
+    --delay-verdict-stamp: 80ms;
+    --verdict-stamp-from: 1.35;
+    /* „Runde fertig“ (polish P8): its stroke draws this long after the card starts to rise (FINISH_BEAT in motion.ts). */
+    --delay-finish: 160ms;
+    /* Back on „Heute“ (polish P9): the minutes bar grows this long after the day shows; the finished Runde's ✓ swells to
+       this scale then, once, and lands back (a swell from rest, smaller than the stamp's entrance). */
+    --delay-day-bar: 120ms;
+    --delay-day-tick: 240ms;
+    --day-tick-peak: 1.2;
+    /* An icon under the finger dips this far, as the ghost icon button does (.btn-ghost-icon:active): the phone's tab bar (polish P12). */
+    --press-icon: 0.93;
+  }
+
+  /* ---------- INK theme — warm espresso, never blue-black ---------- */
+  [data-theme="ink"] {
+    --background: #1b1713;
+    --foreground: #f1ebdf;
+
+    --paper-0: #1b1713;
+    --paper-1: #252019;
+    --paper-2: #161210;
+    --paper-hover: #2a241c;
+    --paper-tutor: #211c16;
+
+    --ink-900: #f1ebdf;
+    --ink-600: #b3a896;
+    --ink-400: #938776; /* tertiary labels: 4.59–5.3:1 on every ink surface (CC-2; AA since 2026-12-30) */
+    --ink-300: #5c5344;
+
+    --hairline: rgba(241, 235, 223, 0.08);
+    --hairline-card: rgba(241, 235, 223, 0.1);
+    --line: rgba(241, 235, 223, 0.18);
+
+    --shadow-e1: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-e2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 36px -22px rgba(0, 0, 0, 0.5);
+    --shadow-e2-hover: 0 2px 4px rgba(0, 0, 0, 0.35), 0 20px 44px -20px rgba(0, 0, 0, 0.6);
+    --shadow-e3: 0 2px 6px rgba(0, 0, 0, 0.25), 0 32px 72px -32px rgba(0, 0, 0, 0.55);
+    --shadow-ink-chip: 0 6px 16px -6px rgba(0, 0, 0, 0.5);
+
+    --chip-hover: #2e2820;
+    --chart-zero: #2a241c;
+    --chart-stub: #332c22;
+    --track: #231e17;
+    --switch-knob: var(--ink-600); /* a knob, not a hole */
+    --icon-folder: #8a7d66;
+    --heat-future-border: rgba(241, 235, 223, 0.07);
+    --scrollbar: rgba(241, 235, 223, 0.14);
+    --scrollbar-hover: rgba(241, 235, 223, 0.26);
+    --line-soft: rgba(241, 235, 223, 0.14);
+    --overlay: rgba(0, 0, 0, 0.5);
+    --shadow-lift: 0 6px 18px -8px rgba(0, 0, 0, 0.55);
+
+    /* Grades — brighter dark tunings, same hues */
+    --grade-pass-text: #a3bf9d;
+    --grade-pass-accent: #8bab84;
+    --grade-pass-wash: rgba(139, 171, 132, 0.16);
+    --grade-pass-border: rgba(139, 171, 132, 0.32);
+    --grade-fail-text: #d9a183;
+    --grade-fail-accent: #be7c5e;
+    --grade-fail-wash: rgba(190, 124, 94, 0.16);
+    --grade-fail-border: rgba(190, 124, 94, 0.32);
+    --grade-mid: #e3ac4c;
+
+    /* Amber (default accent) — ink tuning */
+    --a-g1: #f9c468;
+    --a-g2: #f2a62e;
+    --a-g3: #de8a0e;
+    --a-lamp: rgba(242, 166, 46, 0.07);
+    --accent-100: #f2d5a4;
+    --accent-text: #f0ac42;
+    --accent-text-strong: #f0ac42;
+    --accent-on-surface-inverse: #a15e03;        /* amber paper tuning — 4.30:1 on the cream pill (CC-1) */
+    --accent-wash: rgba(242, 166, 46, 0.15);
+    --accent-glow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 16px -5px rgba(242, 166, 46, 0.38);
+  }
+
+  /* §4 Base layer: accents */
+  /* ---------- ACCENTS — paper tunings ---------- */
+  [data-accent="slate"] {
+    --a-g1: #97b2d0; --a-g2: #6e8fb4; --a-g3: #55779d;
+    --a-lamp: rgba(110, 143, 180, 0.11);
+    --accent-100: #c3d4e6;
+    --accent-text: #47698f; --accent-text-strong: #47698f; --accent-on: #142638;
+    --accent-on-surface-inverse: #a9c4e0; /* ink tuning — on the dark undo pill (CC-1) */
+    --accent-wash: rgba(110, 143, 180, 0.16);
+    --accent-glow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 5px 12px -3px rgba(85, 119, 157, 0.42);
+  }
+  /* Cool mint/teal at hue ~173° (LIVE-4): the old ~158° ramp sat next to the
+     sage pass-green (~110°) and collapsed accent-vs-passed semantics. Same
+     lightness/saturation structure as before, so the contrast tunings hold. */
+  [data-accent="eucalyptus"] {
+    --a-g1: #8fc0ba; --a-g2: #619f98; --a-g3: #4a8780;
+    --a-lamp: rgba(97, 159, 152, 0.11);
+    --accent-100: #bcdcd8;
+    --accent-text: #397972; --accent-text-strong: #397972; --accent-on: #0e2421;
+    --accent-on-surface-inverse: #97cbc5; /* ink tuning — on the dark undo pill (CC-1) */
+    --accent-wash: rgba(97, 159, 152, 0.16);
+    --accent-glow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 5px 12px -3px rgba(74, 135, 128, 0.42);
+  }
+  [data-accent="heather"] {
+    --a-g1: #bba2ce; --a-g2: #9c7eb6; --a-g3: #83659f;
+    --a-lamp: rgba(156, 126, 182, 0.11);
+    --accent-100: #d8c8e4;
+    --accent-text: #75589a; --accent-text-strong: #75589a; --accent-on: #241533;
+    --accent-on-surface-inverse: #c3a9da; /* ink tuning — on the dark undo pill (CC-1) */
+    --accent-wash: rgba(156, 126, 182, 0.16);
+    --accent-glow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 5px 12px -3px rgba(131, 101, 159, 0.42);
+  }
+  [data-accent="graphite"] {
+    --a-g1: #6e6455; --a-g2: #4e4638; --a-g3: #37312a;
+    --a-lamp: rgba(78, 70, 56, 0.07);
+    --accent-100: #d4ccbd;
+    --accent-text: #4e4638; --accent-text-strong: #4e4638; --accent-on: #f6f3ec;
+    --accent-on-surface-inverse: #ded5c3; /* ink tuning — on the dark undo pill (CC-1) */
+    --accent-wash: rgba(78, 70, 56, 0.12);
+    --accent-glow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 5px 12px -3px rgba(55, 49, 42, 0.5);
+  }
+
+  /* ---------- ACCENTS — ink tunings (lighter, they glow on espresso) ---------- */
+  [data-theme="ink"][data-accent="slate"] {
+    --a-g1: #afc8e2; --a-g2: #8baacc; --a-g3: #6f92b8;
+    --a-lamp: rgba(139, 170, 204, 0.08);
+    --accent-100: #cdddee;
+    --accent-text: #a9c4e0; --accent-text-strong: #a9c4e0; --accent-on: #142638;
+    --accent-on-surface-inverse: #47698f; /* paper tuning — on the cream undo pill (CC-1) */
+    --accent-wash: rgba(139, 170, 204, 0.16);
+    --accent-glow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 16px -5px rgba(139, 170, 204, 0.32);
+  }
+  [data-theme="ink"][data-accent="eucalyptus"] {
+    /* Cool mint/teal, hue ~173° — see the paper tuning note (LIVE-4). */
+    --a-g1: #a5d2cd; --a-g2: #80b6b0; --a-g3: #649d96;
+    --a-lamp: rgba(128, 182, 176, 0.08);
+    --accent-100: #c6e3e0;
+    --accent-text: #97cbc5; --accent-text-strong: #97cbc5; --accent-on: #0e2421;
+    --accent-on-surface-inverse: #397972; /* paper tuning — on the cream undo pill (CC-1) */
+    --accent-wash: rgba(128, 182, 176, 0.16);
+    --accent-glow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 16px -5px rgba(128, 182, 176, 0.32);
+  }
+  [data-theme="ink"][data-accent="heather"] {
+    --a-g1: #cbb4dd; --a-g2: #ac90c6; --a-g3: #9174ab;
+    --a-lamp: rgba(172, 144, 198, 0.08);
+    --accent-100: #ddcfe9;
+    --accent-text: #c3a9da; --accent-text-strong: #c3a9da; --accent-on: #241533;
+    --accent-on-surface-inverse: #75589a; /* paper tuning — on the cream undo pill (CC-1) */
+    --accent-wash: rgba(172, 144, 198, 0.16);
+    --accent-glow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 16px -5px rgba(172, 144, 198, 0.32);
+  }
+  [data-theme="ink"][data-accent="graphite"] {
+    /* The inversion: paper-colored button, ink text */
+    --a-g1: #f4eee1; --a-g2: #ded5c3; --a-g3: #c4b8a0;
+    --a-lamp: rgba(222, 213, 195, 0.05);
+    --accent-100: #efe8da;
+    --accent-text: #ded5c3; --accent-text-strong: #ded5c3; --accent-on: #211b12;
+    --accent-on-surface-inverse: #4e4638; /* paper tuning — on the cream undo pill (CC-1) */
+    --accent-wash: rgba(222, 213, 195, 0.14);
+    --accent-glow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 16px -5px rgba(222, 213, 195, 0.28);
+  }
+
+  /* §5 Base layer: secret designs */
+  /* ---------- SECRET DESIGNS (five-tap easter egg in Settings) ----------
+     Unlike the five accents these are full LOOKS: they re-tint every surface
+     neutral and lay a whisper-quiet motif into the page paper. Same variable
+     contract as the accents, so all derived tints keep working; grades stay
+     sage/clay (they never re-hue). Surface overrides are scoped to
+     [data-theme="paper"] so the ink tunings below stay authoritative in dark. */
+
+  /* Rosé — für Emma. Blush paper, rose accent, tiny blossom-hearts. */
+  [data-accent="rose"] {
+    --a-g1: #f2a9c4; --a-g2: #e2739f; --a-g3: #c9537f;
+    --a-lamp: rgba(226, 115, 159, 0.1);
+    --accent-100: #f7cddd;
+    --accent-text: #ab3a68; --accent-text-strong: #ab3a68; --accent-on: #33101e;
+    --accent-on-surface-inverse: #f0a2c0; /* rose ink tuning — on the dark undo pill (CC-1) */
+    --accent-wash: rgba(226, 115, 159, 0.15);
+    --accent-glow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 5px 12px -3px rgba(201, 83, 127, 0.4);
+  }
+  html[data-theme="paper"][data-accent="rose"] {
+    --background: #faf0f3;
+    --paper-0: #faf0f3;
+    --paper-1: #fffcfd;
+    --paper-2: #f5e6ec;
+    --paper-hover: #fdf7f9;
+    --paper-tutor: #fbf4f7;
+    --ink-900: #2b1621;
+    --ink-600: #6e4f5f;
+    --ink-400: #7f6070;
+    --ink-300: #d2b6c3;
+    --hairline: rgba(74, 26, 48, 0.08);
+    --hairline-card: rgba(74, 26, 48, 0.09);
+    --line: rgba(74, 26, 48, 0.14);
+    --shadow-e1: 0 1px 2px rgba(80, 30, 55, 0.04);
+    --shadow-e2: 0 1px 2px rgba(80, 30, 55, 0.05), 0 14px 36px -22px rgba(80, 30, 55, 0.2);
+    --shadow-e2-hover: 0 2px 4px rgba(80, 30, 55, 0.06), 0 20px 44px -20px rgba(80, 30, 55, 0.28);
+    --shadow-e3: 0 2px 6px rgba(80, 30, 55, 0.06), 0 24px 56px -24px rgba(80, 30, 55, 0.32);
+    --chip-hover: #f2dde6;
+    --chart-zero: #f0dce4;
+    --chart-stub: #eed8e1;
+    --track: #f2e1e8;
+    --icon-folder: #d4aec0;
+    --heat-future-border: rgba(74, 26, 48, 0.06);
+    --scrollbar: rgba(74, 26, 48, 0.16);
+    --scrollbar-hover: rgba(74, 26, 48, 0.3);
+  }
+  [data-theme="ink"][data-accent="rose"] {
+    --a-g1: #f5bbd1; --a-g2: #ec8fb4; --a-g3: #d96d97;
+    --a-lamp: rgba(236, 143, 180, 0.08);
+    --accent-100: #f6cfde;
+    --accent-text: #efa4c2; --accent-text-strong: #efa4c2; --accent-on: #33101e;
+    --accent-on-surface-inverse: #ab3a68; /* rose paper tuning — on the cream undo pill (CC-1) */
+    --accent-wash: rgba(236, 143, 180, 0.16);
+    --accent-glow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 16px -5px rgba(236, 143, 180, 0.32);
+    --background: #201318;
+    --paper-0: #201318;
+    --paper-1: #2a1b22;
+    --paper-2: #1a0f14;
+    --paper-hover: #301f27;
+    --paper-tutor: #261720;
+    --ink-900: #f4e8ed;
+    --ink-600: #bda2ad;
+    --ink-400: #9c808c;
+    --ink-300: #61474f;
+    --hairline: rgba(244, 232, 237, 0.08);
+    --hairline-card: rgba(244, 232, 237, 0.1);
+    --line: rgba(244, 232, 237, 0.18);
+    --chip-hover: #33222a;
+    --chart-zero: #2e1e25;
+    --chart-stub: #37252d;
+    --track: #281920;
+    --icon-folder: #96707f;
+    --heat-future-border: rgba(244, 232, 237, 0.07);
+    --scrollbar: rgba(244, 232, 237, 0.14);
+    --scrollbar-hover: rgba(244, 232, 237, 0.26);
+    --line-soft: rgba(244, 232, 237, 0.14);
+  }
+  /* Blossom-heart motif — barely-there, screen only (print stays clean). */
+  @media screen {
+    html[data-theme="paper"][data-accent="rose"] body {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%23c9537f' stroke-opacity='0.07' stroke-width='1.1'%3E%3Cpath d='M18 14c-1.8-2.3-5.4-.9-5.4 1.6 0 2.5 5.4 5.6 5.4 5.6s5.4-3.1 5.4-5.6c0-2.5-3.6-3.9-5.4-1.6z'/%3E%3Cpath d='M54 48c-1.4-1.8-4.2-.7-4.2 1.2 0 2 4.2 4.4 4.2 4.4s4.2-2.4 4.2-4.4c0-1.9-2.8-3-4.2-1.2z'/%3E%3C/g%3E%3Cg fill='%23c9537f' fill-opacity='0.05'%3E%3Ccircle cx='46' cy='18' r='1.1'/%3E%3Ccircle cx='14' cy='52' r='1.1'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    html[data-theme="ink"][data-accent="rose"] body {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%23f0a2c0' stroke-opacity='0.05' stroke-width='1.1'%3E%3Cpath d='M18 14c-1.8-2.3-5.4-.9-5.4 1.6 0 2.5 5.4 5.6 5.4 5.6s5.4-3.1 5.4-5.6c0-2.5-3.6-3.9-5.4-1.6z'/%3E%3Cpath d='M54 48c-1.4-1.8-4.2-.7-4.2 1.2 0 2 4.2 4.4 4.2 4.4s4.2-2.4 4.2-4.4c0-1.9-2.8-3-4.2-1.2z'/%3E%3C/g%3E%3Cg fill='%23f0a2c0' fill-opacity='0.04'%3E%3Ccircle cx='46' cy='18' r='1.1'/%3E%3Ccircle cx='14' cy='52' r='1.1'/%3E%3C/g%3E%3C/svg%3E");
+    }
+  }
+
+  /* Labor — cool porcelain, petrol accent, benzene rings in the paper. */
+  [data-accent="lab"] {
+    --a-g1: #7fc4cf; --a-g2: #4fa3b2; --a-g3: #3a8896;
+    --a-lamp: rgba(79, 163, 178, 0.1);
+    --accent-100: #b5dde4;
+    --accent-text: #2e7280; --accent-text-strong: #2e7280; --accent-on: #0b2227;
+    --accent-on-surface-inverse: #8fd0da; /* lab ink tuning — on the dark undo pill (CC-1) */
+    --accent-wash: rgba(79, 163, 178, 0.15);
+    --accent-glow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 5px 12px -3px rgba(58, 136, 150, 0.4);
+  }
+  html[data-theme="paper"][data-accent="lab"] {
+    --background: #f1f5f5;
+    --paper-0: #f1f5f5;
+    --paper-1: #fdfefe;
+    --paper-2: #e8efef;
+    --paper-hover: #f7fafa;
+    --paper-tutor: #f4f8f8;
+    --ink-900: #16262b;
+    --ink-600: #4a5d63;
+    --ink-400: #5b6e74;
+    --ink-300: #b5c6c9;
+    --hairline: rgba(20, 45, 52, 0.08);
+    --hairline-card: rgba(20, 45, 52, 0.09);
+    --line: rgba(20, 45, 52, 0.14);
+    --shadow-e1: 0 1px 2px rgba(18, 44, 52, 0.04);
+    --shadow-e2: 0 1px 2px rgba(18, 44, 52, 0.05), 0 14px 36px -22px rgba(18, 44, 52, 0.2);
+    --shadow-e2-hover: 0 2px 4px rgba(18, 44, 52, 0.06), 0 20px 44px -20px rgba(18, 44, 52, 0.28);
+    --shadow-e3: 0 2px 6px rgba(18, 44, 52, 0.06), 0 24px 56px -24px rgba(18, 44, 52, 0.32);
+    --chip-hover: #e1ebeb;
+    --chart-zero: #e1eaeb;
+    --chart-stub: #dde8e8;
+    --track: #e5eeee;
+    --icon-folder: #a3bfc4;
+    --heat-future-border: rgba(20, 45, 52, 0.06);
+    --scrollbar: rgba(20, 45, 52, 0.16);
+    --scrollbar-hover: rgba(20, 45, 52, 0.3);
+  }
+  [data-theme="ink"][data-accent="lab"] {
+    --a-g1: #98d3dc; --a-g2: #6fb9c6; --a-g3: #4fa3b2;
+    --a-lamp: rgba(111, 185, 198, 0.08);
+    --accent-100: #bee1e7;
+    --accent-text: #8fd0da; --accent-text-strong: #8fd0da; --accent-on: #0b2227;
+    --accent-on-surface-inverse: #2e7280; /* lab paper tuning — on the cream undo pill (CC-1) */
+    --accent-wash: rgba(111, 185, 198, 0.16);
+    --accent-glow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 16px -5px rgba(111, 185, 198, 0.32);
+    --background: #141b1e;
+    --paper-0: #141b1e;
+    --paper-1: #1d262a;
+    --paper-2: #101619;
+    --paper-hover: #222c31;
+    --paper-tutor: #182125;
+    --ink-900: #e9f0f1;
+    --ink-600: #9fb2b6;
+    --ink-400: #7e9196;
+    --ink-300: #48585d;
+    --hairline: rgba(233, 240, 241, 0.08);
+    --hairline-card: rgba(233, 240, 241, 0.1);
+    --line: rgba(233, 240, 241, 0.18);
+    --chip-hover: #263136;
+    --chart-zero: #222d31;
+    --chart-stub: #2a363b;
+    --track: #1e282c;
+    --icon-folder: #77949a;
+    --heat-future-border: rgba(233, 240, 241, 0.07);
+    --scrollbar: rgba(233, 240, 241, 0.14);
+    --scrollbar-hover: rgba(233, 240, 241, 0.26);
+    --line-soft: rgba(233, 240, 241, 0.14);
+  }
+  /* Benzene motif — alternating double bonds, one stray electron. Screen only. */
+  @media screen {
+    html[data-theme="paper"][data-accent="lab"] body {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84'%3E%3Cg fill='none' stroke='%233a8896' stroke-opacity='0.065' stroke-width='1.1'%3E%3Cpath d='M22 8l8.66 5v10L22 28l-8.66-5V13z'/%3E%3Cpath d='M22 11l6.06 3.5M28.06 21.5L22 25M15.94 21.5v-7'/%3E%3Cpath d='M62 50l8.66 5v10L62 70l-8.66-5V55z'/%3E%3Cpath d='M62 53l6.06 3.5M68.06 63.5L62 67M55.94 63.5v-7'/%3E%3C/g%3E%3Ccircle cx='66' cy='16' r='1.2' fill='%233a8896' fill-opacity='0.05'/%3E%3C/svg%3E");
+    }
+    html[data-theme="ink"][data-accent="lab"] body {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84'%3E%3Cg fill='none' stroke='%238fd0da' stroke-opacity='0.05' stroke-width='1.1'%3E%3Cpath d='M22 8l8.66 5v10L22 28l-8.66-5V13z'/%3E%3Cpath d='M22 11l6.06 3.5M28.06 21.5L22 25M15.94 21.5v-7'/%3E%3Cpath d='M62 50l8.66 5v10L62 70l-8.66-5V55z'/%3E%3Cpath d='M62 53l6.06 3.5M68.06 63.5L62 67M55.94 63.5v-7'/%3E%3C/g%3E%3Ccircle cx='66' cy='16' r='1.2' fill='%238fd0da' fill-opacity='0.04'/%3E%3C/svg%3E");
+    }
+  }
+
+  /* §6 Base layer: element styles */
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    background-color: var(--background);
+    /* Stop iOS Safari from inflating font sizes in landscape. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Cleaner touch feedback (we style our own :active states). */
+    -webkit-tap-highlight-color: transparent;
+    /* Prevent horizontal overflow at the root level */
+    overflow-x: clip;
+    /* MT-18: contain vertical overscroll so an installed Android PWA's
+       pull-to-refresh can't reload the page mid-quiz and wipe unsaved
+       comprehension answers (those are intentionally not draft-saved). iOS
+       standalone has no pull-to-refresh, so nothing regresses there. */
+    overscroll-behavior-y: contain;
+  }
+  html[data-theme="ink"] {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    /* No -webkit-font-smoothing override: default rendering keeps ink at full
+       density on macOS (forced "antialiased" thins text and washes it out). */
+    letter-spacing: -0.011em;
+    position: relative;
+    min-height: 100%;
+  }
+
+  /* Long unbroken strings (URLs, German compound words) wrap instead of forcing
+     horizontal overflow on narrow screens. */
+  p, span, a, h1, h2, h3, h4, h5, h6, li, button, label, div {
+    overflow-wrap: break-word;
+  }
+  /* Auto-hyphenation belongs ONLY in running text, where a German compound
+     benefits from breaking at a dictionary point — with a hyphen — rather than
+     snapping mid-word. It relies on the html lang attribute (set in layout.tsx
+     from the stored language). NEVER on the display serif headings: a squeezed
+     column would otherwise hyphenate a title syllable-by-syllable
+     ("Mo-dera-tion"), which looks broken. Headings rely on text-wrap:balance
+     plus adequate column width instead. */
+  p, li {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    -webkit-hyphens: manual;
+    hyphens: manual;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    font-weight: 470;
+    /* Multi-line headlines break evenly instead of leaving a lonely last word. */
+    text-wrap: balance;
+  }
+
+  p {
+    /* Avoid single-word orphan lines in running text (progressive enhancement). */
+    text-wrap: pretty;
+  }
+
+  h4, h5, h6 {
+    font-family: var(--font-sans);
+    letter-spacing: -0.011em;
+    font-weight: 600;
+  }
+
+  a, button, input, textarea, select {
+    /* Only compositor/paint-friendly props — never layout, never filter.
+       translate/scale: Tailwind v4's hover:-translate-y / active:scale-*
+       utilities set those properties, not transform. */
+    transition-property: color, background-color, border-color, opacity, transform, translate, scale;
+    transition-duration: var(--dur-hover);
+    transition-timing-function: var(--ease-cinematic);
+  }
+
+  /* Keyboard-only focus: the ink --focus-ring (SY1 retired CRAFT.md §2's accent). Fields keep their frame, boxes and radios the ring. */
+  *:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  input:not([type="checkbox"], [type="radio"]):focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: none;
+  }
+  /* AX-7 — selects styled as buttons (.btn-secondary on the quiz model
+     pickers) define no focus ring of their own: any select outside the
+     ring-carrying input classes keeps the global keyboard outline. */
+  select:focus-visible:not(.input-dark):not(.input-inset) {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Selection, caret, autofill, placeholder — the paper world everywhere (CRAFT.md §1) */
+  ::selection {
+    background: color-mix(in srgb, var(--a-g2) 30%, transparent);
+    color: var(--ink-900);
+  }
+  input, textarea {
+    caret-color: var(--a-g2);
+  }
+  /* Selected speaks ink (SY2), ticked boxes and radios too. */
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--ink-900);
+  }
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-box-shadow: inset 0 0 0 1000px var(--paper-1);
+    -webkit-text-fill-color: var(--ink-900);
+    caret-color: var(--a-g2);
+  }
+  ::placeholder {
+    color: var(--ink-400);
+    opacity: 1;
+  }
+  button {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  /* Every button answers a press. The tap highlight is off (html above), so on
+     touch a control without an :active state of its own gave no sign it had
+     been hit until its result arrived. Controls that already press — the
+     scaling buttons, the darkening rows, anything carrying an `active:`
+     utility (framer `whileTap` buttons state `active:opacity-100`) — keep
+     theirs. The dim lands at once and fades back on the control's own curve. */
+  button:active:not(:disabled, .btn-primary, .btn-secondary, .btn-ink, .btn-ghost, .btn-ghost-icon, .chip, .press-row, .uni-cal-event, .uni-cal-allday, [class*="active:"]) {
+    opacity: 0.6;
+    transition-duration: 0ms;
+  }
+
+  /* Tabular numerals wherever dates/stats align in columns. */
+  .tnum {
+    font-feature-settings: "tnum";
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* §7 Utilities layer: component classes */
+@layer utilities {
+
+  /* ---------- Surfaces ---------- */
+
+  .card-surface {
+    background: var(--paper-1);
+    border: 1px solid var(--hairline-card);
+    border-radius: 18px;
+    box-shadow: var(--shadow-e1);
+    transition: border-color 150ms var(--ease-cinematic);
+  }
+  /* Hover response only where the card itself is the tap target (EL-7):
+     inert surfaces (charts, forms, results, empty states) stay still so the
+     due card's answer keeps meaning "you can tap me". Interactive cards are
+     a/button/[role=button] wrappers or carry cursor-pointer (the due card). */
+  @media (hover: hover) {
+    :is(a, button, [role="button"], .cursor-pointer).card-surface:hover {
+      border-color: var(--line);
+    }
+  }
+
+  /* Elevated card with a pre-rendered hover shadow layer (cross-faded via
+     opacity — box-shadow itself never animates). */
+  .card-surface-elevated {
+    position: relative;
+    background: var(--paper-1);
+    border: 1px solid var(--hairline-card);
+    border-radius: 18px;
+    box-shadow: var(--shadow-e2);
+    transition: border-color 150ms var(--ease-cinematic);
+  }
+  .card-surface-elevated::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    box-shadow: var(--shadow-e2-hover);
+    opacity: 0;
+    transition: opacity 200ms var(--ease-cinematic);
+    pointer-events: none;
+  }
+  /* Same interactivity gate as .card-surface (EL-7). */
+  @media (hover: hover) {
+    :is(a, button, [role="button"], .cursor-pointer).card-surface-elevated:hover {
+      border-color: var(--line);
+    }
+    :is(a, button, [role="button"], .cursor-pointer).card-surface-elevated:hover::after {
+      opacity: 1;
+    }
+  }
+
+  /* Modal / sheet surface. Blur is static — never animated. */
+  .card-glass {
+    background: var(--paper-1);
+    border-radius: 22px;
+    box-shadow: var(--shadow-e3);
+  }
+
+  /* Legacy hook: renders as a plain hairline now (no gradient ring). */
+  .gradient-border {
+    position: relative;
+  }
+
+  /* ---------- Type ---------- */
+
+  .text-gradient {
+    background: linear-gradient(115deg, var(--a-g2) 0%, var(--a-g3) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    color: var(--ink-400);
+  }
+
+  .caps-label {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    color: var(--ink-400);
+  }
+
+  /* ---------- Buttons ---------- */
+
+  .btn-primary {
+    background: linear-gradient(165deg, var(--a-g1) 0%, var(--a-g2) 58%, var(--a-g3) 100%);
+    color: var(--accent-on);
+    font-weight: 650;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--a-g1) 55%, rgba(255, 255, 255, 0.9));
+    box-shadow: var(--accent-glow);
+    transition: transform 150ms var(--ease-cinematic), opacity 150ms var(--ease-cinematic),
+      --a-g1 400ms var(--ease-cinematic), --a-g2 400ms var(--ease-cinematic), --a-g3 400ms var(--ease-cinematic),
+      color 400ms var(--ease-cinematic), box-shadow 400ms var(--ease-cinematic);
+  }
+  @media (hover: hover) {
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: scale(0.985);
+    transition-duration: 120ms;
+  }
+  .btn-primary:disabled {
+    cursor: not-allowed;
+    /* Neutral disabled treatment (LIVE-7): the 55%-opacity amber gradient read
+       half-enabled. Paper fill + tertiary ink, no glow; border stays 1px so
+       the box never shifts. opacity:1 defuses ad-hoc disabled:opacity-*
+       utilities at call sites so the neutral face stays fully legible. */
+    background: var(--paper-2);
+    color: var(--ink-400);
+    border-color: var(--hairline-card);
+    box-shadow: none;
+    opacity: 1;
+  }
+
+  .btn-secondary {
+    background: var(--paper-1);
+    color: var(--ink-900);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-weight: 600;
+    box-shadow: var(--shadow-e1);
+    transition: background-color 150ms var(--ease-cinematic), transform 120ms var(--ease-cinematic);
+  }
+  @media (hover: hover) {
+    .btn-secondary:hover {
+      background: var(--paper-2);
+    }
+  }
+  .btn-secondary:active {
+    transform: scale(0.985);
+    transition-duration: 120ms;
+  }
+
+  /* Solid-ink primary — one unmistakable next step WITHOUT the amber
+     celebration. For moments that need clear hierarchy but must not borrow
+     the earned-moment accent (the fail verdict's continue action): quiet is
+     right there, flat is not. Same inverse ink-chip surface as the undo
+     pill, so it flips with the theme (CC-1). */
+  .btn-ink {
+    background: var(--ink-900);
+    color: var(--paper-0);
+    font-weight: 650;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--ink-900) 88%, var(--paper-0));
+    box-shadow: var(--shadow-e1);
+    transition: background-color 150ms var(--ease-cinematic), transform 120ms var(--ease-cinematic);
+  }
+  @media (hover: hover) {
+    .btn-ink:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--ink-900) 90%, var(--paper-0));
+    }
+  }
+  .btn-ink:active:not(:disabled) {
+    transform: scale(0.985);
+    transition-duration: 120ms;
+  }
+
+  /* Quiet icon-only button. Idle color is ink-400, not ink-300: these are
+     interactive glyphs, so they must clear WCAG 1.4.11's 3:1 (AX-8/CC-6). */
+  .btn-ghost-icon {
+    color: var(--ink-400);
+    border-radius: 10px;
+    /* opacity: hover-revealed icons (the due card's trash, a row's snooze)
+       fade in — this shorthand used to cancel their transition-opacity. */
+    transition: background-color 150ms var(--ease-cinematic), color 150ms var(--ease-cinematic),
+      opacity 150ms var(--ease-cinematic), transform 120ms var(--ease-cinematic);
+  }
+  @media (hover: hover) {
+    .btn-ghost-icon:hover {
+      background: var(--paper-2);
+      color: var(--ink-600);
+    }
+  }
+
+  /* ---------- Inputs ---------- */
+  /* (Class name kept from the dark theme so JSX call sites keep working.) */
+
+  .input-dark {
+    background: var(--paper-1);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--ink-900);
+  }
+  .input-dark::placeholder {
+    color: var(--ink-400);
+  }
+  @media (hover: hover) {
+    .input-dark:hover {
+      border-color: color-mix(in srgb, var(--foreground) 20%, transparent);
+    }
+  }
+  .input-dark:focus {
+    outline: none;
+    border-color: var(--focus-ring);
+    box-shadow: 0 0 0 3px var(--focus-halo);
+  }
+  /* Inset variant for textareas inside cards */
+  .input-inset {
+    background: var(--paper-0);
+    border: 1px solid var(--hairline-card);
+    border-radius: 14px;
+    color: var(--ink-900);
+  }
+  .input-inset::placeholder {
+    color: var(--ink-400);
+  }
+  .input-inset:focus {
+    outline: none;
+    border-color: var(--focus-ring);
+    box-shadow: 0 0 0 3px var(--focus-halo);
+  }
+
+  /* ---------- Chips & badges (status pills: .pill, §8) ---------- */
+
+  .badge-level {
+    background: var(--paper-1);
+    color: var(--ink-600);
+    border: 1px solid var(--hairline-card);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--paper-2);
+    color: var(--ink-600);
+    font-size: 12px;
+    font-weight: 550;
+    border: 1px solid transparent;
+    transition: background-color 150ms var(--ease-cinematic), color 150ms var(--ease-cinematic),
+      transform 120ms var(--ease-cinematic);
+  }
+  @media (hover: hover) {
+    .chip:hover {
+      background: var(--chip-hover);
+      color: var(--ink-900);
+    }
+  }
+  .chip-amber {
+    background: var(--accent-wash-soft);
+    color: var(--accent-text-strong);
+    border-color: var(--accent-border-soft);
+  }
+  @media (hover: hover) {
+    .chip-amber:hover {
+      background: color-mix(in srgb, var(--a-g2) 16%, transparent);
+      color: var(--accent-text-strong);
+    }
+  }
+  .chip-dashed {
+    background: transparent;
+    border: 1.5px dashed color-mix(in srgb, var(--foreground) 14%, transparent);
+    color: var(--ink-400);
+    cursor: default;
+  }
+  @media (hover: hover) {
+    .chip-dashed:hover {
+      background: transparent;
+      color: var(--ink-400);
+    }
+  }
+
+  /* ---------- Segmented control ---------- */
+
+  .segmented {
+    background: var(--paper-2);
+    border-radius: 13px;
+    padding: 4px;
+    display: flex;
+    gap: 4px;
+    /* Items carry `whitespace-nowrap`, so a flex item can never shrink below
+       its text: without wrapping, one option too many silently OVERFLOWS the
+       container and the last labels are clipped off the edge (measured on the
+       default-model picker once it offered five entries). Wrapping only
+       engages when the row genuinely cannot fit, so every two- or three-item
+       segmented control in the app renders byte-identically. */
+    flex-wrap: wrap;
+  }
+  .segmented-item {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-600);
+    border: 1px solid transparent;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 150ms var(--ease-cinematic), color 150ms var(--ease-cinematic),
+      border-color 150ms var(--ease-cinematic);
+  }
+  .segmented-item[data-active="true"] {
+    background: var(--paper-1);
+    border-color: var(--hairline-card);
+    box-shadow: var(--shadow-e1);
+    color: var(--ink-900);
+  }
+  @media (hover: hover) {
+    .segmented-item:not([data-active="true"]):hover {
+      color: var(--ink-900);
+    }
+  }
+
+  /* ---------- Sidebar / Nav ---------- */
+
+  .sidebar-gradient {
+    background: var(--paper-0);
+  }
+
+  .nav-item-active {
+    background: var(--paper-1);
+    color: var(--ink-900);
+    border: 1px solid var(--hairline-card);
+    border-radius: 12px;
+    box-shadow: var(--shadow-e1);
+  }
+
+  .nav-item-idle {
+    color: var(--ink-600);
+    border: 1px solid transparent;
+    border-radius: 12px;
+  }
+  @media (hover: hover) {
+    .nav-item-idle:hover {
+      background: color-mix(in srgb, var(--foreground) 4.5%, transparent);
+      color: var(--ink-900);
+    }
+  }
+
+  /* ---------- Brand mark ---------- */
+
+  .brand-tile {
+    background: linear-gradient(165deg, var(--a-g1) 0%, var(--a-g2) 58%, var(--a-g3) 100%);
+    box-shadow: var(--accent-glow);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: --a-g1 400ms var(--ease-cinematic), --a-g2 400ms var(--ease-cinematic),
+      --a-g3 400ms var(--ease-cinematic), box-shadow 400ms var(--ease-cinematic);
+  }
+
+  /* ---------- Progress ---------- */
+
+  .progress-track {
+    background: var(--track);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    position: relative;
+    height: 100%;
+    background: linear-gradient(90deg, var(--a-g1), var(--a-g2));
+    border-radius: 999px;
+  }
+
+  /* Accent gradient thread — due cards & the earned pass moment */
+  .amber-thread {
+    background: linear-gradient(180deg, var(--a-g1), var(--a-g3));
+    border-radius: 999px;
+    transition: --a-g1 400ms var(--ease-cinematic), --a-g3 400ms var(--ease-cinematic);
+  }
+  .amber-thread-h {
+    background: linear-gradient(90deg, var(--a-g1), var(--a-g3));
+    border-radius: 999px;
+    transition: --a-g1 400ms var(--ease-cinematic), --a-g3 400ms var(--ease-cinematic);
+  }
+
+  /* ---------- Live pulse (the ONLY ambient loop, for in-progress states; its ink twin: .live-dot, §9) ---------- */
+
+  .ember-dot {
+    position: relative;
+    animation: ember-pulse 2s ease-in-out infinite;
+  }
+  /* Sonar ring (EL-8): a pre-rendered pseudo-element ring that scales and
+     fades — compositor-only transform/opacity, never a box-shadow tween.
+     scale 1.8 lands the ring's reach where the old 5px shadow spread did
+     on the small in-progress dots. Base opacity 0 keeps it invisible when
+     the animation is disabled (reduced motion). */
+  .ember-dot::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    border: 2px solid color-mix(in srgb, var(--a-g2) 35%, transparent);
+    opacity: 0;
+    animation: ember-ring 2s ease-out infinite;
+    pointer-events: none;
+  }
+
+  /* Listening equalizer bars (interactive voice mode) */
+  .eq-bar {
+    display: inline-block;
+    width: 3px;
+    border-radius: 999px;
+    background: var(--grade-pass-accent);
+    animation: eq-pulse 1.1s ease-in-out infinite;
+  }
+
+  /* ---------- Keyboard chips (CRAFT.md §3) ---------- */
+
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    min-height: 18px;
+    padding: 0 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--ink-600);
+    background: color-mix(in srgb, var(--foreground) 5%, transparent);
+    border: 1px solid color-mix(in srgb, var(--foreground) 13%, transparent);
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--foreground) 10%, transparent);
+    border-radius: 5px;
+  }
+  /* On the accent gradient (primary button) the chip inverts */
+  .kbd-invert {
+    color: var(--accent-on);
+    background: color-mix(in srgb, var(--accent-on) 10%, transparent);
+    border-color: color-mix(in srgb, var(--accent-on) 22%, transparent);
+    box-shadow: none;
+  }
+  /* Keyboard hints assume a hardware keyboard — never render them on
+     touch-only devices (LIVE-3). Desktops and trackpad laptops (fine pointer
+     or hover) keep them. Kept as separate rules so the :has() selectors can't
+     invalidate the plain chip rule in older engines. */
+  @media (hover: none) and (pointer: coarse) {
+    .kbd,
+    .kbd-invert {
+      display: none;
+    }
+    /* Also collapse the hint wrapper (chip + label, e.g. "↵ senden") and the
+       classed " · " separator span directly before such a hint, so no orphan
+       labels or punctuation remain. */
+    span:has(> .kbd) {
+      display: none;
+    }
+    span[class]:has(+ span > .kbd) {
+      display: none;
+    }
+  }
+
+  /* ---------- Press states (CRAFT.md §5) ---------- */
+
+  button.chip:active,
+  a.chip:active {
+    transform: scale(0.97);
+  }
+  .btn-ghost-icon:active {
+    transform: scale(0.93);
+  }
+  /* List rows darken instead of scaling — not when the press is on a button
+     inside the row (its snooze or trash icon): :active matches every ancestor. */
+  .press-row:active:not(:has(button:active)) {
+    background: var(--paper-2) !important;
+  }
+
+  /* ---------- Touch-target floor (MT-12) ---------- */
+  /* Visual sizes stay untouched; on coarse pointers the recurring small
+     controls (30px chips, 38px nav rows, 24–40px ghost icon buttons) answer
+     to an invisible, centered ≥44px hit area. Scoped to a/button so inert
+     chip-dashed spans never swallow a neighbour's tap. */
+  @media (pointer: coarse) {
+    button.chip,
+    a.chip,
+    button.nav-item-active,
+    button.nav-item-idle,
+    a.nav-item-idle,
+    button.btn-ghost-icon {
+      position: relative;
+    }
+    button.chip::before,
+    a.chip::before,
+    button.nav-item-active::before,
+    button.nav-item-idle::before,
+    a.nav-item-idle::before,
+    button.btn-ghost-icon::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  /* Hovered heatmap cell answers with an ink outline (CRAFT.md §9) — hover
+     devices only: on touch a tapped cell kept the outline and showed nothing. */
+  @media (hover: hover) {
+    .heat-cell:hover {
+      outline: 1.5px solid var(--ink-900);
+      outline-offset: 0;
+    }
+  }
+
+  /* ---------- Scrollbars ---------- */
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--scrollbar);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-hover);
+    background-clip: content-box;
+  }
+}
+
+
+/* §8 Quiz guard, pressed chips, pills, button sizes, quiet buttons, tooltips and appearance fade */
+/* Quiz anti-cheat — question text can't be selected, long-pressed (iOS callout)
+   or dragged while a quiz is open. Top-level on purpose: a class that only
+   appears in JSX strings can be tree-shaken out of @layer utilities. */
+.quiz-guard {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* A pressed chip stays ink under the pointer (SY2). Unlayered on purpose: the layered
+   .chip:hover came after the aria-pressed: utilities and won. */
+.chip[aria-pressed="true"] {
+  background: var(--ink-900);
+  color: var(--paper-1);
+  border-color: var(--ink-900);
+}
+@media (hover: hover) {
+  .chip[aria-pressed="true"]:hover {
+    background: color-mix(in srgb, var(--ink-900) 88%, var(--paper-0));
+  }
+}
+
+/* One pill family (SY3): 20 px caps on one centre line; tones by meaning, amber only for „fällig“
+   and „Meister ×n“. Unlayered, it outranks utilities: a tweak needs `!` (`max-sm:!hidden`). */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--ink-600);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+}
+.pill-outline { background: transparent; border-color: color-mix(in srgb, var(--foreground) 20%, transparent); color: var(--ink-900); }
+.pill-todo { background: transparent; border: 1px dashed var(--line); }
+.pill-accent { background: var(--accent-wash-soft); border-color: var(--accent-border-soft); color: var(--accent-text-strong); }
+.pill-pass { background: var(--grade-pass-wash); border-color: var(--grade-pass-border); color: var(--grade-pass-text); }
+.pill-fail { background: var(--grade-fail-wash); border-color: var(--grade-fail-border); color: var(--grade-fail-text); }
+/* A sentence pill („Neu“, a session's kind): no caps. */
+.pill-soft { height: 22px; font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+/* A page link („S. 2“; KaTeX owns .tag): beside text no touch floor, alone on a row tap-target. */
+.page-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--paper-2);
+  color: var(--ink-600);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* One button family (SY4), a size per height and one corner each: sm 36/10/13 in a card, md 44/12/14 for page, bar and
+   verdict actions and every „Runde starten“ (a desk card's too; the label keeps text-sm), lg 52/14/15 for a
+   screen's hero. Heights are rem: 6 % smaller under the phone root like all rem sizes (§13). Unlayered: a tweak needs `!`. */
+.btn-sm,
+.btn-md,
+.btn-lg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn-sm { height: 2.25rem; padding: 0 0.875rem; font-size: 13px; border-radius: 10px; }
+.btn-md { height: 2.75rem; padding: 0 1.25rem; font-size: 0.875rem; border-radius: 12px; }
+.btn-lg { height: 3.25rem; padding: 0 1.5rem; font-size: 15px; border-radius: 14px; }
+/* An icon square: the height sets the width. */
+.btn-sq { padding: 0; aspect-ratio: 1; }
+
+/* One quiet text button (SY5): a paper-2 plate under the pointer and while pressed (out of §6's dim). `is-bar` 44 px r12,
+   level with „Prüfen“; `is-quiet` ink-400; `is-edge` puts its label on the edge, `is-edge-icon` a leading 16 px icon's
+   glyph (its ~5 px inset stands in for 4 px of padding and 2 px of gap). */
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-600);
+  background: transparent;
+  cursor: pointer;
+}
+.btn-ghost:disabled { cursor: default; }
+.btn-ghost.is-quiet { color: var(--ink-400); }
+.btn-ghost.is-bar { height: 2.75rem; border-radius: 12px; }
+.btn-ghost.is-edge { margin-inline-start: -0.75rem; }
+.btn-ghost.is-edge-icon { margin-inline-start: -0.75rem; padding-inline-start: 0.5rem; gap: 4px; }
+@media (hover: hover) {
+  .btn-ghost:hover:not(:disabled, [aria-disabled="true"]) { background: var(--paper-2); color: var(--ink-900); }
+}
+.btn-ghost:active:not(:disabled, [aria-disabled="true"]) { background: var(--paper-2); color: var(--ink-900); transform: scale(0.97); transition-duration: 0ms; }
+/* A text link: a permanent faint underline (opacity listed: §6's press dim fades back). */
+.btn-link {
+  font-weight: 600;
+  color: var(--ink-600);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 2px;
+  transition-property: color, text-decoration-color, opacity;
+}
+@media (hover: hover) {
+  .btn-link:hover { color: var(--ink-900); text-decoration-color: currentColor; }
+}
+
+/* A send in the Runde has weight (polish P4). The button that sent stays down until the reply — „Prüfen“ on Enter
+   too (its aria-busy), „Weiß ich nicht“ on its plate — and the sent answer sets on the paper: a read-only field
+   drops its inset box (§6's 150 ms colour transition; focused, it keeps its frame). Unlayered, so they outrank
+   the layered hover lift and .input-inset; scoped to the Runde, so the ladder desk never sees them. */
+[data-runde-root] .btn-primary[aria-busy="true"]:not(:disabled),
+[data-runde-root] .btn-ghost.is-bar[aria-busy="true"] {
+  transform: scale(var(--press-held));
+}
+[data-runde-root] .btn-ghost.is-bar[aria-busy="true"] {
+  background: var(--paper-2);
+  color: var(--ink-900);
+}
+[data-runde-root] .input-inset[readonly]:not(:focus) {
+  background-color: transparent;
+  border-color: var(--hairline);
+}
+[data-runde-root] .input-inset[readonly]:not(:focus)::placeholder {
+  color: transparent;
+}
+[data-runde-root] .input-inset[readonly][data-unanswered]:not(:focus)::placeholder {
+  color: var(--ink-400);
+}
+/* An unpressed „geraten“ asks nothing once the verdict is up: its row closes while the verdict rises in under the card
+   (the card's top, the question and his answer hold still, polish P1). */
+.guess-gone {
+  height: 0;
+  margin-top: 0;
+  opacity: 0;
+  visibility: hidden;
+  overflow: hidden;
+  animation: guess-gone var(--dur-base) var(--ease-cinematic);
+}
+@keyframes guess-gone {
+  from { height: 30px; margin-top: 0.75rem; opacity: 1; visibility: visible; }
+}
+
+/* An item's options answer the finger (polish P10): a choice or „Stimmt“ gives under the press like a key (the house tap,
+   not §6's dim) and springs back. Once the answer is sent they and „geraten“ stop pretending: no press, no hover plate,
+   the plain cursor; the chosen one keeps its ink. [aria-keyshortcuts] names the item's own controls (a report's reasons
+   carry none); the list replaces their `transition-colors`, so the press travels. */
+[data-runde-root] [role="radio"][aria-keyshortcuts] {
+  transition-property: color, background-color, border-color, opacity, transform;
+  transition-duration: var(--dur-hover), var(--dur-hover), var(--dur-hover), var(--dur-hover), var(--dur-press);
+  transition-timing-function: var(--ease-cinematic);
+}
+[data-runde-root] [role="radio"][aria-keyshortcuts]:active:not([aria-disabled="true"]) {
+  transform: scale(var(--press-tap));
+}
+[data-runde-root] [role="radio"][aria-keyshortcuts]:active,
+[data-runde-root] [aria-pressed][aria-keyshortcuts][aria-disabled="true"]:active {
+  opacity: 1;
+}
+[data-runde-root] :is([role="radio"], [aria-pressed])[aria-keyshortcuts][aria-disabled="true"] {
+  cursor: default;
+}
+@media (hover: hover) {
+  [data-runde-root] [role="radio"][aria-keyshortcuts][aria-disabled="true"][aria-checked="false"]:hover {
+    background-color: var(--paper-0);
+  }
+  [data-runde-root] :is([role="radio"][aria-checked="false"]:not([data-option]), [aria-pressed="false"])[aria-keyshortcuts][aria-disabled="true"]:hover {
+    color: var(--ink-600);
+  }
+}
+
+/* The chosen confidence shows it is on its way (polish P10): the level that sent (a tap, 1/2/3, Enter) holds down like
+   P4's sent button and wears a chosen option's ink, border and plate, until the reply; the other two take no press and
+   show no hover plate. `data-picked` exists only while checking (ConceptRunde › picked), so idle markup is unchanged. */
+[data-runde-root] [data-confidence] button[aria-disabled="true"] {
+  transition-property: background-color, border-color, transform;
+  transition-duration: var(--dur-hover), var(--dur-hover), var(--dur-press);
+  transition-timing-function: var(--ease-cinematic);
+}
+[data-runde-root] [data-confidence] button[data-picked] {
+  transform: scale(var(--press-held));
+  background-color: var(--paper-2);
+  border-color: var(--ink-900);
+}
+[data-runde-root] [data-confidence] button[aria-disabled="true"]:not([data-picked]):active {
+  transform: none;
+}
+@media (hover: hover) {
+  [data-runde-root] [data-confidence] button[aria-disabled="true"]:not([data-picked]):hover {
+    background-color: var(--paper-1);
+  }
+}
+
+/* CRAFT.md §4 — the ink tooltip bubble (portaled by components/Tooltip.tsx) */
+.tip-bubble {
+  position: fixed;
+  z-index: 200;
+  transform: translate(-50%, calc(-100% - 8px));
+  width: max-content;
+  max-width: 260px;
+  background: var(--ink-900);
+  color: var(--paper-0);
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1.4;
+  padding: 6px 8px;
+  border-radius: 8px;
+  box-shadow: var(--shadow-ink-chip); /* EL-13 — shared with the undo pill */
+  pointer-events: none;
+  animation: tip-in 140ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.tip-bubble[data-below] {
+  transform: translate(-50%, 8px);
+  animation-name: tip-in-below;
+}
+/* A skip-delay hop (Tooltip.tsx): the next bubble is simply there, no second rise. */
+.tip-bubble[data-instant] {
+  animation: none;
+}
+@keyframes tip-in {
+  from { opacity: 0; transform: translate(-50%, calc(-100% - 6px)); }
+  to { opacity: 1; transform: translate(-50%, calc(-100% - 8px)); }
+}
+@keyframes tip-in-below {
+  from { opacity: 0; transform: translate(-50%, 6px); }
+  to { opacity: 1; transform: translate(-50%, 8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tip-bubble { animation: none; }
+}
+
+/* Appearance crossfade — applied by JS for ~450ms around a theme/accent
+   switch, so normal interactions keep their quick 150ms transitions. */
+[data-appearance-fade],
+[data-appearance-fade] *,
+[data-appearance-fade] *::before,
+[data-appearance-fade] *::after {
+  transition:
+    background-color 400ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 400ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 400ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 400ms cubic-bezier(0.16, 1, 0.3, 1),
+    fill 400ms cubic-bezier(0.16, 1, 0.3, 1),
+    stroke 400ms cubic-bezier(0.16, 1, 0.3, 1),
+    --a-g1 400ms cubic-bezier(0.16, 1, 0.3, 1),
+    --a-g2 400ms cubic-bezier(0.16, 1, 0.3, 1),
+    --a-g3 400ms cubic-bezier(0.16, 1, 0.3, 1),
+    --a-lamp 400ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+/* §9 Keyframes, scrollbars and short viewports */
+/* Opacity beat only — the expanding ring lives on .ember-dot::after (EL-8). */
+@keyframes ember-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+
+@keyframes ember-ring {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  70%, 100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+/* SY6: the one build working right now breathes in ink (the ember beat and ring); waiting stays still. */
+.live-dot {
+  position: relative;
+  background: var(--ink-900);
+  animation: ember-pulse 2s ease-in-out infinite;
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid color-mix(in srgb, var(--ink-900) 28%, transparent);
+  opacity: 0;
+  animation: ember-ring 2s ease-out infinite;
+  pointer-events: none;
+}
+/* SY6: the one spinner for a wait he just started, with animate-spin. */
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 999px;
+}
+/* In the padding before its label („Prüfen“ while checking, polish P4): it hands back its 14 px and the button's
+   6 px gap, so the label keeps its place. Only where the padding has room („Speichern“ fills its button). */
+.spinner.is-lead {
+  margin-inline-start: -20px;
+}
+
+@keyframes eq-pulse {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
+
+/* A tab panel that was display:none rises in when it shows (the settings sheet
+   keeps its hidden panels mounted; the animation restarts on each reveal). The
+   motion law's enter, shortened to 6px for a panel swap in place. */
+.tab-panel-in {
+  animation: tab-panel-in 240ms var(--ease-cinematic);
+}
+@keyframes tab-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* A wait that is mostly over before it is seen („Runde wird geladen…“, polish P3): transparent for
+   --delay-wait-line, then it fades in. Opacity only, so it is in the page and read out from the start;
+   reduced motion (§10) shows it at once. */
+.wait-line-in {
+  animation: wait-line-in 160ms var(--ease-cinematic) var(--delay-wait-line) backwards;
+}
+@keyframes wait-line-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The pass lands as a stamp (polish P5; ConceptVerdictSurface `stamp`). Each piece mounts with the pass — at the
+   verdict, or in place when the AI's grade lands half a minute later — so it plays once: the neutral paper laid over
+   the sage fades (the tint develops), the check presses in from a little larger a beat later, the word fades in where
+   the headline stood. Opacity and transform only; a miss, a partial and the neutral reveal keep the verdict's rise.
+   Reduced motion (§10): the finished look at once (the cover rests at opacity 0). */
+.verdict-develop {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border: 1px solid var(--hairline-card);
+  border-radius: inherit;
+  background: var(--paper-2);
+  opacity: 0;
+  pointer-events: none;
+  animation: verdict-develop var(--dur-gentle) ease-out;
+}
+@keyframes verdict-develop {
+  from {
+    opacity: 1;
+  }
+}
+.verdict-stamp {
+  animation: verdict-stamp var(--dur-base) var(--ease-cinematic) var(--delay-verdict-stamp) both;
+}
+@keyframes verdict-stamp {
+  from {
+    opacity: 0;
+    transform: scale(var(--verdict-stamp-from));
+  }
+}
+.verdict-word {
+  animation: verdict-word var(--dur-base) var(--ease-cinematic) both;
+}
+@keyframes verdict-word {
+  from {
+    opacity: 0;
+  }
+}
+/* The Runde rail's ✓ (polish P6, ConceptRundeRail › StatusMark) lands alone: no beat, or the mark blinks out first. */
+li > .verdict-stamp {
+  animation-delay: 0s;
+}
+/* How far through the Runde he is (polish P7, ConceptRundeHeader › ConceptRundeLine): ink on the progress track, filled
+   by transform alone (reduced motion: at once, §10's transition rule). Never .progress-fill: that is the accent's. */
+.runde-line {
+  height: 2px;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+}
+.runde-line > div {
+  height: 100%;
+  background: var(--ink-600);
+  transform-origin: left;
+  transition: transform var(--dur-base) var(--ease-cinematic);
+}
+/* From sm the open „⋯“ report form stands above it (below sm it goes last): the line steps aside, not under a form. */
+@media (min-width: 40rem) {
+  header:has(> [data-trust-form]) > .runde-line {
+    display: none;
+  }
+}
+/* „Runde fertig“ gets its mark (polish P8, ConceptRundeSummary): an ink stroke under the heading draws from the left, once,
+   when the Runde is done — with the card, or the moment „Wird noch bewertet …“ turns (its place is kept while waiting, so
+   nothing moves then). Reduced motion (§10): drawn at once. */
+.runde-done-mark {
+  display: block;
+  width: 2.5rem;
+  height: 2px;
+  margin-top: 0.625rem;
+  border-radius: 999px;
+  background: var(--ink-900);
+  transform-origin: left;
+  visibility: hidden;
+}
+.runde-done-mark[data-done] {
+  visibility: visible;
+  animation: runde-done-mark var(--dur-gentle) var(--ease-cinematic) var(--delay-finish) both;
+}
+@keyframes runde-done-mark {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* …and „Weiter“ turns amber in one clean frame with it: .btn-primary's 400 ms label colour (made for accent switches,
+   which the appearance fade covers on its own) dragged its label through amber-on-amber for a moment. */
+[data-runde-root] .btn-primary {
+  transition-property: transform, opacity;
+}
+/* Back on „Heute“ (polish P9, ConceptDesk's second effect): a Runde on screen leaves `data-day-back` and `--day-bar-from` on
+   the desk root, so the day view, mounting, settles in like a panel swap (its root: the one holding the meter), and the
+   minutes bar's ink grows from where it stood, both from their first frame. The row of a Runde finished meanwhile gets
+   `data-just-done` after paint, so its ✓ swells from rest. Reduced motion (§10): at rest at once. */
+[data-day-back] div:has(> div > [role="meter"]) {
+  animation: tab-panel-in var(--dur-base) var(--ease-cinematic);
+}
+[data-day-back] [role="meter"] > .bg-ink-900 {
+  transform-origin: left;
+  animation: day-bar-grow var(--dur-gentle) var(--ease-cinematic) var(--delay-day-bar) backwards;
+}
+@keyframes day-bar-grow {
+  from {
+    transform: scaleX(var(--day-bar-from, 1));
+  }
+}
+[data-runde-key] > p > span:first-child {
+  display: inline-block;
+}
+[data-runde-key][data-just-done] > p > span:first-child {
+  animation: day-tick var(--dur-gentle) var(--ease-cinematic) var(--delay-day-tick);
+}
+@keyframes day-tick {
+  35% {
+    transform: scale(var(--day-tick-peak));
+  }
+}
+/* Statistik's square for today (polish P11, StatsPanel `todaySeen`): when its count rises while the panel is up (the reload
+   after a Runde lands), it takes its new tone with the desk's ✓ swell. Reduced motion (§10): just the new tone. */
+.heat-cell[data-tick] {
+  animation: day-tick var(--dur-gentle) var(--ease-cinematic);
+}
+
+/* The MT-12 touch floor for small hand-rolled pills and text buttons (the
+   quiz card's Tutor/Scribble/R pills, the scribble pad's Undo/Clear): on
+   coarse pointers an invisible, centred ≥44px hit area, the visual size
+   untouched. Opt-in, and only on statically positioned elements — it sets
+   position: relative. */
+@media (pointer: coarse) {
+  .tap-target {
+    position: relative;
+  }
+  .tap-target::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-hover);
+  background-clip: content-box;
+}
+html {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--foreground) 22%, transparent) transparent;
+}
+
+/* Short viewports — chiefly large phones in landscape, which are wide enough to
+   hit the md breakpoint and switch to the fixed app-shell. A 100dvh-tall shell
+   on a ~430px screen made iOS rubber-band the whole cropped app instead of
+   scrolling. On short screens, unlock the shell so the page flows and scrolls
+   naturally. (Tablets are taller than this, so they keep the fixed shell.) */
+@media (max-height: 600px) {
+  .app-shell-sidebar {
+    position: static;
+    height: auto;
+    min-height: 0;
+  }
+  .app-shell-main {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+}
+
+/* §10 Reduced motion and print */
+@media (prefers-reduced-motion: reduce) {
+  /* Ambient loops stop; `animate-spin` keeps turning — a spinner is the
+     loading signal itself, not decoration. */
+  .ember-dot,
+  .ember-dot::after,
+  .live-dot,
+  .live-dot::after,
+  .eq-bar,
+  .animate-pulse,
+  .animate-ping,
+  .tab-panel-in,
+  .wait-line-in,
+  .guess-gone,
+  .verdict-develop,
+  .verdict-stamp,
+  .verdict-word,
+  .runde-done-mark[data-done],
+  [data-day-back] [role="meter"] > .bg-ink-900,
+  [data-runde-key][data-just-done] > p > span:first-child,
+  .heat-cell[data-tick],
+  .uni-page-next,
+  .uni-page-prev {
+    animation: none;
+  }
+  /* its own rule: a browser without :has() drops a whole selector list, and with it the list above (polish P9) */
+  [data-day-back] div:has(> div > [role="meter"]) {
+    animation: none;
+  }
+  .card-surface-elevated:hover,
+  .btn-primary:hover:not(:disabled) {
+    transform: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  /* Quiz exports print on white in EVERY theme — force the paper palette. */
+  :root,
+  [data-theme="ink"] {
+    --background: #ffffff;
+    --foreground: #211b12;
+    --paper-0: #ffffff;
+    --paper-1: #ffffff;
+    --paper-2: #f1ece2;
+    --ink-900: #211b12;
+    --ink-600: #625849;
+    --ink-400: #73695b; /* keep in sync with the paper tuning (CC-2) */
+    --ink-300: #c4baa9;
+    --hairline: rgba(33, 27, 18, 0.07);
+    --hairline-card: rgba(33, 27, 18, 0.08);
+    --line: rgba(33, 27, 18, 0.13);
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  body::before,
+  body::after {
+    display: none !important;
+  }
+}
+
+/* §11 Chem mode KaTeX */
+/* Chem mode (per-user chem grant) — KaTeX cosmetics. Colors need no
+   overrides: KaTeX glyphs/rules inherit currentColor, so paper/ink themes
+   cascade for free. Only optical size + mobile overflow are tuned here. */
+.chem-math .katex {
+  font-size: 1.06em; /* optically match 15px Inter body text */
+}
+.chem-math-block .katex-display {
+  margin: 0.35em 0; /* KaTeX's default 1em is too airy inside task cards */
+}
+
+/* §12 Uni-Portal Stundenplan */
+/* ---------- Uni-Portal Stundenplan (src/components/uni/UniSchedule.tsx) ----------
+   Top-level on purpose: classes that only appear in JSX strings can be
+   tree-shaken out of @layer utilities.
+
+   Module colours — eight slots, one per course. Any two modules can sit side
+   by side in a week grid, so the set was searched for the best WORST pair and
+   validated all-pairs in both themes (OKLab ΔE×100: normal vision ≥ 18.2
+   paper / 16.3 ink; simulated protan/deutan ≥ 9.9 / 8.7). The amber accent's
+   hue band is left free, so the accent stays the "today / now" signal. Three
+   paper marks sit under 3:1 on the card — legal because every block carries
+   its title as text; colour only ever supports it. */
+:root {
+  --mod-1: #9f8d0e;
+  --mod-2: #8e3b94;
+  --mod-3: #1bb3ba;
+  --mod-4: #b13e06;
+  --mod-5: #ad8dfd;
+  --mod-6: #117555;
+  --mod-7: #3771d1;
+  --mod-8: #ea7581;
+  --mod-fill: 16%;
+  --mod-fill-hover: 24%;
+}
+[data-theme="ink"] {
+  --mod-1: #9f8d0e;
+  --mod-2: #8c598f;
+  --mod-3: #11a1b4;
+  --mod-4: #b24b03;
+  --mod-5: #9182f1;
+  --mod-6: #207b4f;
+  --mod-7: #1369cb;
+  --mod-8: #e2658b;
+  --mod-fill: 26%;
+  --mod-fill-hover: 34%;
+}
+
+.uni-mod-wash {
+  background: color-mix(in oklab, var(--mod) var(--mod-fill), var(--paper-1));
+}
+.uni-mod-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--mod);
+  flex-shrink: 0;
+}
+/* One day column: hour lines are a background, so they cost no DOM. */
+.uni-cal-day {
+  position: relative;
+  border-left: 1px solid var(--hairline);
+  background-image: repeating-linear-gradient(to bottom, var(--hairline) 0 1px, transparent 1px var(--uni-hour));
+}
+.uni-cal-day[data-today] {
+  background-color: var(--accent-wash-softer);
+}
+.uni-cal-event,
+.uni-cal-allday {
+  color: var(--ink-900);
+  text-align: left;
+  background: color-mix(in oklab, var(--mod) var(--mod-fill), var(--paper-1));
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-cinematic), transform 120ms var(--ease-cinematic);
+}
+.uni-cal-event {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 1px;
+  overflow: hidden;
+  padding: 4px 6px 4px 10px;
+  border-radius: 8px;
+  /* the module stripe, plus a surface ring that keeps touching blocks apart */
+  box-shadow: inset 3px 0 0 var(--mod), 0 0 0 1.5px var(--paper-1);
+}
+.uni-cal-allday {
+  display: block;
+  width: 100%;
+  padding: 3px 6px 3px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: inset 3px 0 0 var(--mod);
+}
+@media (hover: hover) {
+  .uni-cal-event:hover,
+  .uni-cal-allday:hover {
+    background: color-mix(in oklab, var(--mod) var(--mod-fill-hover), var(--paper-1));
+  }
+}
+.uni-cal-event:active,
+.uni-cal-allday:active {
+  transform: scale(0.985);
+}
+.uni-cal-event:focus-visible,
+.uni-cal-allday:focus-visible {
+  outline: 2px solid var(--ink-900);
+  outline-offset: 1px;
+  z-index: 4;
+}
+.uni-cal-event[data-past] {
+  opacity: 0.6;
+}
+.uni-cal-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 15px;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.uni-cal-meta {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ink-600);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.uni-cal-now {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--a-g2);
+  pointer-events: none;
+  z-index: 3;
+}
+/* Paging the plan (UniSchedule): the re-keyed week grid — or the phone's
+   day — slides in from the side the turn came from. Opacity starts at .5,
+   so the swap reads as a move, not a fade-in. */
+.uni-page-next,
+.uni-page-prev {
+  animation: uni-page 200ms var(--ease-cinematic);
+}
+.uni-page-next { --uni-page-from: 12px; }
+.uni-page-prev { --uni-page-from: -12px; }
+@keyframes uni-page {
+  from {
+    opacity: 0.5;
+    transform: translateX(var(--uni-page-from));
+  }
+}
+.uni-cal-now::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--a-g2);
+}
+
+/* §13 App shell: safe areas and phones */
+/* Oberer Sicherheitsabstand für Kamera-Aussparung/Notch. Als installierte Vollbild-App
+   (Android-Wrapper, display-mode: fullscreen) gibt es keine Statusleiste: Die Kopfzeile
+   sitzt dann in der Kamera-Zeile, links und rechts neben der Aussparung, statt darunter.
+   Deshalb dort kein Inset. iOS-Standalone und Browser bleiben unverändert. */
+:root {
+  --safe-top: env(safe-area-inset-top);
+}
+@media (display-mode: fullscreen) {
+  :root {
+    /* 14px: Die 40px-Kopfzeile sitzt damit mittig auf Höhe des Kameralochs (Pixel 10: Mitte bei 33 CSS-px). */
+    --safe-top: 14px;
+  }
+}
+
+/* An open dialog holds the page still (ModalDialog counts them): phones scroll
+   the window, and a drag on a scrim or a dialog's header scrolled the page
+   behind it. The dialogs' own bodies scroll with overscroll-contain. */
+html[data-dialog-open] {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* Telefone: Grundschrift 15px statt 16px. Alles rem-basierte (Abstände, Schrift, Tap-Ziele)
+   wird ~6% kompakter, Tailwind-Breakpoints bleiben (rem in Media Queries meint immer 16px). */
+@media (max-width: 640px) {
+  html {
+    font-size: 15px;
+  }
+  /* …except text fields: iOS Safari zooms the page into any focused field set
+     below 16px, and text-base — the fields' phone size (`text-base sm:text-sm`)
+     — is 15px under this root. Fields sized smaller on purpose keep it. */
+  :is(input, textarea, select).text-base {
+    font-size: 16px;
+  }
+}
+/* Phones scroll the window under the fixed top bar and above the tab bar, so
+   every scrollIntoView (a task from the score strip, the interactive mode's
+   current task) lands clear of both instead of behind them. */
+@media (max-width: 767.98px) {
+  html {
+    scroll-padding-top: calc(max(0.75rem, var(--safe-top)) + 3.25rem + 1px);
+    scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+/* A Runde on a phone (design pass 2026-12-30): its own header has „Pause“ and the progress, so the menu bar above it and the
+   bar's spacer go while it is on screen — with the keyboard up that empty strip pushed „Prüfen“ out of view. An open menu
+   keeps the bar (its cross closes it). */
+@media (max-width: 767.98px) {
+  html:has([data-runde-root]):not(:has(.app-topbar [aria-expanded="true"])) {
+    scroll-padding-top: calc(var(--safe-top) + 0.5rem);
+  }
+  html:has([data-runde-root]):not(:has(.app-topbar [aria-expanded="true"])) :is(.app-topbar, .app-topbar-room) {
+    display: none;
+  }
+  html:has([data-runde-root]):not(:has(.app-topbar [aria-expanded="true"])) .app-shell-main {
+    padding-top: calc(var(--safe-top) + 0.75rem);
+  }
+}
+/* The phone's tab bar (polish P12, MobileBars.tsx › BottomTabBar, keyed on its aria-current): the tab he is on carries a
+   short ink mark on the bar's hairline; switching, the new one draws out from the centre while the old one withdraws, and
+   under the finger the icon and label dip. Ink, never the accent (CC-5). Reduced motion: the global transition rule (§10)
+   puts the mark in place at once. */
+.app-tabbar button {
+  position: relative;
+}
+.app-tabbar button::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 1.5rem;
+  height: 2px;
+  margin-left: -0.75rem;
+  border-radius: 999px;
+  background: var(--ink-900);
+  opacity: 0;
+  transform: scaleX(0.3);
+  transition: transform var(--dur-base) var(--ease-cinematic), opacity var(--dur-press) var(--ease-cinematic);
+  pointer-events: none;
+}
+.app-tabbar button[aria-current="page"]::before {
+  opacity: 1;
+  transform: none;
+}
+.app-tabbar button > * {
+  transition: transform var(--dur-press) var(--ease-cinematic);
+}
+.app-tabbar button:active > * {
+  transform: scale(var(--press-icon));
+}
+/* Vollbild-App auf Android: Der Bildschirm hat gerundete Ecken (Pixel 10: 138 px Radius),
+   die keine Safe-Area-Insets melden. Die Tab-Leiste bekommt seitlich Luft, damit
+   „Dashboard“ und „Uni“ nicht in der Rundung verschwinden. */
+@media (display-mode: fullscreen) {
+  .app-tabbar {
+    /* Ohne Navigationsleiste fehlt der natürliche Abstand zur Unterkante. */
+    padding-bottom: max(env(safe-area-inset-bottom), 12px);
+  }
+  .app-tabbar > div {
+    padding-inline: 20px;
+  }
+  .app-topbar {
+    /* Logo und Menü aus der Ecken-Rundung heraus; passt zur Seitenluft der Tab-Leiste. */
+    padding-inline: 28px;
+  }
+}

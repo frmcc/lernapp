@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "saas-personal", "runtimeExecutable": "bash", "runtimeArgs": ["scripts/personal-local.sh"], "port": 3001 },
+    { "name": "saas-dev-local", "runtimeExecutable": "bash", "runtimeArgs": ["scripts/dev-local.sh"], "port": 3002 }
+  ]
+}

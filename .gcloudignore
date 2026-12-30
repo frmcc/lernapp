@@ -1,0 +1,15 @@
+.gcloudignore
+.git
+.gitignore
+node_modules
+.next
+.env
+.env.local
+.DS_Store
+# Worktrees of in-flight background agents — two full repo copies per deploy
+# otherwise travel to Cloud Build (measured in the 2026-08-12 build log).
+.claude/
+*.db
+uploads/
+# Retired code kept as text in git, never built or shipped (legacy/v1/README.md).
+legacy/

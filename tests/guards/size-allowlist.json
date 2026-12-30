@@ -1,0 +1,82 @@
+{
+ "docs/llm-providers.md": {
+  "maxBytes": 44290,
+  "why": "baseline: F7a-2 moves the relay, history and measurement sections to docs/archive/; raised by hand 2026-10-31 for the one-command-line rule (agy's prompt is ONE argv element, Linux caps it at 128 KiB) and 2026-11-01 for its U+0000 / refused-argv clause — a provider trap whose home is here; [owner, 2026-11-05] + the stall line's section (§5, gemini-cli-stall.ts); [owner, 2026-11-06] + the Flash stand-in's section (§1, gemini-cli-standin.ts) and the linger paragraph (§5); [owner, 2026-11-06] Argon as a tier (a pick at low) and the two-way stand-in; [owner, 2026-11-19] catalogue picks (a new Abo model without a deploy) and the account's own thinking level, which rewrites the „pinned to high“ section; the same day raised to the headroom instead of the exact size, so a sentence no longer needs a hand edit here"
+ },
+ "scripts/concept-semester-sim.ts": {
+  "maxBytes": 95512,
+  "why": "E1 semester simulation: one scenario, two engines, the report (lever table, P3b and P3d targets, drops) and the --jobs workers share one RNG stream, the stat types and the sweep list (P3d: the budget, lever and integration variants); navigated by SECTIONS; [owner, 2026-11-24] + the hooks of the closed-exam variants (C·sc50, C·sc100: practice shares and depth-4 slots by a confirmed exam profile) and of the ·u10 variants (10 uploads a week, „Nur T1“, past semesters' minutes); [owner, 2026-11-28] + the day loop's hooks of „·idle“ and „·aufholen“ (no Runde before a day, the parked units back that day, no night parking after it)"
+ },
+ "scripts/verify-move.ts": {
+  "maxBytes": 92678,
+  "why": "byte-identical copy of TOOLS/verify-move.ts (D50): it may never diverge from the original"
+ },
+ "src/app/globals.css": {
+  "maxBytes": 80053,
+  "why": "partials under src/styles, or SECTIONS banners, in lane C1; +2026-10-24 the shell-mode variants (collapsed sidebar, Fokusmodus); +2026-10-25 SY1: the ink --focus-ring/--focus-halo tokens; SY2: the unlayered pressed-chip rule and ink checkboxes (selected speaks ink); SY9: the --ink-700 reading tone (@theme + :root); SY10: the --switch-knob token (paper, ink); SY3: the unlayered .pill family (five tones, .pill-soft) and the page link, .badge-due gone; SY6: the ink .live-dot and the one .spinner; +2026-10-26 SY4: the unlayered button sizes .btn-sm/-md/-lg/-sq (one corner per height); SY5: the quiet .btn-ghost (is-bar, is-quiet, is-edge, its own press) and .btn-link; review fixes: the page link is .page-tag (KaTeX's equation numbers are .tag), native boxes and radios keep the focus ring (WCAG 2.4.7), .btn-link keeps opacity in its transition list; B1V final pass: .btn-ghost.is-edge-icon (a leading icon's glyph on the edge, the Runde's „Pause“) and the button family's notes (every „Runde starten“ md; rem heights under the phone root)"
+ },
+ "src/components/reviews/StatsPanel.tsx": {
+  "maxBytes": 49174,
+  "why": "no split planned: SECTIONS index and banners in F7b"
+ },
+ "src/lib/concepts/concept-verdicts.ts": {
+  "maxBytes": 51672,
+  "why": "the code half of LLM grading (book §5.3.7): the deep, micro and chain decisions, the error route, audits and appeals share one set of quote-checked marks and pass rules (acceptAppeal re-runs RECALL, OP and pass on the merged marks); a split would export those internals; the feedback card moved to concept-feedback-card.ts in the P7 review (RULES-11); navigated by SECTIONS"
+ },
+ "src/lib/reading/daily-reading.ts": {
+  "maxBytes": 47305,
+  "why": "no split planned: SECTIONS index and banners in F7b; raised by hand 2026-10-31 for the one-command-line sizing of §4/§5 (heats, judge shares, briefing ceiling) — the split candidate is §4/§5 into their own module (R17), which moves the pinned prompts and their guard tests with them; raised by hand 2026-11-24 to the headroom for §2's formatters built once and dayStart's kept results (the day planner spent ~8 s of its one CPU building Intl formatters), which must sit beside zoneOffset"
+ },
+ "src/lib/reading/epub.ts": {
+  "maxBytes": 48478,
+  "why": "no split planned: SECTIONS index and banners in F7b"
+ },
+ "src/lib/reading/pdf-book.ts": {
+  "maxBytes": 54020,
+  "why": "no split planned: SECTIONS index and banners in F7b"
+ },
+ "src/lib/team/team-grade-reducers.ts": {
+  "maxBytes": 48415,
+  "why": "the graders' code halves (book §4.4, §5.3.7, D18-D20): micro, deep, audit and appeal reducers share §1's refund, parent-refund, targeted-retry, ungrade, keyMap, parent-merge, sketch and note-frame helpers and §3's decideAll/answersOf, which the audit, the stale-audit settling and the appeal re-run on the same context; a split would export those internals; the IO half was split into team-grade-io/-reads/-parse; navigated by SECTIONS"
+ },
+ "src/lib/uni/trainex.ts": {
+  "maxBytes": 45295,
+  "why": "no split planned: SECTIONS index and banners in F7b; +2026-11-24 the archive's folders and sections are read from the page's own structure (header anchors, toggle cells, nested containers): the rules stay beside the markup notes of the page they parse"
+ },
+ "tests/test-concept-attempts.ts": {
+  "maxBytes": 89319,
+  "why": "conceptattempts pins the item bank, attempt writer and Runde store of book §5.5 against one real database (lexicon, drafts, serving, code grades, one task per LLM family, criterion, taps, grades landing, confident errors, RETRY, Runde store, edges) in one world, navigated by its §1–§11 header index; raised by hand for §11, the P8 review's pins (request bodies and caps, the predicted recall, the night after 02:00, a withdrawn confident error, an exam today); raised by hand for the owner's 2026-10-19 list case (a loose line goes to the micro-grader, its grade lands, then „Ich meinte das“)"
+ },
+ "tests/test-concept-items.ts": {
+  "maxBytes": 82597,
+  "why": "conceptitems pins five modules of book §5.3.1–§5.3.5 in one suite (authoring checks 1–14 with checkDeepText = rejectQuestion, the per-draft checks, mutations, the selector, the authoring chunkers) on shared statistics fixtures, navigated by SECTIONS; raised by hand in the P7 review fixes for their pins (comparison signs, cue fidelity at every depth, chain steps, exam format, the one key re-check call); raised by hand in P8b for its §12 (key terms and element sense on statistics rewrites of the first Abo run's items)"
+ },
+ "tests/test-concept-minutes.ts": {
+  "maxBytes": 45198,
+  "why": "conceptminutes pins the planner and the Runden, projection (with its calibration from his results, P3c) and authoring demand of book §5.4.5–§5.4.6 in one suite; raised by hand in P3c for the calibration section; P3d added the default-planner section"
+ },
+ "tests/test-concept-verdicts.ts": {
+  "maxBytes": 54697,
+  "why": "conceptverdicts pins the code half of LLM grading of book §5.3.7 (verifyQuote, the deep and micro decisions, assignment and rule-out, routes, RETRY, the feedback card, audit rates, appeals, chains) on one set of statistics fixtures, navigated by SECTIONS; raised by hand in the P7 review fixes for their pins (faithful quotes, the fail-closed card, page support, step-qualified chains)"
+ },
+ "tests/test-team-drain.ts": {
+  "maxBytes": 62719,
+  "why": "teamdrain: twelve DB scenarios on one manual-clock harness (book §9.4 pins, orchestrator note 5, the P2 review's recovery, lease and gate pins); a split would duplicate the harness; navigated by SECTIONS"
+ },
+ "tests/test-team-grading.ts": {
+  "maxBytes": 59803,
+  "why": "teamgrading pins the four grade reducers against one database and one scripted model (streamed micro grades, the transcript rule, deep grades, audits confirmed and disputed with the Einspruch kept, PROBLEM, MASTERY -, unparseable and provider failures, a chain with its missing step, the reducer-named :r1 and both calls refunded, appeals, stale audits of a single answer and a chain, ReviewLog); a split would duplicate the world and the drain harness; navigated by its section header"
+ },
+ "tests/test-team-items-drafts.ts": {
+  "maxBytes": 55782,
+  "why": "teamitemsio's draft half pins the item roles' code decisions of book §5.3.1–§5.3.5 in one suite on the shared fixtures of tests/team-items-fixtures.ts (quick and closed drafts, the blind check's acceptance, the rejection loop); P8b added its real-run pins (a list round trip with example and property members, KEY_ALT across languages, the forward stand-in, element sense); raised by hand for the P8b review's pins (claim and pronoun members, ALSO_CALLED members, the seed-twin KEY_ALT screen on an English deck, a set cue's KEY_ALT round trip, the stand-in refused for a term, a scoped forward card); navigated by SECTIONS"
+ },
+ "tests/test-team-night.ts": {
+  "maxBytes": 57889,
+  "why": "teamnight pins plan_night and resolve against one database: needs, key batch, key resolve over two nights (a last open check drops the gate), reports and stale items, chronic debt, relearn with its carry-over and stale audits, knowledge retries, the budget and the night at budget, appeal patches staged by code and re-checked by pro, the verifier's real parser on call-local claim keys and its recheck routing; navigated by its section header"
+ },
+ "tests/test-vps-deploy.ts": {
+  "maxBytes": 44296,
+  "why": "the stand-alone server's first install, files on disk and .env.server are checked here beside the deploy they belong to"
+ }
+}

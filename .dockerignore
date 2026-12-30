@@ -1,0 +1,24 @@
+Dockerfile*
+.dockerignore
+node_modules
+npm-debug.log
+README.md
+.next
+.git
+
+# Secrets / local env — never copy into the build context or image layers.
+.env
+.env.*
+*.env
+env.yaml
+*.yaml
+!prisma/**/*.yaml
+*.pem
+*.key
+
+.vercel
+scratch
+*.db
+uploads
+# Retired code kept as text in git, never built or shipped (legacy/v1/README.md).
+legacy

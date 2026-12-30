@@ -1,0 +1,29 @@
+-- Bring your own NotebookLM wrapper.
+--
+-- Until now the deployment had exactly ONE NotebookLM automation service —
+-- NOTEBOOKLM_API_URL — so every account's podcasts were created inside the
+-- OPERATOR's Google account. That is right as a default (it is the thing the
+-- operator hosts and pays for) but wrong as the only option: a user who wants
+-- their podcasts in their own NotebookLM had no way to say so short of
+-- deploying their own copy of the whole app.
+--
+-- Both NULL — the state every existing row starts in — means exactly what
+-- happened before: use the deployment's service. A URL here redirects only
+-- THIS user's notebook creation to their own wrapper.
+--
+-- The two columns travel together in code: a user's URL is used with the
+-- user's key and never with the deployment's, because pairing someone's own
+-- host with the operator's shared secret would hand that secret to a third
+-- party (src/lib/notebooklm-endpoint.ts).
+--
+-- Deliberately NOT symmetrical with Antigravity. That credential is a full
+-- Google OAuth token; a wrapper URL plus its shared key reaches one automation
+-- service, not a Google account. Users wanting their own AI subscription run
+-- their own instance instead — /setup teaches that.
+--
+-- notebookLmKey is write-only in the UI: /api/settings accepts it, and no
+-- route ever returns it, so the client only ever learns whether one is stored.
+--
+-- Nullable, no default, additive ALTER TABLE only.
+ALTER TABLE "AppConfig" ADD COLUMN "notebookLmUrl" TEXT;
+ALTER TABLE "AppConfig" ADD COLUMN "notebookLmKey" TEXT;

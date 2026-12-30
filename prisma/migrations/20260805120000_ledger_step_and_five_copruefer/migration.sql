@@ -1,0 +1,23 @@
+-- Two admin-only grants, both defaulting to OFF so every existing account keeps
+-- exactly today's pipelines:
+--
+--   ledgerStepOverride    — the coverage ledger becomes its own generation call
+--                           instead of the fourth output block of the quiz
+--                           prompt (src/lib/coverage-ledger.ts). One extra
+--                           metered call per quiz.
+--   coExaminers5Override  — the grading pipeline runs five co-examiners over
+--                           ~2 tasks each instead of two over half the quiz
+--                           each. Five parallel calls carrying the source
+--                           material instead of two.
+--
+-- Both are NOT NULL DEFAULT false, so no backfill is needed and an account that
+-- is never touched in /admin never changes behaviour. Neither has a nullable
+-- "user preference" half: these are cost levers the owner assigns per person,
+-- not settings a user may flip (mirrors ensembleQuizOverride's reasoning, which
+-- was the last grant of this shape).
+--
+-- Additive ALTER TABLEs only. (A raw INSERT INTO "AppConfig" would have to
+-- supply "updatedAt" as epoch-millis — it is NOT NULL with no SQL default,
+-- Prisma fills it in application code. See migration 20260731170000.)
+ALTER TABLE "AppConfig" ADD COLUMN "ledgerStepOverride" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "AppConfig" ADD COLUMN "coExaminers5Override" BOOLEAN NOT NULL DEFAULT false;
