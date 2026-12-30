@@ -1482,7 +1482,8 @@
   {
    "alias": "conceptsprint",
    "files": [
-    "tests/test-concept-sprint.ts"
+    "tests/test-concept-sprint.ts",
+    "tests/test-concept-sprint-refill.ts"
    ],
    "textPins": [],
    "needs": [],

@@ -13,6 +13,9 @@ import {
   T1_ONLY_NAME_MAX, parseCatchUpRequest, parseFocusOnlyRequest, parseGoalsOnlyRequest, parsePausedRequest, parseSemesterCatchUpRequest, parseSemesterPausedRequest,
   parseSprintRequest, parseT1OnlyRequest, setCatchUp, setFocusOnly, setGoalsOnly, setPaused, setSemesterPaused, setSprint, setT1Only, type T1OnlyWrite,
 } from "@/lib/concepts/concept-t1-only";
+import { studyDayIso } from "@/lib/concepts/concept-contract";
+import { ensureSprintRun } from "@/lib/concepts/concept-team-runs";
+import { moduleKeyOf } from "@/lib/concepts/concept-plan-load";
 import { kickOrigin, startDrainIfIdle } from "@/lib/team/team-kick";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
@@ -46,7 +49,8 @@ const SHAPE = `Expected {semester: integer 0–999, subjectMain: a name of 1–$
  * there is logged and the switch stands). `restored` counts the rows that reached his daily practice: not the ones another
  * switch of the module rests, nor the ones his attached Kontrollfragen keep in their background.
  *
- * „Klausur-Sprint“ (`› setSprint`, docs/concepts-sprint.md) comes last: every „on“ restores the parked rows the same way.
+ * „Klausur-Sprint“ (`› setSprint`, docs/concepts-sprint.md) comes last: every „on“ restores the parked rows the same way, and
+ * asks the team for the sprint's first deep questions (`concept-team-runs.ts › ensureSprintRun`).
  *
  * Session (401), the `concepts` grant (403), engine "team" (409 `{error:"engine"}`), tenant-scoped; a body of another shape
  * 400. This route only kicks (D41): after the request, reason "tap".
@@ -96,6 +100,8 @@ export async function POST(req: NextRequest) {
         if (strict) await applyFocus(g.userId, strict, now);
         if (catching && res.on) restored = (await restoreParked(g.userId, catching, now)).planned;
         await recomputeUserWindows(g.userId, now);
+        // [owner, 2026-12-30] an upload writes no deep questions: the first ones now, not tonight (nothing when it still waits)
+        if (sprint && res.on) await ensureSprintRun(g.userId, { key: moduleKeyOf(sprint), studyDay: studyDayIso(now), by: `on:${moduleKeyOf(sprint)}` }, now);
       } catch (err) {
         console.error("[concepts/scope] re-plan after the switch failed (the next deck read re-plans):", err);
       }

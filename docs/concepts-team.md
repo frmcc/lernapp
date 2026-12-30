@@ -57,6 +57,9 @@ it instead:
   ended without a reply (`src/lib/concepts/concept-team-policy.ts › NO_REPLY_CLASSES`) after such an attempt of the same task
   gives its lead call back (`› refundsNoReply`, never below 0): three denials count 1 (run 13 in prod's shape 36 → 34 of 40).
   [credits-run review] So does a failed sign-in (`› isSignInFailure`): waiting for the renewal spends no cap.
+- **Klausur-Sprint** [2026-12-30]. A sprint's refill (`TEAM_RUN_CAPS.sprint` = 16) plans at most two author calls with their
+  checks; the rest is for one rewrite each and an escalation. `CONCEPT_POLICY.sprint.refillCallsPerDay` bounds the day's
+  refills (`docs/concepts-sprint.md › "Between two sittings"`).
 - **Nachbauen** [P11]. An import run starts at `TEAM_RUN_CAPS.import`; its intake raises the cap to an upload's for
   the pages it read (the rule above) and writes the import day's caps into the run input
   (`src/lib/team/team-intake.ts › storeImportCaps`). Every import-run task, a night retry too, runs in class 5

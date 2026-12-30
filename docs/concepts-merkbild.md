@@ -55,7 +55,7 @@ caller, `src/lib/concepts/concept-image-store.ts › imageSettings`:
    `src/app/api/concepts/team/drain/route.ts` (registered in `src/lib/team/team-tick-gate.ts › TICK_DUTIES`). It is a
    no-op on `uni-worker`, runs sequentially with CAS leases (`IMAGE_POLICY.batchLimit = 3` per tick), prioritizes
    manual presses over upload backlog, and **yields immediately** if any class-0 interactive task (live grading/appeal)
-   is queued.
+   or a task of a Klausur-Sprint's refill (`docs/concepts-sprint.md › "Between two sittings"`) is queued.
 5. **Private blob storage & serving:** Saved via `src/lib/platform/blob-storage.ts › uploadFile(..., { exact: true })`
    at `users/<userId>/concept-images/<rowId>.<ext>` (private GCS in prod, `LOCAL_BLOB_DIR` in dev-local), cleaned up on
    lecture delete (`src/lib/concepts/concept-store.ts › deleteLecture`) and extension-changing regeneration. Served

@@ -14,8 +14,8 @@ import type { ConceptRun } from "@prisma/client";
 import { isUniqueViolation, prisma } from "@/lib/db";
 import { ROLE_STATIC, teamRunCap, type RunKind, type RunStatus, type TeamRole } from "@/lib/concepts/concept-team-contract";
 import type { NewTask, RunRecord } from "@/lib/concepts/concept-team-types";
-import { RUN_CLASS, nightStart, weekStart } from "@/lib/concepts/concept-team-dag";
-import { nextNight, nightPeriodKey, periodicRunsDue, weekPeriodKey } from "@/lib/concepts/concept-team-periods";
+import { RUN_CLASS, nightStart, sprintStart, weekStart } from "@/lib/concepts/concept-team-dag";
+import { nextNight, nightPeriodKey, periodicRunsDue, sprintPeriodKey, weekPeriodKey } from "@/lib/concepts/concept-team-periods";
 import { RESUME_CAP_FACTOR, RUN_KEEP_DAYS, TASK_OUTPUT_KEEP_DAYS, TEAM_TASK_ERRORS } from "@/lib/concepts/concept-team-policy";
 import { attemptIdsOf, cancelWaitingTasks, enqueueTasks, parseJson, refreshReadiness } from "@/lib/concepts/concept-team-queue";
 import { armUploadImages } from "@/lib/concepts/concept-image-store";
@@ -129,6 +129,17 @@ async function languageOf(userId: string): Promise<"german" | "english"> {
 export async function ensureNightRun(userId: string, studyDay: string, startsAt: Date, now: Date = new Date()): Promise<RunRecord> {
   const language = await languageOf(userId);
   return (await ensureRun({ userId, kind: "night", periodKey: nightPeriodKey(studyDay), language, input: { studyDay } }, nightStart(studyDay, startsAt), now)).run;
+}
+
+/**
+ * [owner, 2026-12-30] „finish a session, let the orchestrators do stuff and then start again when they are finished“: the refill
+ * of a running „Klausur-Sprint“ (docs/concepts-sprint.md › "Between two sittings"), its `plan_sprint` start ready at once. `by`
+ * = what asked for it (`runde:<id>`, `on:<module key>`): asked twice, it is one run. Enqueue only; the step itself decides
+ * what is missing, and that nothing is when the sprint does not run (any more).
+ */
+export async function ensureSprintRun(userId: string, sprint: { key: string; studyDay: string; by: string }, now: Date = new Date()): Promise<RunRecord> {
+  const { key, studyDay, by } = sprint, language = await languageOf(userId);
+  return (await ensureRun({ userId, kind: "sprint", periodKey: sprintPeriodKey(studyDay, by), language, subjectMain: key.slice(key.indexOf("|") + 1), input: { key, studyDay } }, sprintStart({ key, studyDay }), now)).run;
 }
 
 /** For a reducer that defers work „to the night“: the next night's run, and the `notBefore`

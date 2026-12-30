@@ -37,7 +37,7 @@ export type TeamRole = (typeof TEAM_ROLES)[number];
  *  preview (agy 1.3.1) ran into the old 11 min (3 × p95), one chunk on all three attempts. */
 export const SHORT_DEADLINE_ROLES: ReadonlySet<TeamRole> = new Set<TeamRole>(["grader_micro", "grader_deep", "grader_audit", "appeal", "hall_memo"]);
 /** The code steps of a run (the code lane; no model call). */
-export const CODE_ROLES = ["intake", "barrier", "plan_night", "plan_week", "assemble_mock", "resolve"] as const;
+export const CODE_ROLES = ["intake", "barrier", "plan_night", "plan_sprint", "plan_week", "assemble_mock", "resolve"] as const;
 export type CodeRole = (typeof CODE_ROLES)[number];
 export type TaskRole = TeamRole | CodeRole;
 export type ModelTier = "pro" | "flash";
@@ -65,7 +65,7 @@ export function siblingWhere(role: string, now: Date) {
   return role === "grader_micro" ? { ...ready, OR: [...ready.OR, HELD_TASK] } : ready;
 }
 export type ParkReason = "quota" | "long_park" | "credits";
-export type RunKind = "upload" | "import" | "sheet" | "grade" | "mock" | "appeal" | "merge" | "night" | "week" | "reverify" | "hall" | "attach";
+export type RunKind = "upload" | "import" | "sheet" | "grade" | "mock" | "appeal" | "merge" | "night" | "week" | "reverify" | "hall" | "attach" | "sprint";
 export type RunStatus = "queued" | "running" | "parked" | "done" | "degraded" | "failed" | "cancelled";
 /** Why a drain was started or noted (`ConceptDrainer.kickReason`). */
 export type KickReason = "upload" | "grade" | "deck" | "poll" | "tick" | "continue" | "resume" | "appeal" | "report" | "tap" | "import" | "sheet" | "regrade" | "hall" | "attach";
@@ -195,9 +195,11 @@ export const ROLE_STATIC: Record<TeamRole, RoleStatic> = {
  *  deck's with its pages (`hallRunCap`, `hall` its cap for one page); every other kind is fixed (`attach`: its two mapping
  *  passes, each with one retry or format reminder). „Fortsetzen“ raises a
  *  stopped run's cap once by 50 %. [owner, 2026-10-23] A Runde's grade run 80 (was 40): every typed answer reaches the AI.
- *  [2026-12-30] A night 38 (was 30): the tutors' ≤ 7 calls and one retry come on top, never out of the authors' 30. */
+ *  [2026-12-30] A night 38 (was 30): the tutors' ≤ 7 calls and one retry come on top, never out of the authors' 30. A sprint's
+ *  refill 16: its ≤ 2 author calls with their checks, a rewrite after each and one escalation are 14 — a draft whose check
+ *  the cap refuses stays `verifying`, and its question counts as being written from then on. */
 export const TEAM_RUN_CAPS: Record<RunKind, number> = {
-  upload: 40, import: 40, sheet: 20, grade: 80, mock: 40, appeal: 3, merge: 4, night: 38, week: 12, reverify: 10, hall: 2, attach: 4,
+  upload: 40, import: 40, sheet: 20, grade: 80, mock: 40, appeal: 3, merge: 4, night: 38, week: 12, reverify: 10, hall: 2, attach: 4, sprint: 16,
 };
 /** An upload gets TEAM_RUN_CAPS.upload per started block of this many pages (the larger of its
  *  text and content pages) … */

@@ -100,7 +100,7 @@ function unitCtx(mod: DialModule, lectureDay: number, kind: MemoryUnitKind, tier
   return { exam, phase, target: targetFor(tierClassOf(kind, tier), phase, ref ? mod.successorOf(ref.examId) : false, P.memory) };
 }
 
-function planCandidates(D: PlanData, day: number, sim: PlanSim | null): PlanSlot[] {
+function planCandidates(D: PlanData, day: number, sim: PlanSim | null, writing: boolean): PlanSlot[] {
   const out: PlanSlot[] = [];
   const today = day === D.today, sprint = sprintOf(D.scope) !== null;
   /** The sub-task groups the day's procedure slots took so far (`heldToday`). */
@@ -209,8 +209,8 @@ function planCandidates(D: PlanData, day: number, sim: PlanSim | null): PlanSlot
           lane: cold ? "breadth" : "depth", depth: cold ? null : dd.depth, nonPromoting: dd.nonPromoting, examFormat, slack: kind === "deep" ? slack : null,
           intakeDay: first ? intakeDay : null, dueDay: first ? intakeDay ?? day : due ? nextDay ?? day : day, pairKey: dd.partnerId ? pairKeyOf(r.unitId, dd.partnerId) : r.pairKey,
         });
-        // a sprint's core that is due never waits for the night to write its deep question: the core is asked instead
-        if (sprint && today && !cold && (due || early) && out.at(-1)?.item.key === key && out.at(-1)?.itemId === null) { out.pop(); coreRecall("core_recall"); }
+        // a sprint's core that is due never waits for its deep question to be written: the core is asked instead
+        if (sprint && today && !writing && !cold && (due || early) && out.at(-1)?.item.key === key && out.at(-1)?.itemId === null) { out.pop(); coreRecall("core_recall"); }
       } else if ((due || early) && lastDeep === undefined) coreRecall(state.phase === "relearn" ? "relearn" : "core_recall");
     } else if (state.sweepOnly && !reopen && !(introduced && E !== null && day > E)) {
       if (E !== null && due && day <= E - P.window.t3SweepTo) {
@@ -255,9 +255,10 @@ function planCandidates(D: PlanData, day: number, sim: PlanSim | null): PlanSlot
  *  its Runden hold (queued or answered); a later day starts empty. [owner, 2026-11-30] A project's plan
  *  (`D.scope.only`, `concept-project-scope.ts`) has its own minutes on every day, whatever his calendar says of the
  *  day; a done project has none. A running sprint has no budget: its next step whatever he did today, for a later day (the
- *  night, which writes the questions) `sprint.nightMinutes`. */
-export function planInputFor(D: PlanData, day: number, sim: PlanSim | null = null): PlanBuild {
-  const list = planCandidates(D, day, sim);
+ *  night, which writes the questions) `sprint.nightMinutes`. `writing`: today as the refill reads it, which writes
+ *  questions too (`concept-sprint-day.ts › sprintLack`) — a due Kern keeps its deep slot, no core asked in its place. */
+export function planInputFor(D: PlanData, day: number, sim: PlanSim | null = null, writing = false): PlanBuild {
+  const list = planCandidates(D, day, sim, writing);
   const started = day === D.today ? D.runden : [];
   const done = day === D.today ? D.attempts.filter((a) => a.studyDay === day).reduce((s, a) => s + Math.max(0, a.answerMs ?? 0), 0) / 60_000 : 0;
   const reserved = started.reduce((s, r) => s + (D.reserved.get(r.id) ?? []).reduce((t, x) => t + x.minutes, 0), 0);

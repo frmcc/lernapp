@@ -30,6 +30,9 @@ export interface UseConceptPendingParams {
   language: string;
 }
 
+/** Between a landing (or a turned-away read) and the next read of the ended Runde's summary. */
+const SUMMARY_RECOUNT_MS = 1_000;
+
 /** What the Runde poll shows, without the server's clock: a change keeps the poll fast. */
 const signatureOf = (r: RundeView) => JSON.stringify([
   r.queue, r.pending, r.summary !== null, r.items.length, r.attempts.map((a) => [a.id, a.state, a.appeal?.state ?? null, a.queuePos]),
@@ -44,6 +47,9 @@ const signatureOf = (r: RundeView) => JSON.stringify([
  * - outside it — the summary of an ended Runde, or the day view's pending ids without a settled
  *   view (`runde-sync.ts › pollIdsOf`) — GET /api/concepts/attempts?ids= every POLL_RESULTS_MS while
  *   visible, until none is left; a day id is compared as `runde-sync.ts › beforeOf` has it.
+ * [2026-12-30] A result that lands on an ended Runde's summary has the summary read anew (GET /api/concepts/runde/[id],
+ *   repeated until one is accepted — the „seen“ the landing itself sends turns the first away): its first tries and „n in
+ *   Arbeit“ are the server's count, and stood still under results already graded.
  * Every landing (`› landedOf`) refreshes the balance and refetches the day view while it is shown;
  * `runde-sync.ts › landingNotes` says it — off the dashboard a toast per result that leads back to
  * it, on it the desk's live region (`liveText`, `› liveTextAfter`: a repeated line is spoken again).
@@ -56,6 +62,8 @@ export function useConceptPending({
   const de = language !== "english"; // German unless the account is English
   /** What the desk's live region says about the last landings while he is on the dashboard. */
   const [liveText, setLiveText] = useState("");
+  /** The ended Runde whose summary a landing left behind; a new object per landing. */
+  const [recount, setRecount] = useState<{ rundeId: string } | null>(null);
 
   const announce = useCallback((landed: AttemptView[]) => {
     if (landed.length === 0) return;
@@ -147,6 +155,8 @@ export function useConceptPending({
             const landed = landedOf(fromDay ? beforeOf(views, idsKey.split(","), attempts) : views, attempts);
             dispatch({ type: "landed", attempts });
             announce(landed);
+            const ended = stateRef.current.phase === "summary" ? stateRef.current.runde : null;
+            if (landed.length && ended) setRecount({ rundeId: ended.id });
           }
         } catch (err) {
           console.error("Result poll failed:", err); // the next tick tries again
@@ -160,6 +170,39 @@ export function useConceptPending({
       window.clearTimeout(timer);
     };
   }, [idsKey, fromDay, epochRef, inFlightRef, stateRef, dispatch, announce]);
+
+  // ---- The ended Runde's summary, once a result landed on it
+  const recountId = active && state.phase === "summary" && recount?.rundeId === state.runde?.id ? recount : null;
+  useEffect(() => {
+    if (!recountId) return;
+    let stopped = false;
+    let timer = 0;
+    const tick = async () => {
+      if (document.visibilityState === "visible" && inFlightRef.current === 0) {
+        const sent = epochRef.current;
+        try {
+          const res = await fetch(`/api/concepts/runde/${encodeURIComponent(recountId.rundeId)}`, { signal: requestTimeout(globalThis.AbortSignal) });
+          if (stopped || res.status === 404) return;
+          if (!res.ok) throw new Error(`Server returned status ${res.status}`);
+          const runde = (await res.json()) as RundeView;
+          if (stopped) return;
+          if (acceptPoll(sent, epochRef.current, inFlightRef.current)) {
+            dispatch({ type: "polled", runde });
+            setRecount(null);
+            return;
+          }
+        } catch (err) {
+          console.error("Summary read failed:", err); // the next tick tries again
+        }
+      }
+      if (!stopped) timer = window.setTimeout(() => { void tick(); }, SUMMARY_RECOUNT_MS);
+    };
+    timer = window.setTimeout(() => { void tick(); }, SUMMARY_RECOUNT_MS);
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, [recountId, epochRef, inFlightRef, dispatch]);
 
   return { liveText };
 }

@@ -118,7 +118,7 @@ export interface PlanData {
 const readAttempts = (userId: string, from: number) => prisma.conceptAttempt.findMany({
   where: { userId, studyDay: { gte: from }, status: { not: "void" } },
   select: { id: true, itemId: true, rundeId: true, studyDay: true, status: true, verdict: true, recall: true, requeueIndex: true, answerMs: true, mode: true, grader: true,
-    climbContext: true, confidence: true, guessFlag: true, gaveUp: true, item: { select: { family: true, targets: true, moduleCode: true, form: true, semester: true, subjectMain: true } } },
+    climbContext: true, confidence: true, guessFlag: true, gaveUp: true, stepId: true, gradeTaskId: true, item: { select: { family: true, targets: true, moduleCode: true, form: true, semester: true, subjectMain: true } } },
 });
 const readProfiles = (userId: string) => prisma.conceptModuleProfile.findMany({ where: { userId }, select: { semester: true, subjectMain: true, moduleCode: true, teil: true, examId: true, formatMix: true, confirmedAt: true } });
 const readMocks = (userId: string) => prisma.conceptMock.findMany({ where: { userId, kind: "app" },

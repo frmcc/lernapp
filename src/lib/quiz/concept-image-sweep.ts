@@ -1,5 +1,5 @@
 // Konzept-Lernen × Merkbilder sweep (docs/concepts-merkbild.md): claims due pending ConceptImage
-// rows sequentially (manual presses first), yields to class-0 interactive team tasks (grading/appeals),
+// rows sequentially (manual presses first), yields to class-0 interactive team tasks (grading/appeals) and a sprint's refill,
 // generates 1 image per row via headless `agy` (`geminiCliGenerateImage`, personal Abo only),
 // stores the verified bytes privately in blob storage, and updates the row under CAS lease.
 // Callers: api/concepts/images, api/concepts/team/drain, api/concepts/upload (each in `after()`). Never throws.
@@ -67,13 +67,17 @@ function isAuthFailure(msg: string): boolean {
   return AUTH_ERROR_RE.test(msg);
 }
 
+/** What he waits for right now: a grade or an appeal — [2026-12-30] and the questions a Klausur-Sprint's next Runde lacks
+ *  (docs/concepts-sprint.md › "Between two sittings"): both share the pictures' Abo logins. */
 async function hasInteractiveTasks(userId: string, now: Date): Promise<boolean> {
   const count = await prisma.conceptTask.count({
     where: {
       userId,
-      priorityClass: { lte: PRIORITY_CLASS.interactive },
       status: { in: ["queued", "parked"] },
-      OR: [{ notBefore: null }, { notBefore: { lte: now } }],
+      AND: [
+        { OR: [{ priorityClass: { lte: PRIORITY_CLASS.interactive } }, { run: { is: { kind: "sprint" } } }] },
+        { OR: [{ notBefore: null }, { notBefore: { lte: now } }] },
+      ],
     },
   });
   return count > 0;

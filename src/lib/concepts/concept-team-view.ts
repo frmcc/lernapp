@@ -45,7 +45,7 @@ const GROUP_PHASE: Record<string, TeamPhaseKey> = {
 };
 /** Code steps that show as work; the barriers (`c1`, `c2`) do not. */
 const CODE_PHASE: Partial<Record<CodeRole, TeamPhaseKey>> = {
-  intake: "read", plan_night: "author", plan_week: "integrate", assemble_mock: "author", resolve: "check",
+  intake: "read", plan_night: "author", plan_sprint: "author", plan_week: "integrate", assemble_mock: "author", resolve: "check",
 };
 const PHASE_LABEL: Record<TeamPhaseKey, { de: string; en: string }> = {
   ...(Object.fromEntries(TEAM_UPLOAD_PHASES.map((p) => [p.key, { de: p.de, en: p.en }])) as Record<TeamPhaseKey, { de: string; en: string }>),
@@ -183,6 +183,7 @@ const KIND_LABEL: Record<RunKind, { de: string; en: string }> = {
   merge: { de: "Zusammenführen", en: "Merge" }, night: { de: "Nachtlauf", en: "Night run" }, week: { de: "Wochenlauf", en: "Weekly run" },
   reverify: { de: "Nachprüfung", en: "Re-check" }, hall: { de: "Hörsaal", en: "Lecture hall" },
   attach: { de: "Anhang zuordnen", en: "Attachment mapping" },
+  sprint: { de: "Sprint-Fragen", en: "Sprint questions" },
 };
 /** A run kind's label; a stored row of a kind this build does not know shows its raw kind instead of breaking the whole
  *  list. */

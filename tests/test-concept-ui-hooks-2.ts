@@ -86,15 +86,15 @@ async function main() {
     const numeric = (d: string) => /^[\d_.]+$/.test(d.trim());
     check("useConceptRunde: no numeric delay — a failed „seen“'s one retry at SEEN_RETRY_MS, the auto-advance's one timer at runde-sync › advanceAfterOf, and ARM_CONFIRM_MS",
       eq(delays("src/hooks/useConceptRunde.ts"), ["SEEN_RETRY_MS", "advanceAfter", "ARM_CONFIRM_MS"]) && runde.includes("const advanceAfter = advanceAfterOf(state, active);"), show(delays("src/hooks/useConceptRunde.ts")));
-    check("useConceptPending: the Runde poll at pendingPollMs(unchanged ms), the result poll at POLL_RESULTS_MS, nothing numeric",
-      eq(delays("src/hooks/useConceptPending.ts"), ["pendingPollMs(Date.now() - changedAt)", "POLL_RESULTS_MS", "POLL_RESULTS_MS"]), show(delays("src/hooks/useConceptPending.ts")));
+    check("useConceptPending: the Runde poll at pendingPollMs(unchanged ms), the result poll at POLL_RESULTS_MS, the ended summary's read after a landing at SUMMARY_RECOUNT_MS, nothing numeric",
+      eq(delays("src/hooks/useConceptPending.ts"), ["pendingPollMs(Date.now() - changedAt)", "POLL_RESULTS_MS", "POLL_RESULTS_MS", "SUMMARY_RECOUNT_MS", "SUMMARY_RECOUNT_MS"]), show(delays("src/hooks/useConceptPending.ts")));
     check("useConceptQueue: queuePollMs(unchanged ms), and the armed „Stoppen“ lapsing after ARM_CONFIRM_MS (R2-SEC-01)",
       eq(delays("src/hooks/useConceptQueue.ts"), ["queuePollMs(Date.now() - changedAt)", "ARM_CONFIRM_MS"]), show(delays("src/hooks/useConceptQueue.ts")));
     check("useConceptDesk: the day poll every POLL_DAY_MS, the page's deck given up after LATER_DECK_WAIT_MS; the one literal is today's coalesced refetch (0 ms, a next tick)",
       eq(delays("src/hooks/useConceptDesk.ts"), ["0", "LATER_DECK_WAIT_MS", "POLL_DAY_MS"]) && delays("src/hooks/useConceptDesk.ts").filter(numeric).length === 1, show(delays("src/hooks/useConceptDesk.ts")));
-    check("both polls apply a reply only through acceptPoll, and never send beside a POST",
-      count(pending, "acceptPoll(sent, epochRef.current, inFlightRef.current)") === 2 && count(queue, "acceptPoll(sent, epochRef.current, inFlightRef.current)") === 2
-      && pending.includes("if (inFlightRef.current > 0) { schedule(); return; }") && pending.includes('document.visibilityState === "visible" && inFlightRef.current === 0')
+    check("every poll applies a reply only through acceptPoll, and never sends beside a POST or from a hidden page",
+      count(pending, "acceptPoll(sent, epochRef.current, inFlightRef.current)") === 3 && count(queue, "acceptPoll(sent, epochRef.current, inFlightRef.current)") === 2
+      && pending.includes("if (inFlightRef.current > 0) { schedule(); return; }") && count(pending, 'document.visibilityState === "visible" && inFlightRef.current === 0') === 2
       && queue.includes('document.visibilityState === "visible" && inFlightRef.current === 0'));
     check("the result poll asks for runde-sync › pollIdsOf, the Runde poll waits on awaited(state), landings go through landedOf and landingNotes",
       pending.includes("pollIdsOf(state, day?.pendingIds ?? null, active)") && pending.includes("awaited(state).length > 0") && count(pending, "landedOf(") >= 2
@@ -115,7 +115,7 @@ async function main() {
     check("useConceptRunde: the Runde ends on the server once shouldEnd(state) holds; replies go through refusalOf / openRefusalOf; every request has its timeout",
       runde.includes("const endNow = active && shouldEnd(state);") && runde.includes("refusalOf(r.status, r.error)") && runde.includes("openRefusalOf(r.status, r.error)")
       && count(runde, "signal: timeout()") === 3 && runde.includes("const timeout = (): AbortSignal | undefined => requestTimeout(globalThis.AbortSignal);")
-      && count(pending, "signal: requestTimeout(globalThis.AbortSignal)") === 2 && count(queue, "signal: requestTimeout(globalThis.AbortSignal)") === 2);
+      && count(pending, "signal: requestTimeout(globalThis.AbortSignal)") === 3 && count(queue, "signal: requestTimeout(globalThis.AbortSignal)") === 2);
   }
 
   // §7b the wiring around runde-sync's decisions (the decisions themselves: tests/test-concept-ui-3.ts)

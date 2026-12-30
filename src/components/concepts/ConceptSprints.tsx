@@ -9,7 +9,17 @@ import { daysLeftLabel } from "@/lib/concepts/concept-project";
 import { CONCEPT_POLICY } from "@/lib/concepts/concept-policy";
 import type { RundeSummary, SprintDayView, SprintRow } from "@/lib/concepts/study-views";
 
-/** What the card says under its Runde: today's work, what is left with its pace, the Kern, the questions still to come. */
+/** What the team is doing for the sprint right now, in one sentence: his answers it still grades, the questions it writes. Null:
+ *  it is through — whatever the card offers is all there is. */
+export function sprintTeamLine(d: Pick<SprintDayView, "grading" | "writing">, de: boolean): string | null {
+  const { grading: g, writing: w } = d;
+  const grades = de ? `bewertet noch ${g} ${g === 1 ? "Antwort" : "Antworten"} von dir` : `is still grading ${g} of your ${g === 1 ? "answer" : "answers"}`;
+  const writes = de ? `schreibt gerade ${w} neue ${w === 1 ? "Frage" : "Fragen"} zum Verstehen` : `is writing ${w} new ${w === 1 ? "question that tests" : "questions that test"} understanding`;
+  if (g > 0 && w > 0) return de ? `Dein Team ${grades} und ${writes}.` : `Your team ${grades} and ${writes}.`;
+  return g > 0 || w > 0 ? (de ? `Dein Team ${g > 0 ? grades : writes}.` : `Your team ${g > 0 ? grades : writes}.`) : null;
+}
+
+/** What the card says under its Runde: today's work, what is left with its pace, the Kern. */
 export function sprintProgress(d: SprintDayView, de: boolean): string[] {
   const { begun, total } = d.points, out: string[] = [];
   if (d.doneMin > 0 || d.doneRunden > 0) {
@@ -21,7 +31,6 @@ export function sprintProgress(d: SprintDayView, de: boolean): string[] {
   }
   if (d.kern.total > 0) out.push(de ? `Kernkonzepte: ${d.kern.explained} von ${d.kern.total} erklärt · ${d.kern.contrasted} abgegrenzt · ${d.kern.applied} im Fall angewendet`
     : `Core concepts: ${d.kern.explained} of ${d.kern.total} explained · ${d.kern.contrasted} contrasted · ${d.kern.applied} applied to a case`);
-  if (d.writing > 0) out.push(de ? `${d.writing} ${d.writing === 1 ? "Frage wird" : "Fragen werden"} noch geschrieben` : `${d.writing} ${d.writing === 1 ? "question is" : "questions are"} still being written`);
   return out;
 }
 
@@ -51,7 +60,7 @@ export function ConceptSprints({ rows, days, failed, onRetry, leads, de, onStart
   return (
     <section aria-label={de ? "Klausur-Sprint" : "Exam sprint"} data-sprints="" className="mb-8 space-y-3">
       {running.map((s) => {
-        const d = dayOf(s);
+        const d = dayOf(s), team = d ? sprintTeamLine(d, de) : null;
         return (
           <article key={s.key} data-sprint={s.key} className="card-surface overflow-hidden">
             <div className="px-4 pt-4 sm:px-5 sm:pt-5">
@@ -72,10 +81,16 @@ export function ConceptSprints({ rows, days, failed, onRetry, leads, de, onStart
                 {!d.runden.length && (
                   <p className="px-4 pt-3 sm:px-5 text-[14px] leading-snug text-ink-900">
                     {s.daysLeft === 0 ? (de ? "Heute ist die Klausur — viel Erfolg." : "The exam is today — good luck.")
-                      : d.writing > 0 ? (de ? "Gerade ist keine Frage bereit — die nächsten werden über Nacht geschrieben." : "No question is ready right now — the next ones are written overnight.")
+                      : team ? (de ? "Kurze Pause: Die nächste Runde erscheint hier, sobald sie bereit ist." : "Short break: the next round shows up here as soon as it is ready.")
+                      : d.later > 0 ? (de ? "Gerade ist keine Frage bereit — die nächsten werden über Nacht geschrieben." : "No question is ready right now — the next ones are written overnight.")
                       : (de ? "Für heute ist nichts mehr offen." : "Nothing is left for today.")}
                   </p>
                 )}
+                {/* a status of its own: read out when it changes, gone when the team is through */}
+                <p role="status" data-sprint-team="" className={team ? "flex items-baseline gap-2 px-4 pt-3 sm:px-5 text-[13px] leading-snug text-ink-900 tnum" : "sr-only"}>
+                  {team && <span aria-hidden="true" className="size-1.5 shrink-0 translate-y-[-2px] rounded-full bg-(--accent-text) motion-safe:animate-pulse" />}
+                  {team}
+                </p>
                 <ul className="border-t border-(--hairline-card) mt-3 px-4 py-3 sm:px-5 space-y-1 text-[13px] leading-snug text-ink-600 tnum">
                   {sprintProgress(d, de).map((t) => <li key={t}>{t}</li>)}
                 </ul>

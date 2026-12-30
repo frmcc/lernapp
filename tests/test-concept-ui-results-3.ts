@@ -96,6 +96,12 @@ console.log("§1 reads");
   const two = run(opened(runde({ attempts: [weak, mid, strong] })), { type: "ended", runde: runde({ queue: [], attempts: [weak, mid, strong] }) });
   check("…both of the two weakest when neither was seen; none before the end (a RETRY then would pull him back into the Runde)",
     eq(summarySeenIds(two).sort(), ["d-mid", "d-weak"]) && summarySeenIds(opened(runde({ queue: [], attempts: [weak, mid] }))).length === 0);
+  // [2026-12-30] a result that lands on the ended summary: the summary is read anew — its counts are the server's, the next Runde the end named stays
+  const counts = { minutes: 4, relearned: 0, ungraded: 0, sure: { n: 0, right: 0 } }, next = { key: "k-2", moduleCode: "M5", moduleName: "Statistik II", estMin: 4 };
+  const atEnd = run(opened(runde({ attempts: [waiting] })), { type: "ended", runde: runde({ queue: [], attempts: [waiting], summary: { ...counts, firstTry: 0, total: 0, deepGraded: 0, deepPending: 1, next } }) });
+  const reread = run(atEnd, { type: "polled", runde: runde({ queue: [], attempts: [strong], summary: { ...counts, firstTry: 1, total: 1, deepGraded: 1, deepPending: 0, next: null } }) });
+  check("a landed result: the summary's counts follow it, the next Runde and the finished screen stay", reread.phase === "summary" && reread.ended && reread.runde?.summary?.firstTry === 1
+    && reread.runde.summary.deepPending === 0 && eq(reread.runde.summary.next, next), JSON.stringify(reread.runde?.summary));
   check("the live line: a deep result as its toast, a micro grade its verdict word (no „fehlt“, no %), a ruling, an answer left ungraded; nothing for a voided one",
     landedLine(strong, true) === "Ergebnis da: M5 · Tiefenfrage — Richtig" && landedLine(sdOk, true) === "M5 · Kurzfrage: Richtig"
     && landedLine(sdMiss, false) === "M5 · Quick recall: Not quite" && landedLine(medMiss, true) === "M5 · Kurzfrage: Teilweise richtig"

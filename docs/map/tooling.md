@@ -101,7 +101,7 @@
 | size | guard | tests/test-size.ts | — | — | no |
 | map | guard | tests/test-map.ts | — | — | no |
 | runner | guard | tests/test-runner.ts | tests/run.mjs deploy-gcp.sh | — | no |
-| conceptsprint | unit | tests/test-concept-sprint.ts | — | — | no |
+| conceptsprint | unit | tests/test-concept-sprint.ts tests/test-concept-sprint-refill.ts | — | — | no |
 | teamtutor | unit | tests/test-team-tutor-db.ts tests/test-team-tutor.ts | — | — | no |
 | conceptmerkbild | unit | tests/test-concept-merkbild.ts | — | — | no |
 | diskstorage | unit | tests/test-disk-storage.ts | — | — | no |
@@ -255,7 +255,7 @@
 | GEMINI_CLI_RELAY_URL | scripts/concept-preview.ts scripts/gemini-abo-relay.ts src/lib/llm/gemini-cli-agent.ts +11 | yes |
 | GEMINI_CLI_SESSIONS_PER_LOGIN | src/lib/llm/gemini-cli-runtime.ts tests/test-cli-quota.ts tests/test-cli-serial.ts | no |
 | GEMINI_CLI_TOKEN_LOGINS | src/lib/llm/gemini-cli-logins.ts tests/test-ai-setup.ts tests/test-cli-login-flow.ts +4 | no |
-| GEMINI_SUBSCRIPTION_EMAILS | scripts/concept-grade-preview.ts scripts/concept-preview.ts scripts/concept-team-walk-env.ts +12 | yes |
+| GEMINI_SUBSCRIPTION_EMAILS | scripts/concept-grade-preview.ts scripts/concept-preview.ts scripts/concept-team-walk-env.ts +13 | yes |
 | GOOGLE_CLIENT_ID | src/lib/auth.ts | yes |
 | GOOGLE_CLIENT_SECRET | src/lib/auth.ts | yes |
 | GOOGLE_PRIVATE_KEY | scripts/vps-db.mjs src/lib/platform/blob-storage.ts | yes |

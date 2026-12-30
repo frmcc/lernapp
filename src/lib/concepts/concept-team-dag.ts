@@ -66,6 +66,7 @@ export const C2_KEY = "c2";
 export const INTAKE_KEY = "intake";
 export const PLAN_NIGHT_KEY = "plan_night";
 export const PLAN_WEEK_KEY = "plan_week";
+export const PLAN_SPRINT_KEY = "plan_sprint";
 
 export const readerKey = (part: number) => taskKey("reader", part);
 /** The first extra reader part for a source the parts did not read to its end; a later one is `<this>:<first page>`
@@ -149,6 +150,7 @@ export const RUN_CLASS: Record<RunKind, number> = {
   grade: PRIORITY_CLASS.interactive, mock: PRIORITY_CLASS.interactive, appeal: PRIORITY_CLASS.interactive,
   merge: PRIORITY_CLASS.upload, night: PRIORITY_CLASS.night, week: PRIORITY_CLASS.week, reverify: PRIORITY_CLASS.upload,
   hall: PRIORITY_CLASS.uploadFirst, attach: PRIORITY_CLASS.uploadFirst,
+  sprint: PRIORITY_CLASS.upload,
 };
 
 /** Priorities inside the upload classes (higher first): the reader, then builders by chunk
@@ -310,6 +312,13 @@ export function mergeStart(edgeId: string): NewTask[] {
  *  authoring it needs; it starts at the night's 02:00. */
 export function nightStart(studyDay: string, startsAt: Date): NewTask[] {
   return [{ key: PLAN_NIGHT_KEY, role: "plan_night", priorityClass: PRIORITY_CLASS.night, notBefore: startsAt, input: { studyDay } }];
+}
+
+/** [owner, 2026-12-30] A running „Klausur-Sprint“'s refill (class 2: behind every grade, before the night's work): the code
+ *  `plan_sprint` (`src/lib/team/team-sprint-refill.ts`) reads which deep questions the module's next hour lacks and enqueues
+ *  their authors now, not at 02:00. */
+export function sprintStart(sprint: { key: string; studyDay: string }): NewTask[] {
+  return [{ key: PLAN_SPRINT_KEY, role: "plan_sprint", priorityClass: PRIORITY_CLASS.upload, input: { ...sprint } }];
 }
 
 /** A week run (class 4): the code `plan_week` picks the ≤ 2 modules with integration minutes. */

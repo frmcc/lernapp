@@ -27,14 +27,14 @@ import { withRetriesFirst } from "@/lib/concepts/concept-session";
 import { FOLLOW_PREFIX } from "@/lib/concepts/concept-tutor";
 import { readyWhere } from "@/lib/concepts/concept-team-contract";
 import { PLAN_NIGHT_KEY } from "@/lib/concepts/concept-team-dag";
-import { ensureNightRun } from "@/lib/concepts/concept-team-runs";
+import { ensureNightRun, ensureSprintRun } from "@/lib/concepts/concept-team-runs";
 import { bumpExposure } from "@/lib/concepts/concept-items-store";
 import { closeUnfinishedChains, entriesOf, flushHeldGrades, followUpEntry, queueOf, updateRunde, type RundeEntry } from "@/lib/concepts/concept-runde-queue";
 import { DEEPISH } from "@/lib/concepts/concept-attempt-grade";
 import { displayQueue, entryViews, readAttemptViews } from "@/lib/concepts/concept-attempt-views";
 import { minutesDoneToday } from "@/lib/concepts/concept-attempts";
 import { finishOrphans } from "@/lib/concepts/concept-attempt-finish";
-import { inScope, modulesApart, planScopeOfRunde, type PlanScope } from "@/lib/concepts/concept-project-scope";
+import { inScope, modulesApart, planScopeOfRunde, sprintOf, type PlanScope } from "@/lib/concepts/concept-project-scope";
 import type { RundeSummaryView, RundeView } from "@/lib/concepts/study-views";
 
 // §1 start, fetch, end
@@ -133,7 +133,8 @@ export async function fetchRunde(userId: string, rundeId: string, now: Date = ne
  * `concept-attempt-finish.ts › finishOrphans`). When his minutes today reach the day's budget, the
  * night run of the NEXT study day is enqueued and its `plan_night` may start now instead of 02:00 (K-U3), so tomorrow's items are
  * written while he is done — the study day's, never the clock's: at 02:30 (still yesterday's study
- * day) that is the night already due, not the one after it (P8 review C03). Without the view, so without the day plan's
+ * day) that is the night already due, not the one after it (P8 review C03). [2026-12-30] A Klausur-Sprint's Runde instead has
+ * the team write what the sprint's next hour lacks (`concept-team-runs.ts › ensureSprintRun`). Without the view, so without the day plan's
  * ~200 queries: his end (`endRunde`) adds those, and a grader's reducer closes a Runde he left while its summary waited
  * („Wird noch bewertet …“) when the last grade it waited for lands (`concept-attempts.ts › landGrade`'s `drained`,
  * `src/lib/team/team-grade-reducers.ts`; backend sweep C3). `ifDrained`: only while its queue is still empty (in the CAS: a
@@ -158,6 +159,9 @@ export async function closeRunde(userId: string, rundeId: string, now: Date = ne
   const planning = dialPlanningFor(userId, now);
   const { calendar, examDays } = await planning.study();
   const budget = budgetFor(planning.today, calendar, examDays);
+  // [owner, 2026-12-30] …but the team writes on for it at once: what the sprint's next hour lacks is no matter for the night
+  const sprint = sprintOf(scope);
+  if (sprint) await ensureSprintRun(userId, { key: sprint.key, studyDay: isoOfDay(planning.today), by: `runde:${rundeId}` }, now);
   if (!scope.only && budget > 0 && (await minutesDoneToday(userId, now, modulesApart(scope))) >= budget) {
     const night = await ensureNightRun(userId, isoOfDay(planning.today + 1), now, now);
     await prisma.conceptTask.updateMany({ where: { userId, runId: night.id, key: PLAN_NIGHT_KEY, status: "queued", notBefore: { gt: now } }, data: { notBefore: now } });
@@ -186,6 +190,7 @@ export async function endRunde(userId: string, rundeId: string, now: Date = new 
 
 /** The Runde's summary (book §6.5 „Runde fertig“): minutes, first-try and relearned items, deep
  *  grades graded / in work / not graded, „Bei ‚sicher‘: r/n richtig“. Study exposures never count.
+ *  [2026-12-30] First tries count over the items whose first answer is graded: one still in work, or never graded, is no miss („0/2“ after two deep answers).
  *  An integration item is no deep question (VIS15-1): its own graded / in-work counts, only when either is > 0. */
 function summaryOf(rows: readonly { itemId: string; status: string; verdict: string | null; confidence: string | null; answerMs: number | null; revealedAt: Date | null; submittedAt: Date; stepId: string | null }[],
   families: ReadonlyMap<string, string>, next: RundeSummaryView["next"]): RundeSummaryView {
@@ -193,7 +198,7 @@ function summaryOf(rows: readonly { itemId: string; status: string; verdict: str
   const byItem = new Map<string, typeof real>();
   for (const a of real) if (a.status !== "void") byItem.set(a.itemId, [...(byItem.get(a.itemId) ?? []), a]);
   const right = (a: { verdict: string | null }) => a.verdict === "correct" || a.verdict === "pass";
-  const lists = [...byItem.values()];
+  const lists = [...byItem.values()].filter((l) => l[0].status === "graded");
   const familyOf = (a: { itemId: string }) => families.get(a.itemId) ?? "";
   const deep = real.filter((a) => DEEPISH.has(familyOf(a)) && familyOf(a) !== "integration" && (familyOf(a) !== "chain" || a.stepId !== null));
   const linked = real.filter((a) => familyOf(a) === "integration");

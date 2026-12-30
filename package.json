@@ -111,7 +111,7 @@
     "test:map": "tsx tests/test-map.ts",
     "test:runner": "tsx tests/test-runner.ts",
     "test:conceptmerkbild": "tsx tests/test-concept-merkbild.ts",
-    "test:conceptsprint": "tsx tests/test-concept-sprint.ts",
+    "test:conceptsprint": "tsx tests/test-concept-sprint.ts && tsx tests/test-concept-sprint-refill.ts",
     "test:teamtutor": "tsx tests/test-team-tutor-db.ts && tsx tests/test-team-tutor.ts",
     "test:diskstorage": "tsx tests/test-disk-storage.ts",
     "move-files": "tsx scripts/move-files.ts",
