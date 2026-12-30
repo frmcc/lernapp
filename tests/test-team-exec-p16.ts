@@ -2,7 +2,7 @@
 /**
  * Konzept-Lernen team engine, P16's small OPEN fixes (throwaway SQLite via tests/team-upload-harness.ts › openWorld; no model call):
  * the reply cap (`src/lib/team/team-reply-cap.ts › parseCapped`, a stored reply the queue cut included), study-day dueness
- * (spec C6). The sheet push (§3): tests/test-team-push-p16.ts. Statistics only.
+ * (spec C6). Statistics only.
  */
 // SECTIONS (grep "  // §"): §1 the reply cap · §2 the executor · §4 study-day dueness
 import { isDeepStrictEqual } from "node:util";

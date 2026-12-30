@@ -230,8 +230,7 @@ export async function selfRekick(userId: string, storedBaseUrl: string | null, f
 
 /**
  * The accounts the clock's tick drains: engine "team" on the `concepts` grant, re-resolved
- * through `accessForUser` (the pattern of `src/lib/reading/daily-reading.ts ›
- * dailyReadingUsers`), so a revoked grant or a flip back to "ladder" drops out at once.
+ * through `accessForUser`, so a revoked grant or a flip back to "ladder" drops out at once.
  */
 export async function teamUsers(): Promise<{ id: string; email: string | null }[]> {
   const flagged = await prisma.appConfig.findMany({

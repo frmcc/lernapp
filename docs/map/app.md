@@ -6,7 +6,7 @@
 
 | URL | methods | auth | maxDuration | file | note |
 |---|---|---|---|---|---|
-| / | page | ADM+billed+chem+conceptEngine+concepts+dailyReading+notebookLm+notebookLmGranted+scribble+selfModels+subscriptionProvider+uniPortal | — | src/app/page.tsx | src/app/AGENTS.md |
+| / | page | ADM+billed+chem+conceptEngine+concepts+notebookLm+notebookLmGranted+scribble+selfModels+subscriptionProvider+uniPortal | — | src/app/page.tsx | src/app/AGENTS.md |
 | /admin | page | ADM | — | src/app/admin/page.tsx | src/app/AGENTS.md |
 | /api/admin/abo-models | POST | ADM | 300 | src/app/api/admin/abo-models/route.ts | src/app/api/AGENTS.md |
 | /api/admin/abo-quota | GET | ADM | — | src/app/api/admin/abo-quota/route.ts | src/app/api/AGENTS.md |
@@ -14,8 +14,6 @@
 | /api/admin/models | POST | ADM | — | src/app/api/admin/models/route.ts | src/app/api/AGENTS.md |
 | /api/admin/notebooklm | POST | ADM | 300 | src/app/api/admin/notebooklm/route.ts | src/app/api/AGENTS.md |
 | /api/auth/[...nextauth] | — | — | — | src/app/api/auth/[...nextauth]/route.ts | src/app/api/AGENTS.md |
-| /api/calendar | GET | CAL | — | src/app/api/calendar/route.ts | src/app/api/AGENTS.md |
-| /api/calendar/done | GET | CAL | — | src/app/api/calendar/done/route.ts | src/app/api/AGENTS.md |
 | /api/checkout | POST | S | — | src/app/api/checkout/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/attach | GET POST | S+conceptEngine+concepts+uniPortal | — | src/app/api/concepts/attach/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/attach/[id] | PATCH DELETE | S+conceptEngine+concepts+uniPortal | — | src/app/api/concepts/attach/[id]/route.ts | src/app/api/AGENTS.md |
@@ -68,14 +66,7 @@
 | /api/grade/shortcut | POST | — | — | src/app/api/grade/shortcut/route.ts | src/app/api/AGENTS.md |
 | /api/jobs/active | GET | S | — | src/app/api/jobs/active/route.ts | src/app/api/AGENTS.md |
 | /api/jobs/cancel | POST | S | — | src/app/api/jobs/cancel/route.ts | src/app/api/AGENTS.md |
-| /api/library/books | GET POST | S+dailyReading | — | src/app/api/library/books/route.ts | src/app/api/AGENTS.md |
-| /api/library/daily | POST | SECRET | — | src/app/api/library/daily/route.ts | src/app/api/AGENTS.md |
-| /api/library/reading/[id] | GET PATCH | S | — | src/app/api/library/reading/[id]/route.ts | src/app/api/AGENTS.md |
-| /api/library/sync | POST | S+dailyReading | — | src/app/api/library/sync/route.ts | src/app/api/AGENTS.md |
-| /api/library/today | GET | SECRET+dailyReading | — | src/app/api/library/today/route.ts | src/app/api/AGENTS.md |
 | /api/notebooklm/status | GET | ADM | — | src/app/api/notebooklm/status/route.ts | src/app/api/AGENTS.md |
-| /api/push/due | POST | SECRET | — | src/app/api/push/due/route.ts | src/app/api/AGENTS.md |
-| /api/push/subscribe | POST DELETE | S | — | src/app/api/push/subscribe/route.ts | src/app/api/AGENTS.md |
 | /api/quiz | POST | — | — | src/app/api/quiz/route.ts | src/app/api/AGENTS.md |
 | /api/quiz/submit | POST GET | — | — | src/app/api/quiz/submit/route.ts | src/app/api/AGENTS.md |
 | /api/settings | GET POST | S\|APITOK+ts | — | src/app/api/settings/route.ts | src/app/api/AGENTS.md |
@@ -116,8 +107,6 @@
 | src/app/api/admin/models/route.ts | M | — | teamdrain | src/app/api/AGENTS.md |
 | src/app/api/admin/notebooklm/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/auth/[...nextauth]/route.ts | S | — | — | src/app/api/AGENTS.md |
-| src/app/api/calendar/done/route.ts | S | — | statsfilter | src/app/api/AGENTS.md |
-| src/app/api/calendar/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/checkout/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/concepts/attach/[id]/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/concepts/attach/route.ts | S | — | — | src/app/api/AGENTS.md |
@@ -170,14 +159,7 @@
 | src/app/api/grade/shortcut/route.ts | S | v1 is removed (docs/decisions.md 2026-11-29): this URL stays as a frozen contract for its outside c… | — | src/app/api/AGENTS.md |
 | src/app/api/jobs/active/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/jobs/cancel/route.ts | S | — | — | src/app/api/AGENTS.md |
-| src/app/api/library/books/route.ts | S | — | library | src/app/api/AGENTS.md |
-| src/app/api/library/daily/route.ts | M | — | reading | src/app/api/AGENTS.md |
-| src/app/api/library/reading/[id]/route.ts | S | — | — | src/app/api/AGENTS.md |
-| src/app/api/library/sync/route.ts | S | — | library | src/app/api/AGENTS.md |
-| src/app/api/library/today/route.ts | M | — | reading | src/app/api/AGENTS.md |
 | src/app/api/notebooklm/status/route.ts | S | — | — | src/app/api/AGENTS.md |
-| src/app/api/push/due/route.ts | S | — | — | src/app/api/AGENTS.md |
-| src/app/api/push/subscribe/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/quiz/route.ts | S | v1 is removed (docs/decisions.md 2026-11-29): this URL stays as a frozen contract for its outside c… | — | src/app/api/AGENTS.md |
 | src/app/api/quiz/submit/route.ts | S | v1 is removed (docs/decisions.md 2026-11-29): this URL stays as a frozen contract for its outside c… | — | src/app/api/AGENTS.md |
 | src/app/api/settings/route.ts | M | — | — | src/app/api/AGENTS.md |
@@ -210,7 +192,7 @@
 | src/app/login/loading.tsx | S | Overrides the root loading.tsx (dashboard-shaped) for the login segment: | — | src/app/AGENTS.md |
 | src/app/login/page.tsx | S | — | — | src/app/AGENTS.md |
 | src/app/not-found.tsx | S | — | — | src/app/AGENTS.md |
-| src/app/page.tsx | M | — | reading | src/app/AGENTS.md |
+| src/app/page.tsx | S | — | — | src/app/AGENTS.md |
 | src/app/quiz/[id]/page.tsx | S | — | — | src/app/AGENTS.md |
 | src/app/setup/_components/SetupGuide.tsx | M | — | — | src/app/AGENTS.md |
 | src/app/setup/page.tsx | S | — | — | src/app/AGENTS.md |

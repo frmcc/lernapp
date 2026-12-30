@@ -1,5 +1,5 @@
 "use client";
-// ConceptLibrary: the Bibliothek tab under the concepts grant — reading library, semester → module → lecture, concept rows, classic-library switch, empty state;
+// ConceptLibrary: the Bibliothek tab under the concepts grant — semester → module → lecture, concept rows, classic-library switch, empty state;
 // engine "team": semester → one ConceptModuleCard per module with its exam panel (ConceptExamPanel), its „Zusammenhänge“ (only while `CONCEPT_POLICY.connections.on`), its team lecture rows, its „Seminare“ and „Übungsblatt hinzufügen“;
 // with NotebookLM on (`notebooks`) a module's and a lecture's port to NotebookLM and the videos (ConceptNotebookParts).
 
@@ -9,7 +9,6 @@ import { ConceptExamPanel } from "@/components/concepts/ConceptExamPanel";
 import { ConceptLectureRow, type LectureRows } from "@/components/concepts/ConceptLectureRow";
 import { ConceptModuleCard } from "@/components/concepts/ConceptModuleCard";
 import { newProfileDraft, newProfileKey } from "@/components/concepts/ConceptProfileForm";
-import ReadingLibraryPanel from "@/components/reading/ReadingLibraryPanel";
 import { studyDayIso, type ConceptLectureView, type ConceptTeamLibraryData } from "@/lib/concepts/concept-contract";
 import { CONCEPT_POLICY } from "@/lib/concepts/concept-policy";
 import { rowsInOrder } from "@/lib/concepts/lecture-order-view";
@@ -21,9 +20,6 @@ export interface ConceptLibraryProps {
   /** The library hook's fields plus the queue's controls (the rows' badges) and the mock's (the exam panel). */
   conceptLibrary: ConceptLibraryBundle;
   language: string;
-  /** The Abendkapitel book library sits on top, as in LibraryTab: the shell is shared,
-   *  so a v2 account keeps it (docs/concepts.md §7). */
-  dailyReadingGranted: boolean;
   /** The settings' semester, which the sidebar's header names („Semester N“) only from md up, expanded and outside Fokusmodus
    *  (`AppSidebar.tsx`): a team library's lone semester that is this one drops its rule just there. Unset: every rule shows. */
   currentSemester?: number;
@@ -307,7 +303,7 @@ function TeamLibrary({ conceptLibrary: cl, team, language, currentSemester }: { 
   );
 }
 
-export function ConceptLibrary({ conceptLibrary, language, dailyReadingGranted, currentSemester }: ConceptLibraryProps) {
+export function ConceptLibrary({ conceptLibrary, language, currentSemester }: ConceptLibraryProps) {
   const de = language === "german";
   const { data, loading, expandedLectures, toggleLecture, expandedConcepts, toggleConcept, confirmingDeleteId, deleteLecture } = conceptLibrary;
   const lectures = data?.lectures;
@@ -329,7 +325,6 @@ export function ConceptLibrary({ conceptLibrary, language, dailyReadingGranted, 
             ? CONCEPT_POLICY.connections.on ? "Vorlesungen, Karten und Fakten — mit Folienbeleg, Zusammenhängen und deinem Stand." : "Vorlesungen, Karten und Fakten — mit Folienbeleg und deinem Stand."
             : CONCEPT_POLICY.connections.on ? "Lectures, cards and facts — with slide sources, connections and where you stand." : "Lectures, cards and facts — with slide sources and where you stand."}
         />
-        {dailyReadingGranted && <ReadingLibraryPanel compact />}
         {loading && !teamLectures && <LoadingCard de={teamDe} />}
         {team && !loading && !teamLectures && (
           <EmptyCard
@@ -352,8 +347,6 @@ export function ConceptLibrary({ conceptLibrary, language, dailyReadingGranted, 
           ? "Vorlesungen als Konzepte — Rang, Stufe und die nächste fällige Frage je Konzept."
           : "Lectures as concepts — rank, Stufe and the next due question per concept."}
       />
-
-      {dailyReadingGranted && <ReadingLibraryPanel />}
 
       {loading && !hasLectures && <LoadingCard de={de} />}
 

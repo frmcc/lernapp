@@ -29,9 +29,6 @@ import { QUIZ_PROMPTS_DE, QUIZ_PROMPTS_EN, STUDENT_CONTEXT_DE, STUDENT_CONTEXT_E
 import { CHEM_NOTATION_GRADING, CHEM_NOTATION_GRADING_EN, chemNotationGradingFor } from "../src/lib/prompts/chem-prompts";
 import { PSYCH_DIDACTICS_GRADING, PSYCH_DIDACTICS_GRADING_EN, psychDidacticsGradingFor } from "../src/lib/prompts/psych-prompts";
 import { MATH_NOTATION_GRADING, MATH_NOTATION_GRADING_EN, mathNotationGradingFor } from "../src/lib/prompts/math-prompts";
-import { SHORTLIST_SYSTEM, JUDGE_SYSTEM } from "../src/lib/reading/daily-reading";
-import { CATALOGUE_SYSTEM_INSTRUCTION } from "../src/lib/reading/library";
-import { intervalLabelFor } from "../src/lib/reviews/srs";
 
 let failures = 0;
 function check(name: string, ok: boolean, detail?: string) {
@@ -104,28 +101,6 @@ console.log("language resolvers");
     // undefined, which would send an empty system instruction.
     check(`${name}(garbage) → DE (never undefined)`, fn("klingonisch") === de);
   }
-}
-
-// The interval labels name graded reviews in the done feed in both languages.
-console.log("interval labels");
-for (let level = 0; level <= 5; level++) {
-  const de = intervalLabelFor(level, "german");
-  const en = intervalLabelFor(level, "english");
-  check(`level ${level}: both languages present and distinct`, !!de && !!en && de !== en, `de="${de}" en="${en}"`);
-}
-
-// ── 4. The deliberate English-only prompts, pinned as such ───────────────────
-// Not an oversight and not to be "fixed": these three serve the single-tenant
-// Abendkapitel/library path, whose material is English and whose reader is one
-// person. Both daily-reading prompts pin the ANSWER language explicitly
-// because their input quotes German feedback and a model answering in the
-// input's register has been seen live. Pinned here so the intent is visible
-// and a future translation is a deliberate act rather than a silent drift.
-console.log("deliberately English-only (single-tenant library path)");
-{
-  check("daily-reading SHORTLIST_SYSTEM pins its answer language", /answer in ENGLISH regardless/i.test(SHORTLIST_SYSTEM));
-  check("daily-reading JUDGE_SYSTEM pins its answer language", /answer in ENGLISH regardless/i.test(JUDGE_SYSTEM));
-  check("library CATALOGUE_SYSTEM_INSTRUCTION is English", !looksGerman(CATALOGUE_SYSTEM_INSTRUCTION) && CATALOGUE_SYSTEM_INSTRUCTION.length > 100);
 }
 
 // ── 7. One file per prompt: no orphan, every pair wired ─────────────────────

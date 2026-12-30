@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
  *
  *   GET /api/tv/status   Authorization: Bearer <TV_STATUS_SECRET>   → TvStatus
  *
- * Bearer-secret auth in the shape of push/due: no session, a machine endpoint, and an unset
+ * Bearer-secret auth: no session, a machine endpoint, and an unset
  * secret means the endpoint is OFF rather than open. It answers for ONE account, the one
  * TV_STATUS_EMAIL names; an unset e-mail closes it too.
  */

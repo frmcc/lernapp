@@ -205,8 +205,8 @@ async function main() {
     const m0 = model(clock0, script, ms);
     const o0 = await outcomeOf(base, (await upload(base, clock0, m0.gen)).jobId);
     const K = knowledgeOf(m0.calls);
-    check("the baseline: 7 knowledge calls (the goal reader's among them), items live, its cap 40 + 1 for the goal reader (a grant never lowers one)",
-      K === 7 && o0.run.status === "done" && o0.live.length > 0 && o0.run.callCap === TEAM_RUN_CAPS.upload + 1, { K, cap: o0.run.callCap });
+    check("the baseline: 6 knowledge calls, items live, its cap 40 (a grant never lowers one)",
+      K === 6 && o0.run.status === "done" && o0.live.length > 0 && o0.run.callCap === TEAM_RUN_CAPS.upload, { K, cap: o0.run.callCap });
 
     const low = await world(), clock1 = new ManualClock(T0);
     // A holder: set from the model's callback.

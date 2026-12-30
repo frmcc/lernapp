@@ -5,7 +5,7 @@
  * real, the same way test-topic-split.ts builds and cuts PDFs.
  *
  * The feature: one chapter of one book, as a standalone EPUB, on the e-reader
- * each evening (docs/daily-reading.md). What matters, and is pinned here:
+ * each evening — not used in this copy, which keeps the reader. What matters, and is pinned here:
  *
  *   1. A CHAPTER IS A BYTE RANGE IN THE CONCATENATED SPINE. The nav anchor for
  *      a chapter routinely sits near the END of the PREVIOUS document — 78% and

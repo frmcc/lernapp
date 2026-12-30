@@ -40,8 +40,7 @@ linked to the notebook; that should not happen.“ Then: „no, it redirected me
 - **Where the files live: the app's bucket, not his Drive.** The bucket (`src/lib/platform/blob-storage.ts`) already
   holds his lecture files, is private, and reads any byte range of a video with nothing to set up.
   His Drive cannot be written by the app today: the service account has no Drive storage of its own and cannot create a
-  file in a personal Drive (the reason the Abendkapitel's Drive drop is switched off, `docs/daily-reading.md`, its
-  delivery section; `src/lib/reading/daily-reading.ts › dropToDrive`). Drive would need a one-time consent of his
+  file in a personal Drive (measured in the original app). Drive would need a one-time consent of his
   Google account for the `drive.file` scope and a refresh token kept on both hosts, and every play would stream
   through the app (it does now anyway, for Via). A semester of Kern videos is a few GB: cents a month in the bucket.
   `› saveStream`, `› objectSize` and `› readObjectRange` are the places a move to Drive would change.

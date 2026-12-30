@@ -3,8 +3,7 @@
 // no card unfolded on arrival, his tap unfolds one, leaving the tab folds the cards, their sections and every row (the ladder's
 // too), the first tap after the return opens its row, a landing (the exam strip, a day tap) unfolds its own card; §2 the module
 // card folded to its header band, its count the toggle above the stretched link; §3 was v1's classic library (useLibraryView,
-// removed with v1 on 2026-11-29); §4 the book
-// shelf (ReadingLibraryPanel `compact`): closed on arrival even with a book to review, open while he uploads. His lecture order (the
+// removed with v1 on 2026-11-29), §4 the book shelf's (not in this copy). His lecture order (the
 // client's half; the server's: tests/test-concept-library-18.ts): §5 the view's helpers (`lecture-order-view.ts`); §6 the hook
 // (`useLectureOrder`) through useConceptDesk — the mode for one visit, a move shown at once and saved with the module's whole
 // order, one request per module in flight, a refusal said and dropped; §7 the card's „Reihenfolge ändern“ and its list.
@@ -13,7 +12,6 @@ import React, { act, createElement as h, isValidElement, type ReactElement, type
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ConceptModuleCard, type ConceptModuleCardProps } from "../src/components/concepts/ConceptModuleCard";
-import ReadingLibraryPanel from "../src/components/reading/ReadingLibraryPanel";
 import { useConceptDesk, type UseConceptDeskParams, type UseConceptDeskResult } from "../src/hooks/useConceptDesk";
 import type { ConceptTeamLibraryData } from "../src/lib/concepts/concept-contract";
 import { movedOrder, rowsInOrder, uploadLines, uploadOrder } from "../src/lib/concepts/lecture-order-view";
@@ -162,23 +160,6 @@ function moduleCard() {
   check("the count's tap is his fold, nothing else", js(taps) === js(["toggle"]));
 }
 
-// ── §4 the book shelf, called with its state given (books, syncing, dragOver, uploads, note, shelfOpen) ──
-function shelf(state: unknown[]): string {
-  const queue = [...state];
-  const H = { useState: (init: unknown) => [queue.length ? queue.shift() : init, noop], useRef: (v0: unknown) => ({ current: v0 }), useCallback: (f: unknown) => f, useEffect: noop };
-  return renderToStaticMarkup(callWith(H, () => ReadingLibraryPanel({ compact: true })) as ReactElement);
-}
-function bookShelf() {
-  console.log("§4 the book shelf: folded on arrival");
-  const books = [{ id: "b1", title: "Statistik verstehen", author: "", status: "needs_review", error: "Kapitel fehlen", chapters: 0, wordCount: 0 },
-    { id: "b2", title: "Wahrscheinlichkeit", author: "", status: "indexed", error: null, chapters: 12, wordCount: 9000 }];
-  const arrival = shelf([books, false, false, null, null, null]);
-  check("arrival with a book to review: the line names it, the shelf stays shut", arrival.includes("1 needs review") && !arrival.includes('id="reading-shelf"')
-    && arrival.includes('aria-expanded="false"'), arrival);
-  check("his upload opens it, his tap on „Shelf“ too", shelf([books, false, false, { done: 0, total: 2, current: "a.epub" }, null, null]).includes('id="reading-shelf"')
-    && shelf([books, false, false, null, null, true]).includes('id="reading-shelf"'));
-}
-
 // ── §5–§7 his lecture order (the client's half) ──
 const lv = (id: string, uploadId: string, lectureNo: number, title: string, createdAt: string): ConceptLectureSummary => ({ id, uploadId, lectureNo, title, createdAt, ...S3,
   moduleCode: "M5", status: "ready", hasSource: false, generation: "team", counts: { kern: 0, concepts: 0, facts: 0, sets: 0, figuresOpen: 0 }, build: null, rebuildError: null });
@@ -267,7 +248,6 @@ function orderCard() {
 async function main() {
   await teamFold();
   moduleCard();
-  bookShelf();
   orderView();
   await orderHook();
   orderCard();

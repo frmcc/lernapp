@@ -6,9 +6,8 @@ Domains: `docs/INDEX.md › "Domains"`. `src/lib/db.ts` and `src/lib/auth.ts` st
 
 - No React here. Root rules 5, 8 and 9 apply.
 - Module-load side effects: `src/lib/db.ts` builds the client (on Turso with its loop
-  heartbeat, `src/lib/db.ts › turnFirstFetch`), `src/lib/platform/push.ts`
-  sets VAPID, `src/lib/llm/gemini-cli-models.ts` asserts its model table and throws,
-  `src/lib/reviews/calendar-token.ts` snapshots secrets.
+  heartbeat, `src/lib/db.ts › turnFirstFetch`), `src/lib/llm/gemini-cli-models.ts` asserts its model table and throws,
+  `src/lib/reviews/calendar-token.ts` snapshots its secret.
 - A module-level `let` lives in the file of its writer.
 - The lib domain import graph is acyclic (`structure` ST-graph). Fix a violation by moving
   code into the domain the others import, never by editing the rule.

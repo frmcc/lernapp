@@ -15,9 +15,6 @@ Pages, layouts, `route.ts` handlers and route-private `_components/`. Views live
   do not "fix" it.
 - `src/app/layout.tsx` writes its `<head>` meta by hand (the iOS `theme-color` must come
   before the appearance script that rewrites it). Keep it one meta, in that order.
-- `test:reading` regex-reads the text of `src/app/page.tsx` and
-  `src/app/api/library/daily/route.ts` (`tests/suites.json` textPins): an edit there can
-  turn it red without any behaviour change.
 - A grant with a user-facing half must be in the `select` of `src/app/page.tsx` (the
   prop it passes to the dashboard) as well as in `src/lib/access/access.ts › readAccess`
   — a miss fails closed silently (`src/lib/access/AGENTS.md`).
@@ -34,5 +31,5 @@ Pages, layouts, `route.ts` handlers and route-private `_components/`. Views live
 
 ## Tests
 
-`reading` (text pins), `structure` (route and contract guards). Route table:
+`structure` (route and contract guards). Route table:
 `docs/map/app.md`.

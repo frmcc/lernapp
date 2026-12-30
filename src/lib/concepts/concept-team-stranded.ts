@@ -9,7 +9,7 @@
  *
  * `strandedRuns` finds them: only after `STRANDED_GRACE_MS` without a change of the run or its tasks (a live writer may be
  * between two steps), never a run without tasks, and only runs active within `STRANDED_WINDOW_MS` — an older one must not
- * push or arm videos days late; `scripts/concept-team-stranded-runs.ts` lists every one by age for the owner. `healStranded`
+ * arm videos days late; `scripts/concept-team-stranded-runs.ts` lists every one by age for the owner. `healStranded`
  * runs at slice start under the drainer lease (`tidyRuns` in `src/lib/team/team-drain.ts › runDrainSlice`) and re-runs the
  * compare-and-sets the writer never reached; `src/lib/team/team-kick.ts › hasRecoverableWork` counts the runs, so any
  * kick, a stale poll or the tick starts that slice. Suite: teamdrain (`tests/test-team-stranded.ts`).
@@ -17,7 +17,7 @@
  * A request killed BEFORE its run existed (bug sweep 2026-11-26: a deploy cuts the upload's stream while it archives and
  * saves sources) leaves only its BackgroundJob, open for good: no run to heal, the tray drops it as done, and nothing
  * tells him. `strandedJobs` finds such a team upload or Übungsblatt once its heartbeat is dead (`concept-slots.ts ›
- * STALE_JOB_MS`) and within the same window; `healStrandedJobs` removes what it stored, closes it `error` and pushes once
+ * STALE_JOB_MS`) and within the same window; `healStrandedJobs` removes what it stored, closes it `error` once
  * (`› failStrandedUpload`), beside `healStranded` at slice start.
  */
 import { prisma } from "@/lib/db";
@@ -27,7 +27,6 @@ import { refreshReadiness } from "@/lib/concepts/concept-team-queue";
 import { closeRunJob, housekeepRuns, settleRun } from "@/lib/concepts/concept-team-runs";
 import { removeUpload, type UploadCleanupOptions } from "@/lib/concepts/concept-upload-store";
 import { deleteFile } from "@/lib/platform/blob-storage";
-import { sendPushNotification } from "@/lib/platform/push";
 
 /** No change of the run or its tasks for this long: its writer is gone, not between two steps. */
 export const STRANDED_GRACE_MS = 2 * 60_000;
@@ -129,9 +128,9 @@ export async function hasStrandedRuns(userId: string, now: Date): Promise<boolea
 
 /**
  * Slice start, under the drainer lease: each stranded run gets the compare-and-sets its writer never reached — the recount
- * and the settle (`blocked`, `ended`; the settle closes the job, arms the videos and pushes), or the job's close (`job`,
- * `concept-team-runs.ts › closeRunJob`). Each heals once: the next look finds nothing, and the push rides on the job's
- * CAS, so it goes out once. One run's error never stops the others.
+ * and the settle (`blocked`, `ended`; the settle closes the job and arms the videos), or the job's close (`job`,
+ * `concept-team-runs.ts › closeRunJob`). Each heals once: the next look finds nothing, and the job's close is a
+ * CAS, so it happens once. One run's error never stops the others.
  */
 export async function healStranded(userId: string, now: Date): Promise<StrandedRun[]> {
   const stranded = await strandedRuns(userId, now);
@@ -195,8 +194,7 @@ export async function hasStrandedJobs(userId: string, now: Date): Promise<boolea
  * A team upload or Übungsblatt whose request died before its run existed (a deploy mid-archive; bug sweep 2026-11-26,
  * `› strandedJobs`): what it stored goes first (its sources and their archived files, `concept-upload-store.ts ›
  * removeUpload`; objects archived before the sources were saved are named nowhere and stay), then its job ends `error`
- * by a compare-and-set on the dead heartbeat (`updatedAt` before `quietBefore`), and only the call that closed it pushes
- * the failure. A throw before the close leaves the job open, so the next slice tries again. Nothing while a run carries the
+ * by a compare-and-set on the dead heartbeat (`updatedAt` before `quietBefore`). A throw before the close leaves the job open, so the next slice tries again. Nothing while a run carries the
  * job (the run heal owns it) or a lecture has its id (only a run builds one). Returns whether this call closed the job.
  */
 export async function failStrandedUpload(userId: string, jobId: string, quietBefore: Date, now: Date = new Date(), opts: Omit<UploadCleanupOptions, "error"> = {}): Promise<boolean> {
@@ -204,7 +202,7 @@ export async function failStrandedUpload(userId: string, jobId: string, quietBef
   if (runs + lectures > 0) return false;
   await removeUpload(userId, jobId, opts.removeFile ?? deleteFile);
   const [job, config] = await Promise.all([
-    prisma.backgroundJob.findFirst({ where: { id: jobId, userId }, select: { type: true, subjectMain: true } }),
+    prisma.backgroundJob.findFirst({ where: { id: jobId, userId }, select: { type: true } }),
     prisma.appConfig.findUnique({ where: { userId }, select: { language: true } }),
   ]);
   const en = config?.language === "english", sheet = job?.type === "concept_team_sheet";
@@ -215,23 +213,18 @@ export async function failStrandedUpload(userId: string, jobId: string, quietBef
     where: { id: jobId, userId, status: { in: ["pending", "processing"] }, updatedAt: { lt: quietBefore } },
     data: { status: "error", error: text, completedAt: now },
   });
-  if (!closed.count) return false;
-  await (opts.push ?? sendPushNotification)({
-    title: en ? (sheet ? "❌ Exercise sheet failed" : "❌ Concept upload failed") : (sheet ? "❌ Übungsblatt fehlgeschlagen" : "❌ Konzept-Upload fehlgeschlagen"),
-    body: `${job?.subjectMain ?? ""}: ${text}`, tag: `concept-upload-error-${jobId}`, userId,
-  }).catch((e) => console.error("[concept-upload-store] push failed:", e));
-  return true;
+  return closed.count > 0;
 }
 
-/** Slice start: each stranded job's upload is removed, the job closed `error` and one push sent — the close is a
- *  compare-and-set on the dead heartbeat, so two heals push once. One job's error never stops the others. */
+/** Slice start: each stranded job's upload is removed and the job closed `error` — the close is a
+ *  compare-and-set on the dead heartbeat, so two heals close it once. One job's error never stops the others. */
 export async function healStrandedJobs(userId: string, now: Date): Promise<StrandedJob[]> {
   const stranded = await strandedJobs(userId, now);
   const quietBefore = new Date(now.getTime() - STALE_JOB_MS);
   for (const j of stranded) {
     try {
       const closed = await failStrandedUpload(userId, j.jobId, quietBefore, now);
-      console.warn(`[team] stranded job ${j.jobId} (${j.type}, ${j.subjectMain}, last beat ${j.lastBeatAt.toISOString()}): ${closed ? "closed, pushed" : "closed elsewhere"}`);
+      console.warn(`[team] stranded job ${j.jobId} (${j.type}, ${j.subjectMain}, last beat ${j.lastBeatAt.toISOString()}): ${closed ? "closed" : "closed elsewhere"}`);
     } catch (err) {
       console.warn(`[team] heal of stranded job ${j.jobId} failed: ${err instanceof Error ? err.message : String(err)}`);
     }

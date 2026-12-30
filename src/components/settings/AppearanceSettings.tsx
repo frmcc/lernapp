@@ -1,5 +1,5 @@
 "use client";
-// AppearanceSettings: the Appearance tab of Settings — theme (Paper, Ink, Auto), accent colour with the secret designs, the home-screen icon
+// AppearanceSettings: the Appearance tab of Settings — theme (Paper, Ink, Auto), accent colour with the secret designs
 // and whether the sidebar names you.
 
 import { motion, AnimatePresence } from "framer-motion";
@@ -19,14 +19,12 @@ export interface AppearanceSettingsProps {
   onAccentHeadingTap: UseAppearancePrefsResult["onAccentHeadingTap"];
   resolvedTheme: UseAppearancePrefsResult["resolvedTheme"];
   secretDesigns: UseAppearancePrefsResult["secretDesigns"];
-  logo: UseAppearancePrefsResult["logo"];
-  updateLogo: UseAppearancePrefsResult["updateLogo"];
   showName: UseAppearancePrefsResult["showName"];
   updateShowName: UseAppearancePrefsResult["updateShowName"];
 }
 
 export function AppearanceSettings({
-  settingsTab, language, appearance, updateAppearance, onAccentHeadingTap, resolvedTheme, secretDesigns, logo, updateLogo, showName, updateShowName,
+  settingsTab, language, appearance, updateAppearance, onAccentHeadingTap, resolvedTheme, secretDesigns, showName, updateShowName,
 }: AppearanceSettingsProps) {
   return (
     <>
@@ -168,41 +166,6 @@ export function AppearanceSettings({
         <p className="text-xs text-ink-400 mt-2">
           {language === "german" ? "Bestanden bleibt Salbei, Wiederholen bleibt Ton — Noten behalten ihre Farben in jedem Theme." : "Passed stays sage, repeat stays clay — grades keep their colours in every theme."}
         </p>
-
-        {/* Home-screen icon — the app icon used when "Add to Home Screen" is
-            tapped. All users; purely cosmetic (glass default | pink). */}
-        <h5 className="caps-label mt-6 mb-3">{language === "german" ? "Startbildschirm-Symbol" : "Home-screen icon"}</h5>
-        <p className="text-xs text-ink-600 mb-4">
-          {language === "german" ? "Welches Symbol erscheint, wenn du die App zum Startbildschirm hinzufügst." : "Which icon shows when you add the app to your home screen."}
-        </p>
-        <div className="flex gap-2.5">
-          {([
-            { id: "glass", src: "/icon-192.png", label: language === "german" ? "Glas" : "Glass", sub: language === "german" ? "Standard" : "Default" },
-            { id: "pink", src: "/icon-pink-192.png", label: language === "german" ? "Rosé" : "Pink", sub: language === "german" ? "Verspielt" : "Playful" },
-          ]).map(({ id, src, label, sub }) => {
-            const selected = logo === id;
-            return (
-              <motion.button
-                key={id}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => updateLogo(id)}
-                aria-pressed={selected}
-                className="flex-1 min-w-0 text-left bg-paper-1 rounded-[14px] p-2 pb-3 cursor-pointer shadow-(--shadow-e1) active:opacity-100"
-                style={{ border: `1px solid ${selected ? "var(--a-g2)" : "var(--hairline-card)"}`, transition: "border-color 300ms cubic-bezier(0.16,1,0.3,1)" }}
-              >
-                <div className="h-[62px] rounded-[8px] flex items-center justify-center" style={{ background: "var(--paper-0)", border: "1px solid var(--hairline)" }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt="" width={44} height={44} className="rounded-[11px]" style={{ boxShadow: "0 1px 3px rgba(33,27,18,0.18)" }} />
-                </div>
-                <div className="flex items-center gap-1.5 mt-2.5 mx-[5px]">
-                  <span className="text-[13px] font-semibold text-ink-900">{label}</span>
-                  <CheckIcon className="w-3 h-3 text-(--accent-text) shrink-0" strokeWidth={2.4} style={{ opacity: selected ? 1 : 0, transition: "opacity 250ms cubic-bezier(0.16,1,0.3,1)" }} />
-                </div>
-                <div className="text-[11px] text-ink-400 mt-1 mx-[5px]">{sub}</div>
-              </motion.button>
-            );
-          })}
-        </div>
 
         {/* [owner, 2026-11-01] The bottom of the sidebar without a name: off, no name and no e-mail, the avatar alone (AppSidebar.tsx). */}
         <h5 className="caps-label mt-6 mb-3">Name</h5>

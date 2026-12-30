@@ -1,31 +1,20 @@
-# src/lib/reading — Abendkapitel and the book library
+# src/lib/reading — the Berlin day, and text out of PDF and EPUB
 
-The nightly chapter recommendation and the EPUB/PDF books it reads from. `/api/library/*`
-belongs here (URLs frozen); the Bibliothek tab is Konzept-Lernen's (`src/components/concepts/ConceptLibrary.tsx`).
+What Konzept-Lernen uses of the former evening chapter, which this copy does not have:
+
+- `src/lib/reading/daily-reading.ts › dayStart`: when a Berlin day begins. Every stored study date goes
+  through it (`src/lib/concepts/concept-days.ts`).
+- `src/lib/reading/pdf-book.ts`: the page runs, running heads and line hyphens the slide readers share
+  (`src/lib/concepts/concept-pages.ts`, `src/lib/concepts/concept-slide-text.ts`).
+- `src/lib/reading/epub.ts › countWords`.
+
+The chapter builders in the two book readers have no caller here.
 
 ## Invariants
 
-- The Abendkapitel prompts are English-only by design:
-  `src/lib/reading/daily-reading.ts › SHORTLIST_SYSTEM`, `› JUDGE_SYSTEM` and
-  `src/lib/reading/library.ts › CATALOGUE_SYSTEM_INSTRUCTION` (pinned by `parity`).
-- EPUB and PDF are both first-class (`src/lib/reading/epub.ts`,
-  `src/lib/reading/pdf-book.ts`); PDF chapters are page ranges and the Boox reflows them.
-  A PDF→EPUB rebuild was rejected, a Drive drop is blocked (`docs/decisions.md`).
-- The nightly entry is `src/lib/reading/daily-reading.ts › runDailyReadingGuarded`.
-- The card's timezone copy is pinned by `reading`.
-
-## Mirrors
-
-- = `src/components/reading/DailyReadingCard.tsx › READING_TIMEZONE` ↔ `src/lib/reading/daily-reading.ts › TIMEZONE`
-
-## Recipes
-
-`docs/recipes.md › R10` Abendkapitel or book-library change.
+- `dayStart` keeps its results and its formatters: the planner asks it hundreds of thousands of times per
+  request (`docs/traps.md`).
 
 ## Tests
 
-`epub`, `pdf`, `library`, `reading`.
-
-## Deep dive
-
-`docs/daily-reading.md`.
+`epub`, `pdf`, `reading`.

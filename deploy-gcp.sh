@@ -125,19 +125,12 @@ fi
 # --set-env-vars is an ALLOWLIST and it replaces the whole set: a variable that
 # is not named below simply does not exist in prod, and one that is named but
 # empty in .env arrives as "".
-# VAPID_EMAIL, not VAPID_SUBJECT: `src/lib/platform/push.ts` reads VAPID_EMAIL and falls
-# back to a made-up `mailto:srs@example.com` — so until 2026-09-10 every push
-# was signed with a placeholder while this line forwarded VAPID_SUBJECT, which
-# no code reads and .env does not even define. Dropping it costs nothing: it
-# reached the running revision as an empty string.
 # Every value except these two and META_MODEL_API_KEY (below) comes from .env
 # unchanged, in this fixed order, so the same .env and knobs always yield
 # byte-for-byte the same string — the DRY_RUN sha256 is how a change to it shows
 # up before anything is deployed.
-# NEXTAUTH_SECRET and the VAPID pair must never change between deploys: the
-# secret signs sessions and calendar tokens and derives the key for stored
-# TraiNex passwords, and the VAPID
-# pair is bound into every push subscription.
+# NEXTAUTH_SECRET must never change between deploys: it signs sessions and the
+# Obsidian key and derives the key for stored logins and TraiNex passwords.
 # The last two drive the Konzept-Lernen team engine. CONCEPT_TEAM_SECRET is the
 # Bearer secret of POST /api/concepts/team/drain — the server cron's
 # concept-team-tick (scripts/vps-cron.sh; the Scheduler job of that name is
@@ -147,7 +140,7 @@ fi
 # optional — sent empty it counts as unset (D69), and the re-kick then uses the
 # stored request origin, else NEXTAUTH_URL. CONCEPT_TEAM_FAKE_FILE (the scripted
 # stand-in model for dev-local) never goes to prod, so it is not named here.
-ENV_NAMES="DATABASE_URL TURSO_DATABASE_URL TURSO_AUTH_TOKEN NEXTAUTH_SECRET NEXTAUTH_URL GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET GEMINI_API_KEY NEXT_PUBLIC_VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_EMAIL GOOGLE_SERVICE_ACCOUNT_EMAIL GOOGLE_PRIVATE_KEY GCS_BUCKET_NAME STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET STRIPE_PRICE_ID_TIER1 STRIPE_PRICE_ID_TIER2 STRIPE_PRICE_ID_TIER3 STRIPE_PRICE_ID_TIER4 NOTEBOOKLM_API_URL NOTEBOOKLM_API_KEY NOTEBOOKLM_ALLOWED_EMAILS SIGNUP_CREDIT_GRANTS SCRIBBLE_ALLOWED_EMAILS CHEM_ALLOWED_EMAILS GEMINI_SUBSCRIPTION_EMAILS GEMINI_CLI_OAUTH_CREDS GEMINI_CLI_RELAY_URL GEMINI_CLI_RELAY_SECRET DAILY_READING_SECRET DAILY_READING_READ_TOKEN LIBRARY_DRIVE_FOLDER_ID DAILY_READING_DRIVE_FOLDER_ID UNI_SYNC_SECRET DUE_PUSH_SECRET META_MODEL_API_KEY CONCEPT_TEAM_SECRET CONCEPT_TEAM_BASE_URL TV_STATUS_SECRET TV_STATUS_EMAIL ADMIN_EMAILS"
+ENV_NAMES="DATABASE_URL TURSO_DATABASE_URL TURSO_AUTH_TOKEN NEXTAUTH_SECRET NEXTAUTH_URL GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET GEMINI_API_KEY GOOGLE_SERVICE_ACCOUNT_EMAIL GOOGLE_PRIVATE_KEY GCS_BUCKET_NAME STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET STRIPE_PRICE_ID_TIER1 STRIPE_PRICE_ID_TIER2 STRIPE_PRICE_ID_TIER3 STRIPE_PRICE_ID_TIER4 NOTEBOOKLM_API_URL NOTEBOOKLM_API_KEY NOTEBOOKLM_ALLOWED_EMAILS SIGNUP_CREDIT_GRANTS SCRIBBLE_ALLOWED_EMAILS CHEM_ALLOWED_EMAILS GEMINI_SUBSCRIPTION_EMAILS GEMINI_CLI_OAUTH_CREDS GEMINI_CLI_RELAY_URL GEMINI_CLI_RELAY_SECRET UNI_SYNC_SECRET META_MODEL_API_KEY CONCEPT_TEAM_SECRET CONCEPT_TEAM_BASE_URL TV_STATUS_SECRET TV_STATUS_EMAIL ADMIN_EMAILS"
 
 # META_MODEL_API_KEY travels base64-encoded behind a "b64:" prefix: Meta documents
 # keys as LLM|<app id>|<token>, and "|" is the delimiter of the string built below

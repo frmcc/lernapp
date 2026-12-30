@@ -45,21 +45,20 @@ const ladder = (o: Record<string, unknown> = {}) => ({ data: { lectures: LECTURE
   expandedLectures: new Set<string>(), toggleLecture: noop, expandedConcepts: new Set<string>(), toggleConcept: noop, confirmingDeleteId: null, deleteLecture: async () => {},
   team: null, builds: null, ...o }) as unknown as ConceptLibraryBundle;
 const libProps = (o: Partial<ConceptLibraryProps>, b: Record<string, unknown> = {}): ConceptLibraryProps => ({
-  conceptLibrary: ladder(b), language: "german", dailyReadingGranted: false, ...o });
+  conceptLibrary: ladder(b), language: "german", ...o });
 const LADDER: [string, ConceptLibraryProps][] = [
   ["three lectures", libProps({})],
   ["open rows, English", libProps({ language: "english" }, { expandedLectures: new Set(["l1", "l3"]), expandedConcepts: new Set(["c1"]) })],
   ["„deutsch“, an armed delete", libProps({ language: "deutsch" }, { confirmingDeleteId: "l2", expandedLectures: new Set(["l2"]) })],
   ["loading, nothing read yet", libProps({}, { data: null, loading: true })],
-  ["empty, the reading panel", libProps({ dailyReadingGranted: true }, { data: { lectures: [] } })],
+  ["empty", libProps({}, { data: { lectures: [] } })],
   ["not read yet", libProps({}, { data: null })],
 ];
 // END LADDER FIXTURES
 // [2026-11-29] v1 left, and with it the „Klassische Bibliothek“ button: cases 2 and 6 rendered it, so their hashes are
 // 47e765c's render without that button (checked: today's render = 47e765c's file rendered with hasClassicLibrary false).
-// [2026-12-30] The reading panel's root says lang="en" (its text is English): case 5's hash is that render, §1 checks that
-// without the attribute it is still the one from before (e90da7fbef9fe52b).
-const ORACLE = "c5121a5a9ca5764d,e001abca8f28218e,cef31f454b0388d3,5afdd1e8c3b92869,66d68c5d5de638d9,5cf789204d57e52a".split(",");
+// Case 5's hash is this copy's empty library: 47e765c's rendered the book shelf's panel there, which this copy does not have.
+const ORACLE = "c5121a5a9ca5764d,e001abca8f28218e,cef31f454b0388d3,5afdd1e8c3b92869,c342c7c08d8bff6d,5cf789204d57e52a".split(",");
 
 /** What a component function returns, called in a probe's render (its hooks are the probe's). */
 function treeOf<P>(fn: (p: P) => ReactNode, p: P): ReactNode {
@@ -145,7 +144,7 @@ function deskTree(edit: Edit = (b) => b, day: ConceptDayView = dayView()): { tre
     const out = useConceptDesk(p).conceptDesk;
     if (!out) throw new Error("no desk bundle");
     box.b = edit(out);
-    const props: ConceptDeskProps = { conceptDesk: box.b, language: "german", setActiveTab: noop, dailyReading: null, passRate30: null };
+    const props: ConceptDeskProps = { conceptDesk: box.b, language: "german", setActiveTab: noop, passRate30: null };
     return ConceptDesk(props);
   }, null);
   return { tree, b: box.b as ConceptDeskBundle };
@@ -162,9 +161,6 @@ async function main() {
     const got = createHash("sha256").update(renderToStaticMarkup(h(ConceptLibrary, props))).digest("hex").slice(0, 16);
     check(`ladder library, ${name}: byte-equal to 47e765c's render`, got === ORACLE[i], got);
   });
-  const reading = renderToStaticMarkup(h(ConceptLibrary, LADDER[4][1])), plainLang = reading.replace(' lang="en"', "");
-  check("…the reading panel: lang=\"en\" is its one difference to 47e765c", plainLang !== reading
-    && createHash("sha256").update(plainLang).digest("hex").slice(0, 16) === "e90da7fbef9fe52b");
   check("…the desk's builds never turn a ladder read into the team's (data wins)", lib(ladder({ builds: [] })) === lib(ladder()));
 
   console.log("§2 the team library");

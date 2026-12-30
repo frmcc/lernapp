@@ -131,7 +131,7 @@ export default async function AdminPage({
       include: { user: { select: { email: true } } },
     }),
     // Per-user model config (for the model editor) + the global non-VIP defaults.
-    prisma.appConfig.findMany({ select: { userId: true, aiModel: true, stepModels: true, modelOverride: true, studyProfile: true, notebookLmOverride: true, chemOverride: true, scribbleOverride: true, subscriptionOnlyOverride: true, dailyReadingOverride: true, uniPortalOverride: true, conceptsOverride: true, conceptEngine: true } }),
+    prisma.appConfig.findMany({ select: { userId: true, aiModel: true, stepModels: true, modelOverride: true, studyProfile: true, notebookLmOverride: true, chemOverride: true, scribbleOverride: true, subscriptionOnlyOverride: true, uniPortalOverride: true, conceptsOverride: true, conceptEngine: true } }),
     getGlobalConfig(),
     // The Gemini-Abo login pool — token-free, and never throws (an unreadable
     // table comes back as `unavailable` rather than taking the page down).
@@ -156,7 +156,6 @@ export default async function AdminPage({
       chemOverride: c?.chemOverride ?? false,
       scribbleOverride: c?.scribbleOverride ?? false,
       subscriptionOnlyOverride: c?.subscriptionOnlyOverride ?? false,
-      dailyReadingOverride: c?.dailyReadingOverride ?? false,
       uniPortalOverride: c?.uniPortalOverride ?? false,
       conceptsOverride: c?.conceptsOverride ?? false,
       // accessFor's rule: only the exact "team" leaves the ladder.

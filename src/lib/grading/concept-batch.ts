@@ -32,7 +32,6 @@ import { composeGraderPrompt, GRADER_METER, graderUserParts, parseGraderReply, t
 import { startJobHeartbeat } from "@/lib/jobs/job-heartbeat";
 import { makeCancelChecker, PipelineCancelledError } from "@/lib/jobs/pipeline-cancel";
 import { withGeminiCliModuleRotation } from "@/lib/llm/gemini-cli-logins";
-import { sendPushNotification } from "@/lib/platform/push";
 import {
   conceptLanguage, conceptStepModels, liveConceptGenerate, writeConceptQuestions,
   type ConceptGenerate, type ConceptRunSend,
@@ -237,7 +236,7 @@ export interface ConceptBatchResult {
   calls: number;
 }
 
-/** The done text: the push body, then what was not assessed, replaced or is still missing. */
+/** The done text: the counts, then what was not assessed, replaced or is still missing. */
 export function batchDoneMessage(language: string, r: Pick<CommitGradesResult, "graded" | "voided" | "released" | "tally">, missing: number): string {
   const en = language === "english";
   const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
@@ -451,13 +450,6 @@ async function gradeBatch(p: ConceptBatchParams): Promise<ConceptBatchResult> {
     await finishBatch("done", { missing });
     await finishJob("done");
     const message = batchDoneMessage(language, commit, missing);
-    sendPushNotification({
-      title: `📘 ${gradePushBody(language, commit)}`,
-      body: modules.join(" · ") || "Konzept-Lernen",
-      tag: `concept-grade-${batchId}`,
-      url: "/",
-      userId,
-    }).catch((e) => console.error("[concept-batch] push failed:", e));
     send("done", { success: true, message });
     return out({ status: "done", batchId, message, graded: commit.graded, voided: commit.voided, released: commit.released, missing });
   } finally {

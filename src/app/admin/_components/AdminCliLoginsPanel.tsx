@@ -512,7 +512,7 @@ export default function AdminCliLoginsPanel({ initial }: { initial: GeminiCliLog
       <p className="text-[12px] text-ink-600 leading-relaxed max-w-3xl">
         Jedes neue Modul nimmt den nächsten aktiven Login seines Pools: Modul 1 den ersten, Modul 2 den nächsten, dann
         wieder von vorn. Ein App-Konto mit eigenen Logins benutzt ausschließlich diese — nie die geteilten, nie den
-        Server-Login, außer er ist ihm zugeordnet. Bewertungen und Abendkapitel starten auf dem Login mit
+        Server-Login, außer er ist ihm zugeordnet. Bewertungen starten auf dem Login mit
         den wenigsten laufenden Aufrufen (Gleichstand: wer als Nächstes dran ist), ohne die Reihenfolge zu verschieben.
         Scheitert ein Login schnell (Limit erreicht, Token abgelaufen), übernimmt sofort der nächste desselben Pools — der
         gescheiterte setzt dann 5 Minuten aus; mit einem zweiten Login im Pool bei „Resets in …“ bis dahin + 2 Minuten,

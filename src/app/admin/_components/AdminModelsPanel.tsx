@@ -35,7 +35,7 @@ import AdminUserRow from "@/app/admin/_components/AdminUserRow";
 
 /** Every USER_GRANTS flag (src/lib/access/plans.ts), by hand: AdminUserRow hands each
  *  `g.flag` to a `GrantFlag` parameter without a cast, so a missing one fails typecheck. */
-export type GrantFlag = "notebookLmOverride" | "chemOverride" | "scribbleOverride" | "modelOverride" | "subscriptionOnlyOverride" | "dailyReadingOverride" | "uniPortalOverride" | "conceptsOverride";
+export type GrantFlag = "notebookLmOverride" | "chemOverride" | "scribbleOverride" | "modelOverride" | "subscriptionOnlyOverride" | "uniPortalOverride" | "conceptsOverride";
 export type UserRow = {
   id: string;
   email: string;
@@ -50,7 +50,6 @@ export type UserRow = {
   chemOverride: boolean;
   scribbleOverride: boolean;
   subscriptionOnlyOverride: boolean;
-  dailyReadingOverride: boolean;
   uniPortalOverride: boolean;
   conceptsOverride: boolean;
   /** Setting OF the concepts grant, not a grant: never in GrantFlag. Switching the

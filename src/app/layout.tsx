@@ -24,44 +24,24 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-// Dynamic so the app icon (incl. the "Add to Home Screen" apple-touch-icon)
-// follows the signed-in user's AppConfig.logo choice: "glass" (default) or
-// "pink". getServerSession is request-deduped, so this shares the read with
-// RootLayout below; logged-out routes fall back to the glass default.
-export async function generateMetadata(): Promise<Metadata> {
-  let logo = "glass";
-  try {
-    const session = await getServerSession(authOptions);
-    if (session?.user?.id) {
-      const config = await prisma.appConfig.findUnique({
-        where: { userId: session.user.id },
-        select: { logo: true },
-      });
-      if (config?.logo) logo = config.logo;
-    }
-  } catch {
-    // No DB/session yet (fresh checkout / build-time prerender): keep glass.
-  }
-  const icon = logo === "pink" ? "/icon-pink-192.png" : "/icon-192.png";
-  // [owner, 2026-11-01] No brand: a plain word for the tab and the home screen; the pages name themselves.
-  return {
+// [owner, 2026-11-01] No brand: a plain word for the tab and the home screen; the pages name themselves.
+export const metadata: Metadata = {
+  title: "Lernen",
+  description: "Spaced Repetition Quiz Generator & Grader",
+  manifest: "/manifest.json",
+  icons: {
+    icon: "/icon-192.png",
+    shortcut: "/icon-192.png",
+    apple: "/icon-192.png",
+  },
+  appleWebApp: {
+    capable: true,
+    // Translucent so the paper app bar extends under the status bar (no visible
+    // seam at the top). The mobile top bar pads with safe-area-inset-top.
+    statusBarStyle: "black-translucent",
     title: "Lernen",
-    description: "Spaced Repetition Quiz Generator & Grader",
-    manifest: "/manifest.json",
-    icons: {
-      icon,
-      shortcut: icon,
-      apple: icon,
-    },
-    appleWebApp: {
-      capable: true,
-      // Translucent so the paper app bar extends under the status bar (no visible
-      // seam at the top). The mobile top bar pads with safe-area-inset-top.
-      statusBarStyle: "black-translucent",
-      title: "Lernen",
-    },
-  };
-}
+  },
+};
 
 // Mobile + iPad: real device width, allow pinch-zoom (a11y), and extend under
 // notches/home indicators so we can pad with safe-area insets in CSS.

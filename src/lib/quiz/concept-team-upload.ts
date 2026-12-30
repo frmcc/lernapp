@@ -26,7 +26,6 @@
  */
 import { prisma } from "@/lib/db";
 import { deleteFile } from "@/lib/platform/blob-storage";
-import { sendPushNotification } from "@/lib/platform/push";
 import { PipelineCancelledError } from "@/lib/jobs/pipeline-cancel";
 import { queuedMessage } from "@/lib/llm/progress-tags";
 import { CONCEPT_TEAM_UPLOAD_STEPS } from "@/lib/concepts/concept-contract";
@@ -134,10 +133,6 @@ export async function runTeamUpload(p: TeamUploadParams, onEnqueued: () => void)
   const removeArchived = p.deleteArchived ?? deleteFile;
   const touchJob = (data: Record<string, unknown>) => prisma.backgroundJob.update({ where: { id: jobId }, data })
     .then(() => {}, (e) => console.error(`[concept-team-upload] job ${jobId} not updated:`, e));
-  const pushFailed = (text: string) => sendPushNotification({
-    title: en ? "❌ Concept upload failed" : "❌ Konzept-Upload fehlgeschlagen",
-    body: `${subjectMain}: ${text}`, tag: `concept-upload-error-${jobId}`, userId,
-  }).catch(() => {});
 
   await touchJob({ status: "processing" });
   progress(1, intakeLine(p.intake, language));
@@ -202,7 +197,6 @@ export async function runTeamUpload(p: TeamUploadParams, onEnqueued: () => void)
     const message = en
       ? "The lecture could not be stored — nothing was charged. Please upload it again."
       : "Die Vorlesung ließ sich nicht speichern — es wurde nichts berechnet. Bitte lade sie erneut hoch.";
-    await pushFailed(message);
     throw new Error(message, { cause: error });
   }
 

@@ -154,13 +154,13 @@ async function main() {
       };
     };
     const runA = await viaUpload(intakeA, "VL 4 Kennwerte");
-    // + 1: the upload's goal reader (2026-10-15, `concept-team-runs.ts › CreateRunInput` extraCalls) on top of the page-sized cap.
-    check("the 30 + 21 deck's upload run: cap 80 + 1 for its goal reader, summary textPages 30, input contentPages 51",
-      runA.enqueued && runA.continued && runA.cap === 81 && eq(runA.summary, { textPages: 30 }) && runA.contentPages === 51, runA);
+    // no goal reader's extra call: `CONCEPT_POLICY.examCues` is off in this copy.
+    check("the 30 + 21 deck's upload run: cap 80, summary textPages 30, input contentPages 51",
+      runA.enqueued && runA.continued && runA.cap === 80 && eq(runA.summary, { textPages: 30 }) && runA.contentPages === 51, runA);
     check("…its text pages alone, as before P9h5: 40", teamRunCap("upload", intakeA.stats.textPages) === 40);
     const runB = await viaUpload(intakeB, "VL 5 Überblick");
-    check("the agenda deck's upload run keeps 80 + 1 (31 text, 29 content pages); its content pages alone: 40",
-      runB.cap === 81 && eq(runB.summary, { textPages: 31 }) && runB.contentPages === 29 && teamRunCap("upload", intakeB.stats.contentPages) === 40, runB);
+    check("the agenda deck's upload run keeps 80 (31 text, 29 content pages); its content pages alone: 40",
+      runB.cap === 80 && eq(runB.summary, { textPages: 31 }) && runB.contentPages === 29 && teamRunCap("upload", intakeB.stats.contentPages) === 40, runB);
     // §5 call 8 on a database
     console.log("§5 [P9h5 review, FID-2; call 8] a blocked re-read lets its pages' builders go at its block; a blocked part and a timed-out group do not");
     {

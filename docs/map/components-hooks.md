@@ -121,18 +121,10 @@
 | src/components/quiz/ScribbleCanvas.tsx | M | ScribbleCanvas | page → DashboardClient → ConceptDesk → ConceptRunde → ConceptDeepItem → QuizTaskCard | conceptadopt conceptgraphdb conceptlibrary conceptprocedure conceptrundeintro conceptt1only conceptui | src/components/AGENTS.md |
 | src/components/quiz/SymbolBar.tsx | M | SymbolBar | page → DashboardClient → ConceptDesk → ConceptRunde → ConceptDeepItem → QuizTaskCard | conceptadopt conceptgraphdb conceptlibrary conceptprocedure conceptrundeintro conceptt1only conceptui | src/components/AGENTS.md |
 
-### reading
-
-| file | size | exports | rendered by | suites | note |
-|---|---|---|---|---|---|
-| src/components/reading/DailyReadingCard.tsx | M | DailyReadingCard | page → DashboardClient → ConceptDesk → ConceptDeskRail | conceptadopt conceptgraphdb conceptlibrary conceptprocedure conceptt1only conceptui reading | src/components/AGENTS.md |
-| src/components/reading/ReadingLibraryPanel.tsx | M | ReadingLibraryPanel | page → DashboardClient → ConceptLibrary | conceptlibrary | src/components/AGENTS.md |
-
 ### reviews
 
 | file | size | exports | rendered by | suites | note |
 |---|---|---|---|---|---|
-| src/components/reviews/CalendarSyncModal.tsx | M | CalendarSyncModal | page → DashboardClient | — | src/components/AGENTS.md |
 | src/components/reviews/ModuleExams.tsx | M | ModuleExams | page → DashboardClient → ConceptLibrary → ConceptExamPanel | conceptcontracts conceptlibrary conceptmock | src/components/AGENTS.md |
 | src/components/reviews/StatsManage.tsx | M | STATS_MANAGE_ID StatsFilterNotice StatsManage | page → DashboardClient → StatsPanel | statsfilter | src/components/AGENTS.md |
 | src/components/reviews/StatsPanel.tsx | L | StatsPanel | page → DashboardClient | statsfilter | src/components/AGENTS.md |
@@ -148,7 +140,6 @@
 | src/components/settings/SettingsModal.tsx | S | SettingsModal | page → DashboardClient | — | src/components/AGENTS.md |
 | src/components/settings/StepCustomizeModal.tsx | M | StepCustomizeModal | page → DashboardClient | — | src/components/AGENTS.md |
 | src/components/settings/StudySettings.tsx | M | StudySettings DangerZone | page → DashboardClient | — | src/components/AGENTS.md |
-| src/components/settings/SyncSettings.tsx | S | SyncSettings | page → DashboardClient | — | src/components/AGENTS.md |
 | src/components/settings/model-options.ts | S | Model picker options for Settings: the Abo's models first (allowlisted accounts), then the paid Gem… | — | — | src/components/AGENTS.md |
 
 ### shell
@@ -243,12 +234,6 @@
 |---|---|---|---|---|---|
 | useNotebookLm | src/hooks/useNotebookLm.ts | addToast ← useToasts, language ← local, notebookLmEnabled ← local | nlmBusy, nlmEnabled, toggleNotebookLmMode | — | src/hooks/AGENTS.md |
 
-### platform
-
-| hook | file | params | returns | refs written by other hooks | note |
-|---|---|---|---|---|---|
-| usePushNotifications | src/hooks/usePushNotifications.ts | addToast ← useToasts, language ← local, vapidPublicKey ← local | pushBusy, pushPermission, pushSubscribed, togglePush | — | src/hooks/AGENTS.md |
-
 ### quiz
 
 | hook | file | params | returns | refs written by other hooks | note |
@@ -259,7 +244,6 @@
 
 | hook | file | params | returns | refs written by other hooks | note |
 |---|---|---|---|---|---|
-| useCalendarFeed | src/hooks/useCalendarFeed.ts | addToast ← useToasts, language ← local | calTokenAnd, calTokenOnly, calendarLinkToken, calendarUrlCopied, setApiToken, setCalendarToken, setCalendarUrlCopied, setShowCalendarModal, showCalendarModal | — | src/hooks/AGENTS.md |
 | useStatsFilter | src/hooks/useStatsFilter.ts | applyPayload ← local, language ← local, onFilterChange ← local | filterBusy, filterError, sendFilter | — | src/hooks/AGENTS.md |
 
 ### settings
@@ -280,7 +264,7 @@
 
 | hook | file | params | returns | refs written by other hooks | note |
 |---|---|---|---|---|---|
-| useAppearancePrefs | src/hooks/useAppearancePrefs.ts | addToast ← useToasts, initialShowName ← local, language ← local | appearance, logo, onAccentHeadingTap, resolvedTheme, secretDesigns, setLogo, showName, updateAppearance, updateLogo, updateShowName | — | src/hooks/AGENTS.md |
+| useAppearancePrefs | src/hooks/useAppearancePrefs.ts | addToast ← useToasts, initialShowName ← local, language ← local | appearance, onAccentHeadingTap, resolvedTheme, secretDesigns, showName, updateAppearance, updateShowName | — | src/hooks/AGENTS.md |
 
 ### uni
 

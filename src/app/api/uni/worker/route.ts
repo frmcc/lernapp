@@ -18,7 +18,7 @@ import { encryptSecret } from "@/lib/platform/uni-crypto";
  * original: only Google's Frankfurt passed); where it refuses this server too,
  * a sweep ends as `blocked` (docs/flat-rate-server.md).
  *
- * Auth is the repo's machine-endpoint pattern (api/library/daily): one bearer
+ * Auth is the repo's machine-endpoint pattern: one bearer
  * secret, timing-safe, fails CLOSED when unset — an unset secret means this
  * endpoint is off, never open.
  */

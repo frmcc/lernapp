@@ -40,7 +40,7 @@
     "test:access": "tsx tests/test-access.ts",
     "test:teamqueue": "tsx tests/test-team-queue.ts && tsx tests/test-team-tokens.ts",
     "test:teampolicy": "tsx tests/test-team-policy.ts && tsx tests/test-team-policy-width.ts && tsx tests/test-team-policy-p9h2.ts && tsx tests/test-team-policy-p9h3.ts && tsx tests/test-team-policy-p9i2.ts",
-    "test:teamdrain": "tsx tests/test-team-drain.ts && tsx tests/test-team-drain-width.ts && tsx tests/test-team-models.ts && tsx tests/test-team-drain-p9h3.ts && tsx tests/test-team-drain-p9i2.ts && tsx tests/test-team-exec-p9h6.ts && tsx tests/test-team-exec-p16.ts && tsx tests/test-team-push-p16.ts && tsx tests/test-team-grade-hold.ts && tsx tests/test-team-stranded.ts && tsx tests/test-team-exec-nothing.ts",
+    "test:teamdrain": "tsx tests/test-team-drain.ts && tsx tests/test-team-drain-width.ts && tsx tests/test-team-models.ts && tsx tests/test-team-drain-p9h3.ts && tsx tests/test-team-drain-p9i2.ts && tsx tests/test-team-exec-p9h6.ts && tsx tests/test-team-exec-p16.ts && tsx tests/test-team-grade-hold.ts && tsx tests/test-team-stranded.ts && tsx tests/test-team-exec-nothing.ts",
     "test:teamstall": "tsx tests/test-team-reduce-stall.ts",
     "test:teamlanes": "tsx tests/test-team-lanes.ts",
     "test:conceptmemory": "tsx tests/test-concept-memory.ts",
@@ -107,8 +107,7 @@
     "test:muse": "tsx tests/test-muse.ts",
     "test:epub": "tsx tests/test-epub.ts",
     "test:pdf": "tsx tests/test-pdf.ts",
-    "test:library": "tsx tests/test-library.ts",
-    "test:reading": "tsx tests/test-daily-reading.ts && tsx tests/test-daily-reading-size.ts",
+    "test:reading": "tsx tests/test-daily-reading.ts",
     "test:shellmodes": "tsx tests/test-shell-modes.ts",
     "test:structure": "tsx tests/test-structure.ts",
     "test:docs": "tsx tests/test-docs.ts && tsx tests/test-concept-docs-hub.ts",
@@ -160,8 +159,7 @@
     "smiles-drawer": "^2.4.1",
     "stripe": "^22.2.0",
     "tailwind-merge": "^3.6.0",
-    "unpdf": "^1.8.1",
-    "web-push": "^3.6.7"
+    "unpdf": "^1.8.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -169,7 +167,6 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@types/web-push": "^3.6.4",
     "dotenv": "^17.4.2",
     "eslint": "^9",
     "eslint-config-next": "16.2.6",

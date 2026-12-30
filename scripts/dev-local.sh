@@ -36,8 +36,4 @@ if [ "${DEV_LOCAL_REAL_NOTEBOOKLM:-}" != "1" ]; then
   export NOTEBOOKLM_API_URL=""
   export NOTEBOOKLM_API_KEY=""
 fi
-# Abendkapitel trigger route, locally: a fixed secret so `curl` can exercise
-# POST /api/library/daily without touching the real one. Local-only harness —
-# prod's secret comes from .env via deploy-gcp.sh's allowlist.
-export DAILY_READING_SECRET="local-test-secret"
 exec npx next dev -p 3002

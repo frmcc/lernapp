@@ -9,8 +9,7 @@
  *   1. CHAPTER BOUNDARIES COME FROM THE PDF'S OWN BOOKMARKS. Publisher PDFs
  *      carry an outline — one entry per chapter, each pointing at a real page
  *      object. That is exact and free: no ToC-reading model, no printed-page-
- *      vs-file-page offset to calibrate (the trap docs/daily-reading.md §3.2
- *      warns about). A PDF with NO outline is refused (`needs_review`) rather
+ *      vs-file-page offset to calibrate. A PDF with NO outline is refused (`needs_review`) rather
  *      than guessed at — a wrong guess serves twenty pages of the wrong chapter
  *      and nothing downstream notices.
  *
@@ -54,7 +53,6 @@
 import { PDFDocument, PDFName } from "pdf-lib";
 import { getDocumentProxy } from "unpdf";
 import { MATTER, MIN_CHAPTER_WORDS, countWords } from "./epub";
-import type { CatalogueBook, CatalogueChapter } from "./library";
 
 // §1 Types and errors
 export interface PdfChapter {
@@ -943,18 +941,6 @@ export async function parsePdfBook(bytes: Uint8Array, opts: ParsePdfOptions = {}
  *  before that, only the title filter applies. */
 export function readablePdfChapters(book: ParsedPdf): PdfChapter[] {
   return book.chapters.filter((c) => !c.matter && (!book.textComplete || c.wordCount >= MIN_CHAPTER_WORDS));
-}
-
-/** Adapter for the catalogue prompt builder (src/lib/reading/library.ts). */
-export function catalogueBookFromPdf(book: ParsedPdf): CatalogueBook {
-  return {
-    title: book.title,
-    author: book.author,
-    excerpt: (chapter: CatalogueChapter, words: number) => {
-      const c = book.chapters.find((x) => x.ordinal === chapter.ordinal);
-      return c ? pdfChapterExcerpt(book, c, words) : "";
-    },
-  };
 }
 
 // §6 The chapter the reader gets

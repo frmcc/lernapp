@@ -10,8 +10,7 @@
 - `prov` scripts are one-time and never part of a deploy: `scripts/new-env.mjs` writes `.env`
   and never prints a value (`SETUP.md`).
 - `relay` files are inert (`docs/llm-providers.md` §3).
-- `scripts/index-library.ts` is named in admin UI copy, and `.claude/launch.json` pins
-  script paths: never rename a script.
+- `.claude/launch.json` pins script paths: never rename a script.
 - `scripts/sync-obsidian.ts` runs on the owner's Mac from a LaunchAgent that pins its path, with an
   API token over HTTPS — no `.env` (`docs/concepts-obsidian.md`).
 - A file over the size cap is split with the proof tools (`npm run locate-range`,

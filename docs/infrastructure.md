@@ -24,7 +24,6 @@ the clock, how to reach each piece, how to verify it is alive.
 | **Database** | Turso (libSQL) in prod, `dev-local.db` (better-sqlite3) locally | built 2026-11-29, not switched: `VPS_DB=move` puts it on the rented server (`flat-rate-server.md` › "The database") |
 | **Blob storage** | GCS, archives uploaded source material | |
 | **Cloud Scheduler** | **five** jobs *hosted* in Scheduler location `us-central1`, all calling **Frankfurt** (two more are written up but not created — below) | the app's clock until 2026-11-26: four are paused since, the rented server's cron took over (`flat-rate-server.md`) |
-| **Push** | Web Push / VAPID, straight from Cloud Run | reminders and "it's ready" |
 | **Backups** | `npm run backup` → `$BACKUP_DIR` on the owner's Mac | the only copy of Turso that is not Turso; once the database is on the rented server, also a nightly dump there and in the bucket |
 | **Relay VM** | GCE `abo-relay`: stopped, inert (the original project's archive) | — |
 
@@ -86,6 +85,9 @@ Nothing in the repo deploys automatically (root rule 11: Antigravity commits the
 
 ## Cloud Scheduler — the app's clock
 
+**The evening chapter, the due reminder and push notifications are not in this copy:** their jobs
+below (`daily-reading-*`, `due-reminder`) stay only as the original's record, their routes are gone.
+
 **Since 2026-11-26 this section is the record of the Cloud Run clock and of the way
 back.** The clock is the rented server's cron (`scripts/vps-crontab`,
 `scripts/vps-cron.sh`; [`flat-rate-server.md`](./flat-rate-server.md)). Of the five
@@ -135,8 +137,7 @@ Why these shapes:
   *starts* a conversation instead of echoing something the user just did. It
   stays silent when nothing is due — a daily "0 reviews" buzz is how people turn
   notifications off for good. Until the job exists, `POST /api/push/due` is only
-  ever reached by hand — and since v1 left (2026-11-29) it sends nothing
-  (`src/app/api/push/due/route.ts › POST`).
+  ever reached by hand.
 * **:07, not :00** — an hour is also the uni worker's freshness bar, and the two
   must not tie. The worker's `BASELINE_MS` is deliberately 50 min: at exactly
   60 the sweep lost the race against its own ~10 s runtime and the mirror
@@ -167,8 +168,7 @@ Why these shapes:
   `srs-saas` scales to zero. Switched after 12 shadow ticks without `MISS` (all
   forwards: uploads were running); the way back is one command.
 
-The creation commands for the three Abendkapitel jobs are in
-[`daily-reading.md`](./daily-reading.md) §5.2. `due-reminder` and
+`due-reminder` and
 `daily-reading-late`, verbatim — run them once, after the deploy, with the
 secrets exported from `.env`:
 
@@ -261,22 +261,6 @@ is left in the code is the role check that kept night work off that service
 Cloud Run `notebooklm-api` in its own project `your-nlm-project-0000`, `europe-west3`:
 its auth model, its patched fork and the re-login live in
 [`notebooklm-wrapper.md`](./notebooklm-wrapper.md).
-
----
-
-## Push (VAPID)
-
-Web Push straight out of the app (the rented server; Cloud Run on the way back) —
-no third-party service. A subscription belongs to the address it was made on: after
-the move each device allows push again on the new address. `src/lib/platform/push.ts`
-configures `web-push` from `NEXT_PUBLIC_VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` /
-**`VAPID_EMAIL`**; all three travel through the deploy allowlist. Subscriptions
-live in `PushSubscription`, one row per device, and **broadcasts are refused in
-code** — every send names a `userId`.
-
-Keys are generated once (`npx web-push generate-vapid-keys`). Rotating them
-invalidates every existing subscription: each device has to re-subscribe, so it
-is not a routine operation.
 
 ---
 

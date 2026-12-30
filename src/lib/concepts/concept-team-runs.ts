@@ -1,7 +1,7 @@
 /**
  * The runs of the Konzept-Lernen team engine (docs/concepts-team.md): creating a run with its
  * start tasks, the periodic night and week runs, settling a run once its tasks have ended (its
- * job, its push), stop and resume (O4), the lectures still being built, the lecture
+ * job), stop and resume (O4), the lectures still being built, the lecture
  * delete's cancel, and housekeeping.
  *
  * A run groups tasks under one call cap (`TEAM_RUN_CAPS`); upload, import and sheet runs share
@@ -10,6 +10,7 @@
  * first creates it, the rest find it, and its start tasks re-enqueue as "already there". Library
  * code only enqueues; the caller (a route) kicks the drain. No `$transaction` (root rule 5).
  */
+import type { ConceptRun } from "@prisma/client";
 import { isUniqueViolation, prisma } from "@/lib/db";
 import { ROLE_STATIC, teamRunCap, type RunKind, type RunStatus, type TeamRole } from "@/lib/concepts/concept-team-contract";
 import type { NewTask, RunRecord } from "@/lib/concepts/concept-team-types";
@@ -17,7 +18,6 @@ import { RUN_CLASS, nightStart, weekStart } from "@/lib/concepts/concept-team-da
 import { nextNight, nightPeriodKey, periodicRunsDue, weekPeriodKey } from "@/lib/concepts/concept-team-periods";
 import { RESUME_CAP_FACTOR, RUN_KEEP_DAYS, TASK_OUTPUT_KEEP_DAYS, TEAM_TASK_ERRORS } from "@/lib/concepts/concept-team-policy";
 import { attemptIdsOf, cancelWaitingTasks, enqueueTasks, parseJson, refreshReadiness } from "@/lib/concepts/concept-team-queue";
-import { pushRunSaved, type PushRun } from "@/lib/concepts/concept-team-push";
 import { armUploadVideos } from "@/lib/concepts/concept-notebook-store";
 import { armUploadImages } from "@/lib/concepts/concept-image-store";
 
@@ -171,10 +171,8 @@ const JOB_STATUS: Record<RunStatus, string> = {
  * was verified and no other task of its role read or still reads — which also cancels what is
  * still waiting — `cancelled` after a run-level stop,
  * `degraded` when a task failed, was skipped or was cancelled on its own, else `done`. Closing
- * completes its BackgroundJob; when that job was still open, a run closed done or degraded sends
- * its push (`concept-team-push.ts › pushRunSaved`: an upload's or verified import's „Konzepte
- * gespeichert“, a sheet's „Übungsblatt gespeichert“), and an upload arms its Kern videos before it
- * (`concept-notebook-store.ts › armUploadVideos` never throws; a failing push cannot skip it).
+ * completes its BackgroundJob; when that job was still open, an upload closed done or degraded arms
+ * its Kern videos (`concept-notebook-store.ts › armUploadVideos` never throws).
  */
 export async function settleRun(runId: string, now: Date = new Date()): Promise<RunStatus | null> {
   const run = await prisma.conceptRun.findUnique({ where: { id: runId } });
@@ -230,9 +228,12 @@ export async function settleRun(runId: string, now: Date = new Date()): Promise<
   return final;
 }
 
-/** The closed run's job ends with it, once (its CAS): only the call that ends it arms the videos and pushes. A run
+/** The run row's fields its closing needs. */
+type ClosedRun = Pick<ConceptRun, "id" | "userId" | "kind" | "jobId">;
+
+/** The closed run's job ends with it, once (its CAS): only the call that ends it arms the videos. A run
  *  closed by a writer killed before this heals here (`concept-team-stranded.ts › healStranded`). */
-export async function closeRunJob(run: PushRun & { jobId: string | null }, final: RunStatus, error: string | null, now: Date): Promise<boolean> {
+export async function closeRunJob(run: ClosedRun, final: RunStatus, error: string | null, now: Date): Promise<boolean> {
   if (!run.jobId) return false;
   const job = await prisma.backgroundJob.updateMany({
     where: { id: run.jobId, status: { in: ["pending", "processing"] } },
@@ -241,7 +242,6 @@ export async function closeRunJob(run: PushRun & { jobId: string | null }, final
   if (!job.count) return false;
   await armUploadVideos(run, final);
   await armUploadImages(run, final);
-  await pushRunSaved(run, final);
   return true;
 }
 

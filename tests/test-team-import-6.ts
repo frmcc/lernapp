@@ -1,15 +1,13 @@
 // @suite teamimport
 /**
  * Konzept-Lernen team engine P11 review fixes (`npm run test:teamimport`): a throwaway SQLite through an extended Prisma
- * client (src/lib/db.ts takes it: hooks inject a lecture delete, a failing heal, a vanishing concept, and count the push's
- * subscription reads), no dotenv, no Turso, no model call, no drain; statistics only (root rule 12). Each pin with its
+ * client (src/lib/db.ts takes it: hooks inject a lecture delete, a failing heal, a vanishing concept), no dotenv, no Turso, no model call, no drain; statistics only (root rule 12). Each pin with its
  * counter-case: §1 „Nochmal bauen“ after a join without units reads again and joins (SPEC-01,
  * `concept-backfill.ts › rearmImportRead`); §2 the intake removes the sources it saved when the upload's last lecture went
- * meanwhile (SEC-01); §3 the „Konzepte gespeichert“ push of an import only after a verified fact — never for a dropped one
- * (RQ-06, r2 RT-06); §4 a failing heal never fails the team deck — each of the four failing, logged (r2 RT-02) — adoption
+ * meanwhile (SEC-01); §3 a failing heal never fails the team deck — each of the four failing, logged (r2 RT-02) — adoption
  * rethrows any error but a vanished concept's, and a concept gone mid-adoption is skipped (RQ-08).
  */
-// SECTIONS (grep "  // §"): §1 „Nochmal bauen“ re-reads · §2 the intake and a delete · §3 the push · §4 heals that fail
+// SECTIONS (grep "  // §"): §1 „Nochmal bauen“ re-reads · §2 the intake and a delete · §3 heals that fail
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -24,9 +22,8 @@ function check(name: string, ok: boolean, detail?: unknown) {
 const js = (x: unknown) => JSON.stringify(x);
 const SUBJ = "Statistik I";
 
-/** The hooks' state: push subscription reads per user, a user whose heal writes fail, a step before a source is created,
+/** The hooks' state: a user whose heal writes fail, a step before a source is created,
  *  a concept whose lecture goes just before its core row is written. */
-const pushReads = new Map<string, number>();
 let poisoned = "";
 let beforeSource: ((userId: string) => Promise<void>) | null = null;
 let doomed: { conceptId: string; drop: () => Promise<unknown> } | null = null;
@@ -45,7 +42,6 @@ async function main() {
     const { PrismaBetterSqlite3 } = await import("@prisma/adapter-better-sqlite3");
     (globalThis as { prisma?: unknown }).prisma = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: dbUrl }) }).$extends({
       query: {
-        pushSubscription: { async findMany({ args, query }) { const u = String(args.where?.userId ?? ""); pushReads.set(u, (pushReads.get(u) ?? 0) + 1); return query(args); } },
         conceptSource: { async create({ args, query }) { if (beforeSource) await beforeSource(String(args.data.userId)); return query(args); } },
         conceptMemory: {
           async create({ args, query }) {
@@ -214,33 +210,8 @@ async function run(dir: string) {
   check("…counter-case: nothing deleted, the source stays and its readers follow", kept.out.status === "done"
     && (await prisma.conceptSource.count({ where: { uploadId: "up-dora" } })) === 1 && kept.out.followUps.some((t) => t.role === "reader"), kept.out.warnings);
 
-  // §3 the push
-  console.log("§3 „Konzepte gespeichert“: an import only once it verified a fact");
-  /** A run of `kind` with nothing open, settled; `fact`: the one fact of the run (verified, or dropped by its verify). Its push
-   *  (when it sends one) reads his subscriptions asynchronously, so each case runs as its own account. */
-  const settled = async (kind: "import" | "upload", fact: "none" | "verified" | "dropped") => {
-    const userId = await account(`push-${kind}-${fact}`);
-    const job = await prisma.backgroundJob.create({ data: { userId, type: kind === "import" ? "concept_team_import" : "concept_team_upload", status: "processing", subjectMain: SUBJ } });
-    await createRun({ userId, kind, jobId: job.id, subjectMain: SUBJ, language: "german", input: { uploadId: job.id } }, [], NOW);
-    if (fact !== "none") {
-      const l = await lecture(userId, job.id, "Varianz");
-      const c = await concept(userId, l, "Varianz", { lane: "team", tracked: false });
-      await prisma.conceptFact.create({ data: { userId, conceptId: c.id, lectureId: l.id, runId: job.id, handle: "F1", type: "definition", facet: "definition", tier: "T1",
-        subject: "Varianz", relation: "ist", value: "die mittlere quadrierte Abweichung", text: "Die Varianz ist die mittlere quadrierte Abweichung.", anchor: "Die Varianz ist", page: 2,
-        status: fact, match: "exact" } });
-    }
-    return { userId, final: await settleRun(job.id, NOW) };
-  };
-  const [none, withFact, dropped, upload] = [await settled("import", "none"), await settled("import", "verified"), await settled("import", "dropped"), await settled("upload", "none")];
-  const reads = (u: string) => pushReads.get(u) ?? 0;
-  for (let waited = 0; waited < 3_000 && (reads(withFact.userId) < 1 || reads(upload.userId) < 1); waited += 10) await new Promise((r) => setTimeout(r, 10));
-  await new Promise((r) => setTimeout(r, 50));   // the push of the first settles would have read by now too
-  check("an import that verified no fact settles done without a push — none, or only a dropped one; with a verified fact, and an upload, one push each",
-    none.final === "done" && reads(none.userId) === 0 && dropped.final === "done" && reads(dropped.userId) === 0 && withFact.final === "done" && reads(withFact.userId) === 1
-      && upload.final === "done" && reads(upload.userId) === 1, [none, dropped, withFact, upload].map((x) => [x.final, reads(x.userId)]));
-
-  // §4 heals that fail
-  console.log("§4 a failing heal never fails the team deck; a concept gone mid-adoption is skipped");
+  // §3 heals that fail
+  console.log("§3 a failing heal never fails the team deck; a concept gone mid-adoption is skipped");
   const P = await account("paul");
   const lp = await lecture(P, "up-paul", "Streuungsmaße");
   const pv = await concept(P, lp, "Varianz");

@@ -111,8 +111,6 @@
     "tests/test-stats-filter-2.ts"
    ],
    "textPins": [
-    "src/lib/reading/daily-reading.ts",
-    "src/app/api/calendar/done/route.ts",
     "src/lib/concepts/concept-merge-rows.ts",
     "src/lib/concepts/concept-review-log.ts",
     "src/lib/concepts/concept-commit.ts",
@@ -405,7 +403,6 @@
     "tests/test-team-drain-p9i2.ts",
     "tests/test-team-exec-p9h6.ts",
     "tests/test-team-exec-p16.ts",
-    "tests/test-team-push-p16.ts",
     "tests/test-team-grade-hold.ts",
     "tests/test-team-stranded.ts",
     "tests/test-team-exec-nothing.ts"
@@ -1445,29 +1442,11 @@
    "group": "unit"
   },
   {
-   "alias": "library",
-   "files": [
-    "tests/test-library.ts"
-   ],
-   "textPins": [
-    "src/app/api/library/sync/route.ts",
-    "src/app/api/library/books/route.ts"
-   ],
-   "needs": [],
-   "timing": false,
-   "group": "unit"
-  },
-  {
    "alias": "reading",
    "files": [
-    "tests/test-daily-reading.ts",
-    "tests/test-daily-reading-size.ts"
+    "tests/test-daily-reading.ts"
    ],
-   "textPins": [
-    "src/components/reading/DailyReadingCard.tsx",
-    "src/app/api/library/daily/route.ts",
-    "src/app/page.tsx"
-   ],
+   "textPins": [],
    "needs": [],
    "timing": false,
    "group": "unit"

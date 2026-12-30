@@ -56,7 +56,7 @@ import { QUOTA_OUT_WORDS, QUOTA_REPROBE_MS, QUOTA_RESET_SLACK_MS, isQuotaText, r
  *     starts there. Lazily — a module that never reaches the subscription (a
  *     SaaS account, an API-model pick) takes no turn.
  *   • everything between modules — grading, the tutor's voice line, the topic
- *     scan, Abendkapitel — starts on the login the NEXT module will get,
+ *     scan — starts on the login the NEXT module will get,
  *     without moving the cursor. The account that sat the last module out
  *     does the in-between work, and the module order stays A, B, A, B.
  *     [P9i2, O3] Unless an unbenched one has fewer calls in flight

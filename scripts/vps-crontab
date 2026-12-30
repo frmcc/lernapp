@@ -7,6 +7,4 @@
 #
 # The team tick calls the drain route directly; an idle tick costs nothing here.
 7 * * * * root /opt/srs/vps-cron.sh uni-portal-sync
-0 19 * * * root /opt/srs/vps-cron.sh daily-reading-run
-0 20 * * * root /opt/srs/vps-cron.sh daily-reading-notify
 */10 * * * * root /opt/srs/vps-cron.sh concept-team-tick

@@ -193,7 +193,7 @@ export function renderHook(p: UseConceptDeskParams): UseConceptDeskResult {
   return box.out;
 }
 const ROUTER = { back() {}, forward() {}, refresh() {}, push() {}, replace() {}, prefetch() {} } as unknown as AppRouterInstance;
-/** ConceptDesk as DashboardClient mounts it (DailyReadingCard needs the app router). `edit` stands
+/** ConceptDesk as DashboardClient mounts it. `edit` stands
  *  in for state the hooks reach only through effects or dispatches; `extra` overrides a prop. */
 export function renderDesk(p: UseConceptDeskParams, edit?: (b: ConceptDeskBundle) => ConceptDeskBundle, extra: Partial<ConceptDeskProps> = {}): string {
   function Harness() {
@@ -201,7 +201,7 @@ export function renderDesk(p: UseConceptDeskParams, edit?: (b: ConceptDeskBundle
     if (!conceptDesk) return null;
     const props: ConceptDeskProps = {
       conceptDesk: edit ? edit(conceptDesk) : conceptDesk, language: p.language,
-      setActiveTab: () => {}, dailyReading: null, passRate30: { passed: 8, total: 10 }, ...extra,
+      setActiveTab: () => {}, passRate30: { passed: 8, total: 10 }, ...extra,
     };
     return h(ConceptDesk, props);
   }

@@ -11,7 +11,6 @@ import { pathToFileURL } from "node:url";
 /** What a deploy asks for (deploy-vps.sh); the database pair is written by VPS_DB=first. */
 const REQUIRED = ["NEXTAUTH_SECRET", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "ADMIN_EMAILS", "GEMINI_SUBSCRIPTION_EMAILS", "CONCEPT_TEAM_SECRET"];
 const LATER = ["TURSO_DATABASE_URL", "TURSO_AUTH_TOKEN"];
-const VAPID = ["NEXT_PUBLIC_VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY"];
 
 const lineOf = (name) => new RegExp(`^${name}=(.*)$`, "m");
 /** The value as the shell would read it, trimmed of quotes; "" when the line is missing or empty. */
@@ -27,15 +26,6 @@ export function fillGenerated(text) {
   };
   if (!valueIn(text, "NEXTAUTH_SECRET")) set("NEXTAUTH_SECRET", crypto.randomBytes(32).toString("hex"));
   if (!valueIn(text, "CONCEPT_TEAM_SECRET")) set("CONCEPT_TEAM_SECRET", crypto.randomBytes(32).toString("hex"));
-  // A pair belongs together: made only when neither half is there.
-  if (VAPID.every((n) => !valueIn(text, n))) {
-    const pair = crypto.createECDH("prime256v1");
-    pair.generateKeys();
-    // the private half is a number: written without its leading zeros it would be shorter than the 32 bytes web-push wants
-    const secret = Buffer.concat([Buffer.alloc(32), pair.getPrivateKey()]).subarray(-32);
-    set(VAPID[0], pair.getPublicKey().toString("base64url"));
-    set(VAPID[1], secret.toString("base64url"));
-  }
   return { text, made };
 }
 
@@ -67,7 +57,6 @@ function main() {
   const missing = missingIn(text);
   console.log(missing.length ? `Noch leer: ${missing.join(", ")}` : "Alle Pflichtwerte sind gesetzt.");
   if (LATER.some((n) => !valueIn(text, n))) console.log(`${LATER.join(" und ")}: trägt VPS_DB=first ./deploy-vps.sh ein.`);
-  if (!valueIn(text, "VAPID_EMAIL")) console.log("VAPID_EMAIL ist leer: Benachrichtigungen brauchen dort mailto:<deine Adresse>.");
   if (check && missing.length) process.exit(1);
 }
 

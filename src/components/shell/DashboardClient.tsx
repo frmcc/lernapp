@@ -10,7 +10,6 @@ import { useState, useEffect, useRef } from "react";
 import UniPortalPanel from "@/components/uni/UniPortalPanel";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import { pageVariants, overlayMotion } from "@/lib/ui/motion";
-import { type DailyReadingCardData } from "@/components/reading/DailyReadingCard";
 
 // Hooks in call order (§2, §4) — call order is effect order: src/hooks/AGENTS.md
 import { useToasts, ToastStack } from "@/components/ui/Toast";
@@ -21,13 +20,11 @@ import { useCredits } from "@/hooks/useCredits";
 import { useUploadPipeline } from "@/hooks/useUploadPipeline";
 import { useModelPrefs } from "@/hooks/useModelPrefs";
 import { useAppearancePrefs } from "@/hooks/useAppearancePrefs";
-import { useCalendarFeed } from "@/hooks/useCalendarFeed";
 import { useSemesterSettings } from "@/hooks/useSemesterSettings";
 import { useUniHandover } from "@/hooks/useUniHandover";
 import { useAnswerTools } from "@/hooks/useAnswerTools";
 import { useConceptDesk, type UseConceptDeskParams } from "@/hooks/useConceptDesk";
 import { useConceptProjects } from "@/hooks/useConceptProjects";
-import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { useAboQuota } from "@/hooks/useAboQuota";
 import { useEscapeCascade } from "@/hooks/useEscapeCascade";
 
@@ -43,11 +40,9 @@ import { ConceptProjects } from "@/components/concepts/ConceptProjects";
 import { ConceptDesk } from "@/components/concepts/ConceptDesk";
 import type { AboSelectableModel } from "@/lib/llm/gemini-cli-exact";
 import StatsPanel from "@/components/reviews/StatsPanel";
-import { CalendarSyncModal } from "@/components/reviews/CalendarSyncModal";
 import { SettingsModal } from "@/components/settings/SettingsModal";
 import { AppearanceSettings } from "@/components/settings/AppearanceSettings";
 import { StudySettings, DangerZone } from "@/components/settings/StudySettings";
-import { SyncSettings } from "@/components/settings/SyncSettings";
 import { AdvancedSettings } from "@/components/settings/AdvancedSettings";
 import { StepCustomizeModal } from "@/components/settings/StepCustomizeModal";
 import { CreditsShopModal } from "@/components/billing/CreditsShopModal";
@@ -66,7 +61,6 @@ export default function DashboardClient({
   initialModulePresets = [],
   initialPassRate30 = null,
   initialShowName = true,
-  vapidPublicKey,
   notebookLmEnabled = false,
   notebookLmGranted = false,
   scribbleEnabled = false,
@@ -76,8 +70,6 @@ export default function DashboardClient({
   chemEnabled: chemGranted = false,
   adminSettings = false,
   isFree = false,
-  dailyReading = null,
-  dailyReadingGranted = false,
   uniPortalGranted = false,
   conceptsGranted = false,
   initialConceptDeck = null,
@@ -100,7 +92,6 @@ export default function DashboardClient({
   initialPassRate30?: { passed: number; total: number } | null;
   /** Server-read AppConfig.showName — the sidebar must not flash the name before /api/settings answers. */
   initialShowName?: boolean;
-  vapidPublicKey?: string | null;
   notebookLmEnabled?: boolean;
   /** Whether NotebookLM is granted at all. The toggle only turns it OFF, so
    *  showing it without a grant would promise something the server ignores. */
@@ -118,11 +109,6 @@ export default function DashboardClient({
   /** Usage is metered but never charged (plan `personal`) — `!access.billed`.
    *  Defaults to false so a missing prop bills rather than gifts. */
   isFree?: boolean;
-  /** Abendkapitel card data (owner-only grant) — null hides the card entirely. */
-  dailyReading?: DailyReadingCardData | null;
-  /** The grant itself — the reading-library panel shows even on days the card
-   *  has nothing (no run yet, skipped evening). */
-  dailyReadingGranted?: boolean;
   /** Uni-Portal tab (TraiNex campus-system mirror) — access.uniPortal. */
   uniPortalGranted?: boolean;
   /** Konzept-Lernen grant — access.concepts. Off: the desk, the library and the upload tab
@@ -175,13 +161,8 @@ export default function DashboardClient({
     aiModel, setAiModel, stepModels, setStepModels, showStepCustomize, setShowStepCustomize, updateStepModel, updateAiModel,
   } = useModelPrefs({ addToast, language });
   const {
-    logo, setLogo, appearance, resolvedTheme, updateAppearance, secretDesigns, onAccentHeadingTap, updateLogo,
-    showName, updateShowName,
+    appearance, resolvedTheme, updateAppearance, secretDesigns, onAccentHeadingTap, showName, updateShowName,
   } = useAppearancePrefs({ addToast, language, initialShowName });
-  const {
-    setApiToken, setCalendarToken, showCalendarModal, setShowCalendarModal,
-    calendarUrlCopied, setCalendarUrlCopied, calendarLinkToken, calTokenAnd, calTokenOnly,
-  } = useCalendarFeed({ addToast, language });
   const {
     currentSemester, setCurrentSemester, modulePresets, setModulePresets, showSettingsModal, setShowSettingsModal,
     settingsTab, setSettingsTab, settingsBodyRef, newPresetInput, setNewPresetInput, confirmingNewSemester,
@@ -201,9 +182,6 @@ export default function DashboardClient({
           if (data.language) setLanguage(data.language);
           if (data.aiModel) setAiModel(data.aiModel);
           if (data.stepModels && typeof data.stepModels === "object") setStepModels(data.stepModels);
-          if (data.logo) setLogo(data.logo);
-          if (data.apiToken) setApiToken(data.apiToken);
-          if (data.calendarToken) setCalendarToken(data.calendarToken);
           if (data.tokenBalance !== undefined) setTokenBalance(data.tokenBalance);
           if (data.modulePresets && data.modulePresets.length > 0) {
             // Fill only if still empty — never stomp the SSR seed or a user edit.
@@ -239,10 +217,9 @@ export default function DashboardClient({
     active: !!conceptsGranted && conceptDesk?.engine === "team", activeTab, addToast, language, refreshBalance, openCredits: () => setShowCreditsModal({ isOpen: true, mode: "out" }),
   });
 
-  const { pushPermission, pushSubscribed, pushBusy, togglePush } = usePushNotifications({ vapidPublicKey, addToast, language });
   const { aboQuota, quotaEscape } = useAboQuota({ adminSettings });
   useEscapeCascade({
-    showCreditsModal, closeCreditsModal, showStepCustomize, setShowStepCustomize, showCalendarModal, setShowCalendarModal,
+    showCreditsModal, closeCreditsModal, showStepCustomize, setShowStepCustomize,
     showSettingsModal, closeSettingsModal, conceptEscape, quotaEscape,
   });
 
@@ -322,7 +299,7 @@ export default function DashboardClient({
               >
                 {conceptDesk ? (
                   <ConceptDesk
-                    conceptDesk={conceptDesk} language={language} setActiveTab={setActiveTab} dailyReading={dailyReading}
+                    conceptDesk={conceptDesk} language={language} setActiveTab={setActiveTab}
                     passRate30={initialPassRate30}
                   />
                 ) : (
@@ -367,7 +344,7 @@ export default function DashboardClient({
                 className="max-w-5xl mx-auto"
               >
                 {conceptLibrary ? (
-                  <ConceptLibrary conceptLibrary={conceptLibrary} language={language} dailyReadingGranted={dailyReadingGranted} currentSemester={currentSemester} />
+                  <ConceptLibrary conceptLibrary={conceptLibrary} language={language} currentSemester={currentSemester} />
                 ) : (
                   <ConceptsOffNotice language={language} />
                 )}
@@ -434,23 +411,6 @@ export default function DashboardClient({
           </AnimatePresence>
 
         </main>
-
-        {/* Calendar Subscription Modal */}
-        <AnimatePresence>
-          {showCalendarModal && (
-            <motion.div
-              {...overlayMotion}
-              className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-(--overlay) backdrop-blur-[3px]"
-              onClick={() => setShowCalendarModal(false)}
-            >
-              <CalendarSyncModal
-                language={language} setShowCalendarModal={setShowCalendarModal} calendarLinkToken={calendarLinkToken}
-                calTokenAnd={calTokenAnd} addToast={addToast} setCalendarUrlCopied={setCalendarUrlCopied}
-                calendarUrlCopied={calendarUrlCopied} calTokenOnly={calTokenOnly}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
 
       {/* Settings / Semester Modal */}
@@ -468,20 +428,14 @@ export default function DashboardClient({
             >
               <AppearanceSettings
                 settingsTab={settingsTab} language={language} appearance={appearance} updateAppearance={updateAppearance}
-                onAccentHeadingTap={onAccentHeadingTap} resolvedTheme={resolvedTheme} secretDesigns={secretDesigns} logo={logo}
-                updateLogo={updateLogo} showName={showName} updateShowName={updateShowName}
+                onAccentHeadingTap={onAccentHeadingTap} resolvedTheme={resolvedTheme} secretDesigns={secretDesigns}
+                showName={showName} updateShowName={updateShowName}
               />
 
               <StudySettings
                 settingsTab={settingsTab} language={language} currentSemester={currentSemester} modulePresets={modulePresets}
                 subjectInput={subjectInput} savePresets={savePresets} setSubjectInput={setSubjectInput}
                 newPresetInput={newPresetInput} setNewPresetInput={setNewPresetInput} setLanguage={setLanguage} addToast={addToast}
-              />
-
-              <SyncSettings
-                settingsTab={settingsTab} language={language} pushPermission={pushPermission} pushSubscribed={pushSubscribed}
-                pushBusy={pushBusy} togglePush={togglePush} closeSettingsModal={closeSettingsModal}
-                setShowCalendarModal={setShowCalendarModal}
               />
 
               <AdvancedSettings

@@ -8,7 +8,7 @@
 - The resolver fails closed: a missing user or a failed lookup returns
   `src/lib/access/access.ts › FAIL_CLOSED`. A failed lookup is retried once and never
   cached (`› cachedAccessPick`: the last answer read serves, else FAIL_CLOSED for that call).
-- Grant name ≠ file name: `dailyReading` → `src/lib/reading/daily-reading.ts`, `uniPortal` →
+- Grant name ≠ file name: `uniPortal` →
   `src/lib/uni/`, `concepts` → Konzept-Lernen (`docs/concepts.md`).
 - A new grant column must be in the `select` of `› readAccess` (the read behind `accessForUser`) — a miss turns the grant
   off everywhere, without an error. The `select` of `src/app/page.tsx` matters only for a

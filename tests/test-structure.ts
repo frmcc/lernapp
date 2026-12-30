@@ -68,7 +68,6 @@ const DENIED_PACKAGES = [
   "@googleapis/*",
   "googleapis",
   "stripe",
-  "web-push",
   "next-auth",
   "next-auth/*",
   "pdf-lib",

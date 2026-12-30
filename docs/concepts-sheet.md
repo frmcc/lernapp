@@ -82,9 +82,7 @@ in the P14 review; the author's request, refusals, stream and checks: `docs/conc
 - **Stage dial** (`concept-depth.ts › decideStage` via `concept-memory-store.ts › applyAttemptSignal`): worked → faded
   → full on spaced successes, a miss one back, never below faded once reached; in-Runde and mock answers never move it.
   A never-seen full item can fill a mock's calc or output slot (`docs/concepts-exam.md`).
-- **Closed in P16** (P14 OPEN 8, 11): a run whose stream ended `continued` pushes „✅ Übungsblatt gespeichert“ when it
-  settles done or degraded with an item built or kept and its job still open
-  (`src/lib/concepts/concept-team-push.ts › pushRunSaved`; a stream that closed its job sends none); every role's reply
+- **Closed in P16** (P14 OPEN 11): every role's reply
   passes one size cap before its parse, cut and `truncated` with a warning above it
   (`src/lib/team/team-reply-cap.ts › parseCapped`: 500,000 characters, above
   `src/lib/quiz/team-procedure-parse.ts › PROCEDURE_REPLY_MAX`).

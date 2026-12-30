@@ -237,9 +237,9 @@ console.log("§3 module card");
   };
   check("focused: scrolled into view, smooth; reduced motion: at once; not focused: never", scrolled(true, false) === "scroll({\"behavior\":\"smooth\",\"block\":\"start\"})"
     && scrolled(true, true) === "scroll({\"behavior\":\"auto\",\"block\":\"start\"})" && scrolled(false, false) === "", scrolled(true, false));
-  const top = h(ConceptLibrary, { conceptLibrary: { data: null, loading: true, builds: [], team: null, queue: {} } as never, language: "german", dailyReadingGranted: true });
-  check("the team library's head: no kicker, no „Klassische Bibliothek“ (v1 left on 2026-11-29), the Abendkapitel one folded line", !M(top).includes('<button class="btn-link')
-    && /^Deine Bibliothek Vorlesungen.* Stand\. Evening chapter · Loading… Sync & index Shelf Lädt…$/.test(T(top)), T(top));
+  const top = h(ConceptLibrary, { conceptLibrary: { data: null, loading: true, builds: [], team: null, queue: {} } as never, language: "german" });
+  check("the team library's head: no kicker, no „Klassische Bibliothek“ (v1 left on 2026-11-29)", !M(top).includes('<button class="btn-link')
+    && /^Deine Bibliothek Vorlesungen.* Stand\. Lädt…$/.test(T(top)), T(top));
 }
 
 // §4 conflictGroups (step 0, the lecture detail's and the day's conflict groups)

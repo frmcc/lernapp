@@ -27,7 +27,6 @@ import {
   runsToPageText, runsToPageBlocks, pdfChapterBlocks, chaptersFromHeadings, pdfChapterFromRange,
   chaptersFromOutline, chapterCropBox, isPdfBytes, segmentLines, detectRunningLines, type TextRun,
 } from "../src/lib/reading/pdf-book";
-import { countWords } from "../src/lib/reading/epub";
 
 let failures = 0;
 function check(name: string, ok: boolean, detail?: string) {
@@ -225,12 +224,6 @@ async function linesBook(pages: { text: string; x?: number; size?: number }[][],
     check("on every page the left column is read before the right", ordered);
     check("running heads did not leak into the chapter text", !text.includes("Running Head"));
     check("the heading is kept", /Heading on \w+ spanning/.test(text));
-
-    // The catalogue adapter hands out an excerpt of the right chapter.
-    const { catalogueBookFromPdf } = await import("../src/lib/reading/pdf-book");
-    const cat = catalogueBookFromPdf(book);
-    const ex = cat.excerpt({ ordinal: ch2.ordinal, title: ch2.title, wordCount: ch2.wordCount }, 40);
-    check("the catalogue excerpt opens with the chapter's first page", ex.includes("L8_0_") && countWords(ex) <= 41, ex.slice(0, 80));
 
     // ── 4. The slice ──
     const sliced = await buildChapterPdf(book, ch2);

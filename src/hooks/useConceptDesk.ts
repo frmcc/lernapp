@@ -107,7 +107,7 @@ function resultRows(results: AttemptView[], s: RundeState, openId: string | null
 
 /**
  * Called only by DashboardClient.tsx (hooks rule 2), right after useAnswerTools and
- * before usePushNotifications (call order = effect order, src/hooks/AGENTS.md). With the
+ * before useAboQuota (call order = effect order, src/hooks/AGENTS.md). With the
  * grant off it is inert — no fetch, no effect body, no listener — and returns
  * conceptDesk: null, conceptLibrary: null, conceptEscape: () => false and a no-op
  * openConceptBatch, so the orchestrator's ternaries show ConceptsOffNotice.

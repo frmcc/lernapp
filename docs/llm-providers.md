@@ -347,7 +347,7 @@ managed in `/admin` › *Gemini-Abo-Logins*):
   for the shared pool — and every later call of that module starts there. The
   cursor moves by compare-and-set, so the order survives cold starts and holds
   across instances. A module that never reaches the subscription takes no turn.
-* **Between modules** — the team's calls, Abendkapitel —
+* **Between modules** — the team's calls —
   a call starts on the login whose turn is *next*, without moving the cursor:
   the account that sat the last module out does the in-between work — [P9i2]
   unless an unbenched one is less busy (per instance).
@@ -367,8 +367,8 @@ managed in `/admin` › *Gemini-Abo-Logins*):
   (`src/lib/llm/gemini-cli-process.ts › agyPromptRefusal`). `src/lib/llm/gemini-cli-process.ts ›
   runAgy` drops U+0000; an argv Node still refuses (E2BIG, `ERR_INVALID_ARG_*`)
   is a `GeminiCliPromptRefusedError`. Either way: no spawn, failover, bench or
-  `lastError`; a team task fails as permanent. Send less: Abendkapitel
-  `docs/daily-reading.md` §4, team `src/lib/quiz/team-prompts.ts › argvBudget`.
+  `lastError`; a team task fails as permanent. Send less:
+  `src/lib/quiz/team-prompts.ts › argvBudget`.
 * **Catalogue, demotions and the session gate are per login** (§1.1, §5) —
   what one token serves says nothing about another; two accounts run side by
   side.

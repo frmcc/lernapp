@@ -1,7 +1,6 @@
 /**
  * The Konzept-Lernen exam layer (docs/concepts.md §5 "Exam planner", design §3.7): bounded
- * exam pulls instead of v1's re-applied one-third cap (`src/lib/reviews/srs.ts ›
- * examAwareNextReview`), which made every module due daily before a Klausur.
+ * exam pulls instead of v1's re-applied one-third cap, which made every module due daily before a Klausur.
  *
  * Per exam E (the module's next exam strictly after today) a tracked concept whose ladder date
  * is on or after E gets at most two pulls: one final refresh in [E − 7, E − 1] (extending back

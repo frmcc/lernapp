@@ -11,7 +11,6 @@
 import { GRADE_PROMPTS_DE, GRADE_PROMPTS_EN, gradePromptsFor } from "../src/lib/prompts/grade-prompts";
 import { QUIZ_PROMPTS_DE, QUIZ_PROMPTS_EN, STUDENT_CONTEXT_EN, quizPromptsFor } from "../src/lib/prompts/quiz-prompts";
 import { CHEM_NOTATION_GRADING, CHEM_NOTATION_GRADING_EN } from "../src/lib/prompts/chem-prompts";
-import { intervalLabelFor } from "../src/lib/reviews/srs";
 import { COGNITIVE_OPS, COGNITIVE_OP_LABELS, cognitiveOpFromLabel, cognitiveOpsFromLabel } from "../src/lib/quiz/quiz-level-specs";
 
 let failures = 0;
@@ -48,8 +47,6 @@ console.log("selectors + language-aware helpers");
 check("gradePromptsFor('english') is EN", gradePromptsFor("english") === GRADE_PROMPTS_EN);
 check("gradePromptsFor('german') is DE", gradePromptsFor("german") === GRADE_PROMPTS_DE);
 check("quizPromptsFor default is DE", quizPromptsFor("anything") === QUIZ_PROMPTS_DE);
-check("intervalLabelFor english", intervalLabelFor(3, "english") === "Day 21");
-check("intervalLabelFor default german", intervalLabelFor(3) === "Tag 21");
 
 console.log("the cognitive-operation vocabulary the item parsers read");
 check("cognitiveOpFromLabel round-trips DE + EN", COGNITIVE_OPS.every((op) =>

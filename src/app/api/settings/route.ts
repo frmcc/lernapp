@@ -2,7 +2,6 @@ import { prisma } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
-import { calendarTokenFor } from "@/lib/reviews/calendar-token";
 import { accessFor } from "@/lib/access/access";
 import { isEffortEntry, parseStepModels } from "@/lib/llm/step-models";
 import { geminiCliAllowedForUser } from "@/lib/llm/gemini-cli-agent";
@@ -49,13 +48,8 @@ export async function GET() {
       language: config.language,
       aiModel: config.aiModel,
       stepModels: parseStepModels(config.stepModels),
-      logo: config.logo,
       showName: config.showName,
       apiToken: config.apiToken,
-      // Read-only token for calendar feed URLs — safe to share (unlike apiToken,
-      // it can't authorize generate/grade). Signed over the current version so a
-      // "reset_calendar_token" bump revokes previously-shared URLs.
-      calendarToken: calendarTokenFor(session.user.id, config.calendarTokenVersion),
       tokenBalance: user?.tokenBalance ?? 0,
       // Drives the Settings model picker — same grant the POST guard checks.
       canManageModels: accessFor(user, config).selfModels,
@@ -74,7 +68,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const { action, presets, language, aiModel, stepModels, logo, showName, chemMode, notebookLmMode, notebookLmUrl, notebookLmKey } = body;
+    const { action, presets, language, aiModel, stepModels, showName, chemMode, notebookLmMode, notebookLmUrl, notebookLmKey } = body;
     const userId = session.user.id;
     const config = await getOrCreateConfig(userId); // ensure config exists
     const currentUser = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, plan: true } });
@@ -239,21 +233,6 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    if (action === "update_logo") {
-      // Home-screen icon choice — a personal preference, available to ALL users.
-      if (logo !== "glass" && logo !== "pink") {
-        return NextResponse.json({ error: "Invalid logo" }, { status: 400 });
-      }
-      const updated = await prisma.appConfig.update({ where: { userId }, data: { logo } });
-      return NextResponse.json({
-        currentSemester: updated.currentSemester,
-        modulePresets: JSON.parse(updated.modulePresets),
-        language: updated.language,
-        aiModel: updated.aiModel,
-        logo: updated.logo,
-      });
-    }
-
     if (action === "update_show_name") {
       // Whether the sidebar's identity strip names the account — a display preference, ALL users.
       if (typeof showName !== "boolean") {
@@ -361,18 +340,6 @@ export async function POST(req: NextRequest) {
         language: updated.language,
         aiModel: updated.aiModel,
         apiToken: updated.apiToken
-      });
-    }
-
-    if (action === "reset_calendar_token") {
-      // Revoke every previously-shared calendar feed URL by bumping the version
-      // the token is signed over, and hand back a fresh URL token.
-      const updated = await prisma.appConfig.update({
-        where: { userId },
-        data: { calendarTokenVersion: { increment: 1 } },
-      });
-      return NextResponse.json({
-        calendarToken: calendarTokenFor(userId, updated.calendarTokenVersion),
       });
     }
 

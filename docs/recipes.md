@@ -150,7 +150,7 @@ Docs: `prisma/AGENTS.md`; the domain note when an invariant changes.
 3. `src/app/page.tsx › Page` — the `AppConfig` select and the prop (first paint).
 4. `src/components/shell/DashboardClient.tsx › DashboardClient` — the prop (§1).
    State, setter and handler live in the owning hook (like
-   `src/hooks/useAppearancePrefs.ts › updateLogo`); revalidation is one line in the
+   `src/hooks/useAppearancePrefs.ts › updateShowName`); revalidation is one line in the
    §3 bootstrap effect (`src/components/shell/DashboardClient.tsx › "fetch('/api/settings')"`).
    The control goes into a settings panel (like
    `src/components/settings/AppearanceSettings.tsx › AppearanceSettings`) that gets
@@ -203,25 +203,9 @@ no LLM calls); `src/lib/uni/uni-material-types.ts › QUIZABLE_MATERIAL_TYPES` m
 upload types (`src/components/AGENTS.md`). Suites: `npm run test:uni`, `npm run test:unischedule`.
 Docs: `src/lib/uni/AGENTS.md`, `docs/infrastructure.md` for worker or Scheduler changes.
 
-## R10 · Abendkapitel or book-library change
+## R10 · Abendkapitel (retired)
 
-1. `src/lib/reading/daily-reading.ts › runDailyReadingGuarded` (nightly entry),
-   `src/lib/reading/epub.ts › buildChapterEpub`, `src/lib/reading/pdf-book.ts › buildChapterPdf`,
-   `src/lib/reading/library.ts`, `src/lib/reading/library-ingest.ts › ingestBook`,
-   `src/lib/platform/blob-storage.ts`.
-2. Routes: `src/app/api/library/{books,daily,sync,today}/route.ts` and
-   `src/app/api/library/reading/[id]/route.ts`; the due push `src/app/api/push/due/route.ts`.
-3. UI: `src/components/reading/DailyReadingCard.tsx › DailyReadingCard`,
-   `src/components/reading/ReadingLibraryPanel.tsx`; card data in `src/app/page.tsx › Page`.
-4. Schema: `prisma/schema.prisma › LibraryBook`, `prisma/schema.prisma › LibraryChapter`,
-   `prisma/schema.prisma › DailyReading`.
-5. Scripts: `scripts/{index-library,probe-epub,extract-chapter,run-daily-reading,make-test-pdf-book}.ts`,
-   `scripts/fetch-tonights-chapter.sh`.
-
-Invariants: `src/lib/reading/AGENTS.md` (English-only prompts, the timezone Mirrors row,
-`test:reading` text pins in `src/app/page.tsx` and `src/app/api/library/daily/route.ts`).
-Suites: `npm run test:epub`, `npm run test:pdf`, `npm run test:library`,
-`npm run test:reading`. Docs: `docs/daily-reading.md` (changed in 11 of 13 commits).
+The evening chapter and its book library are not in this copy.
 
 ## R11 · Tutor change (retired)
 
@@ -298,7 +282,7 @@ Suites: `npm run typecheck`, `npm run test:structure`. Docs: `docs/glossary.md`.
 
 ## R16 · Add an overlay or modal
 
-1. Open state in the owning hook (like `src/hooks/useCalendarFeed.ts › showCalendarModal`),
+1. Open state in the owning hook (like `src/hooks/useSemesterSettings.ts › showSettingsModal`),
    never in the view.
 2. One line in `src/hooks/useEscapeCascade.ts › closeTopmostOverlay`, at its
    place in the Escape order.

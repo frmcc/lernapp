@@ -24,15 +24,10 @@ say() {
 # The env file is raw NAME=value lines (scripts/vps-compose.yml): read literally, never sourced.
 val() { sed -n "s/^$1=//p" "$ENV_FILE" | head -n 1; }
 
-RETRY=()
 case "$JOB" in
   uni-portal-sync)      ROUTE=/api/uni/worker;          SECRET_NAME=UNI_SYNC_SECRET;      BODY='';                   MAX=600 ;;
-  daily-reading-run)    ROUTE=/api/library/daily;       SECRET_NAME=DAILY_READING_SECRET; BODY='{"phase":"run"}';    MAX=300
-                        # the Scheduler job's --max-retry-attempts 3 --min-backoff 10m (docs/daily-reading.md §5.2)
-                        RETRY=(--retry 3 --retry-delay 600 --retry-connrefused) ;;
-  daily-reading-notify) ROUTE=/api/library/daily;       SECRET_NAME=DAILY_READING_SECRET; BODY='{"phase":"notify"}'; MAX=60 ;;
   concept-team-tick)    ROUTE=/api/concepts/team/drain; SECRET_NAME=CONCEPT_TEAM_SECRET;  BODY='{"phase":"tick"}';   MAX=60 ;;
-  *) echo "usage: vps-cron.sh uni-portal-sync|daily-reading-run|daily-reading-notify|concept-team-tick" >&2; exit 2 ;;
+  *) echo "usage: vps-cron.sh uni-portal-sync|concept-team-tick" >&2; exit 2 ;;
 esac
 
 [ -f "$DIR/clock-on" ] || exit 0
@@ -51,7 +46,7 @@ esac
 
 CODE="$(printf 'header = "Authorization: Bearer %s"\n' "$TOKEN" \
   | curl -sS -o /dev/null -w '%{http_code}' --config - -X POST \
-      -H 'Content-Type: application/json' --data "$BODY" --max-time "$MAX" ${RETRY[@]+"${RETRY[@]}"} \
+      -H 'Content-Type: application/json' --data "$BODY" --max-time "$MAX" \
       "$ORIGIN$ROUTE" 2>/dev/null)" || CODE="${CODE:-000}"
 
 case "$CODE" in

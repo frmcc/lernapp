@@ -13,7 +13,7 @@
 | tvstatus | unit | tests/test-tv-status.ts | — | — | no |
 | widgetfeed | unit | tests/test-widget-feed.ts | — | — | no |
 | obsidian | unit | tests/test-obsidian.ts tests/test-obsidian-notes.ts tests/test-obsidian-db.ts tests/test-obsidian-sync.ts tests/test-obsidian-plugin.ts | — | — | no |
-| statsfilter | unit | tests/test-stats-filter.ts tests/test-stats-filter-2.ts | src/lib/reading/daily-reading.ts src/app/api/calendar/done/route.ts src/lib/concepts/concept-merge-rows.ts src/lib/concepts/concept-review-log.ts src/lib/concepts/concept-commit.ts src/lib/reviews/stats-query.ts src/lib/reviews/review-query.ts src/app/api/stats/route.ts src/hooks/useStatsFilter.ts src/components/reviews/StatsManage.tsx prisma/migrations/20261025120000_stats_filter/migration.sql prisma/schema.prisma | prisma-cli | no |
+| statsfilter | unit | tests/test-stats-filter.ts tests/test-stats-filter-2.ts | src/lib/concepts/concept-merge-rows.ts src/lib/concepts/concept-review-log.ts src/lib/concepts/concept-commit.ts src/lib/reviews/stats-query.ts src/lib/reviews/review-query.ts src/app/api/stats/route.ts src/hooks/useStatsFilter.ts src/components/reviews/StatsManage.tsx prisma/migrations/20261025120000_stats_filter/migration.sql prisma/schema.prisma | prisma-cli | no |
 | conceptt1only | unit | tests/test-concept-t1-only.ts tests/test-concept-t1-only-2.ts tests/test-concept-t1-only-3.ts tests/test-concept-t1-only-4.ts tests/test-concept-t1-only-5.ts tests/test-concept-t1-only-6.ts tests/test-concept-t1-only-7.ts tests/test-concept-past.ts | src/app/api/concepts/scope/route.ts src/lib/concepts/concept-t1-only.ts prisma/migrations/20261101120000_concept_t1_only/migration.sql prisma/schema.prisma | prisma-cli | no |
 | conceptoverview | unit | tests/test-concept-day-overview.ts | src/app/api/concepts/desk-switch/route.ts | prisma-cli | no |
 | conceptshortstart | unit | tests/test-concept-short-start.ts | — | prisma-cli | no |
@@ -35,7 +35,7 @@
 | access | unit | tests/test-access.ts | — | — | no |
 | teamqueue | unit | tests/test-team-queue.ts tests/test-team-tokens.ts | — | prisma-cli | no |
 | teampolicy | unit | tests/test-team-policy.ts tests/test-team-policy-width.ts tests/test-team-policy-p9h2.ts tests/test-team-policy-p9h3.ts tests/test-team-policy-p9i2.ts | — | — | no |
-| teamdrain | unit | tests/test-team-drain.ts tests/test-team-drain-width.ts tests/test-team-models.ts tests/test-team-drain-p9h3.ts tests/test-team-drain-p9i2.ts tests/test-team-exec-p9h6.ts tests/test-team-exec-p16.ts tests/test-team-push-p16.ts tests/test-team-grade-hold.ts tests/test-team-stranded.ts tests/test-team-exec-nothing.ts | src/app/api/admin/models/route.ts | prisma-cli | no |
+| teamdrain | unit | tests/test-team-drain.ts tests/test-team-drain-width.ts tests/test-team-models.ts tests/test-team-drain-p9h3.ts tests/test-team-drain-p9i2.ts tests/test-team-exec-p9h6.ts tests/test-team-exec-p16.ts tests/test-team-grade-hold.ts tests/test-team-stranded.ts tests/test-team-exec-nothing.ts | src/app/api/admin/models/route.ts | prisma-cli | no |
 | teamstall | unit | tests/test-team-reduce-stall.ts | — | prisma-cli | yes |
 | teamlanes | unit | tests/test-team-lanes.ts | — | prisma-cli grep | yes |
 | conceptmemory | unit | tests/test-concept-memory.ts | — | — | no |
@@ -97,8 +97,7 @@
 | muse | unit | tests/test-muse.ts | — | — | no |
 | epub | unit | tests/test-epub.ts | — | — | no |
 | pdf | unit | tests/test-pdf.ts | — | — | no |
-| library | unit | tests/test-library.ts | src/app/api/library/sync/route.ts src/app/api/library/books/route.ts | — | no |
-| reading | unit | tests/test-daily-reading.ts tests/test-daily-reading-size.ts | src/components/reading/DailyReadingCard.tsx src/app/api/library/daily/route.ts src/app/page.tsx | — | no |
+| reading | unit | tests/test-daily-reading.ts | — | — | no |
 | shellmodes | unit | tests/test-shell-modes.ts | src/app/layout.tsx src/app/globals.css src/components/shell/MobileBars.tsx src/components/concepts/ConceptDesk.tsx src/components/jobs/BgTaskTray.tsx src/components/concepts/ConceptDayPlan.tsx src/components/concepts/ConceptRundeBar.tsx src/components/concepts/ConceptGradeBar.tsx | — | no |
 | nlmopts | unit | tests/test-nlm-artifacts.ts | — | — | no |
 | nlmrelogin | unit | tests/test-nlm-relogin.ts | scripts/patch-nlm-wrapper.sh | — | no |
@@ -150,10 +149,7 @@
 | scripts/concept-team-walk-world.ts | M | dev · Konzept-Lernen team walkthrough (P16): its world — the walk's own SQLite, its three accounts,… | scripts/AGENTS.md |
 | scripts/concept-team-walkthrough.ts | M | dev · Konzept-Lernen team walkthrough (P16): one statistics week through the real routes on its own… | scripts/AGENTS.md |
 | scripts/dev-local.sh | S | dev · local-only dev server on port 3002 with an isolated DB, never prod data | scripts/AGENTS.md |
-| scripts/extract-chapter.ts | S | dev · cut one chapter out of one book as a standalone EPUB | scripts/AGENTS.md |
-| scripts/make-test-pdf-book.ts | S | dev · render an EPUB you own into a two-column academic test PDF | scripts/AGENTS.md |
 | scripts/muse-smoke.ts | S | dev · one live Muse call against the Meta Model API: key, region, model id, effort, PDF input, usage | scripts/AGENTS.md |
-| scripts/probe-epub.ts | M | dev · the acceptance test a book must pass before it joins the Abendkapitel library | scripts/AGENTS.md |
 | scripts/seed-dev-local.ts | M | dev · seed the isolated dev-local DB and print a session cookie for port 3002 | scripts/AGENTS.md |
 
 ### ops
@@ -163,11 +159,8 @@
 | scripts/backup-turso.ts | M | ops · dump every table of the configured database to disk (npm run backup) | scripts/AGENTS.md |
 | scripts/concept-team-reduce-again-runs.ts | S | ops · list the team runs whose item reduces failed with their replies kept, and reduce chosen runs … | scripts/AGENTS.md |
 | scripts/concept-team-stranded-runs.ts | S | ops · list the Konzept-Lernen team runs a killed writer left stranded, oldest first (read only; run… | scripts/AGENTS.md |
-| scripts/fetch-tonights-chapter.sh | S | ops · fetch tonight's chapter from /api/library/today (optionally push it to a Boox) | scripts/AGENTS.md |
-| scripts/index-library.ts | M | ops · index EPUB files into the Abendkapitel catalogue of the configured database | scripts/AGENTS.md |
 | scripts/personal-local.sh | S | ops · the owner's personal local instance on port 3001 — runs on PROD data | scripts/AGENTS.md |
 | scripts/restore-turso.ts | M | ops · write a backup dump back into the configured database (npm run restore) | scripts/AGENTS.md |
-| scripts/run-daily-reading.ts | S | ops · run tonight's Abendkapitel selection by hand against the configured database | scripts/AGENTS.md |
 | scripts/sync-obsidian.ts | M | ops · writes his Konzept-Lernen into his Obsidian vault as notes (GET /api/concepts/obsidian): setu… | scripts/AGENTS.md |
 | scripts/uni-connect-local.ts | S | ops · connect the Uni-Portal without the web UI and run the first sync (.env database) | scripts/AGENTS.md |
 | scripts/uni-sync-agent.ts | S | ops · the Mac-side Uni-Portal fallback sync agent (npm run uni:agent) | scripts/AGENTS.md |
@@ -250,13 +243,9 @@
 | CONCEPT_TEAM_SECRET | src/app/api/concepts/team/drain/route.ts src/lib/team/team-kick.ts tests/test-team-tick-gate-2.ts | yes |
 | COPY_FROM_TOKEN | scripts/vps-db-copy.mjs | no |
 | COPY_TO_TOKEN | scripts/vps-db-copy.mjs | no |
-| DAILY_READING_DRIVE_FOLDER_ID | src/lib/reading/daily-reading.ts | yes |
-| DAILY_READING_READ_TOKEN | src/app/api/library/today/route.ts tests/test-daily-reading.ts | yes |
-| DAILY_READING_SECRET | src/app/api/library/daily/route.ts | yes |
-| DATABASE_URL | prisma.config.ts scripts/backup-turso.ts scripts/concept-grade-preview.ts +118 | yes |
-| DUE_PUSH_SECRET | src/app/api/push/due/route.ts | yes |
+| DATABASE_URL | prisma.config.ts scripts/backup-turso.ts scripts/concept-grade-preview.ts +116 | yes |
 | GCS_BUCKET_NAME | scripts/vps-db.mjs src/lib/platform/blob-storage.ts tests/test-concept-brief.ts +7 | yes |
-| GEMINI_API_KEY | scripts/concept-grade-preview.ts scripts/concept-preview.ts scripts/concept-team-walk-env.ts +10 | yes |
+| GEMINI_API_KEY | scripts/concept-grade-preview.ts scripts/concept-preview.ts scripts/concept-team-walk-env.ts +6 | yes |
 | GEMINI_CLI_ALLOW_ATTACHMENTS | src/lib/llm/gemini-cli-payload.ts | no |
 | GEMINI_CLI_EFFORT_FLASH | tests/test-gemini-cli.ts | no |
 | GEMINI_CLI_EFFORT_PRO | tests/test-gemini-cli.ts | no |
@@ -271,24 +260,21 @@
 | GEMINI_CLI_RELAY_URL | scripts/concept-preview.ts scripts/gemini-abo-relay.ts src/lib/llm/gemini-cli-agent.ts +10 | yes |
 | GEMINI_CLI_SESSIONS_PER_LOGIN | src/lib/llm/gemini-cli-runtime.ts tests/test-cli-quota.ts tests/test-cli-serial.ts | no |
 | GEMINI_CLI_TOKEN_LOGINS | src/lib/llm/gemini-cli-logins.ts tests/test-cli-login-flow.ts tests/test-cli-logins-quota.ts +3 | no |
-| GEMINI_SUBSCRIPTION_EMAILS | scripts/concept-grade-preview.ts scripts/concept-preview.ts scripts/concept-team-walk-env.ts +14 | yes |
+| GEMINI_SUBSCRIPTION_EMAILS | scripts/concept-grade-preview.ts scripts/concept-preview.ts scripts/concept-team-walk-env.ts +12 | yes |
 | GOOGLE_CLIENT_ID | src/lib/auth.ts | yes |
 | GOOGLE_CLIENT_SECRET | src/lib/auth.ts | yes |
-| GOOGLE_DRIVE_FOLDER_ID | scripts/index-library.ts | no |
-| GOOGLE_PRIVATE_KEY | scripts/vps-db.mjs src/lib/platform/blob-storage.ts src/lib/reading/daily-reading.ts +1 | yes |
-| GOOGLE_SERVICE_ACCOUNT_EMAIL | scripts/vps-db.mjs src/lib/platform/blob-storage.ts src/lib/reading/daily-reading.ts +1 | yes |
+| GOOGLE_PRIVATE_KEY | scripts/vps-db.mjs src/lib/platform/blob-storage.ts | yes |
+| GOOGLE_SERVICE_ACCOUNT_EMAIL | scripts/vps-db.mjs src/lib/platform/blob-storage.ts | yes |
 | HOME | scripts/gemini-abo-relay.ts tests/test-cli-serial.ts | no |
 | K_REVISION | src/app/api/concepts/team/gate/route.ts src/lib/team/team-lease.ts tests/test-team-tick-gate-2.ts | no |
 | K_SERVICE | src/lib/platform/service-role.ts tests/test-team-tick-gate-2.ts | no |
 | LERNEN_NO_BROWSER | scripts/sync-obsidian.ts | no |
-| LIBRARY_DRIVE_FOLDER_ID | scripts/index-library.ts src/app/api/library/sync/route.ts | yes |
 | LOCAL_BLOB_DIR | src/lib/platform/blob-storage.ts tests/test-concept-brief.ts tests/test-concept-hall-memo.ts +4 | no |
 | META_MODEL_API_KEY | scripts/muse-smoke.ts src/lib/llm/muse-api.ts tests/test-muse.ts | yes |
 | MOCK_DUMP | tests/concept-mock-harness.ts | no |
 | NEXTAUTH_SECRET | scripts/seed-dev-local.ts src/lib/platform/uni-crypto.ts src/lib/reviews/calendar-token.ts +7 | yes |
 | NEXTAUTH_URL | scripts/setup-stripe.js src/app/api/checkout/route.ts src/app/api/concepts/obsidian/route.ts +1 | yes |
 | NEXT_PHASE | src/app/api/checkout/route.ts src/app/api/webhook/stripe/route.ts | no |
-| NEXT_PUBLIC_VAPID_PUBLIC_KEY | src/app/page.tsx src/lib/platform/push.ts | yes |
 | NODE_ENV | scripts/concept-team-walk-env.ts src/lib/db.ts src/lib/team/team-fake.ts +1 | no |
 | NOTEBOOKLM_API_KEY | src/lib/notebooklm/notebooklm-endpoint.ts src/lib/notebooklm/notebooklm.ts tests/test-concept-nlm-6.ts | yes |
 | NOTEBOOKLM_API_URL | src/lib/notebooklm/notebooklm-endpoint.ts src/lib/notebooklm/notebooklm.ts tests/test-concept-nlm-6.ts +1 | yes |
@@ -319,5 +305,3 @@
 | TV_STATUS_SECRET | src/app/api/tv/status/route.ts | yes |
 | UNI_PORTAL_SECRET | src/lib/platform/uni-crypto.ts tests/test-cli-login-flow.ts tests/test-cli-logins.ts +1 | no |
 | UNI_SYNC_SECRET | src/app/api/uni/worker/route.ts | yes |
-| VAPID_EMAIL | src/lib/platform/push.ts | yes |
-| VAPID_PRIVATE_KEY | src/lib/platform/push.ts | yes |

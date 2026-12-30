@@ -119,7 +119,7 @@ console.log("§3 [VIS14-4] leaving a Runde: its own „Fortsetzen“, else the f
   const bundle = renderHook(params({ initialConceptDeck: teamDeck() })).conceptDesk;
   if (!bundle) throw new Error("no desk bundle");
   const props = (state: RundeState): ConceptDeskProps => ({ conceptDesk: { ...bundle, runde: { ...bundle.runde, state } }, language: "german",
-    setActiveTab: noop, dailyReading: null, passRate30: null });
+    setActiveTab: noop, passRate30: null });
   const leave = (onScreen: RundeView, d: Fake) => {
     refs.length = 0;
     for (const f of all(d)) f.focused = false;

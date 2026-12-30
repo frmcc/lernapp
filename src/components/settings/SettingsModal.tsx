@@ -1,5 +1,5 @@
 "use client";
-// SettingsModal: the settings sheet — pinned header (close), the tab bar and the scrolling body the four panels render into.
+// SettingsModal: the settings sheet — pinned header (close), the tab bar and the scrolling body the three panels render into.
 
 import type { ReactNode } from "react";
 import { XMarkIcon } from "@heroicons/react/24/outline";
@@ -38,7 +38,7 @@ export function SettingsModal({
           {/* Subtitle is nice-to-have; hidden on short (landscape-phone) screens
               so the header doesn't dominate the centered card. */}
           <p className="text-[13px] text-ink-600 mt-1.5 short:hidden">
-            {language === "german" ? "Semester, Module, Sprache, Darstellung und Mitteilungen." : "Semester, modules, language, appearance and notifications."}
+            {language === "german" ? "Semester, Module, Sprache und Darstellung." : "Semester, modules, language and appearance."}
           </p>
         </div>
         <div className="flex items-center gap-1 shrink-0">
@@ -53,13 +53,12 @@ export function SettingsModal({
         </div>
       </div>
 
-      {/* Pinned tab bar — four quiet pages instead of one long scroll. */}
+      {/* Pinned tab bar — three quiet pages instead of one long scroll. */}
       <div className="shrink-0 px-5 sm:px-8 pb-4 short:!pb-3 border-b border-(--hairline-card) overflow-x-auto">
         <div className="segmented" role="tablist" aria-label={language === "german" ? "Einstellungs-Bereiche" : "Settings sections"}>
           {([
             ["study", language === "german" ? "Studium" : "Study"],
             ["appearance", language === "german" ? "Darstellung" : "Appearance"],
-            ["sync", "Sync"],
             ["advanced", language === "german" ? "Erweitert" : "Advanced"],
           ] as const).map(([id, label]) => (
             <button

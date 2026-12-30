@@ -8,8 +8,6 @@ export interface UseEscapeCascadeParams {
   closeCreditsModal: () => void;
   showStepCustomize: boolean;
   setShowStepCustomize: Dispatch<SetStateAction<boolean>>;
-  showCalendarModal: boolean;
-  setShowCalendarModal: Dispatch<SetStateAction<boolean>>;
   showSettingsModal: boolean;
   closeSettingsModal: () => void;
   /** Konzept-Lernen: closes the open assessment or disarms an armed lecture delete
@@ -20,19 +18,17 @@ export interface UseEscapeCascadeParams {
 }
 
 export function useEscapeCascade({
-  showCreditsModal, closeCreditsModal, showStepCustomize, setShowStepCustomize, showCalendarModal, setShowCalendarModal,
+  showCreditsModal, closeCreditsModal, showStepCustomize, setShowStepCustomize,
   showSettingsModal, closeSettingsModal, conceptEscape, quotaEscape,
 }: UseEscapeCascadeParams) {
   // Global Escape key — closes whichever overlay is on top, in the order of the
   // checks below: step customise (z-[85]) → settings (z-[80]) → credits (z-50)
-  // → calendar sync (z-[80]) → the sidebar quota meter's details (z-[60], no
-  // backdrop) → Konzept-Lernen's own layers and armed confirms. Returns true
+  // → the sidebar quota meter's details (z-[60], no backdrop) → Konzept-Lernen's own layers and armed confirms. Returns true
   // when it consumed the press.
   const closeTopmostOverlay = (): boolean => {
     if (showStepCustomize) { setShowStepCustomize(false); return true; }
     if (showSettingsModal) { closeSettingsModal(); return true; }
     if (showCreditsModal.isOpen) { closeCreditsModal(); return true; }
-    if (showCalendarModal) { setShowCalendarModal(false); return true; }
     if (quotaEscape?.()) return true;
     if (conceptEscape?.()) return true;
     return false;

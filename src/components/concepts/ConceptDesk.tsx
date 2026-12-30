@@ -5,7 +5,6 @@
 
 import { useEffect, useMemo, useRef, type FocusEvent, type KeyboardEvent } from "react";
 import { ArrowPathIcon, BookOpenIcon, ChevronDownIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline";
-import type { DailyReadingCardData } from "@/components/reading/DailyReadingCard";
 import { ConceptAssessment, assessmentStatusText } from "@/components/concepts/ConceptAssessment";
 import { ConceptCalibrationMini } from "@/components/concepts/ConceptCalibration";
 import { ConceptDayPlan, minutesScale } from "@/components/concepts/ConceptDayPlan";
@@ -26,7 +25,6 @@ export interface ConceptDeskProps {
   conceptDesk: ConceptDeskBundle;
   language: string;
   setActiveTab: UseAppShellResult["setActiveTab"];
-  dailyReading: DailyReadingCardData | null;
   /** The server-read 30-day pass rate (src/lib/reviews/review-query.ts › fetchPassRate30). */
   passRate30: { passed: number; total: number } | null;
 }
@@ -97,7 +95,7 @@ export const swallowEnter = (e: Pick<KeyboardEvent<HTMLElement>, "target" | "cur
 };
 
 export function ConceptDesk({
-  conceptDesk, language, setActiveTab, dailyReading, passRate30,
+  conceptDesk, language, setActiveTab, passRate30,
 }: ConceptDeskProps) {
   const de = language !== "english"; // German unless the account is English
   const { deck, sheet, lockedIds, answeredIds, grade, assessment } = conceptDesk;
@@ -319,7 +317,7 @@ export function ConceptDesk({
                 onGoto={sitting ? runde.controls.goto : undefined} />
             </div>
           ) : (
-            <TeamDeskRail dailyReading={dailyReading}>
+            <TeamDeskRail>
               <ConceptCalibrationMini calibration7d={day?.calibration7d ?? null} language={language} />
             </TeamDeskRail>
           )}
@@ -461,8 +459,8 @@ export function ConceptDesk({
           )}
         </div>
 
-        {/* Right rail — reuses DailyReadingCard, rebuilds the pass-rate and add-material blocks fresh (docs/concepts.md §7). */}
-        <DeskRail language={language} setActiveTab={setActiveTab} dailyReading={dailyReading} passRate30={passRate30} />
+        {/* Right rail — the add-material and pass-rate blocks (docs/concepts.md §7). */}
+        <DeskRail language={language} setActiveTab={setActiveTab} passRate30={passRate30} />
       </div>
     </div>
   );

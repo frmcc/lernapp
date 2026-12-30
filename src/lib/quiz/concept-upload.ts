@@ -24,7 +24,6 @@ import { modelForStep } from "@/lib/llm/step-models";
 import { accessForUser } from "@/lib/access/access";
 import { assertCredits, InsufficientCreditsError } from "@/lib/billing/metering";
 import { uploadFile, deleteFile } from "@/lib/platform/blob-storage";
-import { sendPushNotification } from "@/lib/platform/push";
 import { PipelineCancelledError } from "@/lib/jobs/pipeline-cancel";
 import { A_CAP_DEFAULT, applyRankCap, type Rank } from "@/lib/concepts/concept-ladder";
 import { conceptUploadSteps, STUDY_DAY_START_HOUR } from "@/lib/concepts/concept-contract";
@@ -259,7 +258,7 @@ function materialLanguage(raw: string, fallback: string): string {
 }
 
 /**
- * When the first questions come, for step 5, the done message and the push: "fällig ab
+ * When the first questions come, for step 5 and the done message: "fällig ab
  * Samstag, 26.9." — a concrete day instead of "morgen". An upload between 00:00 and 03:59
  * still belongs to the evening before (the study day, `src/lib/concepts/concept-days.ts`),
  * so its first date is the calendar day that has just begun: "fällig heute ab 4 Uhr".
@@ -357,13 +356,6 @@ async function uploadConcepts(p: ConceptUploadParams): Promise<ConceptUploadResu
     ? prisma.backgroundJob.update({ where: { id: p.jobId }, data }).then(() => {}, (e) => console.error(`[concept-upload] job ${p.jobId} not updated:`, e))
     : Promise.resolve());
 
-  const pushUploadFailed = (text: string) => sendPushNotification({
-    title: en ? "❌ Concept upload failed" : "❌ Konzept-Upload fehlgeschlagen",
-    body: `${subjectMain}: ${text}`,
-    tag: `concept-upload-error-${uploadId}`,
-    userId,
-  }).catch(() => {});
-
   await touchJob({ status: "processing" });
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
   let archivedUrls: string[] = [];
@@ -433,13 +425,9 @@ async function uploadConcepts(p: ConceptUploadParams): Promise<ConceptUploadResu
     await touchJob({ status: stopped ? "cancelled" : "error", error: error.message, completedAt: new Date() });
     // Nothing references the archive now: drop it so a retry does not leave orphans.
     await Promise.allSettled(archivedUrls.map((url) => deleteFile(url)));
-    if (stopped || error instanceof InsufficientCreditsError) {
-      if (!stopped) await pushUploadFailed(en ? "Out of credits." : "Credits aufgebraucht.");
-      throw error;
-    }
+    if (stopped || error instanceof InsufficientCreditsError) throw error;
     // The route sends this message in its error event: never a provider's raw text.
     const message = conceptRunErrorMessage("upload", language, error, spent === 0 ? "none" : "unknown");
-    await pushUploadFailed(message);
     throw new Error(message, { cause: error });
   }
 
@@ -471,13 +459,6 @@ async function uploadConcepts(p: ConceptUploadParams): Promise<ConceptUploadResu
   const tracked = inv.concepts.filter((c) => c.tracked).length;
   const message = conceptUploadDoneMessage(language, { topics: committed.lectures.length, concepts: committed.concepts.size, questions: saved.saved }, due);
   await touchJob({ status: "done", completedAt: new Date() });
-  sendPushNotification({
-    title: en ? "✅ Concepts saved" : "✅ Konzepte gespeichert",
-    body: `${subjectMain}: ${message}`,
-    tag: `concept-upload-${uploadId}`,
-    url: "/",
-    userId,
-  }).catch((e) => console.error("[concept-upload] push failed:", e));
   return {
     lectureIds: committed.lectures.map((l) => l.id),
     topics: committed.lectures.length,

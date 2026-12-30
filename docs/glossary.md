@@ -6,12 +6,8 @@ The UI is German; code and docs are English. Each term: meaning · domain · anc
   provider": five names, one thing — the owner's Google AI Pro subscription, driven
   through the Antigravity CLI. Personal (root rule 2). llm ·
   `src/lib/llm/gemini-cli-models.ts › GEMINI_CLI_MODELS`.
-- **Abendkapitel** — the nightly chapter recommendation from the user's own books.
-  reading · `src/lib/reading/daily-reading.ts › runDailyReadingGuarded`.
 - **Bibliothek** — the tab listing modules and their lectures. library (components only) ·
-  `src/components/shell/MobileBars.tsx › "Bibliothek"`. Not the **book library**
-  (Buch-Bibliothek: EPUB/PDF books for the Abendkapitel, URLs `/api/library/*`), which is
-  reading · `src/lib/reading/library.ts › CATALOGUE_SYSTEM_INSTRUCTION`.
+  `src/components/shell/MobileBars.tsx › "Bibliothek"`.
 - **Modul** — a course, `subjectMain`, grouping its lectures (v1's generated unit of the same name left
   on 2026-11-29). concepts · `prisma/schema.prisma › ConceptLecture`. In Konzept-Lernen a module
   can be **pausiert** (nothing of it in the daily Runden, nothing lost), on **Aufholen** (facts the night **geparkt**
@@ -29,7 +25,7 @@ The UI is German; code and docs are English. Each term: meaning · domain · anc
   `src/lib/concepts/concept-project.ts › projectSubjectOf`; `docs/concepts-project.md`.
 - **Vorlesung** — one lecture: one `ConceptLecture` row (v1's were `SRSItem` rows, still stored). concepts.
 - **Tag 1/3/7/21/60/180/365** — v1's review ladder, seven rungs; old ReviewLog rows still carry
-  its labels. reviews · `src/lib/reviews/srs.ts › INTERVAL_LABELS`.
+  its labels. reviews · `prisma/schema.prisma › ReviewLog`.
 - **fällig** — due today or earlier; Konzept-Lernen counts study days from 04:00 Berlin. concepts ·
   `src/lib/concepts/concept-days.ts › studyTomorrow`.
 - **Wiederholung** — one review of an item, logged per attempt. reviews ·

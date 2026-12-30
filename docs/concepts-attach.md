@@ -172,11 +172,10 @@ For a lecture uploaded before the goal reader took Reflexions- and Lernkontrollf
 (owner, 2026-11-17: „we need … so we post improve these uploads“): the upload's own check questions read again and
 mapped like an attached Kontrollfragen file — the lecture is not rebuilt, his rows stay.
 
-- **Tap** — „Prüffragen der Folien nachlesen“ in the lecture's „Kontrollfragen & Seminar“ (`src/components/concepts/ConceptAttach.tsx`,
-  `src/hooks/useConceptAttach.ts › readDeck`), offered while the upload has no deck row (`AttachView.deckOffered`); POST
+- **Tap** — „Prüffragen der Folien nachlesen“ in the lecture's „Kontrollfragen & Seminar“ (the original's `ConceptAttach` and
+  `useConceptAttach`), offered while the upload has no deck row (`AttachView.deckOffered`); POST
   `/api/concepts/attach` with `deck=1`, no file (`src/lib/quiz/concept-team-attach.ts › startDeckAttach`: the lecture's
-  refusals as a file's, 409 once read). For the whole module: the same button under the card's switches
-  (`src/hooks/useConceptProfiles.ts › readDecks`), POST `/api/concepts/seminar` with `deck=1`
+  refusals as a file's, 409 once read). For the whole module: the same button under the card's switches, POST `/api/concepts/seminar` with `deck=1`
   (`src/lib/quiz/concept-team-seminar.ts › startDeckAttachModule`): one row and run per ready upload, those read
   already or full skipped, the answer `{started, skipped}`.
 - **Row and run** — `src/lib/concepts/concept-attach-deck.ts › createDeckAttachment`: a `ConceptAttachment` of kind

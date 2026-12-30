@@ -38,7 +38,7 @@ export type GrantSectionId = "learn" | "extras" | "ai";
 export const GRANT_SECTIONS: { id: GrantSectionId; de: string; keys: GrantKey[] }[] = [
   // Scribble and Chemie work in the team's Runden too (sheet-mode deep items, notation in grading).
   { id: "learn", de: "Lernen", keys: ["concepts", "scribble", "chem"] },
-  { id: "extras", de: "Extras", keys: ["uniPortal", "dailyReading", "notebookLm"] },
+  { id: "extras", de: "Extras", keys: ["uniPortal", "notebookLm"] },
   { id: "ai", de: "KI & Kosten", keys: ["selfModels", "subscriptionOnly"] },
 ];
 

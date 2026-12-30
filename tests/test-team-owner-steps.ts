@@ -1,7 +1,7 @@
 // @suite teamwalk
 // Konzept-Lernen team engine — the owner's go-live texts (P16, book §9.5, D69), pure: no database, no model.
 /*
- *   §1 deploy-gcp.sh › ENV_NAMES: HEAD's 37 names in order, then CONCEPT_TEAM_SECRET CONCEPT_TEAM_BASE_URL,
+ *   §1 deploy-gcp.sh › ENV_NAMES: HEAD's 29 names in order, then CONCEPT_TEAM_SECRET CONCEPT_TEAM_BASE_URL,
  *      each once (--set-env-vars REPLACES prod's env); no fake file, no Abo width; the comment: fail-closed, hex.
  *   §2 docs/infrastructure.md: the concept-team-tick row (TICK_ROW_AT) agreeing with book §9.5 step 3's
  *      command, byte-equal; the tick's bullet, „## Secrets“, the go-live notes (the non-empty check run on
@@ -22,16 +22,16 @@ function check(name: string, ok: boolean, detail?: string) {
 const SCRIPT = fs.readFileSync(new URL("../deploy-gcp.sh", import.meta.url), "utf8");
 const DOC = fs.readFileSync(new URL("../docs/infrastructure.md", import.meta.url), "utf8");
 
-/** deploy-gcp.sh › ENV_NAMES at 3fa98d5 (P15), in order: what prod receives before P16. */
+/** deploy-gcp.sh › ENV_NAMES at 3fa98d5 (P15), in order: what prod receives before P16, less the names of what this copy does not have
+ *  (push, the evening chapter). */
 const HEAD_ENV_NAMES = (
   "DATABASE_URL TURSO_DATABASE_URL TURSO_AUTH_TOKEN NEXTAUTH_SECRET NEXTAUTH_URL GOOGLE_CLIENT_ID " +
-  "GOOGLE_CLIENT_SECRET GEMINI_API_KEY NEXT_PUBLIC_VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_EMAIL " +
+  "GOOGLE_CLIENT_SECRET GEMINI_API_KEY " +
   "GOOGLE_SERVICE_ACCOUNT_EMAIL GOOGLE_PRIVATE_KEY GCS_BUCKET_NAME STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET " +
   "STRIPE_PRICE_ID_TIER1 STRIPE_PRICE_ID_TIER2 STRIPE_PRICE_ID_TIER3 STRIPE_PRICE_ID_TIER4 NOTEBOOKLM_API_URL " +
   "NOTEBOOKLM_API_KEY NOTEBOOKLM_ALLOWED_EMAILS SIGNUP_CREDIT_GRANTS SCRIBBLE_ALLOWED_EMAILS CHEM_ALLOWED_EMAILS " +
   "GEMINI_SUBSCRIPTION_EMAILS GEMINI_CLI_OAUTH_CREDS GEMINI_CLI_RELAY_URL GEMINI_CLI_RELAY_SECRET " +
-  "DAILY_READING_SECRET DAILY_READING_READ_TOKEN LIBRARY_DRIVE_FOLDER_ID DAILY_READING_DRIVE_FOLDER_ID " +
-  "UNI_SYNC_SECRET DUE_PUSH_SECRET META_MODEL_API_KEY"
+  "UNI_SYNC_SECRET META_MODEL_API_KEY"
 ).split(" ");
 const TEAM_ENV_NAMES = ["CONCEPT_TEAM_SECRET", "CONCEPT_TEAM_BASE_URL"];
 const TV_ENV = ["TV_STATUS_SECRET", "TV_STATUS_EMAIL", "ADMIN_EMAILS"];
@@ -241,8 +241,8 @@ function hintIssues(hint: Hint): string[] {
 
 /* ------------------------------------------------------------------ §1 */
 console.log("§1 deploy-gcp.sh › ENV_NAMES");
-check("ENV_NAMES = HEAD's 37 in order, then CONCEPT_TEAM_SECRET CONCEPT_TEAM_BASE_URL, TV_STATUS_*, each once",
-  HEAD_ENV_NAMES.length === 37 && envNameIssues(SCRIPT).length === 0, envNameIssues(SCRIPT).join(" | "));
+check("ENV_NAMES = HEAD's 29 in order, then CONCEPT_TEAM_SECRET CONCEPT_TEAM_BASE_URL, TV_STATUS_*, each once",
+  HEAD_ENV_NAMES.length === 29 && envNameIssues(SCRIPT).length === 0, envNameIssues(SCRIPT).join(" | "));
 const names = envAssignmentsOf(SCRIPT)[0] ?? [];
 check("the comment above: fail-closed, hex and why, the base URL optional, no fake file",
   envCommentIssues(SCRIPT).length === 0, envCommentIssues(SCRIPT).join(" | "));
@@ -253,10 +253,10 @@ const SECRET_STANDIN = "9f3c" + "e1d2".repeat(15); // 64 hex digits, the shape `
 {
   const values = { CONCEPT_TEAM_SECRET: SECRET_STANDIN, CONCEPT_TEAM_BASE_URL: "" };
   const pairs = envArgPairs(envArgOf(names, values));
-  check("a hex secret survives ENV_ARG's | split: 42 pairs, the secret whole, the empty base URL as NAME=",
-    pairs.length === 42 && pairs[37] === `CONCEPT_TEAM_SECRET=${SECRET_STANDIN}` && pairs[38] === "CONCEPT_TEAM_BASE_URL=", pairs.slice(-2).join(" "));
+  check("a hex secret survives ENV_ARG's | split: 34 pairs, the secret whole, the empty base URL as NAME=",
+    pairs.length === 34 && pairs[29] === `CONCEPT_TEAM_SECRET=${SECRET_STANDIN}` && pairs[30] === "CONCEPT_TEAM_BASE_URL=", pairs.slice(-2).join(" "));
   const piped = envArgPairs(envArgOf(names, { ...values, CONCEPT_TEAM_SECRET: "a1b2|c3d4" }));
-  check("…a | in the value would split it into a 43rd, nameless fragment", piped.length === 43 && piped[38] === "c3d4", String(piped.length));
+  check("…a | in the value would split it into a 35th, nameless fragment", piped.length === 35 && piped[30] === "c3d4", String(piped.length));
 }
 
 /* ------------------------------------------------------------------ §2 */
@@ -286,7 +286,7 @@ else {
   const cases: [string, EnvVar[] | undefined, string][] = [
     ["a set secret", [{ name: "DATABASE_URL", value: "file:x.db" }, { name: "CONCEPT_TEAM_SECRET", value: SECRET_STANDIN }], "non-empty"],
     ["an empty secret (gcloud drops the value key)", [{ name: "CONCEPT_TEAM_SECRET" }], "EMPTY"],
-    ["no such name", [{ name: "DUE_PUSH_SECRET", value: "x" }], "missing"],
+    ["no such name", [{ name: "UNI_SYNC_SECRET", value: "x" }], "missing"],
     ["no env at all", undefined, "missing"],
   ];
   for (const [label, env, want] of cases) {
@@ -313,8 +313,8 @@ const envCases: [string, string, string][] = [
   ["a dropped name", withNames(names.filter((n) => n !== "STRIPE_PRICE_ID_TIER3")), "missing name STRIPE_PRICE_ID_TIER3"],
   ["HEAD's line (the two team names absent)", withNames(HEAD_ENV_NAMES), "missing name CONCEPT_TEAM_BASE_URL"],
   ["a duplicated name", withNames([...names, "CONCEPT_TEAM_SECRET"]), "duplicate name CONCEPT_TEAM_SECRET (×2)"],
-  ["the two team names swapped", withNames([...HEAD_ENV_NAMES, ...[...TEAM_ENV_NAMES].reverse(), ...TV_ENV]), "order differs at #38"],
-  ["the team names before META_MODEL_API_KEY", withNames([...HEAD_ENV_NAMES.slice(0, -1), ...TEAM_ENV_NAMES, "META_MODEL_API_KEY", ...TV_ENV]), "order differs at #37"],
+  ["the two team names swapped", withNames([...HEAD_ENV_NAMES, ...[...TEAM_ENV_NAMES].reverse(), ...TV_ENV]), "order differs at #30"],
+  ["the team names before META_MODEL_API_KEY", withNames([...HEAD_ENV_NAMES.slice(0, -1), ...TEAM_ENV_NAMES, "META_MODEL_API_KEY", ...TV_ENV]), "order differs at #29"],
   ["the fake file sent to prod", withNames([...names, "CONCEPT_TEAM_FAKE_FILE"]), "forbidden name CONCEPT_TEAM_FAKE_FILE"],
   ["the Abo width sent to prod", withNames([...names, "GEMINI_CLI_SESSIONS_PER_LOGIN"]), "forbidden name GEMINI_CLI_SESSIONS_PER_LOGIN"],
   ["a second assignment", SCRIPT.replace(line, `${line}\n${line}`), "ENV_NAMES is assigned 2 times"],

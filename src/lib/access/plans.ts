@@ -40,8 +40,8 @@ export function normalizePlan(plan: string | null | undefined): PlanId {
  *  src/lib/access/admin-grants.ts › GRANT_SECTIONS. `flag` is the AppConfig column
  *  each toggle writes (Konzept-Lernen on also writes the team engine, `› grantFlagWrite`). */
 export const USER_GRANTS: {
-  key: "notebookLm" | "chem" | "scribble" | "selfModels" | "subscriptionOnly" | "dailyReading" | "uniPortal" | "concepts";
-  flag: "notebookLmOverride" | "chemOverride" | "scribbleOverride" | "modelOverride" | "subscriptionOnlyOverride" | "dailyReadingOverride" | "uniPortalOverride" | "conceptsOverride";
+  key: "notebookLm" | "chem" | "scribble" | "selfModels" | "subscriptionOnly" | "uniPortal" | "concepts";
+  flag: "notebookLmOverride" | "chemOverride" | "scribbleOverride" | "modelOverride" | "subscriptionOnlyOverride" | "uniPortalOverride" | "conceptsOverride";
   de: string;
   en: string;
   hint: { de: string; en: string };
@@ -54,8 +54,6 @@ export const USER_GRANTS: {
     hint: { de: "Darf Modelle selbst wählen — und pinnt das Konto zugleich auf seine eigene Modellwahl statt auf den Standard", en: "May pick models — and also pins the account to its own choice instead of the default" } },
   { key: "notebookLm", flag: "notebookLmOverride", de: "NotebookLM", en: "NotebookLM",
     hint: { de: "Die Notebook-Knöpfe im Uni-Portal und bei Konzept-Lernen (Team): nach jedem Upload automatisch ein Notebook mit Erklärvideo je Kern-Konzept (eins nach dem anderen), dazu „NotebookLM“ in der Bibliothek (ein Notebook je Vorlesung) und „Video erstellen“ an jedem Konzept. Läuft im NotebookLM-Konto des Betreibers, solange der Nutzer keinen eigenen Dienst eingetragen hat — dort zählt jedes Notebook aufs Notebook-Limit. Der Nutzer kann das Automatische selbst abschalten; seine Knöpfe bleiben", en: "The notebook buttons in the Uni portal and, in concept learning (team): after every upload, automatically one notebook with an explainer video per Kern concept (one after another), plus “NotebookLM” in the library (one notebook per lecture) and “Create video” on any concept. Runs in the operator's NotebookLM account unless the user set up their own service — every notebook there counts against its notebook limit. The user may switch off the automatic part; their buttons stay" } },
-  { key: "dailyReading", flag: "dailyReadingOverride", de: "Abendkapitel", en: "Evening chapter",
-    hint: { de: "Jeden Abend ein Kapitel aus der eigenen Buch-Bibliothek, ausgewählt aus allen Bewertungen des Tages und als EPUB auf den E-Reader gelegt. Setzt eine indizierte Bibliothek voraus (scripts/index-library.ts) und kostet zwei Abo-Aufrufe pro Abend. Rein persönlich: die Bibliothek ist die Buchsammlung EINER Person — diese Freigabe hat bewusst keine Nutzer-Hälfte", en: "One chapter from the owner's own book library each evening, chosen from all of that day's assessments and delivered to the e-reader as an EPUB. Needs an indexed library (scripts/index-library.ts) and costs two subscription calls per evening. Strictly personal: the library is ONE person's books, so this grant deliberately has no user-facing half" } },
   { key: "uniPortal", flag: "uniPortalOverride", de: "Uni-Portal", en: "Uni portal",
     hint: { de: "Der Uni-Portal-Tab: Stundenplan, Lernmaterial, TraiNex-Mails und Aktuelles der Hochschule, gespiegelt aus dem TraiNex-Campus-System. Der Nutzer hinterlegt seine eigenen TraiNex-Zugangsdaten (verschlüsselt gespeichert); der Server synchronisiert damit. Keine KI-Aufrufe, keine Kosten — die Freigabe entscheidet nur, wer den Tab sieht", en: "The Uni-Portal tab: the university's Stundenplan, learning material, TraiNex mails and news, mirrored from the TraiNex campus system. The user stores their own TraiNex credentials (encrypted); the server syncs with them. No AI calls, no cost — the grant only decides who sees the tab" } },
   { key: "concepts", flag: "conceptsOverride", de: "Konzept-Lernen (v2)", en: "Concept learning (v2)",

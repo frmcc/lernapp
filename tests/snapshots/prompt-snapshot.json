@@ -1,8 +1,4 @@
 {
-  "CATALOGUE_SYSTEM_INSTRUCTION": {
-    "sha256": "a8e8a90235c5334ed759b22ed92185e700b4bdcb27029a7a661948c3ec250335",
-    "bytes": 1100
-  },
   "CHEM_NOTATION_GRADING": {
     "sha256": "e2dfb72850c947a2467a0e9ff3e94f41f0a1f4911ea7cf6aac31a8605a0f7e3c",
     "bytes": 2096
@@ -42,10 +38,6 @@
   "GRADE_PROMPTS_EN.concept_micro_grade": {
     "sha256": "a05993b9395b61bf37b26d2bec9e9648309fe8f0bcb9dd33a9c88b1c63afdef1",
     "bytes": 9699
-  },
-  "JUDGE_SYSTEM": {
-    "sha256": "e8724fee1282a8325bb01897a5b72420f98a471cd794e30f24907469c6965c2c",
-    "bytes": 1197
   },
   "MATH_NOTATION_GRADING": {
     "sha256": "21778e6a6e1296f5b111f496f9c9d82ba5354b782c95f41020e0327ec7ebe5bd",
@@ -430,10 +422,6 @@
   "QUIZ_PROMPTS_EN.nlm_lecture_brief": {
     "sha256": "203b462e0841bbf4aac54e3c77b9945b90b211c011b5601d5b8a1b15fdef3cad",
     "bytes": 458
-  },
-  "SHORTLIST_SYSTEM": {
-    "sha256": "7816743ee839b9a038de70009bc8025e53250721cb208737f2de1eb73dfa361c",
-    "bytes": 1350
   },
   "STUDENT_CONTEXT_DE": {
     "sha256": "8488e4464346730cde22c96d1ff8fc723d3e79f42f6fc4b986657b1022b79714",

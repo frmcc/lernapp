@@ -41,7 +41,7 @@ const ENV_FILE = [
   "ADMIN_EMAILS=chef@example.test", "GEMINI_SUBSCRIPTION_EMAILS=chef@example.test",
   "GOOGLE_SERVICE_ACCOUNT_EMAIL=files@standin-project.iam.gserviceaccount.com",
   String.raw`GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIstandin0004\n-----END PRIVATE KEY-----\n"`,
-  `VAPID_EMAIL='mailto:o$wner "x"@example.test'`, "META_MODEL_API_KEY='LLM|123|standin0005'",
+  `NOTEBOOKLM_API_KEY='o$wner "x"@example.test'`, "META_MODEL_API_KEY='LLM|123|standin0005'",
   "CONCEPT_TEAM_SECRET=standin-team-0006", "ALLOW_LOCAL_FILE_URLS=1", "GEMINI_CLI_LOCAL_LOGIN=1",
 ].join("\n") + "\n";
 
@@ -136,7 +136,7 @@ const valueOf = (file: string, name: string) => file.split("\n").find((l) => l.s
 
 function runCron(job: string, o: { clock?: boolean; lines?: string[]; code?: string } = {}) {
   return inTemp("vps-cron-", { curl: CRON_CURL_STUB, logger: LOG_STUB("logger") }, (t, env) => {
-    fs.writeFileSync(path.join(t, "app.env"), (o.lines ?? [`NEXTAUTH_URL=${ORIGIN}`, "UNI_SYNC_SECRET=standin-uni-0007", "DAILY_READING_SECRET=standin-daily-0008", "CONCEPT_TEAM_SECRET=standin-team-0006"]).join("\n") + "\n");
+    fs.writeFileSync(path.join(t, "app.env"), (o.lines ?? [`NEXTAUTH_URL=${ORIGIN}`, "UNI_SYNC_SECRET=standin-uni-0007", "CONCEPT_TEAM_SECRET=standin-team-0006"]).join("\n") + "\n");
     if (o.clock !== false) fs.writeFileSync(path.join(t, "clock-on"), "");
     const r = spawnSync("/bin/bash", [path.join(process.cwd(), "scripts/vps-cron.sh"), job], { encoding: "utf8", input: "", env: { ...env, SRS_DIR: t, CURL_CODE: o.code ?? "202" } as unknown as NodeJS.ProcessEnv });
     return { code: r.status, log: fs.readFileSync(path.join(t, "stub.log"), "utf8").split("\n").filter(Boolean) };
@@ -146,8 +146,6 @@ function runCron(job: string, o: { clock?: boolean; lines?: string[]; code?: str
 /** The live Cloud Scheduler jobs the server's clock replaces (docs/infrastructure.md › "Cloud Scheduler"). */
 const JOBS = [
   { name: "uni-portal-sync", when: "7 * * * *", route: "/api/uni/worker", secret: "standin-uni-0007", body: "" },
-  { name: "daily-reading-run", when: "0 19 * * *", route: "/api/library/daily", secret: "standin-daily-0008", body: '{"phase":"run"}' },
-  { name: "daily-reading-notify", when: "0 20 * * *", route: "/api/library/daily", secret: "standin-daily-0008", body: '{"phase":"notify"}' },
   { name: "concept-team-tick", when: "*/10 * * * *", route: "/api/concepts/team/drain", secret: "standin-team-0006", body: '{"phase":"tick"}' },
 ];
 
@@ -181,7 +179,7 @@ function main() {
   })());
   check("Caddy never buffers and never cancels the request behind a client that hung up", /reverse_proxy app:3000 \{\n\t\tflush_interval -1\n\t\}/.test(read("scripts/vps-Caddyfile")));
   const tab = read("scripts/vps-crontab").split("\n").filter((l) => l && !l.startsWith("#"));
-  check("the crontab is the four live Scheduler jobs, minute for minute, as root", tab.join("|") === JOBS.map((j) => `${j.when} root /opt/srs/vps-cron.sh ${j.name}`).join("|"), tab);
+  check("the crontab is the two clock jobs, as root", tab.join("|") === JOBS.map((j) => `${j.when} root /opt/srs/vps-cron.sh ${j.name}`).join("|"), tab);
   check("…and every route it calls exists", JOBS.every((j) => fs.existsSync(path.join(process.cwd(), "src/app", j.route, "route.ts"))));
   const infra = read("docs/infrastructure.md");
   check("docs/infrastructure.md lists each of those jobs, and both docs say who runs the clock (the server, since 2026-11-26)", JOBS.every((j) => infra.includes(`| \`${j.name}\` |`)) && read("docs/flat-rate-server.md").startsWith("# The flat-rate server — it runs the clock")
@@ -249,7 +247,7 @@ function main() {
     check("…the env file has deploy-gcp.sh's names in order plus SPEECH_PROJECT_ID, written owner-only", env.trimEnd().split("\n").map((l) => l.split("=")[0]).join(" ") === [...gcpNames, "SPEECH_PROJECT_ID"].join(" ")
       && (r.ssh.find((c) => c.argv.includes("app.env.new"))?.argv.includes("umask 077") ?? false));
     check("…values are literal: escaped line breaks, a $ and quotes arrive as written", valueOf(env, "GOOGLE_PRIVATE_KEY") === String.raw`-----BEGIN PRIVATE KEY-----\nMIIstandin0004\n-----END PRIVATE KEY-----\n`
-      && valueOf(env, "VAPID_EMAIL") === 'mailto:o$wner "x"@example.test', { key: valueOf(env, "GOOGLE_PRIVATE_KEY"), mail: valueOf(env, "VAPID_EMAIL") });
+      && valueOf(env, "NOTEBOOKLM_API_KEY") === 'o$wner "x"@example.test', { key: valueOf(env, "GOOGLE_PRIVATE_KEY"), quoted: valueOf(env, "NOTEBOOKLM_API_KEY") });
     check("…the computed values: the new origin, the b64: Meta key, the speech project", valueOf(env, "NEXTAUTH_URL") === ORIGIN
       && valueOf(env, "META_MODEL_API_KEY") === `b64:${Buffer.from("LLM|123|standin0005").toString("base64")}` && valueOf(env, "SPEECH_PROJECT_ID") === "standin-project", env.split("\n").filter((l) => /^(NEXTAUTH_URL|SPEECH)/.test(l)));
     check("…a name outside the allowlist never reaches the server", !env.includes("ALLOW_LOCAL_FILE_URLS") && !env.includes("GEMINI_CLI_LOCAL_LOGIN"));

@@ -16,11 +16,11 @@ The closed vocabulary (`tests/guards/domains.json`). One word per product area, 
 | jobs | BackgroundJob stop/heartbeat, NDJSON streams, task tray, Warteschlange | ✓ | ✓ | jobs/cancel, debug/llm-calls | cancel, heartbeat | — |
 | llm | LLM dispatch, Gemini-Abo (agy) and Muse (Meta API) providers, logins, models | ✓ | ✓ | admin/cli-logins | cli, cliserial, catalogue, clilogins, cliflow, muse | `src/lib/llm/AGENTS.md` |
 | notebooklm | NotebookLM wrapper, videos, its re-login | ✓ | ✓ | notebooklm/status, admin/notebooklm | nlmopts, nlmrelogin | — |
-| platform | GCS blobs, web push sending, secret sealing | ✓ | — | push/subscribe | — | — |
+| platform | file storage, secret sealing | ✓ | — | — | — | — |
 | prompts | all server prompt text | ✓ | — | — | parity, prompts, snapshot | `src/lib/prompts/AGENTS.md` |
 | quiz | Konzept-Lernen's generation (ladder upload and writer, team roles), the answer card | ✓ | ✓ | quiz, quiz/submit (410 stubs) | conceptparse, teamupload | `src/lib/quiz/AGENTS.md` |
-| reading | Abendkapitel, book library (EPUB/PDF) | ✓ | ✓ | library/* | epub, pdf, library, reading | `src/lib/reading/AGENTS.md` |
-| reviews | Statistik, exam rows, calendar feeds, the ladder's interval labels | ✓ | ✓ | exams, stats, calendar, calendar/done, push/due | statsfilter | `src/lib/reviews/AGENTS.md` |
+| reading | when a Berlin day begins, text out of PDF and EPUB | ✓ | — | — | epub, pdf, reading | `src/lib/reading/AGENTS.md` |
+| reviews | Statistik, exam rows, the Obsidian key | ✓ | ✓ | exams, stats | statsfilter | `src/lib/reviews/AGENTS.md` |
 | settings | Einstellungen modal | — | ✓ | settings | — | — |
 | shell | app frame: orchestrator, sidebar, mobile bars, providers | — | ✓ | auth/[...nextauth] | — | — |
 | team | Konzept-Lernen agent team: task drainer, lanes, role registry, reducers | ✓ | — | concepts/team/* | teamqueue, teamdrain, teampolicy, teamlanes | `src/lib/team/AGENTS.md` |
@@ -72,7 +72,7 @@ domain cycle is fixed by moving the shared code into the domain the others impor
 | `.env` secrecy, half-done changes, test content | root rules 1, 11, 12 | infrastructure |
 | Tailwind layer traps | root rule 10 | `src/app/globals.css` comments |
 | env variables | `.env.example` (what to fill in) + `docs/map/tooling.md` (generated) + `deploy-gcp.sh › "ENV_NAMES="` | llm-providers keeps the env-leak trap |
-| the clock: cron lines (live) · Scheduler create commands (the original's record) | `scripts/vps-crontab` · `docs/infrastructure.md` | `docs/daily-reading.md` |
+| the clock: cron lines (live) · Scheduler create commands (the original's record) | `scripts/vps-crontab` · `docs/infrastructure.md` | — |
 | test list and pins | `tests/suites.json` | `tests/AGENTS.md` |
 | multi-file change checklists | `docs/recipes.md` | notes (pointers only) |
 | removed or forbidden designs, follow-ups | `docs/decisions.md` | — |
@@ -87,7 +87,6 @@ domain cycle is fixed by moving the shared code into the domain the others impor
 | `docs/traps.md` | before touching a Prisma query, a date helper the planner reaches, `src/app/globals.css`, a team-run fixture or the upload stream |
 | `docs/flat-rate-server.md`, `docs/infrastructure.md`, `docs/notebooklm-wrapper.md` | the server: commands, database, files, backups; the original's former Cloud Run setup, not used here; the NotebookLM wrapper, not set up here |
 | `docs/llm-providers.md` | dispatch, models, the Abo, logins, metering |
-| `docs/daily-reading.md` | the Abendkapitel, the book library |
 | `docs/recipes.md` | a multi-file change: grant, route, model, prompt key, suite, split |
 | `docs/decisions.md` | before proposing a design — it may already be rejected |
 | `docs/concepts.md` | Konzept-Lernen hub: status, engines, rules, which concepts-*.md to read |

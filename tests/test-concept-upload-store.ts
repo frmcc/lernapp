@@ -157,9 +157,7 @@ async function main() {
     // ── 4. failure and stop ──────────────────────────────────────────────────
     console.log("failure and stop");
     const removed: string[] = [];
-    const pushes: { title: string; body: string }[] = [];
     const removeFile = async (url: string) => { removed.push(url); };
-    const push = async (p: { title: string; body: string }) => { pushes.push(p); return []; };
     const upload = async (id: string) => {
       await ks.saveSources(A, { uploadId: id, semester: 1, subjectMain: SUBJ }, [{ ...file, archiveUrl: `gs://b/${id}.pdf` }]);
       await prisma.conceptRun.create({ data: { id, userId: A, kind: "upload", priorityClass: 1, callCap: 40, callCount: 1, subjectMain: SUBJ, jobId: id } });
@@ -167,20 +165,19 @@ async function main() {
       await prisma.conceptTask.create({ data: { runId: id, userId: A, key: "c1", role: "barrier", priorityClass: 2, depsPending: 1 } });
     };
     await upload("upload-2");
-    const fail = await us.failUploadBeforeK1(A, "upload-2", "error", now, { error: new Error("Antwort nicht lesbar"), removeFile, push });
+    const fail = await us.failUploadBeforeK1(A, "upload-2", "error", now, { error: new Error("Antwort nicht lesbar"), removeFile });
     check("a failed upload goes: sources and archive", fail.removed && fail.sources === 1 && removed.includes("gs://b/upload-2.pdf")
       && (await prisma.conceptSourcePage.count({ where: { source: { uploadId: "upload-2" } } })) === 0);
     check("… its run failed with the error, its tasks cancelled, its job ended `error`", (await prisma.conceptRun.findUnique({ where: { id: "upload-2" } }))?.status === "failed"
       && (await prisma.conceptTask.findFirst({ where: { runId: "upload-2" } }))?.status === "cancelled"
       && (await prisma.backgroundJob.findUnique({ where: { id: "upload-2" } }))?.error === "Antwort nicht lesbar");
-    check("… and the push „Konzept-Upload fehlgeschlagen“ says why", pushes.length === 1 && pushes[0].title.includes("Konzept-Upload fehlgeschlagen") && pushes[0].body.startsWith(SUBJ));
-    check("an upload with a verified fact is kept (fail and stop)", !(await us.failUploadBeforeK1(A, UP, "error", now, { removeFile, push })).removed
-      && !(await us.cancelUploadKnowledge(A, UP, now, { removeFile })).removed && (await prisma.conceptLecture.count({ where: { uploadId: UP } })) === 2 && pushes.length === 1);
+    check("an upload with a verified fact is kept (fail and stop)", !(await us.failUploadBeforeK1(A, UP, "error", now, { removeFile })).removed
+      && !(await us.cancelUploadKnowledge(A, UP, now, { removeFile })).removed && (await prisma.conceptLecture.count({ where: { uploadId: UP } })) === 2);
     await upload("upload-3");
     const stop = await us.cancelUploadKnowledge(A, "upload-3", now, { removeFile });
     check("the tray's stop before any verified fact removes what the upload stored", stop.removed && (await prisma.conceptSource.count({ where: { uploadId: "upload-3" } })) === 0
-      && (await prisma.conceptTask.findFirst({ where: { runId: "upload-3" } }))?.status === "cancelled" && pushes.length === 1);
-    check("a failure without a run: removed, no push (the request answers itself)", !(await us.failUploadBeforeK1(A, "upload-9", "cancelled", now, { removeFile, push })).pushed && pushes.length === 1);
+      && (await prisma.conceptTask.findFirst({ where: { runId: "upload-3" } }))?.status === "cancelled");
+    check("a failure without a run: nothing to remove, no throw", !(await us.failUploadBeforeK1(A, "upload-9", "cancelled", now, { removeFile })).lectures);
 
     // ── 5. the lecture delete ────────────────────────────────────────────────
     console.log("lecture delete");
@@ -220,7 +217,7 @@ async function main() {
     await ks.saveSources(A, { uploadId: "upload-4", semester: 1, subjectMain: SUBJ }, [file]);
     check("another user's upload reads empty", (await us.uploadUnits(B, UP)).length === 0 && (await us.uploadPages(B, "upload-4")).length === 0
       && (await us.computeAndStoreCoverage(B, "upload-4")) === null && (await ks.citedPageText(B, [fid("F1")])).length === 0);
-    check("another user's failure removes nothing of his", (await us.failUploadBeforeK1(B, "upload-4", "error", now, { removeFile, push })).sources === 0
+    check("another user's failure removes nothing of his", (await us.failUploadBeforeK1(B, "upload-4", "error", now, { removeFile })).sources === 0
       && (await prisma.conceptSource.count({ where: { uploadId: "upload-4" } })) === 1 && (await ks.ensureModuleCodes(B)) === 0);
     check("an edge to another user's concept is skipped", (await gs.commitEdges(B, [{ fromId: sd, toId: va, type: "DEPENDS_ON", basis: "reasoning", origin: "linker", status: "active" }])).skipped.length === 1);
   } finally {

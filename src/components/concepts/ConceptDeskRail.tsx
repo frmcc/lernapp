@@ -1,11 +1,10 @@
 "use client";
-// ConceptDeskRail: DeskRail, the ladder desk's right rail — today's reading, „Material hinzufügen“, the 30-day pass rate —
-// and TeamDeskRail, the team desk's: today's reading and the calibration mini, no upload card and no pass rate.
+// ConceptDeskRail: DeskRail, the ladder desk's right rail — „Material hinzufügen“, the 30-day pass rate —
+// and TeamDeskRail, the team desk's: the calibration mini, no upload card and no pass rate.
 // Split from ConceptDesk.tsx along the size cap; the ladder desk renders DeskRail unchanged (tests/test-concept-ui-hooks-2.ts §9).
 
 import type { ReactNode } from "react";
 import { CloudArrowUpIcon } from "@heroicons/react/24/outline";
-import DailyReadingCard, { type DailyReadingCardData } from "@/components/reading/DailyReadingCard";
 import { fmtPercent } from "@/lib/ui/format";
 import type { UseAppShellResult } from "@/hooks/useAppShell";
 
@@ -13,18 +12,16 @@ import type { UseAppShellResult } from "@/hooks/useAppShell";
 export interface DeskRailProps {
   language: string;
   setActiveTab: UseAppShellResult["setActiveTab"];
-  dailyReading: DailyReadingCardData | null;
   passRate30: { passed: number; total: number } | null;
   children?: ReactNode;
 }
 
-/** The ladder desk's right rail: today's reading, „Material hinzufügen“, the 30-day pass rate; `children`
+/** The ladder desk's right rail: „Material hinzufügen“, the 30-day pass rate; `children`
  *  sit between the last two. */
-export function DeskRail({ language, setActiveTab, dailyReading, passRate30, children }: DeskRailProps) {
+export function DeskRail({ language, setActiveTab, passRate30, children }: DeskRailProps) {
   const de = language !== "english"; // German unless the account is English
   return (
     <div className="w-full xl:w-[288px] shrink-0 flex flex-col gap-4">
-      <DailyReadingCard reading={dailyReading} />
       <div className="card-surface-elevated p-5">
         <div className="w-[34px] h-[34px] rounded-[10px] bg-paper-2 flex items-center justify-center">
           <CloudArrowUpIcon className="w-[18px] h-[18px] text-ink-600" strokeWidth={1.6} />
@@ -64,13 +61,12 @@ export function DeskRail({ language, setActiveTab, dailyReading, passRate30, chi
   );
 }
 
-/** The team desk's right rail: today's reading, then `children` (P13's calibration mini). Upload is the sidebar's
- *  „Material hochladen“ and the pass rate is gone ([owner, 2026-11-26]); with neither card the column collapses
+/** The team desk's right rail: `children` (P13's calibration mini). Upload is the sidebar's
+ *  „Material hochladen“ and the pass rate is gone ([owner, 2026-11-26]); without a card the column collapses
  *  (`empty:hidden`) and stays the row's last child, the one the Fokusmodus hides. */
-export function TeamDeskRail({ dailyReading, children }: { dailyReading: DailyReadingCardData | null; children?: ReactNode }) {
+export function TeamDeskRail({ children }: { children?: ReactNode }) {
   return (
     <div className="w-full xl:w-[288px] shrink-0 flex flex-col gap-4 empty:hidden">
-      <DailyReadingCard reading={dailyReading} />
       {children}
     </div>
   );

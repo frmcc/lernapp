@@ -81,10 +81,7 @@ export default function UniPortalPanel({ language, onCreateQuiz, addToast, nlmEn
   /**
    * The LAST sync's own delta. It has been travelling to the client in
    * `summary` all along and was rendered nowhere — a quiet line is all it
-   * needs. Deliberately not a push: the hourly sweep runs on the uni worker,
-   * which has no VAPID setup, and a delegated sync on that sweep or the Mac
-   * agent, so a
-   * notification would fire from some syncs and not from others.
+   * needs.
    */
   const deltaHint = (n: number | undefined, one: string, many: string) =>
     !n || n < 1 ? null : `${n} ${n === 1 ? one : many} ${de ? "seit der letzten Synchronisierung" : "since the last sync"}`;

@@ -210,7 +210,7 @@ console.log("conceptEngine: the team engine only with the grant AND the column")
     team.selfModels === false && team.subscriptionProvider === false && team.subscriptionOnly === false);
   check("team changes nothing about billing", team.billed === true && team.plan === "standard");
   const allOn = resolve({ modelOverride: true, scribbleOverride: true, chemOverride: true, notebookLmOverride: true,
-    dailyReadingOverride: true, uniPortalOverride: true, subscriptionOnlyOverride: true });
+    uniPortalOverride: true, subscriptionOnlyOverride: true });
   check("no other grant switches the engine", allOn.conceptEngine === "ladder");
 
   // access.ts spells the union out (so access never imports the concepts domain);
@@ -279,7 +279,7 @@ console.log("the admin row: one switch, four sections, the header (src/lib/acces
   check("sections in order: Lernen, Extras, KI & Kosten (the v1 section left on 2026-11-29)",
     same(GRANT_SECTIONS.map((s) => s.de), ["Lernen", "Extras", "KI & Kosten"]));
   const want: Record<string, string[]> = {
-    learn: ["concepts", "scribble", "chem"], extras: ["uniPortal", "dailyReading", "notebookLm"],
+    learn: ["concepts", "scribble", "chem"], extras: ["uniPortal", "notebookLm"],
     ai: ["selfModels", "subscriptionOnly"],
   };
   for (const s of GRANT_SECTIONS) check(`section ${s.id} holds ${want[s.id].join(", ")}`, same(s.keys, want[s.id]));

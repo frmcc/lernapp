@@ -113,17 +113,16 @@ async function reads(db: PrismaClient, ids: { A: string; B: string; C: string })
   const ok = await get("", keyA), lec = await get("?lecture=a1", keyA);
   check("the account's read-only key reads the index and a lecture, never cached", ok.status === 200 && (await ok.json()).lectures.length === 3 && lec.status === 200 && (await lec.json()).files.length === 8
     && ok.headers.get("cache-control") === "private, no-store");
-  check("the key is its own scope: his calendar token, his full API token and a changed key open nothing (401)",
-    (await get("", T.calendarTokenFor(ids.A))).status === 401 && (await get("", "token-a")).status === 401 && (await get("", `${keyA.slice(0, -2)}xx`)).status === 401
+  check("his full API token, a changed key and another account's signature open nothing (401)",
+    (await get("", "token-a")).status === 401 && (await get("", `${keyA.slice(0, -2)}xx`)).status === 401
     && (await get("", `${ids.B}.${keyA.split(".")[1]}`)).status === 401 && (await get("", "nope")).status === 401);
-  check("…and it opens nothing else: the calendar's check refuses it, and still takes its own token",
-    (await T.resolveCalendarToken(keyA)) === null && (await T.resolveCalendarToken(T.calendarTokenFor(ids.A))) === ids.A && (await T.resolveReadToken("obsidian", keyA)) === ids.A);
+  check("…and the check itself takes it", (await T.resolveReadToken("obsidian", keyA)) === ids.A);
   check("an account without Konzept-Lernen: 403; another account's lecture, an empty or endless id: 404", (await get("", keyC)).status === 403
     && (await get("?lecture=b1", keyA)).status === 404 && (await get("?lecture=", keyA)).status === 404 && (await get(`?lecture=${"x".repeat(101)}`, keyA)).status === 404);
   check("a request that came with a key is never handed a key or the plugin with one inside (?connect and ?plugin are the signed-in user's)",
     (await get("?connect", keyA)).status === 401 && (await get("?plugin", keyA)).status === 401 && (await get("?plugin=vault", keyA)).status === 401);
   await db.appConfig.update({ where: { userId: ids.A }, data: { calendarTokenVersion: { increment: 1 } } });
-  check("renewing his calendar links ends the key; the new one works", (await get("", keyA)).status === 401 && (await get("", T.readTokenFor("obsidian", ids.A, 1))).status === 200);
+  check("raising the account's key version ends the key; the new one works", (await get("", keyA)).status === 401 && (await get("", T.readTokenFor("obsidian", ids.A, 1))).status === 200);
 }
 
 async function main() {

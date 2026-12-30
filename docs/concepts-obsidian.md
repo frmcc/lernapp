@@ -84,11 +84,9 @@ script), `colors`, `status`.
 The route answers one lecture per request (what opening it in the Bibliothek costs), reads only, and is frozen
 (`src/app/api/AGENTS.md`). The `concepts` grant; the session, or the read-only key.
 
-**The key** (`src/lib/reviews/calendar-token.ts › readTokenFor`, scope `obsidian`): built like the calendar feeds' token
-but signed in a scope of its own, so it opens this route and nothing else, a shared calendar link never reads the
-export, and it writes nothing. The full `apiToken` is refused here on purpose: no screen shows it any more (owner,
-2026-09-23) and a file on a laptop should not carry upload rights. Renewing his calendar links
-(`AppConfig.calendarTokenVersion`) ends the key too — the sync then says so, and `setup` fetches the new one.
+**The key** (`src/lib/reviews/calendar-token.ts › readTokenFor`, scope `obsidian`): signed in a scope of its own, so it opens this route and nothing else, and it writes nothing. The full `apiToken` is refused here on purpose: no screen shows it any more (owner,
+2026-09-23) and a file on a laptop should not carry upload rights. Raising
+`AppConfig.calendarTokenVersion` ends the key — the sync then says so, and `setup` fetches the new one.
 
 ## The plugin: every device, no Mac
 

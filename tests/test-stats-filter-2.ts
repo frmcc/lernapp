@@ -113,10 +113,9 @@ async function damagedAndStatic(db: PrismaClient, w: World, F: typeof import("..
 
   const read = (rel: string) => fs.readFileSync(rel, "utf8");
   // v1's readers (the feedback history, the weak-spot quiz, the translation, its grading writer) left on 2026-11-29.
-  const mustSee = ["src/lib/reading/daily-reading.ts", "src/app/api/calendar/done/route.ts",
-    "src/lib/concepts/concept-merge-rows.ts", "src/lib/concepts/concept-review-log.ts", "src/lib/concepts/concept-commit.ts"];
+  const mustSee = ["src/lib/concepts/concept-merge-rows.ts", "src/lib/concepts/concept-review-log.ts", "src/lib/concepts/concept-commit.ts"];
   const leaking = mustSee.filter((f) => /stats-filter|stats-query|stats-contract/.test(read(f)));
-  check("the Abendkapitel, the done feed and the writers never import the filter", leaking.length === 0, leaking);
+  check("the writers never import the filter", leaking.length === 0, leaking);
   check("the two readers that count numbers import it: the tab's query and the dashboard's pass-rate card (§4 proves they apply it)",
     ["src/lib/reviews/stats-query.ts", "src/lib/reviews/review-query.ts"].every((f) => /from "@\/lib\/reviews\/stats-filter"/.test(read(f))));
   const writers = ["src/lib/reviews/stats-filter.ts", "src/lib/reviews/stats-query.ts", "src/app/api/stats/route.ts", "src/hooks/useStatsFilter.ts", "src/components/reviews/StatsManage.tsx"];

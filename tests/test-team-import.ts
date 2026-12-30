@@ -147,11 +147,11 @@ async function main() {
     const removed: string[] = [];
     const removeFile = async (u: string) => { removed.push(u); };
     const stop = await us.cancelUploadKnowledge(a, UP, now, { removeFile });
-    const fail = await us.failUploadBeforeK1(a, UP, "error", now, { removeFile, push: async () => [] });
+    const fail = await us.failUploadBeforeK1(a, UP, "error", now, { removeFile });
     const kept = async () => (await sourcesOf(a, UP)) === 1 && (await prisma.conceptLecture.count({ where: { userId: a, uploadId: UP, buildState: "importing" } })) === 2
       && fs.existsSync(new URL(original));
     check("SK-20: a stop or failure cleanup on an import's upload id removes nothing",
-      !stop.removed && !fail.removed && !fail.pushed && !removed.length && (await kept()), { stop, fail, removed });
+      !stop.removed && !fail.removed && !removed.length && (await kept()), { stop, fail, removed });
     await prisma.conceptTask.updateMany({ where: { runId: r1.id, role: "reader" }, data: { status: "failed" } });
     const rt = await readTask((await prisma.conceptTask.findFirst({ where: { runId: r1.id, key: "reader:1" } }))!.id);
     const readerFailed = await TEAM_ROLE_MODULES.reader.onFailed!(ctxOf((await readRun(r1.id))!, rt!.id), rt as never);

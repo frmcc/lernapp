@@ -252,8 +252,7 @@ model AppConfig {
   // material) or "psych" (psychology-specialised quiz/grading addenda).
   // Assigned per user from /admin only; users never see or set this.
   studyProfile             String   @default("universal")
-  // Home-screen / PWA icon choice (all users): "glass" (default) or "pink".
-  // Drives a per-user apple-touch-icon in the root layout.
+  // The original's home-screen icon choice — not in this copy: unread, the icon is fixed (src/app/layout.tsx).
   logo                     String   @default("glass")
   // Whether the sidebar's identity strip names the account (its Google name and e-mail),
   // all users (Settings › Darstellung). false = the avatar alone, nothing on screen that
@@ -311,7 +310,7 @@ model AppConfig {
   // nobody may unlock it for themselves. Admin emails have it implicitly
   // (src/lib/access/access.ts).
   pipelinePromptsOverride  Boolean  @default(false)
-  // Abendkapitel — the nightly chapter recommendation (docs/daily-reading.md).
+  // Abendkapitel — not in this copy: the column stays, unread.
   // Admin grant, default off, NO user-facing half, deliberately: the library is
   // one person's books, and this is what keeps the feature single-tenant.
   dailyReadingOverride     Boolean  @default(false)
@@ -412,7 +411,7 @@ model AppConfig {
   compareMode              Boolean  @default(false)
   compareModels            String   @default("[]")
   // The Statistik tab's filter (src/lib/reviews/stats-filter.ts), a VIEW and never a delete: no ReviewLog row is touched
-  // (the Abendkapitel, the calendar feed, the feedback history and the library's ×N markers read them whole). JSON
+  // (the feedback history and the library's ×N markers read them whole). JSON
   // { "since": ISO | null, "hidden": [module names] } or null = count everything. `since` is the reset point — the tab and
   // the dashboard's pass-rate card count only reviews completed at or after it; `hidden` are module names
   // (ReviewLog.subjectMain) both leave out until shown again. One column, so a write is one compare-and-set on a string.
@@ -550,7 +549,7 @@ model CreditPurchase {
   @@index([paymentIntent])
 }
 
-// ── Abendkapitel: the private reading library (docs/daily-reading.md) ────────
+// ── Abendkapitel: the private reading library — not in this copy, its tables stay, unread ──
 //
 // SINGLE-TENANT, PERMANENTLY. Cutting a chapter out of a book you own, for
 // yourself, is fine; running that as a service for other people is not. The

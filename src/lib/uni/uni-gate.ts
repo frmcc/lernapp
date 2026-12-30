@@ -10,7 +10,7 @@ import { accessFor } from "@/lib/access/access";
  * uniPortal grant. Checked here and not only in the UI — hiding the tab would
  * leave the sync one hand-written URL away (the api/pipeline stance).
  *
- * Returns the guard-helper shape of api/library/reading's ownedReading():
+ * Returns a guard-helper shape:
  * either the context or a ready-made error response.
  */
 export async function uniGate(): Promise<

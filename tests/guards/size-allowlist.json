@@ -1,6 +1,6 @@
 {
  "docs/llm-providers.md": {
-  "maxBytes": 44290,
+  "maxBytes": 44223,
   "why": "baseline: F7a-2 moves the relay, history and measurement sections to docs/archive/; raised by hand 2026-10-31 for the one-command-line rule (agy's prompt is ONE argv element, Linux caps it at 128 KiB) and 2026-11-01 for its U+0000 / refused-argv clause — a provider trap whose home is here; [owner, 2026-11-05] + the stall line's section (§5, gemini-cli-stall.ts); [owner, 2026-11-06] + the Flash stand-in's section (§1, gemini-cli-standin.ts) and the linger paragraph (§5); [owner, 2026-11-06] Argon as a tier (a pick at low) and the two-way stand-in; [owner, 2026-11-19] catalogue picks (a new Abo model without a deploy) and the account's own thinking level, which rewrites the „pinned to high“ section; the same day raised to the headroom instead of the exact size, so a sentence no longer needs a hand edit here"
  },
  "scripts/concept-semester-sim.ts": {
@@ -23,12 +23,8 @@
   "maxBytes": 51672,
   "why": "the code half of LLM grading (book §5.3.7): the deep, micro and chain decisions, the error route, audits and appeals share one set of quote-checked marks and pass rules (acceptAppeal re-runs RECALL, OP and pass on the merged marks); a split would export those internals; the feedback card moved to concept-feedback-card.ts in the P7 review (RULES-11); navigated by SECTIONS"
  },
- "src/lib/reading/daily-reading.ts": {
-  "maxBytes": 47305,
-  "why": "no split planned: SECTIONS index and banners in F7b; raised by hand 2026-10-31 for the one-command-line sizing of §4/§5 (heats, judge shares, briefing ceiling) — the split candidate is §4/§5 into their own module (R17), which moves the pinned prompts and their guard tests with them; raised by hand 2026-11-24 to the headroom for §2's formatters built once and dayStart's kept results (the day planner spent ~8 s of its one CPU building Intl formatters), which must sit beside zoneOffset"
- },
  "src/lib/reading/epub.ts": {
-  "maxBytes": 48478,
+  "maxBytes": 48463,
   "why": "no split planned: SECTIONS index and banners in F7b"
  },
  "src/lib/reading/pdf-book.ts": {
@@ -74,9 +70,5 @@
  "tests/test-team-night.ts": {
   "maxBytes": 57889,
   "why": "teamnight pins plan_night and resolve against one database: needs, key batch, key resolve over two nights (a last open check drops the gate), reports and stale items, chronic debt, relearn with its carry-over and stale audits, knowledge retries, the budget and the night at budget, appeal patches staged by code and re-checked by pro, the verifier's real parser on call-local claim keys and its recheck routing; navigated by its section header"
- },
- "tests/test-vps-deploy.ts": {
-  "maxBytes": 44296,
-  "why": "the stand-alone server's first install, files on disk and .env.server are checked here beside the deploy they belong to"
  }
 }

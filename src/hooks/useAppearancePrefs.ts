@@ -1,5 +1,5 @@
 "use client";
-// ui · useAppearancePrefs: theme and accent mirror, home-screen icon choice and the sidebar's name switch (saved via /api/settings), secret designs unlock
+// ui · useAppearancePrefs: theme and accent mirror and the sidebar's name switch (saved via /api/settings), secret designs unlock
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { useToasts } from "@/components/ui/Toast";
@@ -13,9 +13,6 @@ export interface UseAppearancePrefsParams {
 }
 
 export function useAppearancePrefs({ addToast, language, initialShowName }: UseAppearancePrefsParams) {
-  // Home-screen / PWA icon choice ("glass" default | "pink"). Drives the
-  // apple-touch-icon (via the root layout) so "Add to Home Screen" uses it.
-  const [logo, setLogo] = useState<string>("glass");
   // Whether the sidebar's identity strip names the account (AppConfig.showName; off = the avatar alone).
   const [showName, setShowName] = useState(initialShowName);
 
@@ -61,24 +58,7 @@ export function useAppearancePrefs({ addToast, language, initialShowName }: UseA
     }
   }, [secretDesigns, language, addToast]);
 
-  const updateLogo = useCallback(async (choice: string) => {
-    const prev = logo;
-    setLogo(choice);
-    // Swap the live icon links immediately so an "Add to Home Screen" done right
-    // after selecting already uses the chosen icon (the layout also sets it SSR).
-    if (typeof document !== "undefined") {
-      const href = choice === "pink" ? "/icon-pink-192.png" : "/icon-192.png";
-      document.querySelectorAll('link[rel="apple-touch-icon"], link[rel="icon"], link[rel="shortcut icon"]').forEach(l => l.setAttribute("href", href));
-    }
-    try {
-      const res = await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "update_logo", logo: choice }) });
-      if (!res.ok) { setLogo(prev); addToast("error", language === "german" ? "Konnte nicht speichern." : "Could not save."); return; }
-      const data = await res.json();
-      if (data.logo) setLogo(data.logo);
-    } catch { setLogo(prev); addToast("error", language === "german" ? "Konnte nicht speichern." : "Could not save."); }
-  }, [addToast, language, logo]);
-
-  // Optimistic like updateLogo: the strip changes at once, a failed save puts it back.
+  // Optimistic: the strip changes at once, a failed save puts it back.
   const updateShowName = useCallback(async (next: boolean) => {
     const prev = showName;
     setShowName(next);
@@ -90,7 +70,7 @@ export function useAppearancePrefs({ addToast, language, initialShowName }: UseA
     } catch { setShowName(prev); addToast("error", language === "german" ? "Konnte nicht speichern." : "Could not save."); }
   }, [addToast, language, showName]);
 
-  return { logo, setLogo, appearance, resolvedTheme, updateAppearance, secretDesigns, onAccentHeadingTap, updateLogo, showName, updateShowName };
+  return { appearance, resolvedTheme, updateAppearance, secretDesigns, onAccentHeadingTap, showName, updateShowName };
 }
 
 export type UseAppearancePrefsResult = ReturnType<typeof useAppearancePrefs>;

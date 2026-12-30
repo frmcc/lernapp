@@ -38,10 +38,7 @@ rules: `src/lib/concepts/concept-team-policy.ts` (both pure); numbers: `CONCEPT_
 - **Settling** after every ending (`src/lib/concepts/concept-team-runs.ts › settleRun`):
   `failed` when the reader failed before any fact was verified, `cancelled` after a run-level
   stop, `degraded` when a task failed, was skipped or cancelled on its own, else `done`. Closing
-  completes the job and, when the job was still open and the run done or degraded, pushes ([P16]
-  `src/lib/concepts/concept-team-push.ts › pushRunSaved`; a job its stream already closed gets none): an
-  upload „Konzepte gespeichert“, an import too once it verified a fact, [P14 OPEN 8] a sheet that built or kept an
-  item „✅ Übungsblatt gespeichert“ with its stream's done line, so a sheet whose stream ended `continued` learns of its end.
+  completes the job (`src/lib/concepts/concept-team-runs.ts › closeRunJob`); this copy sends no notifications.
 - **Views** — `src/lib/concepts/concept-team-view.ts › teamRunView` (per-task rows for an admin
   only, never an item's key), served by `GET /api/concepts/team/runs` (`?live=1`) and
   `…/runs/[id]`: grant and engine `team` (else 409), and reading never kicks.

@@ -4,7 +4,7 @@ Konzept-Lernen replaced v1's lecture-sized quizzes with per-concept spaced repet
 built beside v1 in the same app, same deploy, same database, and is switched on per user by the
 admin grant `concepts`; since 2026-11-29 it is the only engine — v1 is removed (`docs/decisions.md`)
 and an account without the grant sees „Konzept-Lernen ist noch nicht freigeschaltet“. The outer
-shell (sidebar, settings, credits, Uni-Portal, Abendkapitel, admin) is shared. Two engines serve the grant: the agent team
+shell (sidebar, settings, credits, Uni-Portal, admin) is shared. Two engines serve the grant: the agent team
 (`team`, built in sixteen phases) — since the owner's one switch of 2026-10-15, turning Konzept-Lernen on puts an
 account on it — and the review ladder (`ladder`, live since srs-saas-00022-9mx), now only the legacy value of an
 account granted before that switch, no longer offered („Engines and the switch“). This page is the hub: the build status, the switch,

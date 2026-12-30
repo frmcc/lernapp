@@ -26,9 +26,7 @@ it is allowlisted (`npm run size:ratchet -- --add --why "…"`).
 
 ## Prompt text outside this folder
 
-A census, not a licence: three copies of the language instruction, the English-only
-`src/lib/reading/daily-reading.ts › SHORTLIST_SYSTEM`, `› JUDGE_SYSTEM` and
-`src/lib/reading/library.ts › CATALOGUE_SYSTEM_INSTRUCTION`, and the Abo framing
+A census, not a licence: three copies of the language instruction and the Abo framing
 `src/lib/llm/gemini-cli-agent.ts › NO_SHELL_NOTE` (with the system-instruction wrapper
 and the read-completely demand in `› geminiCliSpawn`).
 

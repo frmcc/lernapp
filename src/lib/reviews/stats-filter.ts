@@ -1,8 +1,7 @@
 /**
  * The Statistik filter (owner, 2026-10-25): reset the statistics, or take a module out of them, without breaking anything.
  *
- * A VIEW over ReviewLog, never a delete. The Abendkapitel (`daily-reading.ts › runDailyReading` briefs on today's rows), the
- * calendar feed, the feedback history, the library's ×N markers and the weak-spot quiz read those rows whole — and
+ * A VIEW over ReviewLog, never a delete:
  * Konzept-Lernen recomputes its `cl_<lecture>_<day>` row after every signal: created, updated in place, deleted when nothing
  * counts any more and created again later (`concept-review-log.ts › upsertConceptReviewLog`), so a flag on a row would not
  * survive it. The filter is one fact on AppConfig (`statsFilter`): a

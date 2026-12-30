@@ -4,7 +4,7 @@
  * the exam pull days) is the START of a Berlin day, stored as 22:00 or 23:00 UTC of the
  * previous calendar day, so a question is due for the whole day it falls on. The pure
  * scheduler files work on integer day numbers; only this file converts, and only through
- * `src/lib/reading/daily-reading.ts › dayStart`, so v2 and the Abendkapitel agree on when
+ * `src/lib/reading/daily-reading.ts › dayStart`, the one place that knows when
  * a Berlin day begins.
  *
  * Day number n = the Berlin calendar date as days since 1970-01-01 (the date, not the

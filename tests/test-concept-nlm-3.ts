@@ -8,7 +8,7 @@
  * briefInputOf, lectureFilesFor (ordinal order, lecture kind with an archive only, the concept's own file by its K1
  * handle, real extensions, the legacy JSON fallback); the migration SQL builds what `prisma db push` builds
  * (`shapeOf` below); `src/lib/concepts/concept-team-runs.ts › settleRun` arms an upload's T1 videos
- * exactly once, before its push (a push that throws still leaves them), and never for a sheet, import, failed,
+ * exactly once, and never for a sheet, import, failed,
  * cancelled or stream-closed run.
  */
 import fs from "node:fs";
@@ -169,7 +169,7 @@ async function settle(db: PrismaClient) {
     await db.appConfig.create({ data: { userId, language: "german", notebookLmOverride: gate, conceptsOverride: true, conceptEngine: "team", notebookLmUrl: "https://nlm.example.test" } });
     return userId;
   };
-  const closeRun = async (c: { kind?: "upload" | "sheet" | "import"; gate?: false; job?: string; degraded?: true; failed?: true; stopped?: true; pushThrows?: true }) => {
+  const closeRun = async (c: { kind?: "upload" | "sheet" | "import"; gate?: false; job?: string; degraded?: true; failed?: true; stopped?: true }) => {
     const userId = await account(c.gate ?? true), kind = c.kind ?? "upload";
     const job = await db.backgroundJob.create({ data: { userId, type: `concept_team_${kind}`, status: c.job ?? "processing", subjectMain: SUBJ } });
     const L = await db.conceptLecture.create({ data: { userId, uploadId: job.id, subjectMain: SUBJ, title: "Lagemaße" } });
@@ -182,10 +182,7 @@ async function settle(db: PrismaClient) {
     if (c.degraded) await db.conceptTask.updateMany({ where: { runId: job.id }, data: { status: "cancelled" } });
     if (c.failed) await db.conceptTask.updateMany({ where: { runId: job.id }, data: { status: "failed", error: "Leser ohne Antwort" } });
     if (c.stopped) await db.conceptRun.update({ where: { id: job.id }, data: { status: "cancelled" } });
-    // the push's first read (`concept-team-view.ts › runCounts`) throws: settleRun rejects after closing the run
-    const groupBy = db.conceptFact.groupBy;
-    if (c.pushThrows) (db.conceptFact as unknown as { groupBy: unknown }).groupBy = async () => { throw new Error("push read broke (suite)"); };
-    const final = await settleRun(job.id, NOW).catch((e: Error) => `threw: ${e.message}`).finally(() => { (db.conceptFact as unknown as { groupBy: unknown }).groupBy = groupBy; });
+    const final = await settleRun(job.id, NOW);
     const first = await db.conceptNotebook.count({ where: { userId } });
     const again = await settleRun(job.id, new Date(NOW.getTime() + 60_000));
     return { final, again, first, rows: await db.conceptNotebook.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }) };
@@ -196,10 +193,6 @@ async function settle(db: PrismaClient) {
       === js([["video", "pending", "Median — Lagemaße"], ["video", "pending", "Modus — Lagemaße"]]) && done.rows.every((r) => !r.manual), done);
   const degraded = await closeRun({ degraded: true });
   check("…closed degraded: armed the same way", degraded.final === "degraded" && degraded.rows.length === 2, degraded.final);
-  const pushBroke = await closeRun({ pushThrows: true });
-  check("armed BEFORE the push: a push that throws (settleRun rejects) still leaves both video rows; the run stays closed done",
-    pushBroke.final === "threw: push read broke (suite)" && pushBroke.first === 2 && pushBroke.rows.length === 2 && pushBroke.again === "done"
-    && pushBroke.rows.every((r) => r.kind === "video" && r.status === "pending"), { final: pushBroke.final, again: pushBroke.again, rows: pushBroke.rows.length });
   const none = { sheet: await closeRun({ kind: "sheet" }), import: await closeRun({ kind: "import" }), failed: await closeRun({ failed: true }),
     cancelled: await closeRun({ stopped: true }), streamClosed: await closeRun({ job: "cancelled" }), noGate: await closeRun({ gate: false }) };
   check("never for a sheet or import run, a run that settles failed or cancelled, a job the stream already closed, an account without the gate",

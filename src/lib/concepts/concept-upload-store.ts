@@ -12,9 +12,7 @@
  */
 import { prisma } from "@/lib/db";
 import { deleteFile } from "@/lib/platform/blob-storage";
-import { sendPushNotification } from "@/lib/platform/push";
 import { isTeachable, type AnchorLevel, type CardKind, type FactStatus, type FactType, type Tier } from "@/lib/concepts/concept-facts";
-import { conceptRunErrorMessage } from "@/lib/concepts/concept-run-errors";
 import { cancelWaitingTasks } from "@/lib/concepts/concept-team-queue";
 import { settleRun } from "@/lib/concepts/concept-team-runs";
 import { TEAM_TASK_ERRORS } from "@/lib/concepts/concept-team-policy";
@@ -233,11 +231,10 @@ export async function knowledgeCounts(runId: string): Promise<KnowledgeCounts | 
 
 export interface UploadRemoval { removed: boolean; lectures: number; sources: number; archived: string[] }
 export interface UploadCleanupOptions {
-  /** The failure (its class picks the student's sentence); default: the run's error. */
+  /** The failure; default: the run's error. */
   error?: unknown;
-  /** Seams for suites: the archive delete and the push. */
+  /** Seam for suites: the archive delete. */
   removeFile?: (url: string) => Promise<void>;
-  push?: typeof sendPushNotification;
 }
 const KEPT: UploadRemoval = { removed: false, lectures: 0, sources: 0, archived: [] };
 
@@ -271,13 +268,11 @@ export async function removeUpload(userId: string, uploadId: string, removeFile:
  * An upload that failed before K1 (book §5.2.5 failure matrix; the Reader failed on every attempt,
  * found no unit, or the request failed after storing its sources): unless a fact of it is already
  * verified, its run fails (`TEAM_TASK_ERRORS.runFailed` or the error) with its waiting tasks
- * cancelled, its lectures, sources and archived files go, its job ends `error` (or `cancelled`),
- * and — when a run existed, so the upload's stream may be gone — the push „Konzept-Upload
- * fehlgeschlagen“ says why (`conceptRunErrorMessage`); without a run the request answers itself.
+ * cancelled, its lectures, sources and archived files go, and its job ends `error` (or `cancelled`).
  */
-export async function failUploadBeforeK1(userId: string, uploadId: string, outcome: "error" | "cancelled", now: Date = new Date(), opts: UploadCleanupOptions = {}): Promise<UploadRemoval & { pushed: boolean }> {
-  if (await verifiedOf(userId, uploadId)) return { ...KEPT, pushed: false };
-  const run = await prisma.conceptRun.findFirst({ where: { id: uploadId, userId }, select: { status: true, error: true, language: true, subjectMain: true, label: true, callCount: true } });
+export async function failUploadBeforeK1(userId: string, uploadId: string, outcome: "error" | "cancelled", now: Date = new Date(), opts: UploadCleanupOptions = {}): Promise<UploadRemoval> {
+  if (await verifiedOf(userId, uploadId)) return { ...KEPT };
+  const run = await prisma.conceptRun.findFirst({ where: { id: uploadId, userId }, select: { error: true } });
   const message = opts.error !== undefined ? errText(opts.error) : run?.error ?? TEAM_TASK_ERRORS.runFailed;
   if (run) {
     await prisma.conceptRun.updateMany({
@@ -293,14 +288,7 @@ export async function failUploadBeforeK1(userId: string, uploadId: string, outco
     where: { id: uploadId, userId, status: { in: ["pending", "processing"] } },
     data: { status: outcome, error: outcome === "error" ? message : null, completedAt: now },
   });
-  if (!run || outcome !== "error") return { ...removal, pushed: false };
-  const en = run.language === "english";
-  const text = conceptRunErrorMessage("upload", run.language, opts.error ?? new Error(message), run.callCount === 0 ? "none" : "unknown");
-  await (opts.push ?? sendPushNotification)({
-    title: en ? "❌ Concept upload failed" : "❌ Konzept-Upload fehlgeschlagen",
-    body: `${run.subjectMain || run.label}: ${text}`, tag: `concept-upload-error-${uploadId}`, userId,
-  }).catch((e) => console.error("[concept-upload-store] push failed:", e));
-  return { ...removal, pushed: true };
+  return removal;
 }
 
 /**

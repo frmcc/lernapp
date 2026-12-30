@@ -122,7 +122,6 @@ const HTTP_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 const AUTH_KINDS: [string, string][] = [
   ["uniGate(", "UNIGATE"],
   ["isAdminEmail(", "ADM"],
-  ["resolveCalendarToken(", "CAL"],
   ["widgetUserOf(", "WIDGET"],
   ["timingSafeEqual", "SECRET"],
   ["constructEvent(", "STRIPE-SIG"],

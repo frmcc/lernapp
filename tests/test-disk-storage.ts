@@ -5,7 +5,7 @@
  * Offline, in a temp folder: `src/lib/platform/blob-storage.ts` writes, reads, ranges, streams and deletes below the
  * folder with no Google setting at all, and refuses everything outside it — a path that climbs out, a `file://` URL that
  * names another file of the machine (the process's environment lies in the same view), a sibling folder with the same
- * prefix. `scripts/new-env.mjs` fills only what is empty, never prints a value, and makes a push pair web-push accepts.
+ * prefix. `scripts/new-env.mjs` fills only what is empty, and never prints a value.
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -13,7 +13,6 @@ import os from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { pathToFileURL } from "node:url";
-import webpush from "web-push";
 import { deleteFile, deleteFolder, downloadFile, objectSize, readObjectRange, saveStream, storageUrl, uploadFile } from "../src/lib/platform/blob-storage";
 
 let failures = 0;
@@ -104,20 +103,17 @@ function newEnv(base: string) {
   const value = (name: string) => new RegExp(`^${name}=(.*)$`, "m").exec(env())?.[1] ?? "";
   check("--check without a .env says what to do and fails", run("--check").code === 1);
   const first = run();
-  const secrets = ["NEXTAUTH_SECRET", "CONCEPT_TEAM_SECRET", "NEXT_PUBLIC_VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY"];
+  const secrets = ["NEXTAUTH_SECRET", "CONCEPT_TEAM_SECRET"];
   check("the first run writes .env for its owner only and fills the generated values", first.code === 0 && (fs.statSync(path.join(dir, ".env")).mode & 0o777) === 0o600 && secrets.every((n) => value(n).length >= 40), first.out);
   check("…and prints names, never a value", secrets.every((n) => first.out.includes(n) && !first.out.includes(value(n))));
   check("…the two secrets differ", value("NEXTAUTH_SECRET") !== value("CONCEPT_TEAM_SECRET"));
-  let pair = true;
-  try { webpush.setVapidDetails("mailto:owner@example.test", value("NEXT_PUBLIC_VAPID_PUBLIC_KEY"), value("VAPID_PRIVATE_KEY")); } catch { pair = false; }
-  check("…web-push accepts the pair", pair);
   const missing = run("--check");
   check("--check names what the owner still has to fill in, and fails", missing.code === 1 && ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "ADMIN_EMAILS", "GEMINI_SUBSCRIPTION_EMAILS"].every((n) => missing.out.includes(n)), missing.out);
   const filled = env().replace("GOOGLE_CLIENT_ID=", "GOOGLE_CLIENT_ID=id").replace("GOOGLE_CLIENT_SECRET=", "GOOGLE_CLIENT_SECRET=geheim-7")
-    .replace("ADMIN_EMAILS=", "ADMIN_EMAILS=owner@example.test").replace("GEMINI_SUBSCRIPTION_EMAILS=", "GEMINI_SUBSCRIPTION_EMAILS=owner@example.test").replace(/^VAPID_PRIVATE_KEY=.*$/m, "VAPID_PRIVATE_KEY=");
+    .replace("ADMIN_EMAILS=", "ADMIN_EMAILS=owner@example.test").replace("GEMINI_SUBSCRIPTION_EMAILS=", "GEMINI_SUBSCRIPTION_EMAILS=owner@example.test");
   fs.writeFileSync(path.join(dir, ".env"), filled);
   const again = run();
-  check("a second run changes nothing that is there (half a push pair is left alone)", again.code === 0 && env() === filled && !again.out.includes("geheim-7"), again.out);
+  check("a second run changes nothing that is there", again.code === 0 && env() === filled && !again.out.includes("geheim-7"), again.out);
   check("--check passes when every required value is set", run("--check").code === 0);
 }
 

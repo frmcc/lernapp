@@ -75,11 +75,6 @@ export interface EffectiveAccess {
    * says whose subscription it would be spending.
    */
   subscriptionProvider: boolean;
-  /** The nightly chapter recommendation from the private reading library
-   *  (docs/daily-reading.md). Admin grant with NO user-facing half, on purpose:
-   *  the library is one person's books, and this is what keeps the feature
-   *  single-tenant. */
-  dailyReading: boolean;
   /** The Uni-Portal tab — the TraiNex campus-system mirror (src/lib/uni/uni-sync.ts).
    *  Admin grant, no user-facing half. Single-tenant by nature: the sync uses
    *  university credentials the person entered themselves, so the grant only
@@ -109,7 +104,6 @@ type CfgBits = {
   modelOverride?: boolean | null;
   chemMode?: boolean | null;
   subscriptionOnlyOverride?: boolean | null;
-  dailyReadingOverride?: boolean | null;
   uniPortalOverride?: boolean | null;
   conceptsOverride?: boolean | null;
   conceptEngine?: string | null;
@@ -148,11 +142,8 @@ export function accessFor(user: UserBits, cfg: CfgBits): EffectiveAccess {
     // never disagree, so this grant is inert for the wrong person rather than
     // destructive.
     subscriptionOnly: (cfg?.subscriptionOnlyOverride ?? false) && subscriptionProvider,
-    // Grant-only, no user half and no admin OR-in: it reads a private library and spends subscription quota every evening,
-    // so it is switched on for exactly one person, deliberately, in /admin.
-    dailyReading: cfg?.dailyReadingOverride ?? false,
-    // Same grant shape as dailyReading and for the same reason: the feature
-    // mirrors ONE person's university account.
+    // Grant-only, no user half and no admin OR-in: the feature mirrors ONE
+    // person's university account.
     uniPortal: cfg?.uniPortalOverride ?? false,
     // Grant-only, no admin OR-in: v2 is under construction and changes how the
     // account uploads and studies, so it is switched on per account in /admin.
@@ -173,9 +164,6 @@ export const FAIL_CLOSED: EffectiveAccess = {
   subscriptionOnly: false,
   // A broken lookup must never hand out the owner's personal quota.
   subscriptionProvider: false,
-  // …and must not run the nightly job, which would spend quota on a briefing
-  // it could not have read correctly.
-  dailyReading: false,
   // …and must not show (or sync) somebody's university account either.
   uniPortal: false,
   // …and must not switch Konzept-Lernen on for an account, nor move it from the
@@ -199,7 +187,7 @@ async function readAccess(userId: string): Promise<EffectiveAccess | null> {
           // for notebookLmMode. src/app/page.tsx selects only the grants it shows.
           chemOverride: true, scribbleOverride: true, modelOverride: true,
           chemMode: true,
-          subscriptionOnlyOverride: true, dailyReadingOverride: true, uniPortalOverride: true,
+          subscriptionOnlyOverride: true, uniPortalOverride: true,
           conceptsOverride: true, conceptEngine: true,
         },
       },

@@ -66,7 +66,6 @@ What a session that hands work to other agents cannot see from the code:
 | per-user grants, admin toggles | `src/lib/access/AGENTS.md` · `docs/recipes.md` R1 |
 | Uni-Portal server: TraiNex, sync, worker | `src/lib/uni/AGENTS.md` |
 | Uni-Portal UI: Stundenplan, Materialien | `src/components/AGENTS.md` · `src/app/globals.css` (`uni-cal-*` classes) |
-| Abendkapitel, book library | `src/lib/reading/AGENTS.md` → `docs/daily-reading.md` |
 | any tab, modal, view · state hooks | `src/components/AGENTS.md` · `src/hooks/AGENTS.md` |
 | API routes, auth, frozen URLs | `src/app/api/AGENTS.md` |
 | schema, migrations · tests · scripts | `prisma/AGENTS.md` · `tests/AGENTS.md` · `scripts/AGENTS.md` |

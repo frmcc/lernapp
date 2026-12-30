@@ -1,6 +1,6 @@
 /**
  * The (lecture, study day) ReviewLog row of Konzept-Lernen (D36, O14): the v1 surfaces that read
- * ReviewLog (Statistik, Abendkapitel, the calendar) see one row per lecture and study day, recomputed
+ * ReviewLog (Statistik) see one row per lecture and study day, recomputed
  * from that day's graded attempts after every signal (`concept-memory-store.ts › applyAttemptSignal`)
  * and revision (`concept-memory-replay.ts › reviseAttemptSignal`). Split from `concept-memory-store.ts`
  * along the size cap in the P14 review (round 2).
@@ -28,8 +28,8 @@ export type ReviewLogResult = "created" | "updated" | "deleted" | "none";
  * = lowest depth touched − 1 (0 for breadth only); passed = share correct/pass ≥ PASS_FRACTION
  * and no deep fail with a core gap; feedback = a code line (≤ 1,500 chars) naming shaky concepts.
  * completedAt = the latest answer, clamped to the study day's own date (23:59:59.999 Berlin): an answer
- * between 00:00 and 04:00 still belongs to the day before, and Statistik, the Abendkapitel and the done
- * feed date the row by its calendar day (bug sweep #92).
+ * between 00:00 and 04:00 still belongs to the day before, and Statistik
+ * dates the row by its calendar day (bug sweep #92).
  */
 export async function upsertConceptReviewLog(userId: string, lectureId: string, studyDay: number): Promise<ReviewLogResult> {
   const id = `cl_${lectureId}_${studyDay}`;

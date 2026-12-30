@@ -23,7 +23,7 @@
  * vault as it was (a half list would delete the notes of the lectures that failed).
  * THE KEY is read-only: it opens the export and nothing else (`src/lib/reviews/calendar-token.ts › readTokenFor`). `setup`
  * opens the page that shows it to him, signed in; it lives in ~/.config/lernen/obsidian.json (0600) and is sent only as a
- * header to the server named there. Renewing his calendar links ends it: run `setup` again.
+ * header to the server named there. Raising `AppConfig.calendarTokenVersion` ends it: run `setup` again.
  */
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
@@ -84,7 +84,7 @@ async function ask<T>(c: Config, query: string): Promise<T> {
   } catch (err) {
     return stop(`Der Server ${c.server} antwortet nicht (${err instanceof Error ? err.message : String(err)}).`);
   }
-  if (res.status === 401) stop("Der Server kennt den Schlüssel nicht (401) — er ändert sich, wenn du die Kalender-Links erneuerst. Einmal „setup“ ausführen holt den neuen.");
+  if (res.status === 401) stop("Der Server kennt den Schlüssel nicht (401). Einmal „setup“ ausführen holt den neuen.");
   if (res.status === 403) stop("Konzept-Lernen ist für dieses Konto nicht freigeschaltet (403).");
   if (res.status === 404 && !query) stop("Der Server kennt den Export noch nicht (404): Er läuft noch auf einem Stand vor dem Obsidian-Export.");
   if (!res.ok) stop(`Der Server antwortet mit ${res.status} auf ${query || "den Index"}.`);

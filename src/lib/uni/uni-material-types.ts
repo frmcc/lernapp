@@ -41,7 +41,7 @@ export function materialFileHeaders(filename: string, contentType: string): Reco
   const inline = (INLINE_MEDIA_TYPES as readonly string[]).includes(type);
   const charset = type === "text/plain" ? /;\s*charset="?([\w.:-]+)"?/i.exec(contentType)?.[1] : undefined;
   // RFC 5987 pair — headers are ByteStrings, so the plain filename must be
-  // ASCII while filename* carries the real one (api/library/reading's trap).
+  // ASCII while filename* carries the real one.
   const asciiName = filename.replace(/[^\x20-\x7E]/g, "_").replace(/["\\]/g, "_") || "datei";
   const utf8Name = encodeURIComponent(filename).replace(/['()]/g, (c) => "%" + c.charCodeAt(0).toString(16));
   return {

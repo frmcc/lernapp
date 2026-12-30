@@ -294,7 +294,7 @@ export async function repointItems(c: MergeCtx, folded: ReadonlyMap<string, stri
  * [P15 review r2 review DS-03] The (lecture, study day) ReviewLog rows (`concept-review-log.ts › upsertConceptReviewLog`) of
  * the days an answer moved lecture with its item (step 8: the source's own items and twins — a twin of any concept, also
  * one an earlier merge brought in): the target lecture's and the source lecture's recomputed, so each answer counts
- * exactly once in Statistik, Abendkapitel and the calendar — also after an appeal of it, which recomputes its item's
+ * exactly once in Statistik — also after an appeal of it, which recomputes its item's
  * lecture only. Read from the rows (the source lecture's logged days on which his graded answers stand on the target's
  * lecture; no concept filter, P15 visual-check recheck REV-03, RECHK-01: a recompute is idempotent), the target's row
  * first: the source's row of a day stays the resume's marker until both are written (REV-02, RECHK-02), so a cut run

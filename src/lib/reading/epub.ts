@@ -1,8 +1,8 @@
 /**
- * EPUB reading and single-chapter extraction — the deterministic half of the
- * Abendkapitel feature (docs/daily-reading.md). No LLM, no network, no DB:
- * chapter boundaries come out of the book's own package document, which is why
- * the nightly pipeline never has to read a book to choose one.
+ * EPUB reading and single-chapter extraction. No LLM, no network, no DB:
+ * chapter boundaries come out of the book's own package document. This copy uses
+ * `countWords` alone (src/lib/concepts/concept-page-model.ts): the evening chapter
+ * the rest was written for is not part of it.
  *
  * THE ONE THING THIS FILE EXISTS TO GET RIGHT — measured against the real
  * library, 2026-08-12:

@@ -43,8 +43,6 @@ import { QUIZ_PROMPTS_DE, QUIZ_PROMPTS_EN, quizPromptsFor, STUDENT_CONTEXT_DE, S
 import { CHEM_NOTATION_GRADING, CHEM_NOTATION_GRADING_EN, chemNotationGradingFor } from "../src/lib/prompts/chem-prompts";
 import { MATH_NOTATION_GRADING, MATH_NOTATION_GRADING_EN, mathNotationGradingFor } from "../src/lib/prompts/math-prompts";
 import { PSYCH_DIDACTICS_GRADING, PSYCH_DIDACTICS_GRADING_EN, psychDidacticsGradingFor } from "../src/lib/prompts/psych-prompts";
-import { SHORTLIST_SYSTEM, JUDGE_SYSTEM } from "../src/lib/reading/daily-reading";
-import { CATALOGUE_SYSTEM_INSTRUCTION } from "../src/lib/reading/library";
 
 const SNAPSHOT_URL = new URL("./snapshots/prompt-snapshot.json", import.meta.url);
 const SNAPSHOT_PATH = fileURLToPath(SNAPSHOT_URL);
@@ -60,8 +58,6 @@ const PROMPT_SOURCES = [
   "src/lib/prompts/chem-prompts.ts",
   "src/lib/prompts/math-prompts.ts",
   "src/lib/prompts/psych-prompts.ts",
-  "src/lib/reading/daily-reading.ts",
-  "src/lib/reading/library.ts",
 ];
 
 // ── The census ───────────────────────────────────────────────────────────────
@@ -114,11 +110,6 @@ for (const [name, text] of [
   ["PSYCH_DIDACTICS_GRADING", PSYCH_DIDACTICS_GRADING],
   ["PSYCH_DIDACTICS_GRADING_EN", PSYCH_DIDACTICS_GRADING_EN],
 ] as [string, string][]) add(name, text);
-
-// 4. The three English-only system instructions (D15: they stay English by design).
-add("SHORTLIST_SYSTEM", SHORTLIST_SYSTEM);
-add("JUDGE_SYSTEM", JUDGE_SYSTEM);
-add("CATALOGUE_SYSTEM_INSTRUCTION", CATALOGUE_SYSTEM_INSTRUCTION);
 
 // ── Compare or update ────────────────────────────────────────────────────────
 

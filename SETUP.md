@@ -104,9 +104,8 @@ to the person. In the browser, signed in as them, at `https://console.cloud.goog
 4. The person copies client ID and client secret into `.env` themselves (`GOOGLE_CLIENT_ID`,
    `GOOGLE_CLIENT_SECRET`), in an editor, not through the chat.
 
-Also in `.env`: `ADMIN_EMAILS` (who may open `/admin`), `GEMINI_SUBSCRIPTION_EMAILS` (who may
-use the Gemini subscription) and `VAPID_EMAIL=mailto:<address>`. For one person all three are the
-same address, the one they sign in with. Then:
+Also in `.env`: `ADMIN_EMAILS` (who may open `/admin`) and `GEMINI_SUBSCRIPTION_EMAILS` (who may
+use the Gemini subscription). For one person both are the same address, the one they sign in with. Then:
 
 ```bash
 node scripts/new-env.mjs --check
@@ -161,7 +160,7 @@ typecheck and tests.
 
 ## 8 · The clock
 
-Without it nothing happens at night, uploads stall half-way and no reminder arrives.
+Without it nothing happens at night and uploads stall half-way.
 
 ```bash
 VPS_CLOCK=on ./deploy-vps.sh
@@ -187,7 +186,7 @@ VPS_CLOCK=on ./deploy-vps.sh
 2. Answer a round.
 3. Logs say who served it: on the server, `docker logs --since 1h srs-app-1 | grep GeminiCLI`
    shows „subscription, not billed“.
-4. On the phone: open the address, add it to the home screen, allow notifications.
+4. On the phone: open the address and add it to the home screen.
 5. The next morning: `journalctl -t srs-db` on the server shows the first backup.
 
 Finish by telling the person three things: the address of their app; that `.env` and the key file
@@ -203,8 +202,7 @@ belong into a password manager; and the weekly backup from `docs/flat-rate-serve
 - **Term dates and days off** are in the code: `src/lib/concepts/concept-calendar.ts › TERM_WS2026`
   (winter term 2026/27).
 - **Not set up here, and not needed:** NotebookLM videos (`docs/notebooklm-wrapper.md`), the
-  Uni-Portal tab (one particular university's TraiNex), the evening chapter
-  (`docs/daily-reading.md`), payments (Stripe). They stay invisible or off as long as their
+  Uni-Portal tab (one particular university's TraiNex), payments (Stripe). They stay invisible or off as long as their
   settings are empty and their switches in `/admin` are off.
 - **Trying things without the server:** `scripts/dev-local.sh`, on `http://localhost:3002`, with a
   database of its own.

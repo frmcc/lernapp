@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
  *   GET /api/concepts/obsidian?plugin=vault     → a starter vault with the plugin installed, as a zip — session only
  *
  * Auth: Bearer read-only key (`src/lib/reviews/calendar-token.ts › readTokenFor`, scope "obsidian": it opens this route and
- * nothing else, writes nothing, and ends when he renews his calendar links) or the session — else 401; the `concepts`
+ * nothing else, writes nothing, and ends when his `calendarTokenVersion` is raised) or the session — else 401; the `concepts`
  * grant — else 403; a lecture that is not his answers 404. `?connect` is how the script's setup gets its key: he opens it
  * signed in and copies the line; a request that came with a key never gets one.
  * `?plugin` is the same for a device without a shell (`src/lib/concepts/obsidian-plugin.ts`): the plugin syncs inside
