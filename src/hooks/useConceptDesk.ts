@@ -64,6 +64,8 @@ export interface UseConceptDeskParams {
   /** The account's engine as the server resolved it (`access.conceptEngine`): the desk's engine while it holds no deck,
    *  so a team account's desk and library never stand in the ladder's frame while the deck is on its way. */
   conceptEngine?: ConceptEngine;
+  /** „Merkbilder“ is on (useConceptImageSwitch); off, the library asks for none and shows none. */
+  imagesOn?: boolean;
   activeTabRef: RefObject<string>;
   setActiveTab: Dispatch<SetStateAction<string>>;
   newBgTask: (t: Omit<BgTask, "id" | "startedAt">) => string;
@@ -118,7 +120,7 @@ function resultRows(results: AttemptView[], s: RundeState, openId: string | null
  * host of a module card's „Übungsblatt hinzufügen“ (`sheetHost`, P14).
  */
 export function useConceptDesk({
-  conceptsGranted, activeTab, bgTasks, addToast, language, initialConceptDeck, laterConceptDeck = null, conceptEngine, activeTabRef, setActiveTab, newBgTask,
+  conceptsGranted, activeTab, bgTasks, addToast, language, initialConceptDeck, laterConceptDeck = null, conceptEngine, imagesOn = true, activeTabRef, setActiveTab, newBgTask,
   patchBgTask, dismissBgTask, setPendingWork, setShowCreditsModal, refreshBalance,
   scribbleEnabled, symbolCategories, symbolCategory, chooseSymbolCategory, symbolBarDefaultOpen,
   symbolBarOpenByTask, setSymbolOpenForTask, chemRecents, chemEnabled, blockAnswerPaste, revertGuardRef, lastChemFixRef,
@@ -257,7 +259,7 @@ export function useConceptDesk({
   const queue = useConceptQueue({ active, day, activeTab, activeTabRef, fetchDeck, addToast, language });
   // The live builds: the library's rows follow them (below), and the Merkbilder read anew as one leaves (its run armed them).
   const deskBuilds = active ? queue.lectures ?? day?.building ?? NO_BUILDS : null;
-  const images = useConceptImages({ active, activeTab, bgTasks, deskBuilds, addToast, language });
+  const images = useConceptImages({ active: active && imagesOn, activeTab, bgTasks, deskBuilds, addToast, language });
   // The Runde's „aus Bild gelesen“ tap goes out through the library's tracking (P13). „Stimmt nicht“ took the items
   // resting on the fact out of the Runde's queue on the server: the Runde on screen is read anew (`useConceptRunde ›
   // refetch`, through refs assigned after it — hooks rule 1), so he moves past them instead of answering one that is

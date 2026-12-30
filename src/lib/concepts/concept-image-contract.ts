@@ -36,7 +36,7 @@ export interface ConceptImageView {
 
 /** `GET /api/concepts/images`. */
 export interface ConceptImagesResponse {
-  /** Whether personal Gemini-Abo image generation is unlocked for this account. */
+  /** Whether pictures can be made: the personal subscription, chosen as the AI source, and „Merkbilder“ on. */
   enabled: boolean;
   /** conceptId → its Merkbild row. */
   images: Record<string, ConceptImageView>;
@@ -51,7 +51,7 @@ export type ConceptImageAction =
   | { action: "retry"; id: string }
   | { action: "delete"; id: string };
 
-export type ConceptImageActionReason = "up_to_date" | "in_progress" | "not_found" | "no_abo";
+export type ConceptImageActionReason = "up_to_date" | "in_progress" | "not_found" | "no_abo" | "off";
 
 export interface ConceptImageActionResult {
   armed: number;

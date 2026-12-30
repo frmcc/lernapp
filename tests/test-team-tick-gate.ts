@@ -222,7 +222,7 @@ async function main() {
     {
       const prevSub = process.env.GEMINI_SUBSCRIPTION_EMAILS;
       process.env.GEMINI_SUBSCRIPTION_EMAILS = "gate-team@example.test";
-      await prisma.appConfig.update({ where: { userId: U }, data: { modelOverride: true } });
+      await prisma.appConfig.update({ where: { userId: U }, data: { modelOverride: true, aiModel: "gemini-cli-flash-latest" } });
       try {
         await flips("a due pending Merkbild row", "image-due", NOON,
           () => prisma.conceptImage.create({ data: { userId: U, lectureId: LECTURE, conceptId: "c-img-1", status: "pending" } }),

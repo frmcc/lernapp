@@ -121,6 +121,7 @@ export async function sweepConceptImages(
 
       for (let i = 0; i < IMAGE_POLICY.batchLimit; i++) {
         if (batchStop) break;
+        if (i > 0 && !(await imageAccess(userId))) break; // switched off while the last picture was made
         if (await hasInteractiveTasks(userId, clock())) {
           out.yielded = true;
           break;

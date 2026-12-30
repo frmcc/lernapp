@@ -10,6 +10,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { PrismaClient } from "@prisma/client";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { AdvancedSettings, type AdvancedSettingsProps } from "../src/components/settings/AdvancedSettings";
+import { SOURCE_MODEL } from "../src/lib/llm/ai-source";
 import { check, failures, withDb } from "./module-db-harness";
 
 const SUBJ = "Statistik I";
@@ -220,16 +224,19 @@ async function runDbSuite(db: PrismaClient) {
       conceptsOverride: true,
       conceptEngine: "team",
       modelOverride: true,
+      aiModel: SOURCE_MODEL.abo,
     });
     const saasId = await mkUser("saas-paid@example.test", {
       conceptsOverride: true,
       conceptEngine: "team",
       modelOverride: true,
+      aiModel: SOURCE_MODEL.abo,
     });
     const ladderId = await mkUser("ladder-abo@example.test", {
       conceptsOverride: true,
       conceptEngine: "ladder",
       modelOverride: true,
+      aiModel: SOURCE_MODEL.abo,
     });
 
     console.log("§3 Abo-only access gate & upload arming");
@@ -461,6 +468,56 @@ async function runDbSuite(db: PrismaClient) {
     const readyMap = await store.readyImagesByConcept(ownerId, [cKern1.id, cRepeat.id]);
     check("readyImagesByConcept resolves direct concept and same-module conceptKey repeat fallback",
       readyMap.get(cKern1.id)?.id === varianzRow!.id && readyMap.get(cRepeat.id)?.id === varianzRow!.id);
+
+    console.log("§7 the switch „Merkbilder“, and the paid API as the AI source");
+    const tSwitch = new Date(tFail.getTime() + 3 * HOUR);
+    const cSwitch = await db.concept.create({
+      data: { userId: ownerId, lectureId: lec2.id, semester: 1, subjectMain: SUBJ, handle: "K11", name: "Kovarianz", rank: "A", card: "{}", kern: true },
+    });
+    await store.armConceptImage(ownerId, cSwitch.id, tSwitch);
+    const set = (data: Record<string, unknown>) => db.appConfig.update({ where: { userId: ownerId }, data });
+    let drawn = 0;
+    const draw = { allowCli: async () => true, generateImage: async () => { drawn++; return { bytes: fakeJpeg("sw"), mimeType: "image/jpeg" as const, servedModel: "gemini-4-hydrogen-low", inputTokens: 1, outputTokens: 1 }; } };
+    const state = async () => {
+      const fresh = await db.conceptLecture.create({ data: { userId: ownerId, uploadId: `run-sw-${drawn}-${Math.random()}`, title: "Regression", semester: 1, subjectMain: "Statistik II", status: "ready" } });
+      await db.concept.create({ data: { userId: ownerId, lectureId: fresh.id, semester: 1, subjectMain: "Statistik II", handle: "K1", name: "Steigung", rank: "A", card: "{}", kern: true } });
+      const before = drawn;
+      const out = {
+        access: await store.imageAccess(ownerId), armed: await store.armUploadImages({ id: fresh.uploadId, userId: ownerId, kind: "upload" }, "done"),
+        gate: (await tickGate.tickWouldAct(ownerId, tSwitch)).forward.includes("image-due"),
+        drawn: (await sweep.sweepConceptImages(ownerId, tSwitch, draw), drawn - before), runde: (await store.readyImagesByConcept(ownerId, [cKern1.id, cRepeat.id])).size,
+      };
+      await db.conceptLecture.delete({ where: { id: fresh.id } });
+      return JSON.stringify(out);
+    };
+    const stored = await db.conceptImage.count({ where: { userId: ownerId, imageFile: { not: null } } });
+    await set({ conceptImages: false });
+    const off = await state();
+    check("off: none is ordered at an upload, none is due for the clock, none is made, and a Runde shows none — not even a repeat's",
+      off === JSON.stringify({ access: false, armed: 0, gate: false, drawn: 0, runde: 0 }), off);
+    check("…nothing is deleted: the stored ones are still there", (await db.conceptImage.count({ where: { userId: ownerId, imageFile: { not: null } } })) === stored && stored > 0, stored);
+    await set({ conceptImages: true, aiModel: SOURCE_MODEL.api });
+    const api = await state();
+    check("on, with „Bezahlte API“ as the source: none is ordered or made (nothing waits for a login), the stored ones show",
+      api === JSON.stringify({ access: false, armed: 0, gate: false, drawn: 0, runde: 2 }), api);
+    await set({ aiModel: SOURCE_MODEL.abo });
+    const stopAfterFirst = drawn;
+    await store.armConceptImage(ownerId, cNonKern.id, tSwitch);
+    await sweep.sweepConceptImages(ownerId, tSwitch, { ...draw, generateImage: async () => { await set({ conceptImages: false }); return draw.generateImage(); } });
+    check("switched off while one is drawn: that one is the last", drawn - stopAfterFirst === 1, drawn - stopAfterFirst);
+    await set({ conceptImages: true });
+    const on = JSON.parse(await state()) as { access: boolean; armed: number; gate: boolean; drawn: number; runde: number };
+    check("on again: the waiting one is drawn, new uploads get theirs, the Runde shows them", on.access && on.armed === 1 && on.gate && on.drawn >= 1 && on.runde === 2, on);
+
+    const settings = (over: Partial<AdvancedSettingsProps>) => renderToStaticMarkup(createElement(AdvancedSettings, {
+      settingsTab: "advanced", language: "german", chemEnabled: false, toggleChemMode: async () => {}, chemBusy: false,
+      conceptImages: true, conceptImagesBusy: false, toggleConceptImages: async () => {}, ...over,
+    }));
+    const switchOf = (html: string, name: string) => new RegExp(`<button[^>]*role="switch"[^>]*aria-checked="(true|false)"[^>]*aria-label="${name}"`).exec(html)?.[1] ?? null;
+    check("Settings › „Erweitert“: the switch says its state, in both languages; an account without pictures has none",
+      switchOf(settings({}), "Merkbilder umschalten") === "true" && settings({}).includes("Merkbilder an") && switchOf(settings({ conceptImages: false }), "Merkbilder umschalten") === "false"
+      && settings({ conceptImages: false, language: "english" }).includes("Memory images off") && !settings({ conceptImages: null }).includes("Merkbilder")
+      && switchOf(settings({ conceptImages: null }), "Chemie-Modus umschalten") === "false");
 
     const itemQuick = await db.conceptItem.create({
       data: {

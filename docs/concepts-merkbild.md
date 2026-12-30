@@ -25,6 +25,19 @@ Visual mnemonics („Merkbilder“) generated through the Antigravity CLI's buil
   - In the **Bibliothek**, it renders inside `src/components/concepts/ConceptCardView.tsx` **under the due veil**
     (`blur-[6px]` when `dueToday && !revealed`).
 
+## The switch
+
+„Merkbilder“ in Settings › „Erweitert“ (`src/components/settings/AdvancedSettings.tsx`, state in
+`src/hooks/useConceptImageSwitch.ts`, action `update_concept_images` of `src/app/api/settings/route.ts`,
+`AppConfig.conceptImages`, on by default, migration `20261230220000_concept_images_switch`). One read decides for every
+caller, `src/lib/concepts/concept-image-store.ts › imageSettings`:
+
+- **Off:** an upload orders none, the clock sees none due, the sweep makes none (one being drawn is the last), the GET
+  lists none, a Runde shows none. Nothing is deleted; a waiting row goes on when it is on again. A lecture uploaded while
+  it was off gets none by itself; its cards offer „Merkbild erstellen“.
+- **„Bezahlte API“ as the AI source** (`src/lib/llm/ai-source.ts › aiSourceOf`): only the subscription's image generator
+  draws, so none is ordered or made and no row waits for a login; the stored ones show.
+
 ## Pipeline & storage
 
 1. **Table & migration:** `prisma/schema.prisma › ConceptImage`, additive migration

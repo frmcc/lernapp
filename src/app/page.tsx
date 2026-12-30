@@ -32,7 +32,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
       where: { userId: session.user.id },
       // Keep in sync with the select in src/lib/access/access.ts readAccess — a
       // column missing from either one resolves as absent (fails closed).
-      select: { language: true, currentSemester: true, modulePresets: true, chemOverride: true, scribbleOverride: true, modelOverride: true, chemMode: true, uniPortalOverride: true, conceptsOverride: true, conceptEngine: true, showName: true },
+      select: { language: true, currentSemester: true, modulePresets: true, chemOverride: true, scribbleOverride: true, modelOverride: true, chemMode: true, uniPortalOverride: true, conceptsOverride: true, conceptEngine: true, showName: true, conceptImages: true },
     }),
   ]);
   const [account, passRate30] = await Promise.all([readAccount(), fetchPassRate30(session.user.id)]);
@@ -102,6 +102,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ [
       conceptsGranted={access.concepts}
       laterConceptDeck={laterConceptDeck}
       conceptEngine={access.conceptEngine}
+      // null: an account that never has Merkbilder (only the subscription draws them) sees no switch.
+      initialConceptImages={access.concepts && access.conceptEngine === "team" && access.subscriptionProvider ? (config?.conceptImages ?? true) : null}
       initialTab={initialTab}
     />
   );

@@ -7,10 +7,12 @@ import { accessForUser } from "@/lib/access/access";
 import type {
   ConceptImageAction,
   ConceptImageActionResult,
+  ConceptImagesResponse,
 } from "@/lib/concepts/concept-image-contract";
 import {
   armConceptImage,
   deleteConceptImage,
+  imageSettings,
   needsImageSweep,
   readConceptImages,
   regenerateConceptImage,
@@ -34,17 +36,19 @@ const SHAPE = 'Expected {action:"create"|"regenerate", conceptId} | {action:"ret
  *   POST {action:"delete", id}             → delete a stored Merkbild row and remove its blob
  *
  * Session (401), `concepts` grant (403), engine "team" (409). Generation actions additionally require
- * `access.subscriptionProvider` and `geminiCliAllowedForUser` (403 `{error:"abo", reason:"no_abo"}`).
+ * `access.subscriptionProvider`, `geminiCliAllowedForUser` and the subscription as the AI source (403 `reason:"no_abo"`).
+ * With „Merkbilder“ off (`› imageSettings`) the GET lists none and the generation actions answer 403 `reason:"off"`.
  */
-async function gate(): Promise<{ userId: string; abo: boolean } | NextResponse> {
+async function gate(): Promise<{ userId: string; abo: boolean; shown: boolean } | NextResponse> {
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id;
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const access = await accessForUser(userId);
   if (!access.concepts) return NextResponse.json({ error: "concepts" }, { status: 403 });
   if (access.conceptEngine !== "team") return NextResponse.json({ error: "engine" }, { status: 409 });
-  const abo = access.subscriptionProvider && (await geminiCliAllowedForUser(userId));
-  return { userId, abo };
+  const { shown, made } = await imageSettings(userId);
+  const abo = made && access.subscriptionProvider && (await geminiCliAllowedForUser(userId));
+  return { userId, abo, shown };
 }
 
 const isId = (x: unknown): x is string => typeof x === "string" && x.length > 0 && x.length <= ID_MAX;
@@ -64,6 +68,7 @@ function actionOf(body: unknown): ConceptImageAction | null {
 export async function GET() {
   const g = await gate();
   if (g instanceof NextResponse) return g;
+  if (!g.shown) return NextResponse.json({ enabled: false, images: {}, pollMs: null } satisfies ConceptImagesResponse, { headers: NO_STORE });
   try {
     const now = new Date();
     const view = await readConceptImages(g.userId, g.abo, now);
@@ -98,7 +103,7 @@ export async function POST(req: NextRequest) {
 
     if (!g.abo) {
       return NextResponse.json(
-        { armed: 0, reason: "no_abo" } satisfies ConceptImageActionResult,
+        { armed: 0, reason: g.shown ? "no_abo" : "off" } satisfies ConceptImageActionResult,
         { status: 403, headers: NO_STORE },
       );
     }

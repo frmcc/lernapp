@@ -87,7 +87,8 @@ is stored but no agent reads it yet (`docs/concepts-project.md`).
 **Merkbilder** (owner, 2026-12-11): visual mnemonics generated through headless `agy` (`image-generator` / Nano Banana)
 strictly on the personal Gemini-Abo (zero paid API fallback). One Merkbild per Kern concept is armed when a team upload
 closes, plus manual create/regenerate in the Bibliothek; revealed under slide citations after answering in a Runde and
-inside concept cards under the due veil (`docs/concepts-merkbild.md`; migration `20261211160000_concept_images`).
+inside concept cards under the due veil. A switch in Settings › „Erweitert“ turns them off
+(`docs/concepts-merkbild.md`; migration `20261211160000_concept_images`).
 
 **Owner-only steps.** The worktree's .env symlink (agents are blocked from creating it; never
 copy .env) — needed from step 1 for real model calls. The UI oracle with the grant off on

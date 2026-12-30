@@ -19,6 +19,7 @@ import {
 import { readProjectModules } from "@/lib/concepts/concept-project-scope";
 import { unitNameKey } from "@/lib/concepts/concept-reader-join";
 import { moduleKeyOf } from "@/lib/concepts/library-sync";
+import { aiSourceOf } from "@/lib/llm/ai-source";
 
 // §1 Policy and gate
 
@@ -37,11 +38,26 @@ export const IMAGE_POLICY = {
   batchLimit: 3,
 } as const;
 
-/** Strictly personal Gemini-Abo gate (root rule 2): concepts + team engine + subscriptionProvider. Fails closed. */
+/**
+ * What the account's own settings say. `shown` = the switch „Merkbilder“ (`AppConfig.conceptImages`, on by default); `made`
+ * = the switch, and the subscription is the AI source: only its image generator draws, so on „Bezahlte API“ no picture is
+ * ordered or waits for a login, while the stored ones still show.
+ */
+export async function imageSettings(userId: string): Promise<{ shown: boolean; made: boolean }> {
+  const row = await prisma.appConfig.findUnique({ where: { userId }, select: { conceptImages: true, aiModel: true } });
+  const shown = row?.conceptImages ?? false;
+  return { shown, made: shown && aiSourceOf(row?.aiModel ?? "") === "abo" };
+}
+
+/** The same switch as a filter, for a read that is no place for a query of its own. */
+const NOT_SWITCHED_OFF: Prisma.ConceptImageWhereInput = { NOT: { user: { appConfig: { is: { conceptImages: false } } } } };
+
+/** Whether pictures are ordered and made: the personal subscription's gate (root rule 2: concepts + team engine +
+ *  subscriptionProvider) and the account's settings. Fails closed. */
 export async function imageAccess(userId: string): Promise<boolean> {
   try {
     const access = await accessForUser(userId);
-    return access.concepts && access.conceptEngine === "team" && access.subscriptionProvider;
+    return access.concepts && access.conceptEngine === "team" && access.subscriptionProvider && (await imageSettings(userId)).made;
   } catch {
     return false;
   }
@@ -391,7 +407,7 @@ export async function storedImageOf(userId: string, id: string): Promise<{ file:
  * The stored Merkbilder for a set of conceptIds (used by Runde verdict views on answer reveal), whatever became of a newer
  * try. Matches directly by `conceptId` first, then falls back to a stored Merkbild in the same
  * `(semester, subjectMain)` module with the same normalized `conceptKey` so deduplicated repeat
- * lectures still reveal their concept's Merkbild.
+ * lectures still reveal their concept's Merkbild. None while „Merkbilder“ is off.
  */
 export async function readyImagesByConcept(
   userId: string,
@@ -402,7 +418,7 @@ export async function readyImagesByConcept(
   if (!ids.length) return out;
 
   const direct = await prisma.conceptImage.findMany({
-    where: { userId, conceptId: { in: ids }, imageFile: { not: null } },
+    where: { userId, conceptId: { in: ids }, imageFile: { not: null }, ...NOT_SWITCHED_OFF },
     select: { id: true, conceptId: true, altText: true, updatedAt: true },
   });
   for (const r of direct) {
@@ -430,6 +446,7 @@ export async function readyImagesByConcept(
       imageFile: { not: null },
       conceptKey: { in: keys },
       lecture: { semester: { in: semesters }, subjectMain: { in: subjects } },
+      ...NOT_SWITCHED_OFF,
     },
     select: {
       id: true,

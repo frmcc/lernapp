@@ -22,6 +22,7 @@ import { useAppearancePrefs } from "@/hooks/useAppearancePrefs";
 import { useSemesterSettings } from "@/hooks/useSemesterSettings";
 import { useUniHandover } from "@/hooks/useUniHandover";
 import { useAnswerTools } from "@/hooks/useAnswerTools";
+import { useConceptImageSwitch } from "@/hooks/useConceptImageSwitch";
 import { useConceptDesk, type UseConceptDeskParams } from "@/hooks/useConceptDesk";
 import { useConceptProjects } from "@/hooks/useConceptProjects";
 import { useAboQuota } from "@/hooks/useAboQuota";
@@ -72,6 +73,7 @@ export default function DashboardClient({
   initialConceptDeck = null,
   laterConceptDeck = null,
   conceptEngine,
+  initialConceptImages = null,
   initialTab,
 }: {
   userName?: string | null;
@@ -112,6 +114,8 @@ export default function DashboardClient({
   laterConceptDeck?: UseConceptDeskParams["laterConceptDeck"];
   /** The account's engine as the server resolved it (access.conceptEngine): the desk's frame until the deck names it. */
   conceptEngine?: UseConceptDeskParams["conceptEngine"];
+  /** „Merkbilder“ on or off (AppConfig.conceptImages); null: an account that never has them, no switch. */
+  initialConceptImages?: boolean | null;
   /** Server-read ?tab= — the way back from the Hörsaal, no tab flash. */
   initialTab?: string;
 }) {
@@ -192,9 +196,10 @@ export default function DashboardClient({
     chooseSymbolCategory, setSymbolOpenForTask, lastChemFixRef, revertGuardRef, rememberFormula, toggleChemMode,
     blockAnswerPaste,
   } = useAnswerTools({ chemGranted, addToast, language });
+  const { conceptImages, conceptImagesBusy, toggleConceptImages } = useConceptImageSwitch({ initialConceptImages, addToast, language });
   // Konzept-Lernen (docs/concepts.md): library + desk; the answer-widget values reach the desk as its `sheet`. Off ⇒ all null.
   const { conceptLibrary, conceptDesk, conceptEscape, openConceptBatch } = useConceptDesk({
-    conceptsGranted, activeTab, bgTasks, addToast, language, initialConceptDeck, laterConceptDeck, conceptEngine, activeTabRef, setActiveTab, newBgTask, patchBgTask,
+    conceptsGranted, activeTab, bgTasks, addToast, language, initialConceptDeck, laterConceptDeck, conceptEngine, imagesOn: conceptImages !== false, activeTabRef, setActiveTab, newBgTask, patchBgTask,
     dismissBgTask, setPendingWork, setShowCreditsModal, refreshBalance, scribbleEnabled,
     symbolCategories, symbolCategory, chooseSymbolCategory, symbolBarDefaultOpen, symbolBarOpenByTask,
     setSymbolOpenForTask, chemRecents, chemEnabled, blockAnswerPaste, revertGuardRef, lastChemFixRef, rememberFormula,
@@ -430,6 +435,7 @@ export default function DashboardClient({
               <AdvancedSettings
                 settingsTab={settingsTab} language={language} chemEnabled={chemEnabled}
                 toggleChemMode={toggleChemMode} chemBusy={chemBusy}
+                conceptImages={conceptImages} conceptImagesBusy={conceptImagesBusy} toggleConceptImages={toggleConceptImages}
               />
 
               {adminSettings && canManageModels && (

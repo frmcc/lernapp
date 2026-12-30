@@ -16,7 +16,7 @@ import { requestTimeout } from "@/lib/concepts/runde-sync";
 import type { BgTask } from "@/lib/jobs/bg-tasks";
 
 export interface UseConceptImagesParams {
-  /** Concepts granted and engine "team"; false keeps the hook inert (no request, no timer). */
+  /** Concepts granted, engine "team" and „Merkbilder“ on; false keeps the hook inert (no request, no timer). */
   active: boolean;
   activeTab: string;
   bgTasks: BgTask[];
@@ -53,6 +53,7 @@ const REASONS: Readonly<Record<ConceptImageActionReason, readonly [string, strin
   in_progress: ["Merkbild wird schon erstellt", "Memory image is already being created", false],
   not_found: ["Nicht gefunden", "Not found", true],
   no_abo: ["Merkbilder laufen nur über das persönliche Gemini-Abo.", "Memory images only run on the personal Gemini subscription.", true],
+  off: ["Merkbilder sind ausgeschaltet (Einstellungen › Erweitert).", "Memory images are switched off (Settings › Advanced).", true],
 };
 const isReason = (r: unknown): r is ConceptImageActionReason =>
   typeof r === "string" && Object.prototype.hasOwnProperty.call(REASONS, r);

@@ -349,14 +349,15 @@ model AppConfig {
   // no debt, never demoted) — read-time only, no memory row is written; an entry switched off is
   // kept, its `at` restarting the chronic-debt clock. One column: a write is one compare-and-set.
   conceptT1Only            String?
-  // „Überblick zuerst“ (his switch on the Heute desk, 2026-11-29; src/lib/concepts/concept-day-overview.ts): while on, a
-  // module card on „Heute“ shows the stored overview (line of argument, Kern) of each lecture whose first questions its
-  // Runden hold. Display only: nothing is planned, asked or graded differently, and off sends the day view unchanged.
+  // „Überblick zuerst“ — not in this copy: the column stays, unread.
   conceptOverviewFirst     Boolean  @default(false)
   // „Kurzstart“ (his second desk switch, 2026-11-29; src/lib/concepts/concept-rounds.ts › SHORT_FIRST): while on, the day's
   // first Runde is a short one (about five quick cards) until any Runde was started. Only the split of the day's planned
   // items into Runden differs — the plan, its dates and grades are the same; off, the Runden are the ones before the switch.
   conceptShortStart        Boolean  @default(false)
+  // „Merkbilder“ (Settings › „Erweitert“; docs/concepts-merkbild.md › "The switch"): off, none is ordered, made or shown;
+  // the stored ones stay and are back when it is on again.
+  conceptImages            Boolean  @default(true)
   // Chemistry mode as a USER preference (the one AI-adjacent setting users may
   // flip themselves): null = follow the grants (allowlist/plan/chemOverride),
   // true/false = the user's explicit choice, which wins in both directions.

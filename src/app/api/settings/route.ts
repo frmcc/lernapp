@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const { action, presets, language, stepModels, showName, chemMode } = body;
+    const { action, presets, language, stepModels, showName, chemMode, conceptImages } = body;
     const userId = session.user.id;
     const config = await getOrCreateConfig(userId); // ensure config exists
     const currentUser = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, plan: true } });
@@ -148,6 +148,15 @@ export async function POST(req: NextRequest) {
       }
       const updated = await prisma.appConfig.update({ where: { userId }, data: { showName } });
       return NextResponse.json({ showName: updated.showName });
+    }
+
+    if (action === "update_concept_images") {
+      // „Merkbilder“ (docs/concepts-merkbild.md › "The switch"): off, none is ordered, made or shown; nothing is deleted.
+      if (typeof conceptImages !== "boolean") {
+        return NextResponse.json({ error: "conceptImages must be a boolean" }, { status: 400 });
+      }
+      const updated = await prisma.appConfig.update({ where: { userId }, data: { conceptImages } });
+      return NextResponse.json({ conceptImages: updated.conceptImages });
     }
 
     if (action === "update_step_models") {
