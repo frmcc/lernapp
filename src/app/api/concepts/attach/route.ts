@@ -5,6 +5,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { accessForUser } from "@/lib/access/access";
 import { attachView } from "@/lib/concepts/concept-attach-queries";
+import { CONCEPT_POLICY } from "@/lib/concepts/concept-policy";
 import { attachIdOf, isDeckForm, startAttach, startDeckAttach } from "@/lib/quiz/concept-team-attach";
 import { kickIfStale, kickOrigin, startDrainIfIdle } from "@/lib/team/team-kick";
 
@@ -20,6 +21,7 @@ import { kickIfStale, kickOrigin, startDrainIfIdle } from "@/lib/team/team-kick"
  *        the drain after the answer (`startDrainIfIdle`, reason "attach").
  *   POST multipart {lectureId, deck: "1", language} → 201 `AttachView`: „Prüffragen der Folien nachlesen“ (owner, 2026-11-17;
  *        `› startDeckAttach`) — no file: the lecture's own check questions read again and mapped like a Kontrollfragen file.
+ *        Switched off in this copy (`CONCEPT_POLICY.examCues`): such a form answers 400 like any form without a file.
  *
  * Session (401), the `concepts` grant (403), engine "team" (409 `{ error: "engine" }`); a malformed lecture id 400, a
  * lecture that is not his or no team lecture 404. No credit gate: an attach run takes no module credits (the drain's
@@ -65,7 +67,7 @@ export async function POST(req: NextRequest) {
   if (g instanceof NextResponse) return g;
   const form = await req.formData().catch(() => null);
   try {
-    const started = isDeckForm(form) ? await startDeckAttach(g.userId, form) : await startAttach(g.userId, form, { uniPortal: g.uniPortal });
+    const started = CONCEPT_POLICY.examCues.on && isDeckForm(form) ? await startDeckAttach(g.userId, form) : await startAttach(g.userId, form, { uniPortal: g.uniPortal });
     if (!started.ok) return NextResponse.json({ error: started.error }, { status: started.status });
     const origin = kickOrigin(req.headers);
     after(async () => {

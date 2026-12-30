@@ -295,11 +295,11 @@ async function main() {
     const figure = { factId: "F1", lectureId: "L2", lectureNo: 2, moduleCode: "M5", page: 7, text: "Abbildung 3: Boxplot der Reaktionszeiten" };
     const withData = plain(desk(undefined, dayView({ taps: { figures: [figure], merges: [], kern: [], conflicts: [] }, exams: [row("e1", S3, "M5")],
       proposals: [{ id: "p1", label: "Mehr Zeit", from: "2026-11-16", to: null, minutesDelta: 15, projection: null }] }))), without = plain(desk());
-    check("with data: the figure tap line, „Nächste Klausuren“, the proposal with „Anpassen“; „Tagesbudget“ on every team day",
+    check("with data: the figure tap line, „Nächste Klausuren“, the proposal with „Anpassen“; „Lernzeit“ on every team day",
       withData.includes("1 Abbildungs-Fakt wartet auf dein „Stimmt“ — ansehen") && withData.includes("Nächste Klausuren")
-      && withData.includes("Vorschlag: ab 16.11. +15 Min an Lerntagen") && withData.includes("Anpassen") && withData.includes("Tagesbudget"), withData);
-    check("…without: none of them but „Tagesbudget“", !without.includes("Abbildungs-Fakt") && !without.includes("Nächste Klausuren") && !without.includes("Vorschlag:")
-      && without.includes("Tagesbudget"));
+      && withData.includes("Vorschlag: ab 16.11. +15 Min an Lerntagen") && withData.includes("Anpassen") && withData.includes("Lernzeit"), withData);
+    check("…without: none of them but „Lernzeit“", !without.includes("Abbildungs-Fakt") && !without.includes("Nächste Klausuren") && !without.includes("Vorschlag:")
+      && without.includes("Lernzeit"));
     const d = deskTree((x) => ({ ...x, openModule: rec("openModule") }), dayView({ exams: [row("e1", S3, "M5")] })), dp = one(d.tree, "ConceptDayPlan");
     check("ConceptDayPlan's P13 props are the bundle's: taps, the mock's forecast / accept / resume, the budget and its proposal",
       !!dp && dp.onTap === d.b.onTap && dp.onStartMock === d.b.mock.openPredict && dp.onAcceptMock === d.b.mock.accept && dp.onResumeMock === d.b.mock.resume

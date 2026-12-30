@@ -1,13 +1,12 @@
 "use client";
 // ConceptDayPlan: the desk's day under engine "team" — minutes bar, the day's Runden in one card per module (ConceptDayRunden) or
-// the empty state, new results, the tap lines, „Im Bau“, the next exams, then one card of two folds — what was left out
-// (ConceptDayDetails) and today by module —, the budget proposal, the budget and his desk switches. Labels come from the
+// the empty state, new results, the tap lines, „Im Bau“, the next exams, today by module, the budget proposal, the budget and his desk switches. Labels come from the
 // server's day; no client clock, never an item's text. A P13 part renders only with its props, so without them the day reads as
 // P10 left it.
 
 import { BookOpenIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import { ConceptBudget, type ConceptBudgetProps } from "@/components/concepts/ConceptBudget";
-import { ConceptDayDetails, FOLD_SUMMARY, moduleNames } from "@/components/concepts/ConceptDayDetails";
+import { FOLD_SUMMARY, moduleNames } from "@/components/concepts/ConceptDayDetails";
 import { ShortStartSwitch } from "@/components/concepts/ConceptDayOverview";
 import { RundeHead, RundeRow, ownTopics, rundenByModule, sharedExamChips } from "@/components/concepts/ConceptDayRunden";
 import { ConceptDayTaps } from "@/components/concepts/ConceptDayTaps";
@@ -155,7 +154,7 @@ export interface ConceptDayPlanProps {
   onStartMock?: (target: { mockId: string; day: string | null }) => void;
   onAcceptMock?: (mockId: string) => void;
   onResumeMock?: (rundeId: string) => void;
-  /** P13: „Tagesbudget“ in the tools row (useConceptBudget's editor). */
+  /** P13: „Lernzeit“ in the tools row (useConceptBudget's editor). */
   budget?: Omit<ConceptBudgetProps, "day" | "language">;
   /** [2026-11-29] „Kurzstart“ (useConceptBudget's `shortStart`): the desk's own switch. The short first Runde itself comes
    *  with the day's Runden (the server splits them). Absent: no switch. */
@@ -177,13 +176,13 @@ export function ConceptDayPlan({
   // the lead is the first startable row on screen: the active Runde, else the first planned (the cards keep the server's order of both)
   const groups = rundenByModule(day.runden), rows = groups.flat();
   const lead = rows.find((r) => r.state === "active") ?? rows.find((r) => r.state === "planned") ?? null;
-  const empty = day.studyDay && day.runden.length === 0 && building.length === 0 && day.dropped.length === 0;
+  const empty = day.studyDay && day.runden.length === 0 && building.length === 0;
+  // something is due but found no place today (no minutes left, its questions still being written): the empty state says so
+  const later = day.dropped.length > 0;
   const sprinting = !!day.sprints?.some((x) => x.phase === "runs"); // its section stands above, with work in it
   const shownResults = results.filter((a) => a.next === null);
   const shownBuilding = building.slice(0, BUILDING_SHOWN);
   const moreBuilding = building.length - shownBuilding.length;
-  // „Nächste Klausuren“ renders with all four of its props, and then carries the exam-day projections
-  const strip = !!(onOpenExam && onStartMock && onAcceptMock && onResumeMock);
   // An upload's topics share one run and so one „Was du lernst“: on its first badge only.
   const studiedOn = new Set<string>();
   const seenRuns = new Set<string>();
@@ -223,11 +222,13 @@ export function ConceptDayPlan({
             <BookOpenIcon className="w-6 h-6 text-ink-400" strokeWidth={1.6} />
           </div>
           <h2 className="font-display text-[22px] text-ink-900 mb-2.5" style={{ fontWeight: 480 }}>
-            {day.lectureCount === 0 ? (de ? "Noch keine Vorlesung" : "No lecture yet") : sprinting ? (de ? "Sonst ist heute nichts fällig" : "Nothing else due today") : (de ? "Heute ist nichts fällig" : "Nothing due today")}
+            {day.lectureCount === 0 ? (de ? "Noch keine Vorlesung" : "No lecture yet") : sprinting ? (de ? "Sonst ist heute nichts fällig" : "Nothing else due today")
+              : later ? (de ? "Für heute ist nichts geplant" : "Nothing planned for today") : (de ? "Heute ist nichts fällig" : "Nothing due today")}
           </h2>
           <p className="text-sm text-ink-600 leading-relaxed max-w-sm">
             {day.lectureCount === 0
               ? (de ? "Lade deine erste Vorlesung hoch — der Rest plant sich selbst." : "Upload your first lecture — the rest schedules itself.")
+              : later ? (de ? "Der Rest kommt an den nächsten Tagen von selbst dran." : "The rest comes up by itself over the next days.")
               : (de ? "Neue Fragen kommen von selbst, sobald etwas fällig ist." : "New questions arrive on their own once something is due.")}
           </p>
           {day.lectureCount === 0 && onUpload && (
@@ -358,11 +359,7 @@ export function ConceptDayPlan({
         />
       )}
 
-      {/* one card, two folds: a part absent draws no line, both absent no card; with the strip the projections sit in its rows */}
-      <div className="card-surface overflow-hidden divide-y divide-(--hairline-card) empty:hidden">
-        <ConceptDayDetails day={day} language={language} bare projections={!strip} />
-        {day.mix.length > 0 && <ModuleMix mix={day.mix} de={de} />}
-      </div>
+      {day.mix.length > 0 && <div className="card-surface overflow-hidden"><ModuleMix mix={day.mix} de={de} /></div>}
 
       {proposal && onAdjust && (
         <div data-focus-home="" className="card-surface p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3">

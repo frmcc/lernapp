@@ -38,7 +38,7 @@ async function main() {
       check("sources, pages and lectures are gone; the job ended error",
         (await prisma.conceptSource.count({ where: { userId: v } })) === 0 && (await prisma.conceptLecture.count({ where: { userId: v } })) === 0
         && (await prisma.backgroundJob.findUnique({ where: { id: r.jobId } }))?.status === "error", await prisma.backgroundJob.findUnique({ where: { id: r.jobId } }));
-      check("no builder was ever asked (the goal reader and the Reader only)", none.calls.every((x) => x === "goal_reader" || x === "reader"));
+      check("no builder was ever asked (the Reader only)", none.calls.length > 0 && none.calls.every((x) => x === "reader"));
     }
     console.log("a quota park before K1: the stream ends after 5 parked minutes with the waiting line");
     {
@@ -54,12 +54,11 @@ async function main() {
         last?.event === "done" && last.data.continued === true && String(last.data.message).startsWith("wartet auf Kontingent")
         && String(last.data.message).endsWith("— der Rest läuft im Hintergrund weiter") && last.at - T0 >= 5 * 60_000 && last.at - T0 < 10 * 60_000,
         { ...last, minutes: last ? (last.at - T0) / 60_000 : null });
-      // The run's first call is the goal reader's (2026-10-15): it parks, the Reader waits for it.
-      const waiting = await prisma.conceptTask.findFirst({ where: { runId: r.jobId, role: "goal_reader" } });
+      // The run's first call is the Reader's: nothing looks for the lecturer's goals here (`CONCEPT_POLICY.examCues`).
       const reader = await prisma.conceptTask.findFirst({ where: { runId: r.jobId, role: "reader" } });
-      check("the run waits with its sources: its first call (the goal reader) parked for quota, the Reader queued behind it, nothing failed or removed",
-        (await prisma.conceptSource.count({ where: { userId: q } })) === 1 && waiting?.status === "parked" && waiting.parkReason === "quota" && reader?.status === "queued"
-        && ["queued", "running"].includes((await prisma.conceptRun.findUnique({ where: { id: r.jobId } }))?.status ?? ""), { waiting, reader });
+      check("the run waits with its sources: its first call (the Reader) parked for quota, nothing failed or removed",
+        (await prisma.conceptSource.count({ where: { userId: q } })) === 1 && reader?.status === "parked" && reader.parkReason === "quota"
+        && ["queued", "running"].includes((await prisma.conceptRun.findUnique({ where: { id: r.jobId } }))?.status ?? ""), { reader });
     }
 
     // §2 a failed Reader part

@@ -8,7 +8,6 @@
 // SECTIONS (grep "^// §"): §1 every form at every depth · §2 the opened day result · §3 sweep and debt lines
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ConceptDayDetails } from "../src/components/concepts/ConceptDayDetails";
 import { ConceptDayPlan } from "../src/components/concepts/ConceptDayPlan";
 import { moduleCodeOf } from "../src/lib/concepts/concept-facts";
 import type { Depth, DepthForm } from "../src/lib/concepts/concept-item-contract";
@@ -25,7 +24,6 @@ const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#x27;": "'", "&#39;": "'" };
 const decode = (s: string) => s.replace(/&(?:amp|lt|gt|quot|#x27|#39);/g, (m) => ENTITIES[m]);
 /** Each <li>'s text, tags dropped. */
-const lis = (html: string) => (html.match(/<li[^>]*>[\s\S]*?<\/li>/g) ?? []).map((li) => decode(li.replace(/<[^>]+>/g, "")).trim());
 const noop = () => {};
 
 // ── fixtures: Statistik I and Statistik IV (derived codes), M5 Statistik II (a real one) ──
@@ -87,27 +85,6 @@ const deeper = opened(attempt({ id: "a-tief", label: lbl({ depth: 4, depthForm: 
 check("…a twin whose question named no operation (no form, Stufe 4): its depth „Transfer“", cardName(deeper) === "Transfer", cardName(deeper));
 const named = opened(attempt({ id: "a-named", label: lbl({ concept: "Arithmetisches Mittel" }) }));
 check("counter-case: a label naming its concept shows the concept (`label.concept` first)", cardName(named) === "Arithmetisches Mittel", cardName(named));
-
-// §3 sweep and debt lines
-console.log("§3 „Heute nicht eingeplant“ names each sweep and debt line by its module (VISREV-2)");
-const details = (day: ConceptDayView, language = "german") => renderToStaticMarkup(h(ConceptDayDetails, { day, language }));
-// the review's render: Statistik I named by its mix row only (a row from before `moduleName`), Statistik IV by its own row —
-// the module whose units were all demoted and that has no exam, so no other row of the day names it
-const swept = dayOf({
-  mix: [{ moduleCode: CODE, moduleName: SUBJ, plannedMin: 12, doneMin: 0, lanes: { breadth: 12, depth: 0, format: 0 } }],
-  sweepOnly: [{ moduleCode: CODE, lectureNo: 3, tier: "T2", count: 2 }, { moduleCode: CODE4, moduleName: SUBJ4, lectureNo: 3, tier: "T2", count: 4 }],
-});
-const sweptDe = details(swept), sweptEn = details(swept, "english");
-check("two „VL 3“ lines, each with its module: „Statistik I: 2 …“ (from the mix), „Statistik IV: 4 …“ (its own row) — never the second unnamed",
-  eq(lis(sweptDe), ["Statistik I: 2 T2-Fakten aus VL 3 nur noch vor der Klausur", "Statistik IV: 4 T2-Fakten aus VL 3 nur noch vor der Klausur"]), lis(sweptDe));
-check("…English „Statistik IV: 4 T2 facts from lecture 3 only before the exam“; no key in either",
-  eq(lis(sweptEn), ["Statistik I: 2 T2 facts from lecture 3 only before the exam", "Statistik IV: 4 T2 facts from lecture 3 only before the exam"]) && keyless(sweptDe) && keyless(sweptEn), lis(sweptEn));
-const debts = dayOf({ intake: { newToday: 30, cap: 30, debt: [{ moduleCode: CODE4, moduleName: SUBJ4, count: 3 }, { moduleCode: "M5", moduleName: "Statistik II", count: 1 }, { moduleCode: CODE, count: 2 }] } });
-check("a debt line by its own row's name: „Statistik IV: 3 neue Fakten warten …“, a real code's by its name as P10's lines read; a derived code nobody names starts with its count",
-  eq(lis(details(debts)), ["Statistik IV: 3 neue Fakten warten (höchstens 30 am Tag)", "Statistik II: 1 neuer Fakt wartet (höchstens 30 am Tag)", "2 neue Fakten warten (höchstens 30 am Tag)"])
-  && lis(details(debts, "english"))[0] === "Statistik IV: 3 new facts waiting (at most 30 a day)" && keyless(details(debts)), lis(details(debts)));
-check("…a real code without any name keeps its code: „M9: 2 neue Fakten warten …“",
-  lis(details(dayOf({ intake: { newToday: 30, cap: 30, debt: [{ moduleCode: "M9", count: 2 }] } })))[0] === "M9: 2 neue Fakten warten (höchstens 30 am Tag)");
 
 if (failures) {
   console.error(`\n${failures} check(s) failed`);

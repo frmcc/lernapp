@@ -184,7 +184,7 @@ async function main() {
       && lib().team === null && desk().runde.controls.confirmImage === null, show(urls()));
     const d = desk(), l = lib(), seq = timerSeq;
     await step(async () => {
-      d.budget.onToggle(); d.budget.onWeekday(0, 90); d.budget.onKernCap(4); await d.budget.onSave(); await d.budget.onOffToday(true); d.budget.onAdjust("P1");
+      d.budget.onToggle(); d.budget.onWeekday(0, 90); await d.budget.onSave(); await d.budget.onOffToday(true); d.budget.onAdjust("P1");
       d.mock.openPredict({ mockId: "M1", day: null }); await d.mock.start(70); d.mock.confirmSubmit(); await d.mock.submit(); await d.mock.accept("M1");
       await d.mock.move("M1", "2026-12-05"); d.mock.resume("R9"); d.onTap("figure", "L3", "open"); d.onTap("conflict", "F5", "keep");
       d.openModule({ semester: 3, subjectMain: "Statistik II" }, "exam"); await l.track({ target: "fact", id: "F3", action: "image_ok" }); await l.rebuild({ all: true });

@@ -10,7 +10,7 @@ import { createElement as h, isValidElement, type ReactElement, type ReactNode }
 import { renderToStaticMarkup } from "react-dom/server";
 import { Tip } from "../src/components/ui/Tooltip";
 import { BUDGET_STEP_MIN, ConceptBudget, type ConceptBudgetProps } from "../src/components/concepts/ConceptBudget";
-import { ConceptDayDetails } from "../src/components/concepts/ConceptDayDetails";
+import { sweepsMissedText } from "../src/components/concepts/ConceptDayDetails";
 import { ConceptDayPlan } from "../src/components/concepts/ConceptDayPlan";
 import { ConceptDayTaps } from "../src/components/concepts/ConceptDayTaps";
 import { ConceptExamStrip, FORECAST_MIN_REVIEWS, dayMonth } from "../src/components/concepts/ConceptExamStrip";
@@ -28,7 +28,7 @@ const M = (n: ReactNode) => renderToStaticMarkup(h(React.Fragment, null, n));
 const vis = (html: string) => html.replace(/<!-- -->/g, "").replace(/<[^>]+>/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/[ \t\r\n]+/g, " ").trim();
 const T = (n: ReactNode) => vis(M(n));
 const tags = (tag: string) => (n: ReactNode) => (M(n).match(new RegExp(`<${tag}[ >][\\s\\S]*?</${tag}>`, "g")) ?? []).map(vis);
-const lis = tags("li"), trs = tags("tr");
+const lis = tags("li");
 
 // a view called outside React: state per host, effects collected
 type P = Record<string, unknown> & { children?: ReactNode };
@@ -87,7 +87,7 @@ const TAPS: ConceptDayView["taps"] = { figures: [fig("f1", 1, 7, "Boxplot zeigt 
 const RESULT = { id: "a1", next: null, deep: { verdict: "pass" }, label: { moduleCode: "M5", moduleName: "Statistik II", family: "deep", concept: "Median", depth: 2, depthForm: "contrast" } } as never;
 const BUILD = { lectureId: "L3", lectureTitle: "Korrelation", lectureNo: 3, moduleCode: "M5", moduleName: "Statistik II", runId: "run-3", state: "running", done: 7, total: 19,
   stages: [{ key: "read", state: "done" }, { key: "build", state: "running" }], itemsLive: 4, commitRev: 2, message: "Karten werden gebaut … 7/19" } as never;
-const dayOf = (o: Partial<ConceptDayView> = {}) => ({ day: "2026-11-10", budgetMin: 120, plannedMin: 96, doneMin: 45, overBudgetMin: 0, studyDay: true, offReason: null,
+const dayOf = (o: Partial<ConceptDayView> = {}) => ({ day: "2026-11-10", weekdays: [120, 120, 120, 120, 120, 0, 60], budgetMin: 120, plannedMin: 96, doneMin: 45, overBudgetMin: 0, studyDay: true, offReason: null,
   runden: [runde(), runde({ key: "k2", moduleCode: "M4", moduleName: "Statistik I", state: "active", rundeId: "r2", progress: { done: 3, total: 9, firstTry: 2 } })],
   mix: [{ moduleCode: "M5", moduleName: "Statistik II", plannedMin: 60, doneMin: 30, lanes: { breadth: 30, depth: 20, format: 10 } }],
   dropped: [{ moduleCode: "M5", moduleName: "Statistik II", what: "reviews_t2", count: 4, minutes: 6 }], sweepOnly: [{ moduleCode: "M5", lectureNo: 2, tier: "T2", count: 3 }],
@@ -99,15 +99,12 @@ const planOf = (Plan: unknown, day: ConceptDayView, o: Record<string, unknown> =
   building: day.building, results: day.results, openResultId: null, trust: null, actions: {}, onOpenResult: noop, onStart: noop, onResume: noop, onRegradeAll: noop,
   onStop: noop, onResumeBuild: noop, onRetryBuild: noop, ...o });
 const quiet = { runden: [], dropped: [], sweepOnly: [], demotedRecent: { t1: 0, t2: 0 }, intake: { newToday: 0, cap: 30, debt: [] }, exams: [], mix: [], results: [] };
-// the two views as P10–P12 call them (no P13 prop)
-function byteCases(Plan: unknown, Details: unknown): [string, ReactNode][] {
-  const D = (day: ConceptDayView, language = "german", kids?: ReactNode) => h(Details as never, { day, language }, kids);
+// the day view as P10–P12 call it (no P13 prop)
+function byteCases(Plan: unknown): [string, ReactNode][] {
   return [["plan", planOf(Plan, dayOf())], ["plan EN", planOf(Plan, dayOf(), { language: "english" })],
     ["plan „deutsch“", planOf(Plan, dayOf(), { language: "deutsch" })],
     ["plan building, stop armed", planOf(Plan, dayOf({ building: [BUILD] }), { building: [BUILD], stopArmedId: "L3" })],
-    ["plan no lecture", planOf(Plan, dayOf({ ...quiet, lectureCount: 0, pendingGrades: 0, ungradedCount: 0 }))],
-    ["details children", D(dayOf(quiet), "german", h("p", null, "Platz"))],
-    ["details sweepsMissed 0", D(dayOf({ ...quiet, exams: [exam({ sweepsMissed: 0 }), exam({ examId: "e3", teil: 2, phase: "eve", daysUntil: 1, sweepsMissed: 0 })] }))]];
+    ["plan no lecture", planOf(Plan, dayOf({ ...quiet, lectureCount: 0, pendingGrades: 0, ungradedCount: 0 }))]];
 }
 // §F end
 
@@ -173,22 +170,27 @@ const ap = ` Am Prüfungstag: 82${NN}% Kernfakten (Ziel 90${NN}%)`, apEn = " On 
     && dayMonth("2026-02-30", true) + dayMonth("2026-11-07", true) === "07.11.", show(ens));
 }
 
-const bud = (o: Partial<ConceptBudgetProps> = {}): P => ({ day: dayOf(), language: "german", open: true, draftWeekdays: [120, 120, 120, 120, 120, 0, 240], draftKernCap: 3,
-  saving: false, onToggle: rec("toggle"), onWeekday: rec("weekday"), onKernCap: rec("kern"), onSave: rec("save"), onOffToday: rec("off"), ...o });
+const bud = (o: Partial<ConceptBudgetProps> = {}): P => ({ day: dayOf(), language: "german", open: true, draftWeekdays: [120, 120, 120, 120, 120, 0, 240],
+  saving: false, onToggle: rec("toggle"), onWeekday: rec("weekday"), onSave: rec("save"), onOffToday: rec("off"), ...o });
 console.log("§3 the budget editor");
 {
   const B = (o: Partial<ConceptBudgetProps> = {}) => h(ConceptBudget, bud(o) as unknown as ConceptBudgetProps);
   const closed = M(B({ open: false })), open = B(), dis = (n: ReactNode, l: string) => button(n, l)?.props["aria-disabled"] === true;
-  const max = CONCEPT_POLICY.calendar.maxDayMinutes, { capMin, capMax } = CONCEPT_POLICY.kern, odd = B({ draftWeekdays: [62, 5, 0, 0, 0, 0, 300] });
-  check("closed: the toggle alone; open: its panel, Mo–So, 0 „frei“", vis(closed) === "Tagesbudget" && closed.includes("aria-expanded=\"false\"")
-    && M(open).includes("aria-expanded=\"true\" aria-controls=\"concept-budget\"") && T(open).includes("Mo 120 Min Di 120 Min Mi 120 Min Do 120 Min Fr 120 Min Sa frei So 240 Min"), T(open));
-  presses(open, [["Montag: 5 Minuten weniger", "weekday(0,115)"], ["Samstag: 5 Minuten mehr", "weekday(5,5)"], ["Sonntag: 5 Minuten weniger", "weekday(6,235)"],
-    ["Speichern", "save()"], ["Tagesbudget", "toggle()"]]);
-  check("5-minute steps in 0…240 (policy), snapping; Kern 1–6 (policy)", BUDGET_STEP_MIN === 5 && max === 240 && capMin === 1 && capMax === 6
-    && dis(open, "Samstag: 5 Minuten weniger") && dis(open, "Sonntag: 5 Minuten mehr") && !dis(open, "Montag: 5 Minuten mehr")
-    && press(odd, "Montag: 5 Minuten weniger") + press(odd, "Montag: 5 Minuten mehr") + press(odd, "Dienstag: 5 Minuten weniger") === "weekday(0,60)weekday(0,65)weekday(1,0)" && T(odd).includes("So 240 Min") && T(open).includes("Kernkonzepte je Vorlesung (1–6) 3")
-    && dis(B({ draftKernCap: 1 }), "Ein Kernkonzept weniger") && press(B({ draftKernCap: 2 }), "Ein Kernkonzept weniger") === "kern(1)"
-    && dis(B({ draftKernCap: 6 }), "Ein Kernkonzept mehr") && press(B({ draftKernCap: 5 }), "Ein Kernkonzept mehr") === "kern(6)");
+  const max = CONCEPT_POLICY.calendar.maxDayMinutes, odd = B({ draftWeekdays: [62, 5, 0, 0, 0, 0, 300] });
+  check("closed: the toggle alone; open: its panel, Mo–So, 0 „frei“", vis(closed) === "Lernzeit" && closed.includes("aria-expanded=\"false\"")
+    && M(open).includes("aria-expanded=\"true\" aria-controls=\"concept-budget\"") && T(open).includes("Wie lange willst du am Tag lernen? Montag bis Samstag je nach Tag Sonntag 240 Min Einzelne Tage anders einstellen Mo 120 Min Di 120 Min Mi 120 Min Do 120 Min Fr 120 Min Sa frei Speichern"), T(open));
+  presses(open, [["Montag: 15 Minuten weniger", "weekday(0,105)"], ["Samstag: 15 Minuten mehr", "weekday(5,15)"], ["Sonntag: 15 Minuten weniger", "weekday(6,225)"],
+    ["Speichern", "save()"], ["Lernzeit", "toggle()"]]);
+  check("15-minute steps in 0…240 (policy), snapping to the grid", BUDGET_STEP_MIN === 15 && max === 240
+    && dis(open, "Samstag: 15 Minuten weniger") && dis(open, "Sonntag: 15 Minuten mehr") && !dis(open, "Montag: 15 Minuten mehr")
+    && press(odd, "Montag: 15 Minuten weniger") + press(odd, "Montag: 15 Minuten mehr") + press(odd, "Dienstag: 15 Minuten weniger") === "weekday(0,60)weekday(0,75)weekday(1,0)" && T(odd).includes("Sonntag 240 Min"));
+  const even = B({ draftWeekdays: [120, 120, 120, 120, 120, 120, 60] }), all = (m: number) => [0, 1, 2, 3, 4, 5].map((i) => `weekday(${i},${m})`).join(" ");
+  check("„Montag bis Samstag“ sets the six days at once; days that differ read „je nach Tag“ and take the longest one's next step; its bounds",
+    T(even).includes("Montag bis Samstag 120 Min Sonntag 60 Min") && press(even, "Montag bis Samstag: 15 Minuten mehr") === all(135) && press(even, "Montag bis Samstag: 15 Minuten weniger") === all(105)
+    && press(open, "Montag bis Samstag: 15 Minuten mehr") === all(135) && dis(B({ draftWeekdays: [240, 240, 240, 240, 240, 240, 0] }), "Montag bis Samstag: 15 Minuten mehr")
+    && dis(B({ draftWeekdays: [0, 0, 0, 0, 0, 0, 0] }), "Montag bis Samstag: 15 Minuten weniger")
+    && T(B({ ...en, draftWeekdays: [120, 120, 120, 120, 120, 120, 60] })).includes("Monday to Saturday 120 min Sunday 60 min"));
+  check("nothing that needs explaining: no table, no Kern cap, no tiers, no list of periods", !/T1|T2|Tiefe|Kern|Klausurtage|<table/.test(M(open)) && lis(open).length === 0);
   check("no „Heute frei nehmen“ on a study day, DE / EN [owner, 2026-11-03]", !/Heute frei|Take today off/.test(T(open)) && !/Heute frei|Take today off/.test(T(B(en))));
   const offDay = (offReason: ConceptDayView["offReason"], o: Partial<ConceptBudgetProps> = {}) => B({ day: dayOf({ studyDay: false, budgetMin: 0, offReason }), ...o });
   check("„Heute doch lernen“ at once; Sunday, exam, sick: neither", press(offDay("off"), "Heute doch lernen") === "off(false)"
@@ -196,19 +198,12 @@ console.log("§3 the budget editor");
   const busy = M(offDay("off", { saving: true }));
   check("saving: „Speichern“ busy, the day-off button waits (aria)", /<button[^>]*aria-disabled="true" aria-busy="true"/.test(busy) && /aria-disabled="true"[^>]*>Heute doch lernen/.test(busy));
   const pd = (id: string, label: string, from: string, to: string, m: number[]) => ({ id, label, from, to, weekdayMinutes: m });
-  const per = (language: string) => lis(B({ language, day: dayOf({ periods: [pd("xmas", "Weihnachtsferien", "2026-12-21", "2027-01-03", [120, 120, 120, 120, 120, 120, 60]),
-    pd("exams", "Klausurzeit", "2027-02-05", "2027-02-20", Array(7).fill(240)), pd("kur", "Exkursion", "2026-11-16", "2026-11-16", [60, 60, 60, 60, 60, 0, 0]),
-    pd("alt", "Alt", "2026-10-01", "2026-10-05", Array(7).fill(0))] }) }));
-  check("his periods by date, past ones out, derived ones localised", show(per("german")) === show(["Exkursion · 16.11. · Mo–Fr 60 Min, Sa–So frei",
-    "Weihnachtsferien · 21.12.–03.01. · Mo–Sa 120 Min, So 60 Min", "Klausurzeit · 05.02.–20.02. · täglich 240 Min", "Klausurtage: frei"])
-    && show(per("english").slice(1)) === show(["Christmas break · 21 Dec–3 Jan · Mon–Sat 120 min, Sun 60 min", "Exam period · 5 Feb–20 Feb · 240 min daily", "Exam days: off"]));
-  const his = trs(B({ draftWeekdays: [120, 120, 120, 120, 120, 120, 60] }));
-  check("„Was Minuten bringen“: the P3d table DE / EN, his row marked", show(his) === show(["Mo–Sa T1 · T2 behalten Kern Tiefe 4", `60 Min 9,8 · 1,9 2 0${NN}%`,
-    `75 Min 11,3 · 2,1 2 0${NN}%`, `90 Min 14,2 · 2,1 3 0${NN}%`, `120 Min (dein Budget) 17,2 · 7,0 3 31${NN}%`, `150 Min 20,9 · 7,8 3 30${NN}%`,
-    `180 Min 23,3 · 8,2 3 31${NN}%`]) && !trs(open).some((r) => r.includes("dein Budget"))
-    && show(trs(B(en)).slice(0, 2)) === show(["Mon–Sat T1 · T2 kept Core Depth 4", "60 min 9.8 · 1.9 2 0%"]), show(his));
-  check("[P3c C] copy, T2 from the policy's minutes; no proposal here", [`ab ${CONCEPT_POLICY.facts.t2SpacedMinutesPerUpload} Minuten je Vorlesung`, `53–69${NN}%`, "Prüfungstag voraussichtlich sitzen", "behaltenen T1-Fakten", "Klausur Transfer"]
-    .every((x) => T(open).includes(x)) && !/Vorschlag|Übernehmen/.test(T(open)));
+  // Tuesday, 10 Nov: the exam period plans 240 minutes although the week says 120
+  const inExams = (o: Partial<ConceptDayView>, language = "german") => T(B({ language, day: dayOf({ budgetMin: 240, studyDay: true, periods: [pd("exams", "Klausurzeit", "2026-11-09", "2026-11-20", Array(7).fill(240))], ...o }) }));
+  check("a period that plans another number for today is said in one sentence, and only then", inExams({}).includes("Heute plant die App 240 Min: Klausurzeit bis 20.11.")
+    && inExams({}, "english").includes("Today the app plans 240 min: exam period until 20 Nov") && !inExams({ budgetMin: 120 }).includes("Heute plant")
+    && !inExams({ periods: [pd("exams", "Klausurzeit", "2027-02-05", "2027-02-20", Array(7).fill(240))] }).includes("Heute plant") && !inExams({ studyDay: false, budgetMin: 0 }).includes("Heute plant")
+    && inExams({ budgetMin: 60, periods: [pd("kur", "Exkursion", "2026-11-10", "2026-11-10", Array(7).fill(60))] }).includes("Heute plant die App 60 Min: Exkursion bis 10.11."), inExams({}));
 }
 
 console.log("§4 the plan with every P13 prop");
@@ -216,8 +211,8 @@ console.log("§4 the plan with every P13 prop");
   const props = { building: [BUILD], onTap: rec("tap"), onOpenExam: (r: ExamReadinessRow) => rec("openExam")(r.examId), onStartMock: rec("start"),
     onAcceptMock: rec("accept"), onResumeMock: rec("resume"), budget: bud(), proposal: { ...dayOf().proposals[0], projection: "mit Vorschlag 92 %" }, onAdjust: rec("adjust"), onDismissProposal: rec("dismiss") };
   const full = (o: Record<string, unknown> = {}, d: Partial<ConceptDayView> = {}) => planOf(ConceptDayPlan, dayOf(d), { ...props, ...o });
-  const text = T(full()), at = ["Neue Ergebnisse", "2 Abbildungs-Fakten", "Im Bau", "Nächste Klausuren", "Heute nicht eingeplant", "Heute nach Modul",
-    "Vorschlag: ab 11.11. +15 Min an Lerntagen", "mit Vorschlag 92 %", "Tagesbudget", "Was Minuten bringen"].map((x) => text.indexOf(x));
+  const text = T(full()), at = ["Neue Ergebnisse", "2 Abbildungs-Fakten", "Im Bau", "Nächste Klausuren", "Heute nach Modul",
+    "Vorschlag: ab 11.11. +15 Min an Lerntagen", "mit Vorschlag 92 %", "Lernzeit", "Wie lange willst du am Tag lernen?"].map((x) => text.indexOf(x));
   check("the book's order of the parts", at.every((x, i) => x >= 0 && (i === 0 || x > at[i - 1])), show(at));
   check("still one btn-primary", (M(full()).match(/btn-primary/g) ?? []).length === 1);
   presses(full(), [["Anpassen", `adjust("p@2026-11-11")`], ["Nicht jetzt", `dismiss("p@2026-11-11")`], [KERN, `tap("kern","L2","open")`],
@@ -235,22 +230,16 @@ console.log("§4 the plan with every P13 prop");
 
 console.log("§5 exam reviews not reached");
 {
-  const det = (exams: ExamReadinessRow[], language = "german") => h(ConceptDayDetails, { day: dayOf({ ...quiet, exams }), language });
-  const one = (o: Partial<ExamReadinessRow>, language?: string) => lis(det([exam({ projection: null, ...o })], language))[0];
-  check("after its projection line", show(lis(det([exam({ sweepsMissed: 3 })]))) ===
-    show([`M5 am Prüfungstag: 82${NN}% Kernfakten (Ziel 90${NN}%)`, "Statistik II: 3 Klausur-Wiederholungen nicht geschafft"]));
-  check("singular, English, a Teil", one({ sweepsMissed: 1 }) === "Statistik II: 1 Klausur-Wiederholung nicht geschafft"
-    && one({ sweepsMissed: 1 }, "english") === "Statistik II: 1 exam review not reached" && one({ sweepsMissed: 3, teil: 1 }, "english") === "Statistik II Part I: 3 exam reviews not reached"
-    && one({ sweepsMissed: 2, teil: 2 }) === "Statistik II Teil II: 2 Klausur-Wiederholungen nicht geschafft");
-  check("alone it marks the closed panel; far or 0: none", /^<details class="[^"]*"><summary[\s\S]*?mit Hinweis/.test(M(det([exam({ sweepsMissed: 2, projection: null })])))
-    && M(det([exam({ phase: "term", daysUntil: 40, sweepsMissed: 2 })])) === "" && lis(det([exam({ sweepsMissed: 0 })])).length === 1);
+  check("singular and plural, a Teil in the name, the count alone in the exam's own row; English", sweepsMissedText("Statistik II", 3, true) === "Statistik II: 3 Klausur-Wiederholungen nicht geschafft"
+    && sweepsMissedText("Statistik II", 1, true) === "Statistik II: 1 Klausur-Wiederholung nicht geschafft" && sweepsMissedText("Statistik II Part I", 3, false) === "Statistik II Part I: 3 exam reviews not reached"
+    && sweepsMissedText("", 2, true) === "2 Klausur-Wiederholungen nicht geschafft" && sweepsMissedText("", 1, false) === "1 exam review not reached");
 }
 
 console.log("§6 without the P13 props = 47e765c");
 {
-  // moved with each meant change of these views, last 2026-11-29: the Klausurmodus switch removed with the R console (0–4)
-  const ORACLE = "b25d94d9914196a7 6961194946c13c9b b25d94d9914196a7 bfa8e858c658e80f 705e7b8596490f7b abb6e346b6f18731 78eddf08de416429".split(" ");
-  byteCases(ConceptDayPlan, ConceptDayDetails).forEach(([name, node], i) => {
+  // moved with each meant change of these views, last with „Heute nach Modul“ in a card of its own, without „Heute nicht eingeplant“ (0–4)
+  const ORACLE = "74f9dc7aa0847fe3 0951acb34e0f5a5e 74f9dc7aa0847fe3 6a2fc3f9cea70f94 f86bfeeeba7cc124".split(" ");
+  byteCases(ConceptDayPlan).forEach(([name, node], i) => {
     const got = createHash("sha256").update(M(node)).digest("hex").slice(0, 16);
     check(`${name} = 47e765c`, got === ORACLE[i], got);
   });

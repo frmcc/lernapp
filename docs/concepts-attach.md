@@ -96,6 +96,9 @@ PDF or Word, ≤ 40 pages, ≤ 25 MB, ≤ 4 files an upload (`src/lib/concepts/c
 
 ## Nur Kontrollfragen
 
+**Off in this copy** (`src/lib/concepts/concept-policy.ts › CONCEPT_POLICY`, `examCues.on`): the switch is not offered and the route
+refuses its body. Kontrollfragen he attaches by hand (above) work as described there.
+
 The module's strict switch (owner, 2026-11-11, Allgemeine Psychologie: „bei der Klausur kommen wirklich nur die
 Kontrollfragen … will wirklich nur alles was dafür relevant lernen, der Rest soll wegfallen“). It reverses B3 and the Kern
 exception for the modules he switches it on in, nowhere else; off (the default) every plan and row is as above.
@@ -129,6 +132,8 @@ exception for the modules he switches it on in, nowhere else; off (the default) 
 
 ### Nur Folien-Hinweise
 
+**Off in this copy** (`src/lib/concepts/concept-policy.ts › CONCEPT_POLICY`, `examCues.on`): this switch and „Prüffragen der Folien nachlesen“ are not offered.
+
 The third switch (owner, 2026-11-11: Entwicklungs- und Biopsychologie, Forschungsmethodik, Statistik — „die sind wie die
 Kontrollfragen, bloß schon in der Vorlesung“; „vielleicht kann eine KI einfach die Dinge raussuchen“): the lecturer's own
 Lernziele and Prüffragen, which the goal reader copies at every upload and the Reader maps to units
@@ -160,6 +165,8 @@ Lernziele and Prüffragen, which the goal reader copies at every upload and the 
 - **Tests** — `conceptt1only` part 5 (`tests/test-concept-t1-only-5.ts`).
 
 ### Prüffragen der Folien nachlesen
+
+Off in this copy, like the switch above.
 
 For a lecture uploaded before the goal reader took Reflexions- and Lernkontrollfragen, or to read with another model
 (owner, 2026-11-17: „we need … so we post improve these uploads“): the upload's own check questions read again and

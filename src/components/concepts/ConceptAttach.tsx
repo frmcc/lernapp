@@ -298,25 +298,6 @@ export function ConceptAttachSection({ lectureId, language, attach, onSegment }:
               busy={de ? "Wird angehängt …" : "Attaching …"}
             />
           )}
-          {/* [owner, 2026-11-17] the lecture's own check questions read again, once per upload (`concept-attach-deck.ts`) */}
-          {view.deckOffered && (
-            <div className="flex flex-col items-start gap-1.5">
-              <button
-                type="button"
-                data-tap="attach:deck"
-                aria-disabled={attach.sending || undefined}
-                onClick={() => { if (!attach.sending) void attach.readDeck(); }}
-                className={`btn-secondary btn-sm whitespace-nowrap ${attach.sending ? "cursor-wait opacity-60" : "cursor-pointer"}`}
-              >
-                {de ? "Prüffragen der Folien nachlesen" : "Read the slides' check questions"}
-              </button>
-              <p className={NOTE}>
-                {de
-                  ? "Liest die Folien noch einmal und behandelt die Prüffragen des Dozenten — auch Reflexions- und Lernkontrollfragen — wie angehängte Kontrollfragen (drei KI-Aufrufe). Für Vorlesungen, die vor dem neuen Leser hochgeladen wurden."
-                  : "Reads the slides once more and treats the lecturer's check questions — reflection and review questions too — like attached check questions (three AI calls). For lectures uploaded before the new reader."}
-              </p>
-            </div>
-          )}
         </div>
       )}
     </section>

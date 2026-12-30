@@ -168,8 +168,10 @@ export async function runTeamUpload(p: TeamUploadParams, onEnqueued: () => void)
       : await uploadCapsFor(userId, subjectMain, new Date(clock.now()), p.intake.stats.contentPages);
     // Beside the readers: one transcriber call per file for its picture-body and [P9h5] large-figure pages (none without).
     const transcribers = planTranscribeTasks(jobId, saved.map((s, i) => ({ sourceId: s.sourceId, pages: transcriberPagesOf(p.intake.sources[i]?.extract.pages ?? []) })));
-    // Before the readers (they wait for it): one goal reader call for the lecturer's own objectives and check questions.
-    const goals = planGoalsTask(jobId, saved.map((s, i) => ({ sourceId: s.sourceId, pageCount: s.pageCount, name: p.intake.sources[i]?.name })));
+    // Before the readers (they wait for it): one goal reader call for the lecturer's own objectives and check questions —
+    // none while `CONCEPT_POLICY.examCues` is off (this copy): the readers start at once, without LECTURER_GOALS.
+    const goals = CONCEPT_POLICY.examCues.on
+      ? planGoalsTask(jobId, saved.map((s, i) => ({ sourceId: s.sourceId, pageCount: s.pageCount, name: p.intake.sources[i]?.name }))) : null;
     const title = p.subjectSub.trim() || p.intake.sources[0]?.name.replace(/\.[a-z0-9]{2,5}$/i, "") || subjectMain;
     await throwIfCancelled();
     // [P9h5, X15 c] The call cap counts the larger of the text and the content pages (picture-body pages too;

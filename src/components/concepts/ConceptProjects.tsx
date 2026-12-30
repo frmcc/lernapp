@@ -72,7 +72,7 @@ export function ProjectForm({ project, modules, busy, de, onSave, onCancel }: Pr
           placeholder={de ? "Was sollst du vortragen? Dauer, Gruppe, Vorgaben der Dozentin, Bewertung …" : "What do you have to present? Length, group, the lecturer's requirements, grading …"} className={AREA} />
       </div>
       <p className="text-[12.5px] leading-snug text-ink-400">
-        {de ? "Diese Minuten kommen zu deinem Tag dazu — sie zählen nicht in dein Tagesbudget." : "These minutes come on top of your day — they do not count in your daily budget."}
+        {de ? "Diese Minuten kommen zu deinem Tag dazu — sie zählen nicht zu deiner Lernzeit." : "These minutes come on top of your day — they do not count in your daily budget."}
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <button type="submit" aria-disabled={!ready} className="btn-primary btn-md cursor-pointer">{project ? (de ? "Speichern" : "Save") : (de ? "Anlegen" : "Create")}</button>

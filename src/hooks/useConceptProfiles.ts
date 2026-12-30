@@ -68,8 +68,7 @@ function savedText(de: boolean): string {
  * returns first; no timer or listener. [owner, 2026-11-01] „Nur T1 lernen“ (`setT1Only`): POST
  * /api/concepts/scope, then the library summary (the card's chip and switch), the deck (the day's plan) and the module's
  * lecture details (`staleDetail`: their dots and veils) read anew; `t1OnlyBusy` holds the module keys being saved (a second
- * tap there waits), a failure says so in a toast. [owner, 2026-11-11] „Nur Kontrollfragen lernen“ (`setFocusOnly`) and „Nur Folien-Hinweise“
- * (`setGoalsOnly`): the same request with `focusOnly` or `goalsOnly`, the same reloads and the same busy set (while one switch
+ * tap there waits), a failure says so in a toast. The other switches use the same request and the same busy set (while one switch
  * of a module saves, all wait); the open attach sections read anew (`concept-attach-view.ts › attachStale`).
  * [owner, 2026-11-28] „Aufholen“ (`setCatchUp`, `setSemesterCatchUp`) the same way with `catchUp`; switched on, a toast says how
  * many parked facts are back in his rounds (the response's `restored`; none: no toast).
@@ -244,7 +243,7 @@ export function useConceptProfiles({ active, fetchLibrary, reloadDeckRef, addToa
 
   // ---- „Nur T1“ per module (POST /api/concepts/scope; the server re-plans its windows)
 
-  const setScope = useCallback(async (module: { semester: number; subjectMain?: string }, field: "t1Only" | "focusOnly" | "goalsOnly" | "paused" | "catchUp" | "sprint", on: boolean): Promise<boolean> => {
+  const setScope = useCallback(async (module: { semester: number; subjectMain?: string }, field: "t1Only" | "paused" | "catchUp" | "sprint", on: boolean): Promise<boolean> => {
     // a semester (no subject) is busy under „{semester}|“, the prefix of its modules' keys
     const key = module.subjectMain === undefined ? `${module.semester}|` : moduleKeyOf({ semester: module.semester, subjectMain: module.subjectMain });
     if (!activeRef.current || t1OnlyBusyRef.current.has(key)) return false;
@@ -275,55 +274,15 @@ export function useConceptProfiles({ active, fetchLibrary, reloadDeckRef, addToa
     }
   }, [addToast, de, fetchLibrary, reloadDeckRef, teamRef, staleDetail]);
   const setT1Only = useCallback((module: { semester: number; subjectMain: string }, on: boolean) => setScope(module, "t1Only", on), [setScope]);
-  const setFocusOnly = useCallback((module: { semester: number; subjectMain: string }, on: boolean) => setScope(module, "focusOnly", on), [setScope]);
-  const setGoalsOnly = useCallback((module: { semester: number; subjectMain: string }, on: boolean) => setScope(module, "goalsOnly", on), [setScope]);
   const setPaused = useCallback((module: { semester: number; subjectMain: string }, on: boolean) => setScope(module, "paused", on), [setScope]);
   const setSemesterPaused = useCallback((semester: number, on: boolean) => setScope({ semester }, "paused", on), [setScope]);
   const setCatchUp = useCallback((module: { semester: number; subjectMain: string }, on: boolean) => setScope(module, "catchUp", on), [setScope]);
   const setSprint = useCallback((module: { semester: number; subjectMain: string }, on: boolean) => setScope(module, "sprint", on), [setScope]);
   const setSemesterCatchUp = useCallback((semester: number, on: boolean) => setScope({ semester }, "catchUp", on), [setScope]);
 
-  // ---- „Prüffragen der Folien nachlesen“ for every lecture of a module (POST /api/concepts/seminar with `deck`)
-
-  /** [owner, 2026-11-17] Every ready team lecture of the module has its own check questions read again
-   *  (`src/lib/quiz/concept-team-seminar.ts › startDeckAttachModule`): a toast says how many were started, the open attach
-   *  sections and the deck read anew; busy with the module's switches. */
-  const readDecks = useCallback(async (module: { semester: number; subjectMain: string }): Promise<boolean> => {
-    const key = moduleKeyOf(module);
-    if (!activeRef.current || t1OnlyBusyRef.current.has(key)) return false;
-    const mark = (busy: boolean) => {
-      if (busy) t1OnlyBusyRef.current.add(key); else t1OnlyBusyRef.current.delete(key);
-      setT1OnlyBusy(new Set(t1OnlyBusyRef.current));
-    };
-    mark(true);
-    try {
-      const form = new FormData();
-      form.append("semester", String(module.semester));
-      form.append("subjectMain", module.subjectMain);
-      form.append("deck", "1");
-      form.append("language", language);
-      const res = await fetch("/api/concepts/seminar", { method: "POST", body: form, signal: requestTimeout(globalThis.AbortSignal) }).catch(() => null);
-      const body = res ? ((await res.json().catch(() => null)) as { started?: unknown; error?: unknown } | null) : null;
-      if (!res || res.status !== 201 || typeof body?.started !== "number") {
-        if (res?.status === 409 && body?.error === "engine") void reloadDeckRef.current?.();
-        else addToast("error", typeof body?.error === "string" ? body.error : de ? "Nicht gestartet — nochmal versuchen" : "Not started — try again");
-        return false;
-      }
-      const n = body.started;
-      addToast("success", n > 0
-        ? (de ? `Die Folien von ${n} ${n === 1 ? "Vorlesung werden" : "Vorlesungen werden"} nachgelesen.` : `Reading the slides of ${n} ${n === 1 ? "lecture" : "lectures"} again.`)
-        : de ? "Alle Vorlesungen sind schon nachgelesen." : "Every lecture was read already.");
-      attachStale();
-      void reloadDeckRef.current?.();
-      return true;
-    } finally {
-      mark(false);
-    }
-  }, [addToast, de, language, reloadDeckRef]);
-
   return {
     data, loading, saving, load, refresh, formOpen, drafts, formError, openForm, closeForm, setDraft, save, confirmProfile, paperMock, saveExam, deleteExam,
-    setT1Only, setFocusOnly, setGoalsOnly, setPaused, setSemesterPaused, setCatchUp, setSemesterCatchUp, setSprint, readDecks, t1OnlyBusy,
+    setT1Only, setPaused, setSemesterPaused, setCatchUp, setSemesterCatchUp, setSprint, t1OnlyBusy,
   };
 }
 

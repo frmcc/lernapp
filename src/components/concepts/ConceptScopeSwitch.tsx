@@ -1,6 +1,6 @@
 "use client";
 // ConceptScopeSwitch: a module's study-scope switch in the team library's „Prüfung & Profil“ (ConceptModuleCard) — „Modul
-// pausieren“, „Aufholen“, „Klausur-Sprint“, „Nur T1 lernen“, „Nur Kontrollfragen lernen“, „Nur Lernziele & Prüffragen der Folien lernen“, each with its line.
+// pausieren“, „Aufholen“, „Klausur-Sprint“, „Nur T1 lernen“, each with its line.
 // Exports T1OnlySwitch (the name its first switch gave it; `kind` picks the text) and sprintNote (the sprint's line: its phase).
 
 import { dayMonth } from "@/components/concepts/ConceptExamStrip";
@@ -9,8 +9,7 @@ import type { SprintState } from "@/lib/concepts/study-views";
 
 const SPRINT_DAYS = CONCEPT_POLICY.sprint.days;
 
-/** The module's study-scope switches (`src/lib/concepts/concept-t1-only.ts`): the pause (owner, 2026-11-24), „Nur T1“, and the
- *  two strict ones (owner, 2026-11-11) — his attached Kontrollfragen, the slides' own Lernziele and Prüffragen —, and
+/** The module's study-scope switches (`src/lib/concepts/concept-t1-only.ts`): the pause (owner, 2026-11-24), „Nur T1“, and
  *  „Aufholen“ (owner, 2026-11-28; `note`: how many parked facts it brings back — `src/lib/concepts/concept-catch-up.ts`). */
 const SCOPE_TEXT = {
   paused: {
@@ -32,16 +31,6 @@ const SCOPE_TEXT = {
     de: "Nur T1 lernen", en: "Study T1 only",
     hintDe: "Nur die Kernpunkte der Vorlesung werden abgefragt — T2 ruht, bis du es ausschaltest. Was deine Kontrollfragen in den Fokus rücken, bleibt.",
     hintEn: "Only the lecture's core points are asked — T2 rests until you switch it off. What your check questions put in focus stays.",
-  },
-  focus: {
-    de: "Nur Kontrollfragen lernen", en: "Study check questions only",
-    hintDe: "In jeder Vorlesung mit angehängten Kontrollfragen wird nur noch abgefragt, was sie berühren. Der Rest ruht ganz — auch T1 und Kern, ohne Erkennungsrunde vor der Klausur. Vorlesungen ohne Kontrollfragen laufen weiter wie bisher.",
-    hintEn: "In every lecture with attached check questions only what they touch is asked. The rest fully rests — T1 and the core too, with no recognition round before the exam. Lectures without check questions go on as before.",
-  },
-  goals: {
-    de: "Nur Lernziele & Prüffragen der Folien lernen", en: "Study the slides' objectives & check questions only",
-    hintDe: "Zählt, was der Dozent auf den Folien selbst vorgibt: Lernziele und Prüffragen (Kontroll-, Lernkontroll-, Reflexionsfragen, Quiz). In jeder Vorlesung mit solchen Hinweisen ruht der Rest ganz — auch T1 und Kern, ohne Erkennungsrunde vor der Klausur. Vorlesungen ohne Hinweise laufen weiter wie bisher.",
-    hintEn: "What the lecturer states on the slides counts: learning objectives and check questions (review, reflection, quiz). In every lecture with such cues the rest fully rests — T1 and the core too, with no recognition round before the exam. Lectures without cues go on as before.",
   },
 } as const;
 

@@ -115,6 +115,9 @@ unplanned b“ (`scripts/concept-team-silent.ts › silentLines`: run 13's 9 = 2
 
 ## Lernziele
 
+**Off in this copy** (`src/lib/concepts/concept-policy.ts › CONCEPT_POLICY`, `examCues.on`): no upload starts the goal reader, nothing looks for the
+lecturer's check questions, and no switch or button offers them. What follows is the engine behind the switch.
+
 The lecturer's own goals (owner, 2026-10-15): most lecturers print what a session should teach („Lernziele dieser
 Sitzung“, „Sie können … anwenden“) and how they check it („Überprüfung des Wissens“: questions with printed answers) —
 the strongest exam signal a deck carries, so an upload reads them first. A model finds them (lecturers place and word

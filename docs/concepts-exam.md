@@ -149,8 +149,7 @@ On the module's card in the Bibliothek (owner, 2026-11-24); none makes a model c
   row of the module rests through the rule „Nur T1“ uses (`› restsUnderT1Only`) — a core, a T1 row and a focus row too:
   no review, new fact, depth work, window, sweep or debt line, never demoted; the plan takes none of its mocks
   (`src/lib/concepts/concept-plan-load.ts › loadPlanData`). Its exam stays in „Nächste Klausuren“ (his date) without a
-  projection. The card shows „Pausiert“, „Heute nicht eingeplant“ names the paused modules in one line
-  (`ConceptDayView.paused`). Off brings every row back as it stands; `pausedAt` restarts the chronic-debt clock
+  projection. The card shows „Pausiert“ (`ConceptDayView.paused` names the module). Off brings every row back as it stands; `pausedAt` restarts the chronic-debt clock
   (`› t1OnlyShieldSince`). An upload into a paused module still builds; its new facts wait.
 - **Aufholen** (owner, 2026-11-28: weeks of uploads without a Runde, then studying before the exams) — the switch below
   „Modul pausieren“, and „Semester aufholen (n)“ beside „Semester pausieren“ while a module of the semester has parked
@@ -162,7 +161,7 @@ On the module's card in the Bibliothek (owner, 2026-11-24); none makes a model c
   night's demotion stays its exact inverse. The module's focus is written at once: a row his attached Kontrollfragen keep
   in the background returns there (`bg`), not to his days; a row another switch rests is restored and keeps resting. While
   on, the night parks nothing of the module (`src/lib/team/team-night-upkeep.ts › demoteChronicDebt`); the planner still
-  starts at most `planner.intakeCap` new units a day, Kern first, and lists the rest under „Heute nicht eingeplant“. Off
+  starts at most `planner.intakeCap` new units a day, Kern first, and leaves the rest for the next days. Off
   restarts the chronic-debt clock at `catchUpAt` (`› t1OnlyShieldSince`): what he did not get to is parked again after its
   study days. The card counts what the switch would bring into his days (`› parkedCounts`: less what another switch
   rests), a toast says how many came back (`CatchUpResult.planned`). Off by default: a module he keeps up with behaves

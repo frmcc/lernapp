@@ -17,9 +17,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createElement as h } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { ConceptDayDetails } from "../src/components/concepts/ConceptDayDetails";
+import { projectionText } from "../src/components/concepts/ConceptDayDetails";
 import { moduleCodeOf } from "../src/lib/concepts/concept-facts";
 import { DEPTH_LABEL, FORM_LABEL, familyLabelOf, itemHeaderLabel, moduleLabel, moduleTag, resultHeadOf } from "../src/lib/concepts/concept-labels";
 import type { RundeItemView } from "../src/lib/concepts/study-views";
@@ -209,7 +207,9 @@ async function run() {
   const p = examRow?.projection;
   check("the adopted-only module: units T1 0 · T2 0 · Kern 5 — its empty fact class reads 1 (the old line's 100 %), its cores less",
     !!p && js(p.units) === js({ high: 0, t2: 0, core: 5 }) && p.high === 1 && p.core < 1 && examRow?.readiness === Math.round(100 * p.core), p);
-  const lineDe = renderToStaticMarkup(h(ConceptDayDetails, { day: day!, language: "german" }));
+  /** The day's exam-day lines, as the exam strip's rows build them. */
+  const linesOf = (v: typeof day | null) => (v?.exams ?? []).flatMap((e) => (e.projection ? [projectionText(e, e.projection, true) ?? ""] : [])).join("\n");
+  const lineDe = linesOf(day);
   const pct = (x: number) => fmtPercent(Math.round(x * 100), "german");
   check(`the day's line: „Statistik I am Prüfungstag: ${pct(p?.core ?? 0)} Kernkonzepte (Ziel 90 %)“ — no 100, no key`,
     !!p && lineDe.includes(`Statistik I am Prüfungstag: ${pct(p.core)} Kernkonzepte (Ziel ${pct(0.9)})`) && !lineDe.includes(pct(1)) && !lineDe.includes(CODE), lineDe.slice(-400));
@@ -226,7 +226,7 @@ async function run() {
   await memory("Statistik III", "fact", "T2");
   const cDay = (await fetchDayPlan(C, at(TUE))).view;
   const units = (subjectMain: string) => cDay?.exams.find((e) => e.subjectMain === subjectMain)?.projection?.units;
-  const lineC = renderToStaticMarkup(h(ConceptDayDetails, { day: cDay!, language: "german" }));
+  const lineC = linesOf(cDay);
   check("counter-case, a module with a T1 fact: units T1 1 · Kern 1 — the line projects „Kernfakten“", js(units("Statistik II")) === js({ high: 1, t2: 0, core: 1 })
     && lineC.includes("Statistik II am Prüfungstag:") && /Statistik II am Prüfungstag: [^<]*Kernfakten/.test(lineC), [units("Statistik II"), lineC.slice(-300)]);
   check("a module with T2 facts only: units T2 1, nothing to project — no line", js(units("Statistik III")) === js({ high: 0, t2: 1, core: 0 }) && !lineC.includes("Statistik III am Prüfungstag"),

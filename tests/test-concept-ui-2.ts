@@ -9,7 +9,7 @@ import { REQUEUE_FAMILY_KEYS, acceptPoll, answerOf, attemptBody, hasQuickAnswer,
 import { OWNS_ENTER_SELECTOR, keyAction, type KeyContext, type KeyInput } from "../src/lib/concepts/runde-keys";
 import { composeAnswer, hasAnswer } from "../src/lib/concepts/answer-compose";
 import {
-  CONFIDENCE_LABEL, DEPTH_LABEL, DROPPED_LABEL, EDGE_LABEL, EXAM_PHASE_LABEL, FACET_LABEL, FAMILY_LABEL, KIND_LABEL, LANE_LABEL, REPORT_REASON_LABEL,
+  CONFIDENCE_LABEL, DEPTH_LABEL, EDGE_LABEL, EXAM_PHASE_LABEL, FACET_LABEL, FAMILY_LABEL, KIND_LABEL, LANE_LABEL, REPORT_REASON_LABEL,
   STAGE_LABEL, TIER_LABEL, familyLabelOf, itemHeaderLabel, label, resultToastText, type LabelText,
 } from "../src/lib/concepts/concept-labels";
 import { REQUEUE_FAMILIES } from "../src/lib/concepts/concept-session";
@@ -18,7 +18,7 @@ import { TEAM_UPLOAD_PHASES } from "../src/lib/concepts/concept-team-contract";
 import type { Confidence, IntegrationForm, ItemFamily } from "../src/lib/concepts/concept-item-contract";
 import {
   POLL_PENDING_MS, POLL_PENDING_SLOW_MS, POLL_QUEUE_IDLE_MS, POLL_QUEUE_MS,
-  type AnswerMode, type AttemptView, type DeepGradeView, type DroppedWhat, type ExamPhase, type Lane, type RundeItemView,
+  type AnswerMode, type AttemptView, type DeepGradeView, type ExamPhase, type Lane, type RundeItemView,
 } from "../src/lib/concepts/study-views";
 
 let failures = 0;
@@ -115,19 +115,18 @@ check("hasAnswer: text or a scribble; whitespace or another question's text are 
 console.log("labels");
 const FAMILIES = ["reverse_cue", "forward_cue", "set_recall", "statement", "single_choice", "case_choice", "deep", "chain", "procedure", "integration", "retry", "why_wrong"] as const satisfies readonly ItemFamily[];
 const FORMS = ["duel", "methods_lens", "case", "study_chain", "study_design", "synthesis", "long_answer"] as const satisfies readonly IntegrationForm[];
-const DROPPED = ["reviews_t1", "reviews_t2", "intake", "deep_repeat", "deep_start", "integration", "exam_window", "no_item", "sweeps"] as const satisfies readonly DroppedWhat[];
 const CONFIDENCES = ["guess", "unsure", "sure"] as const satisfies readonly Confidence[];
 const PHASES = ["term", "runup", "window", "freeze", "eve", "examDay", "dormant"] as const satisfies readonly ExamPhase[];
 const LANES = ["breadth", "depth", "format"] as const satisfies readonly Lane[];
 // a value added to a union fails the typecheck here until the list (and the map) names it
-type Missing = Exclude<ItemFamily, (typeof FAMILIES)[number]> | Exclude<IntegrationForm, (typeof FORMS)[number]> | Exclude<DroppedWhat, (typeof DROPPED)[number]>
+type Missing = Exclude<ItemFamily, (typeof FAMILIES)[number]> | Exclude<IntegrationForm, (typeof FORMS)[number]>
   | Exclude<Confidence, (typeof CONFIDENCES)[number]> | Exclude<ExamPhase, (typeof PHASES)[number]> | Exclude<Lane, (typeof LANES)[number]>;
 const complete: [Missing] extends [never] ? true : false = true;
 const both = (t: LabelText | undefined) => !!t && !!t.de.trim() && !!t.en.trim();
 const covers = (map: Readonly<Record<string, LabelText>>, keys: readonly string[]) => keys.every((k) => both(map[k])) && Object.keys(map).length === keys.length;
-check("families ∪ integration forms ∪ relearn, depth, confidence, dropped, lanes, exam phases, KINDs, edges: DE and EN each, no extra key",
+check("families ∪ integration forms ∪ relearn, depth, confidence, lanes, exam phases, KINDs, edges: DE and EN each, no extra key",
   complete && covers(FAMILY_LABEL, [...FAMILIES, ...FORMS, "relearn"]) && covers(DEPTH_LABEL, ["1", "2", "3", "4"]) && covers(CONFIDENCE_LABEL, CONFIDENCES) &&
-  covers(DROPPED_LABEL, DROPPED) && covers(LANE_LABEL, LANES) && covers(EXAM_PHASE_LABEL, PHASES) && covers(KIND_LABEL, CARD_KINDS) && covers(EDGE_LABEL, EDGE_TYPES) &&
+  covers(LANE_LABEL, LANES) && covers(EXAM_PHASE_LABEL, PHASES) && covers(KIND_LABEL, CARD_KINDS) && covers(EDGE_LABEL, EDGE_TYPES) &&
   covers(TIER_LABEL, ["T1", "T2", "T3"]));
 const missingFacets = CARD_KINDS.flatMap((k) => KIND_FACETS[k].filter((f) => !both(FACET_LABEL[k][f])).map((f) => `${k}.${f}`));
 check("every facet key of every KIND (concept-facts › KIND_FACETS at HEAD) has DE and EN, in render order", !missingFacets.length &&
@@ -139,9 +138,6 @@ check("report reasons in the items route's order, each with DE and EN (Appendix 
   REPORT_REASON_LABEL.slide_differs.de === "Folie sagt etwas anderes" && REPORT_REASON_LABEL.leak.en === "The answer is in the question", reasons.join(","));
 check("the build stages read the upload phases' text, in stage order",
   eq(Object.keys(STAGE_LABEL), ["read", "build", "verify", "quick", "link", "deep"]) && eq(Object.values(STAGE_LABEL), TEAM_UPLOAD_PHASES.map((p) => ({ de: p.de, en: p.en }))));
-check("dropped: exam sweeps are „Klausur-Wiederholungen“ (never the T2 reviews), unwritten items and connection items as worded",
-  DROPPED_LABEL.sweeps.de === "Klausur-Wiederholungen" && DROPPED_LABEL.sweeps.en === "exam reviews" && DROPPED_LABEL.reviews_t2.de === "Wiederholungen (T2)" &&
-  DROPPED_LABEL.no_item.de === "Fragen werden noch geschrieben" && DROPPED_LABEL.integration.de === "Verknüpfungsfragen");
 check("label: the UI language's text, an unknown key (a number too) as itself",
   label(LANE_LABEL, "format", true) === "Klausur & Rechnen" && label(LANE_LABEL, "format", false) === "Exam & calculation" && label(DEPTH_LABEL, 3, false) === "Case" &&
   label(LANE_LABEL, "procedure", true) === "procedure" && label(DEPTH_LABEL, 5, true) === "5");

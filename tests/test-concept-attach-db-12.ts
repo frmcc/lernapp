@@ -52,6 +52,10 @@ async function main() {
 
 async function run({ prisma }: Awaited<ReturnType<typeof openDb>>) {
   for (const k of ["GCS_BUCKET_NAME", "CONCEPT_TEAM_SECRET", "CONCEPT_TEAM_BASE_URL", "NEXTAUTH_URL", "GEMINI_CLI_SESSIONS_PER_LOGIN", "CONCEPT_TEAM_FAKE_FILE"]) delete process.env[k];
+  // Switched off in this copy (`CONCEPT_POLICY.examCues`): the engine behind it is walked with the switch on.
+  const { CONCEPT_POLICY } = await import("../src/lib/concepts/concept-policy");
+  check("off by default: the slides' own check questions are not looked for", CONCEPT_POLICY.examCues.on === false);
+  (CONCEPT_POLICY.examCues as { on: boolean }).on = true;
   const store = await import("../src/lib/concepts/concept-attach-store");
   const deck = await import("../src/lib/concepts/concept-attach-deck");
   const { mappingOf } = await import("../src/lib/concepts/concept-attach");
@@ -239,32 +243,17 @@ async function run({ prisma }: Awaited<ReturnType<typeof openDb>>) {
 
   console.log("§34 the surface");
   {
-    const { ConceptAttachSection } = await import("../src/components/concepts/ConceptAttach");
     const { ConceptModuleCard } = await import("../src/components/concepts/ConceptModuleCard");
-    type SectionProps = import("../src/components/concepts/ConceptAttach").ConceptAttachSectionProps;
     type CardProps = import("../src/components/concepts/ConceptModuleCard").ConceptModuleCardProps;
     const noop = () => {};
-    const view = (o: Record<string, unknown> = {}) => ({ lectureId: "L1", uniPortal: false, pollMs: null, max: 4, topics: [{ id: "L1", title: "Skalenniveaus" }], attachments: [],
-      focus: { fg: [], bg: [], lifted: 0, kernWithout: [], kernSuggest: [] }, exam: null, noExam: false, ...o });
-    const section = (v: Record<string, unknown>, language = "german", sending = false) => renderToStaticMarkup(h(ConceptAttachSection, { lectureId: "L1", language, onSegment: noop,
-      attach: { view: view(v), loadState: "ok", kind: null, file: null, uniDid: null, uniOpen: false, uniLoading: false, sending, formError: null, cardError: null, busyIds: [],
-        removeArmedId: null, pickKind: noop, pickFile: noop, pickUni: noop, toggleUni: async () => {}, attach: async () => {}, readDeck: async () => {}, setFocus: async () => {},
-        remap: async () => {}, retry: async () => {}, remove: noop, reload: noop } as unknown as SectionProps["attach"] }));
-    const button = (html: string) => /<button[^>]*data-tap="attach:deck"[^>]*>[^<]*<\/button>/.exec(html)?.[0] ?? "";
-    check("the lecture's section: „Prüffragen der Folien nachlesen“ with its line only while the view offers it — both languages; waiting while a request is under way",
-      button(section({ deckOffered: true })).includes(">Prüffragen der Folien nachlesen<") && section({ deckOffered: true }).includes("wie angehängte Kontrollfragen (drei KI-Aufrufe)")
-      && button(section({})) === "" && button(section({ deckOffered: true }, "english")).includes(">Read the slides&#x27; check questions<")
-      && button(section({ deckOffered: true }, "german", true)).includes('aria-disabled="true"'), button(section({ deckOffered: true })));
     const summary = { moduleCode: "M5", moduleName: "Statistik II", semester: 3, subjectMain: "Statistik II", lectureCount: 1, exams: [], profile: "confirmed", openProposals: 0, dormant: false,
       predecessor: null, backfillable: 0, backfill: null } as unknown as CardProps["module"];
     const rows = { details: {}, loadingDetails: new Set(), openLectures: new Set(), onToggle: noop, segments: {}, onSegment: noop, builds: null, revealed: new Set(), onReveal: noop,
       onTrack: noop, capBlocked: {}, onRebuild: noop, onRetryBuild: noop, confirmingDeleteId: null, onDelete: noop, onStop: noop, stopArmedId: null, onResume: noop } as unknown as CardProps["rows"];
     const card = (o: Partial<CardProps>) => renderToStaticMarkup(h(ConceptModuleCard, { module: summary, lectures: [], language: "german", sections: { exam: true, lectures: false }, onSection: noop,
-      focused: false, exam: "EXAM", onRebuildAll: noop, onFillProfile: noop, rows, onT1Only: noop, onFocusOnly: noop, onGoalsOnly: noop, ...o }));
-    const with_ = card({ onReadDecks: noop });
-    check("the module card: its button below the switches only with its handler, busy with them",
-      with_.indexOf('data-tap="goals-only"') > 0 && with_.indexOf('data-tap="goals-only"') < with_.indexOf('data-tap="decks-read"') && with_.includes("Drei KI-Aufrufe je Vorlesung")
-      && !card({}).includes('data-tap="decks-read"') && /<button[^>]*data-tap="decks-read"[^>]*aria-busy="true"|<button[^>]*aria-busy="true"[^>]*data-tap="decks-read"/.test(card({ onReadDecks: noop, t1OnlyBusy: true })));
+      focused: false, exam: "EXAM", onRebuildAll: noop, onFillProfile: noop, rows, onT1Only: noop, ...o }));
+    check("this copy offers it nowhere: no button and no strict switch on the module card, both languages", ["german", "english"].every((language) =>
+      !/decks-read|goals-only|focus-only|nachlesen|Prüffragen|check questions only|Read the slides/.test(card({ language }))) && card({}).includes('data-tap="t1-only"'));
   }
 
   console.log("the pure half");

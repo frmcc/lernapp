@@ -103,7 +103,7 @@ export async function attachView(userId: string, lectureId: string, o: AttachVie
     ...base, pollMs: attachments.some((a) => a.status === "mapping" || a.status === "waiting") ? ATTACH_POLL_MS : null,
     attachments, focus, exam, noExam: exam === null && focus.bg.length > 0 && !focus.strict, ...uni,
     // the slides' own check questions can still be read: no deck row yet, and the upload takes another file
-    ...(rows.length < ATTACH_PER_UPLOAD_MAX && !rows.some((r) => r.format === DECK_FORMAT) ? { deckOffered: true as const } : {}),
+    ...(CONCEPT_POLICY.examCues.on && rows.length < ATTACH_PER_UPLOAD_MAX && !rows.some((r) => r.format === DECK_FORMAT) ? { deckOffered: true as const } : {}),
   };
 }
 

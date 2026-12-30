@@ -61,7 +61,7 @@ export function mockRemainingMs(endsAt: string | null, serverNow: string, loaded
   return Math.max(0, end - server - Math.max(0, nowMs - loadedAtMs));
 }
 
-// ---- The budget editor (book §6.6 item 11, „Tagesbudget“)
+// ---- The budget editor (book §6.6 item 11, „Lernzeit“)
 
 /** A proposal's week („Vorschlag: ab {date} {min} Min an Lerntagen“): every study day (minutes > 0)
  *  raised by `delta`, clamped to 0…`max`; a free day stays free. */

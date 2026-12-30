@@ -5,6 +5,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { accessForUser } from "@/lib/access/access";
 import { seminarView } from "@/lib/concepts/concept-seminar-queries";
+import { CONCEPT_POLICY } from "@/lib/concepts/concept-policy";
 import { isDeckForm } from "@/lib/quiz/concept-team-attach";
 import { seminarModuleOf, startDeckAttachModule, startSeminar } from "@/lib/quiz/concept-team-seminar";
 import { kickIfStale, kickOrigin, startDrainIfIdle } from "@/lib/team/team-kick";
@@ -21,6 +22,7 @@ import { kickIfStale, kickOrigin, startDrainIfIdle } from "@/lib/team/team-kick"
  *        the drain after the answer (`startDrainIfIdle`, reason "attach").
  *   POST multipart {semester, subjectMain, deck: "1", language} → 201 `{ok, started, skipped}`: „Prüffragen der Folien
  *        nachlesen“ for every ready team lecture of the module (owner, 2026-11-17; `› startDeckAttachModule`), no file.
+ *        Switched off in this copy (`CONCEPT_POLICY.examCues`): such a form answers 400 like any form without a file.
  *
  * Session (401), the `concepts` grant (403), engine "team" (409 `{ error: "engine" }`), as `concepts/attach`; a malformed
  * module 400. No credit gate: the run's two calls are metered by the drain's credits park. Logic lives in the lib.
@@ -65,7 +67,7 @@ export async function POST(req: NextRequest) {
   if (g instanceof NextResponse) return g;
   const form = await req.formData().catch(() => null);
   try {
-    const decks = isDeckForm(form) ? await startDeckAttachModule(g.userId, form) : null;
+    const decks = CONCEPT_POLICY.examCues.on && isDeckForm(form) ? await startDeckAttachModule(g.userId, form) : null;
     const started = decks ?? await startSeminar(g.userId, form, { uniPortal: g.uniPortal });
     if (!started.ok) return NextResponse.json({ error: started.error }, { status: started.status });
     const origin = kickOrigin(req.headers);

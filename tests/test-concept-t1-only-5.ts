@@ -199,14 +199,10 @@ async function surface() {
   const rows = { details: {}, loadingDetails: new Set(), openLectures: new Set(), onToggle: noop, segments: {}, onSegment: noop, builds: null, revealed: new Set(), onReveal: noop,
     onTrack: noop, capBlocked: {}, onRebuild: noop, onRetryBuild: noop, confirmingDeleteId: null, onDelete: noop, onStop: noop, stopArmedId: null, onResume: noop } as unknown as Props["rows"];
   const html = (o: Partial<Props>) => renderToStaticMarkup(h(ConceptModuleCard, { module: summary, lectures: [], language: "german", sections: { exam: true, lectures: false }, onSection: noop,
-    focused: false, exam: "EXAM", onRebuildAll: noop, onFillProfile: noop, rows, onT1Only: noop, onFocusOnly: noop, onGoalsOnly: noop, ...o }));
-  const on = html({ goalsOnly: true }), off = html({});
-  const sw = (s: string) => /<button[^>]*data-tap="goals-only"[^>]*>/.exec(s)?.[0] ?? "";
-  const order = ["t1-only", "focus-only", "goals-only"].map((t) => on.indexOf(`data-tap="${t}"`));
-  check("the card: three switches in order, the third checked while on with its own line; the chip „Nur Folien-Hinweise“ only then; absent without its handler",
-    order.every((i) => i > 0) && order[0] < order[1] && order[1] < order[2] && sw(on).includes('aria-checked="true"') && sw(off).includes('aria-checked="false"')
-    && on.includes(">Nur Folien-Hinweise</span>") && !off.includes(">Nur Folien-Hinweise</span>") && on.includes("Lernziele und Prüffragen (Kontroll-, Lernkontroll-, Reflexionsfragen, Quiz)")
-    && !html({ onGoalsOnly: undefined }).includes('data-tap="goals-only"') && html({ language: "english", goalsOnly: true }).includes(">Slide cues only</span>"));
+    focused: false, exam: "EXAM", onRebuildAll: noop, onFillProfile: noop, rows, onT1Only: noop, ...o }));
+  check("the card offers no strict switch in this copy, and the route reads such a body only while `examCues` is on",
+    html({}).includes('data-tap="t1-only"') && !/goals-only|focus-only|Folien-Hinweise|Prüffragen/.test(html({})) && !html({ language: "english" }).includes("Slide cues")
+    && p("t1 || files || !cues ? null : parseGoalsOnlyRequest(body)") > 0);
   const names = (xs: string[]) => xs.map((name, i) => ({ id: `c${i}`, name }));
   const section = (language: string) => renderToStaticMarkup(h(ConceptAttachSummary, { focus: { strict: true, deck: true, kept: names(["Median"]), fg: names(["Skalenniveau"]),
     bg: names(["Mittelwert", "Spannweite"]), lifted: 0, kernWithout: names(["Mittelwert"]), kernSuggest: [] }, exam: null, noExam: false, language, onSegment: noop }));

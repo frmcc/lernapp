@@ -150,7 +150,6 @@ async function surface() {
     && p("setPaused(g.userId, pause, now)") > 0 && p("setSemesterPaused(g.userId, modules, term.on, now)") > 0 && p('distinct: ["subjectMain"]') > 0
     && p("if (strict) await applyFocus(") > 0 && !/conceptMemory|\$transaction/.test(src), src.length);
   const { ConceptModuleCard } = await import("../src/components/concepts/ConceptModuleCard");
-  const { ConceptDayDetails } = await import("../src/components/concepts/ConceptDayDetails");
   type Props = import("../src/components/concepts/ConceptModuleCard").ConceptModuleCardProps;
   const noop = () => {};
   const mod = { moduleCode: "M5", moduleName: "Statistik II", semester: 3, subjectMain: "Statistik II", lectureCount: 1, exams: [], profile: "confirmed", openProposals: 0, dormant: false,
@@ -168,12 +167,6 @@ async function surface() {
     !html({ onPaused: noop }).includes("Pausiert") && /data-tap="paused-only"[^>]*>|aria-checked="false"/.test(html({ onPaused: noop }))
     && html({ paused: true, onPaused: noop, language: "english" }).includes(">Pause module</span>") && html({ paused: true, language: "english" }).includes('<span class="pill">Paused</span>')
     && html({ paused: false }) === html() && !html().includes("pausieren"));
-  const day = { runden: [], dropped: [], sweepOnly: [], demotedRecent: { t1: 0, t2: 0 }, intake: { newToday: 0, cap: 40, debt: [] }, exams: [], mix: [], results: [] } as unknown as
-    Parameters<typeof ConceptDayDetails>[0]["day"];
-  const panel = (paused?: string[], language = "german") => renderToStaticMarkup(h(ConceptDayDetails, { day: { ...day, ...(paused ? { paused } : {}) }, language }));
-  check("the day panel: one line names his paused modules (alone it shows the panel, closed, no count, no footer); none: nothing",
-    panel() === "" && panel([]) === "" && panel(["Analysis I", "Statistik II"]).includes("Pausiert: Analysis I, Statistik II — in der Bibliothek wieder einschalten.")
-    && !/Posten|verfällt|<details open/.test(panel(["Statistik II"])) && panel(["Statistik II"], "english").includes("Paused: Statistik II — switch back on in the library."));
 }
 
 async function main() {

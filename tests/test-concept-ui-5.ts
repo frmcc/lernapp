@@ -7,7 +7,6 @@
 // SECTIONS (grep "^// §"): §1 module names · §2 the day · §3 the Runde · §4 labels by form · §5 the exam line
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ConceptDayDetails } from "../src/components/concepts/ConceptDayDetails";
 import { ConceptDayPlan, type ConceptDayPlanProps } from "../src/components/concepts/ConceptDayPlan";
 import { ConceptRunde } from "../src/components/concepts/ConceptRunde";
 import { ConceptRundeRail } from "../src/components/concepts/ConceptRundeRail";
@@ -15,6 +14,7 @@ import { ConceptRundeSummary } from "../src/components/concepts/ConceptRundeSumm
 import { ConceptSourceLine } from "../src/components/concepts/ConceptSourceLine";
 import { ConceptVerdict } from "../src/components/concepts/ConceptVerdict";
 import type { ConceptDeskBundle } from "../src/hooks/useConceptDesk";
+import { projectionText } from "../src/components/concepts/ConceptDayDetails";
 import { moduleCodeOf } from "../src/lib/concepts/concept-facts";
 import { KIND_DEPTH_FORMS, ROUTE_FORMS, type DepthForm } from "../src/lib/concepts/concept-item-contract";
 import {
@@ -30,13 +30,11 @@ function check(name: string, ok: boolean, detail?: unknown) {
   if (ok) console.log(`  ✓ ${name}`);
   else { failures++; console.error(`  ✗ FAIL ${name}${detail === undefined ? "" : ` — ${typeof detail === "string" ? detail : JSON.stringify(detail)}`}`); }
 }
-const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": "\"", "&#x27;": "'", "&#39;": "'" };
 const decode = (s: string) => s.replace(/&(?:amp|lt|gt|quot|#x27|#39);/g, (m) => ENTITIES[m]);
 /** The text a reader sees: tags as spaces, entities decoded, whitespace collapsed. */
 const text = (html: string) => decode(html.replace(/<!--.*?-->/g, "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
 /** Each <li>'s text, tags dropped. */
-const lis = (html: string) => (html.match(/<li[^>]*>[\s\S]*?<\/li>/g) ?? []).map((li) => decode(li.replace(/<[^>]+>/g, "")).trim());
 const NNBSP = String.fromCharCode(0x202f); // fmtPercent's German narrow no-break space
 const noop = () => {};
 
@@ -80,7 +78,6 @@ const plan = (day: ConceptDayView, language = "german", o: Partial<ConceptDayPla
   day, language, building: day.building, results: day.results, openResultId: null, trust: null, actions, onOpenResult: noop, onStart: noop, onResume: noop,
   onRegradeAll: noop, onStop: noop, onResumeBuild: noop, onRetryBuild: noop, ...o,
 }));
-const details = (day: ConceptDayView, language = "german") => renderToStaticMarkup(h(ConceptDayDetails, { day, language }));
 /** The same day as the real code M5 names it (the counter-case). */
 const realDay = (): ConceptDayView => dayOf({
   runden: [rundeRow({ moduleCode: "M5", moduleName: "Statistik II" })], mix: [{ moduleCode: "M5", moduleName: "Statistik II", plannedMin: 24, doneMin: 0, lanes: { breadth: 0, depth: 24, format: 0 } }],
@@ -116,7 +113,7 @@ check("the live line: the toast's text for a deep grade, „Statistik I · Kurzf
   landedLine(toast, true) === resultToastText(toast, true) && landedLine(micro, true) === "Statistik I · Kurzfrage: Richtig", landedLine(micro, true));
 
 // §2 the day
-console.log("§2 the day: Runden, „Heute nach Modul“, new results, „Im Bau“, „Heute nicht eingeplant“");
+console.log("§2 the day: Runden, „Heute nach Modul“, new results, „Im Bau“");
 const dayDe = plan(dayOf()), dayEn = plan(dayOf(), "english");
 check("no derived key anywhere on the day, German or English", keyless(dayDe) && keyless(dayEn));
 check("the Runde row „Statistik I“ over „… · ≈ 12 Min“; „Heute nach Modul“ names „Statistik I“",
@@ -133,15 +130,6 @@ const real = plan(realDay());
 check("counter-case, the real code M5: „M5 Statistik II“ over „… · ≈ 12 Min“ (Runde, mix), „M5 · Abgrenzen“, „M5“ over the build",
   /M5 Statistik II<\/p><p[^>]*>[^<]* · <span class="whitespace-nowrap">≈ 12 Min<\/span><\/p>/.test(real) && /M5 Statistik II<\/span><span[^>]*>0 \/ 24 Min/.test(real) && text(real).includes("M5 · Abgrenzen")
   && /<div class="truncate text-\[12px\] text-ink-400">M5<\/div>/.test(real));
-const leftOut = details(dayOf({
-  dropped: [{ moduleCode: CODE, moduleName: SUBJ, what: "deep_repeat", count: 2, minutes: 6 }, { moduleCode: moduleCodeOf("Statistik IV"), moduleName: "", what: "intake", count: 1, minutes: 2 }],
-  intake: { newToday: 0, cap: 30, debt: [{ moduleCode: CODE, count: 5 }, { moduleCode: moduleCodeOf("Statistik III"), moduleName: "Statistik III", count: 3 }] },
-  sweepOnly: [{ moduleCode: CODE, lectureNo: 1, tier: "T2", count: 4 }],
-}));
-check("„Heute nicht eingeplant“: each line by the name its row or the day knows; a module nobody names starts with the count",
-  eq(lis(leftOut), ["Statistik I: 2 Tiefen-Wiederholungen (≈ 6 Min)", "1 neuer Fakt (≈ 2 Min)", "Statistik I: 5 neue Fakten warten (höchstens 30 am Tag)", "Statistik III: 3 neue Fakten warten (höchstens 30 am Tag)",
-    "Statistik I: 4 T2-Fakten aus VL 1 nur noch vor der Klausur"]), lis(leftOut));
-check("…never a key there", keyless(leftOut) && !leftOut.includes(moduleCodeOf("Statistik III")) && !leftOut.includes(moduleCodeOf("Statistik IV")));
 
 // §3 the Runde
 console.log("§3 the Runde: header, card, rail, summary, source line, „Verwechselt“");
@@ -253,18 +241,15 @@ check("a result before its grade reads its form („Abgrenzen“), after it its 
 
 // §5 the exam line
 console.log("§5 the exam line projects what counts (VIS11-4)");
-const exams = (rows: ExamReadinessRow[], language = "german") => details(dayOf({ runden: [], mix: [], building: [], results: [], exams: rows }), language);
-const adopted = exams([exam()]);
-check("an adopted ladder module (Kern cores only): „… 59 % Kernkonzepte (Ziel 90 %)“ + „Schätzung“ — never the empty facts' 100 %",
-  eq(lis(adopted), [`Statistik I am Prüfungstag: 59${NNBSP}% Kernkonzepte (Ziel 90${NNBSP}%)Schätzung`]) && !text(adopted).includes("100") && keyless(adopted), lis(adopted));
-check("…English „Statistik I on exam day: 59% of core concepts (target 90%)“", lis(exams([exam()], "english"))[0] === "Statistik I on exam day: 59% of core concepts (target 90%)Estimate");
-const facts = exams([exam({ projection: { high: 0.82, t2: 0.7, core: 0.59, targetHigh: 0.9, belowTarget: 3, factor: 1, estimate: false, units: { high: 18, t2: 6, core: 4 } } })]);
-check("counter-case, T1 facts counted: „… 82 % Kernfakten (Ziel 90 %)“ (their mean, not the cores')",
-  eq(lis(facts), [`Statistik I am Prüfungstag: 82${NNBSP}% Kernfakten (Ziel 90${NNBSP}%)`]), lis(facts));
-check("nothing countable (T2 facts only, or no unit): no line — the details render nothing",
-  exams([exam({ projection: { high: 1, t2: 0.4, core: 1, targetHigh: 0.9, belowTarget: 2, factor: 1, estimate: true, units: { high: 0, t2: 5, core: 0 } } })]) === ""
-  && exams([exam({ projection: { high: 1, t2: 1, core: 1, targetHigh: 0.9, belowTarget: 0, factor: 1, estimate: true, units: { high: 0, t2: 0, core: 0 } } })]) === "");
-check("a Teil exam of a real code keeps it: „M5 Teil I am Prüfungstag: …“", lis(exams([exam({ moduleCode: "M5", moduleName: "Statistik II", teil: 1 })]))[0]?.startsWith("M5 Teil I am Prüfungstag:"));
+const examLine = (e: ExamReadinessRow, de = true) => (e.projection ? projectionText(e, e.projection, de) : null);
+check("an adopted ladder module (Kern cores only): „… 59 % Kernkonzepte (Ziel 90 %)“ — never the empty facts' 100 %; English",
+  examLine(exam()) === `Statistik I am Prüfungstag: 59${NNBSP}% Kernkonzepte (Ziel 90${NNBSP}%)` && examLine(exam(), false) === "Statistik I on exam day: 59% of core concepts (target 90%)", examLine(exam()));
+const facts = examLine(exam({ projection: { high: 0.82, t2: 0.7, core: 0.59, targetHigh: 0.9, belowTarget: 3, factor: 1, estimate: false, units: { high: 18, t2: 6, core: 4 } } }));
+check("counter-case, T1 facts counted: „… 82 % Kernfakten (Ziel 90 %)“ (their mean, not the cores')", facts === `Statistik I am Prüfungstag: 82${NNBSP}% Kernfakten (Ziel 90${NNBSP}%)`, facts);
+check("nothing countable (T2 facts only, or no unit): no line",
+  examLine(exam({ projection: { high: 1, t2: 0.4, core: 1, targetHigh: 0.9, belowTarget: 2, factor: 1, estimate: true, units: { high: 0, t2: 5, core: 0 } } })) === null
+  && examLine(exam({ projection: { high: 1, t2: 1, core: 1, targetHigh: 0.9, belowTarget: 0, factor: 1, estimate: true, units: { high: 0, t2: 0, core: 0 } } })) === null);
+check("a Teil exam of a real code keeps it: „M5 Teil I am Prüfungstag: …“", !!examLine(exam({ moduleCode: "M5", moduleName: "Statistik II", teil: 1 }))?.startsWith("M5 Teil I am Prüfungstag:"));
 
 if (failures) {
   console.error(`\n${failures} check(s) failed`);

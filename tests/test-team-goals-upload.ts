@@ -44,6 +44,22 @@ async function main() {
     const { teamRunCap } = await import("../src/lib/concepts/concept-team-contract");
     const { fetchLectureDetail } = await import("../src/lib/concepts/concept-lecture-detail");
     const { uploadSkips } = await import("../src/lib/concepts/concept-knowledge-store");
+    // Switched off in this copy (`CONCEPT_POLICY.examCues`): first as it ships, then the engine with the switch on.
+    const { CONCEPT_POLICY } = await import("../src/lib/concepts/concept-policy");
+    {
+      console.log("as this copy ships: nothing looks for the lecturer's check questions");
+      const u0 = await mkUser(), clock0 = new ManualClock(T0);
+      const m0 = model(clock0, { "reader:default": READER, "builder:#1": BUILD_UNITS, "builder:default": BUILD_NOTHING }, { reader: 20_000, builder: 30_000, verifier: 10_000, linker: 60_000 });
+      let asked = "";
+      const { jobId: id0 } = await upload(u0, clock0, async (call) => {
+        if (call.stepLabel === "concept_team_reader") asked += call.request.contents[0].parts.map((p) => ("text" in p ? p.text : "")).join("\n");
+        return m0.gen(call);
+      }, { files: [mkFile("vl3-streuung-lernziele.pdf", await deckPdf(DECK))] });
+      const roles = (await prisma.conceptTask.findMany({ where: { runId: id0 }, select: { role: true, status: true } })), lecture0 = await prisma.conceptLecture.findFirst({ where: { uploadId: id0 } });
+      check("no goal reader task or call, the Reader gets no LECTURER_GOALS, the lecture is built and stores no goal", CONCEPT_POLICY.examCues.on === false && !roles.some((t) => t.role === "goal_reader")
+        && !m0.calls.includes("goal_reader") && asked.length > 0 && !asked.includes("<<<LECTURER_GOALS>>>") && !!lecture0 && JSON.parse(lecture0.goals ?? "[]").length === 0, [roles.map((t) => t.role), lecture0?.goals]);
+    }
+    (CONCEPT_POLICY.examCues as { on: boolean }).on = true;
     console.log("one upload with the lecturer's goals through the real DAG");
     const u = await mkUser();
     const clock = new ManualClock(T0);

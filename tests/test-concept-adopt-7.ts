@@ -18,9 +18,6 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createElement as h } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { ConceptDayDetails } from "../src/components/concepts/ConceptDayDetails";
 import { moduleCodeOf } from "../src/lib/concepts/concept-facts";
 import { familyLabelOf, moduleTag, resultHeadOf } from "../src/lib/concepts/concept-labels";
 import type { RundeItemView, RundeView } from "../src/lib/concepts/study-views";
@@ -129,10 +126,6 @@ async function run() {
   check("the sweep row carries its subject „Statistik IV“, the intake debt its module's „Statistik V“ — the derived codes still the keys",
     js(day?.sweepOnly) === js([{ moduleCode: iv.moduleCode, moduleName: "Statistik IV", lectureNo: 1, tier: "T2", count: 1 }])
     && js(day?.intake.debt) === js([{ moduleCode: v.moduleCode, moduleName: "Statistik V", count: 3 }]), [day?.sweepOnly, day?.intake.debt]);
-  const html = (language: string) => renderToStaticMarkup(h(ConceptDayDetails, { day: day!, language }));
-  check("…so the sweep line of a module no other row names reads „Statistik IV: 1 T2-Fakt aus VL 1 nur noch vor der Klausur“ (EN too), never a key",
-    html("german").includes("<li>Statistik IV: 1 T2-Fakt aus VL 1 nur noch vor der Klausur</li>") && html("english").includes("<li>Statistik IV: 1 T2 fact from lecture 1 only before the exam</li>")
-    && [html("german"), html("english")].every((x) => !x.includes(iv.moduleCode) && !x.includes(v.moduleCode)), html("german").slice(0, 700));
 
   // §3 the flip under the exam layer
   console.log("§3 the flip keeps the copied due days: the daily mask and an exam edit's wide stretch leave them (DS2-01)");

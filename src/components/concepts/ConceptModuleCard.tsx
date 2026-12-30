@@ -5,7 +5,6 @@
 // (ModuleNotebookRow); scrolls into view when the day lands on it (a merge line's way here also lands the keyboard focus).
 // „Alle nachbauen“ and the NotebookLM buttons never leave the focus on the page body. [owner, 2026-11-01] With its host's props,
 // „Nur T1“: a chip while on and the switch under „Lernumfang“ in „Prüfung & Profil“ (ConceptScopeSwitch.tsx › T1OnlySwitch); without them the markup is today's.
-// [owner, 2026-11-11] „Nur Kontrollfragen“ and „Nur Folien-Hinweise“: the same switch below it (`kind`), each with its chip.
 // [owner, 2026-11-24] „Modul pausieren“: the same switch above them all, its chip „Pausiert“.
 // [owner, 2026-11-18] With `onToggleOpen` its count is a button that folds the card to its header band (the whole band
 // answers it); with `order` „Vorlesungen“ offers „Reihenfolge ändern“ (ConceptLectureOrder) where it has two or more uploads.
@@ -113,13 +112,6 @@ export interface ConceptModuleCardProps {
   onT1Only?: (on: boolean) => void;
   /** The tap is being saved: the switch reads busy and ignores taps. */
   t1OnlyBusy?: boolean;
-  /** [owner, 2026-11-11] „Nur Kontrollfragen“ is on (the summary's `focusOnly`): its chip; absent or false: none. */
-  focusOnly?: boolean;
-  /** His tap on „Nur Kontrollfragen lernen“ (below „Nur T1 lernen“; busy with it); absent: no switch. */
-  onFocusOnly?: (on: boolean) => void;
-  /** [owner, 2026-11-11] „Nur Folien-Hinweise“ is on (the summary's `goalsOnly`): its chip; its switch as the one above. */
-  goalsOnly?: boolean;
-  onGoalsOnly?: (on: boolean) => void;
   /** [owner, 2026-11-24] „Modul pausieren“ is on (the summary's `paused`): the chip „Pausiert“; its switch above the others. */
   paused?: boolean;
   onPaused?: (on: boolean) => void;
@@ -132,9 +124,6 @@ export interface ConceptModuleCardProps {
    *  below „Aufholen“, the switch's line says when it starts. Absent: off. */
   sprint?: SprintState;
   onSprint?: (on: boolean) => void;
-  /** [owner, 2026-11-17] His tap on „Prüffragen der Folien nachlesen“ for every lecture of the module (below the switches;
-   *  busy with them); absent: no button. */
-  onReadDecks?: () => void;
   /** [owner, 2026-11-18] Unfolded (`useLibraryFold`): false shows the header band alone. */
   open?: boolean;
   /** His tap on the count („{n} Vorlesungen“ ⌄) folds or unfolds the card; absent: no fold, today's markup. */
@@ -145,7 +134,7 @@ export interface ConceptModuleCardProps {
 }
 
 export function ConceptModuleCard({
-  module: m, lectures, language, sections, onSection, focused, landOn, exam, onRebuildAll, onFillProfile, notebooks, rows, sheetHost, seminars, rename, t1Only, onT1Only, t1OnlyBusy, focusOnly, onFocusOnly, goalsOnly, onGoalsOnly, onReadDecks,
+  module: m, lectures, language, sections, onSection, focused, landOn, exam, onRebuildAll, onFillProfile, notebooks, rows, sheetHost, seminars, rename, t1Only, onT1Only, t1OnlyBusy,
   open, onToggleOpen, order, paused, onPaused, catchUp, onCatchUp, parked, sprint, onSprint,
 }: ConceptModuleCardProps) {
   const de = language !== "english"; // German unless the account is English
@@ -245,7 +234,7 @@ export function ConceptModuleCard({
           )}
         </div>
         {/* a missing profile is said once, by the banner below with its „Profil ausfüllen“ */}
-        {(teile.length > 0 || nearest || m.dormant || m.past || t1Only || focusOnly || goalsOnly || paused || catchUp || sprint) && (
+        {(teile.length > 0 || nearest || m.dormant || m.past || t1Only || paused || catchUp || sprint) && (
           <div className="mt-2 pl-[26px] flex flex-wrap gap-1.5">
             {teile.map((t) => <span key={t} className="pill">{de ? `Teil ${ROMAN[t]}` : `Part ${ROMAN[t]}`}</span>)}
             {nearest && <span className="pill tnum">{examCountdown(nearest.daysUntil, de)}</span>}
@@ -255,8 +244,6 @@ export function ConceptModuleCard({
             {m.past ? <span className="pill" title={de ? "Die Klausur ist vorbei: Nur die Kernkonzepte kommen noch in deine Runden." : "The exam is over: only the core concepts still come up."}>{pastChip(m.past, de)}</span>
               : m.dormant && <span className="pill">{de ? "ruht" : "dormant"}</span>}
             {t1Only && <span className="pill">{de ? "Nur T1" : "T1 only"}</span>}
-            {focusOnly && <span className="pill">{de ? "Nur Kontrollfragen" : "Check questions only"}</span>}
-            {goalsOnly && <span className="pill">{de ? "Nur Folien-Hinweise" : "Slide cues only"}</span>}
           </div>
         )}
         {m.predecessor && (
@@ -319,7 +306,7 @@ export function ConceptModuleCard({
                 {exam}
                 {/* His scope switches, below the exam they serve [2026-12-30]: stacked above it, a tap on an exam opened on
                     two phone screens of them. */}
-                {(onPaused || onCatchUp || onSprint || onT1Only || onFocusOnly || onGoalsOnly || onReadDecks) && (
+                {(onPaused || onCatchUp || onSprint || onT1Only) && (
                   <div role="group" aria-labelledby={`${base}-scope`} className="mt-6 pt-5 border-t border-(--hairline-card) [&>:last-child]:mb-0 [&>:last-child]:pb-0 [&>:last-child]:border-b-0">
                     <p id={`${base}-scope`} className="caps-label mb-2">{de ? "Lernumfang" : "Study scope"}</p>
                   {onPaused && <T1OnlySwitch kind="paused" on={!!paused} busy={!!t1OnlyBusy} onChange={onPaused} de={de} base={base} />}
@@ -333,27 +320,6 @@ export function ConceptModuleCard({
                   )}
                   {onSprint && <T1OnlySwitch kind="sprint" on={!!sprint} busy={!!t1OnlyBusy} onChange={onSprint} de={de} base={base} note={sprint && sprintNote(sprint, !!paused, de)} />}
                   {onT1Only && <T1OnlySwitch on={!!t1Only} busy={!!t1OnlyBusy} onChange={onT1Only} de={de} base={base} />}
-                  {onFocusOnly && <T1OnlySwitch kind="focus" on={!!focusOnly} busy={!!t1OnlyBusy} onChange={onFocusOnly} de={de} base={base} />}
-                  {onGoalsOnly && <T1OnlySwitch kind="goals" on={!!goalsOnly} busy={!!t1OnlyBusy} onChange={onGoalsOnly} de={de} base={base} />}
-                  {onReadDecks && (
-                    <div className="mb-3 pb-3 border-b border-(--hairline-card)">
-                      <button
-                        type="button"
-                        data-tap="decks-read"
-                        aria-disabled={t1OnlyBusy || undefined}
-                        aria-busy={t1OnlyBusy || undefined}
-                        onClick={() => { if (!t1OnlyBusy) onReadDecks(); }}
-                        className={`btn-secondary btn-sm cursor-pointer whitespace-nowrap ${t1OnlyBusy ? "opacity-60" : ""}`}
-                      >
-                        {de ? "Prüffragen der Folien nachlesen" : "Read the slides' check questions"}
-                      </button>
-                      <p className="mt-2 px-1 text-[12.5px] leading-snug text-ink-600">
-                        {de
-                          ? "Liest die Folien jeder Vorlesung dieses Moduls noch einmal und behandelt die Prüffragen des Dozenten — auch Reflexions- und Lernkontrollfragen — wie angehängte Kontrollfragen. Drei KI-Aufrufe je Vorlesung; schon gelesene werden übersprungen."
-                          : "Reads the slides of every lecture of this module once more and treats the lecturer's check questions — reflection and review questions too — like attached check questions. Three AI calls a lecture; those read already are skipped."}
-                      </p>
-                    </div>
-                  )}
                   </div>
                 )}
               </div>

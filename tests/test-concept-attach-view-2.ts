@@ -21,7 +21,7 @@ console.log("§3 the section: loading, the empty state, the form, the Uni-Portal
     attachments: [], focus: { fg: [], bg: [], lifted: 0, kernWithout: [], kernSuggest: [] }, exam: null, noExam: false, ...o });
   const RESULT = (o: Partial<UseConceptAttachResult> = {}): UseConceptAttachResult => ({ view: VIEW(), loadState: "ok", kind: null, file: null, uniDid: null, uniOpen: false,
     uniLoading: false, sending: false, formError: null, cardError: null, busyIds: [], removeArmedId: null, pickKind: noop, pickFile: noop, pickUni: noop,
-    toggleUni: async () => {}, attach: async () => {}, readDeck: async () => {}, setFocus: async () => {}, remap: async () => {}, retry: async () => {}, remove: noop, reload: noop, ...o });
+    toggleUni: async () => {}, attach: async () => {}, setFocus: async () => {}, remap: async () => {}, retry: async () => {}, remove: noop, reload: noop, ...o });
   const sec = (o: Partial<UseConceptAttachResult> = {}, language = "german", x: Partial<ConceptAttachSectionProps> = {}) =>
     h(ConceptAttachSection, { lectureId: "L1", language, attach: RESULT(o), onSegment: noop, ...x });
   const EMPTY_DE = "Kontrollfragen & Seminar Hast du Kontrollfragen oder Seminarfolien zu dieser Vorlesung? Häng sie an — dann lernst du vor allem, wonach gefragt wird.";

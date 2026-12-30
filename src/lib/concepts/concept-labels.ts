@@ -15,7 +15,7 @@ import { CONCEPT_POLICY, type ConceptPolicy } from "@/lib/concepts/concept-polic
 import type { Confidence, Depth, DepthForm, IntegrationForm, ItemFamily, ReportReason } from "@/lib/concepts/concept-item-contract";
 import { openDepthShare, practiceShares, type ExamFormat, type ModuleProfile } from "@/lib/concepts/concept-profile";
 import type { LectureBuildView, LectureDetailView, MemoryStateView } from "@/lib/concepts/library-views";
-import type { AttemptView, DroppedWhat, ExamPhase, Lane, RundeItemView } from "@/lib/concepts/study-views";
+import type { AttemptView, ExamPhase, Lane, RundeItemView } from "@/lib/concepts/study-views";
 
 /** One label in both UI languages. */
 export interface LabelText { de: string; en: string }
@@ -104,32 +104,6 @@ export function reportThanks(de: boolean, removed: boolean): string {
   if (removed) return de ? "Danke — die Frage zählt nicht und kommt nicht wieder." : "Thanks — the question doesn't count and won't come back.";
   return de ? "Danke — die Frage zählt nicht und wird geprüft." : "Thanks — the question doesn't count and will be checked.";
 }
-
-/** „Heute nicht eingeplant“: „{module}: {count} {what} (≈ {min} Min)“. `sweeps` (recognition sweeps
- *  of sweep-only units in the run-up) is never worded as the T2 reviews. */
-export const DROPPED_LABEL: Record<DroppedWhat, LabelText> = {
-  reviews_t1: { de: "Wiederholungen (T1)", en: "reviews (T1)" },
-  reviews_t2: { de: "Wiederholungen (T2)", en: "reviews (T2)" },
-  intake: { de: "neue Fakten", en: "new facts" },
-  deep_repeat: { de: "Tiefen-Wiederholungen", en: "deep repeats" },
-  deep_start: { de: "Tiefe startet, sobald Platz ist", en: "Depth starts as soon as there is room" },
-  integration: { de: "Verknüpfungsfragen", en: "connection items" },
-  exam_window: { de: "Klausurauffrischungen ohne freien Tag", en: "exam refreshes without a free day" },
-  no_item: { de: "Fragen werden noch geschrieben", en: "questions still being written" },
-  sweeps: { de: "Klausur-Wiederholungen", en: "exam reviews" },
-};
-/** DROPPED_LABEL for a count of one („1 neuer Fakt“); `deep_start` is a sentence, not a noun. */
-export const DROPPED_ONE_LABEL: Record<DroppedWhat, LabelText> = {
-  reviews_t1: { de: "Wiederholung (T1)", en: "review (T1)" },
-  reviews_t2: { de: "Wiederholung (T2)", en: "review (T2)" },
-  intake: { de: "neuer Fakt", en: "new fact" },
-  deep_repeat: { de: "Tiefen-Wiederholung", en: "deep repeat" },
-  deep_start: DROPPED_LABEL.deep_start,
-  integration: { de: "Verknüpfungsfrage", en: "connection item" },
-  exam_window: { de: "Klausurauffrischung ohne freien Tag", en: "exam refresh without a free day" },
-  no_item: { de: "Frage wird noch geschrieben", en: "question still being written" },
-  sweeps: { de: "Klausur-Wiederholung", en: "exam review" },
-};
 
 /** The day's three minute lanes („Heute nach Modul“). */
 export const LANE_LABEL: Record<Lane, LabelText> = {

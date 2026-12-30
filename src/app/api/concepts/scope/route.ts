@@ -8,6 +8,7 @@ import { prisma } from "@/lib/db";
 import { recomputeUserWindows } from "@/lib/concepts/concept-dial-schedule";
 import { restoreParked } from "@/lib/concepts/concept-catch-up";
 import { applyFocus } from "@/lib/concepts/concept-focus-store";
+import { CONCEPT_POLICY } from "@/lib/concepts/concept-policy";
 import {
   T1_ONLY_NAME_MAX, parseCatchUpRequest, parseFocusOnlyRequest, parseGoalsOnlyRequest, parsePausedRequest, parseSemesterCatchUpRequest, parseSemesterPausedRequest,
   parseSprintRequest, parseT1OnlyRequest, setCatchUp, setFocusOnly, setGoalsOnly, setPaused, setSemesterPaused, setSprint, setT1Only, type T1OnlyWrite,
@@ -15,15 +16,15 @@ import {
 import { kickOrigin, startDrainIfIdle } from "@/lib/team/team-kick";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
-const SHAPE = `Expected {semester: integer 0–999, subjectMain: a name of 1–${T1_ONLY_NAME_MAX} characters, t1Only: boolean} or the same with focusOnly, goalsOnly, paused, catchUp or sprint: boolean, or {semester, paused} or {semester, catchUp} for a whole semester`;
+const SHAPE = `Expected {semester: integer 0–999, subjectMain: a name of 1–${T1_ONLY_NAME_MAX} characters, t1Only: boolean} or the same with paused, catchUp or sprint: boolean, or {semester, paused} or {semester, catchUp} for a whole semester`;
 
 /**
  * A module's study scope under the team engine — „Nur T1 lernen“ in the Bibliothek (owner, 2026-11-01;
  * `src/lib/concepts/concept-t1-only.ts`, `docs/concepts-schedule.md › "Nur T1"`):
  *
  *   POST {semester, subjectMain, t1Only}     → {ok: true, t1Only}; kicks the drain
- *   POST {semester, subjectMain, focusOnly}  → {ok: true, focusOnly}; „Nur Kontrollfragen“ (owner, 2026-11-11), the same way
- *   POST {semester, subjectMain, goalsOnly}  → {ok: true, goalsOnly}; „Nur Folien-Hinweise“ (owner, 2026-11-11), the same way
+ *   {focusOnly} and {goalsOnly} (the two strict switches) are switched off in this copy: 400 while
+ *   `CONCEPT_POLICY.examCues.on` is false
  *   POST {semester, subjectMain, paused}     → {ok: true, paused}; „Modul pausieren“ (owner, 2026-11-24), the same way
  *   POST {semester, paused}                  → {ok: true, paused}; every module of that semester in one write
  *   POST {semester, subjectMain, catchUp}    → {ok: true, catchUp, restored}; „Aufholen“ (owner, 2026-11-28)
@@ -64,7 +65,8 @@ export async function POST(req: NextRequest) {
   const g = await gate();
   if (g instanceof NextResponse) return g;
   const body: unknown = await req.json().catch(() => null);
-  const t1 = parseT1OnlyRequest(body), files = t1 ? null : parseFocusOnlyRequest(body), goals = t1 || files ? null : parseGoalsOnlyRequest(body);
+  const cues = CONCEPT_POLICY.examCues.on; // off in this copy: a strict switch's body is no request (400)
+  const t1 = parseT1OnlyRequest(body), files = t1 || !cues ? null : parseFocusOnlyRequest(body), goals = t1 || files || !cues ? null : parseGoalsOnlyRequest(body);
   const strict = files ?? goals; // a strict switch: the focus writer marks the rows after it
   const pause = t1 || strict ? null : parsePausedRequest(body), term = t1 || strict || pause ? null : parseSemesterPausedRequest(body);
   const caught = t1 || strict || pause || term ? null : parseCatchUpRequest(body), termCaught = t1 || strict || pause || term || caught ? null : parseSemesterCatchUpRequest(body);

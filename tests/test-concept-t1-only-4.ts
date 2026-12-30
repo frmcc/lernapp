@@ -240,13 +240,10 @@ async function surface() {
   const rows = { details: {}, loadingDetails: new Set(), openLectures: new Set(), onToggle: noop, segments: {}, onSegment: noop, builds: null, revealed: new Set(), onReveal: noop,
     onTrack: noop, capBlocked: {}, onRebuild: noop, onRetryBuild: noop, confirmingDeleteId: null, onDelete: noop, onStop: noop, stopArmedId: null, onResume: noop } as unknown as Props["rows"];
   const html = (o: Partial<Props>) => renderToStaticMarkup(h(ConceptModuleCard, { module: summary, lectures: [], language: "german", sections: { exam: true, lectures: false }, onSection: noop,
-    focused: false, exam: "EXAM", onRebuildAll: noop, onFillProfile: noop, rows, onT1Only: noop, onFocusOnly: noop, ...o }));
-  const on = html({ focusOnly: true }), offHtml = html({});
-  const sw = (s: string) => /<button[^>]*data-tap="focus-only"[^>]*>/.exec(s)?.[0] ?? "";
-  check("the card: the chip „Nur Kontrollfragen“ only while on; its switch below „Nur T1 lernen“ with its own line, checked while on, busy with the other",
-    on.includes(">Nur Kontrollfragen</span>") && !offHtml.includes(">Nur Kontrollfragen</span>") && sw(on).includes('aria-checked="true"') && sw(offHtml).includes('aria-checked="false"')
-    && on.indexOf('data-tap="t1-only"') > 0 && on.indexOf('data-tap="t1-only"') < on.indexOf('data-tap="focus-only"') && on.includes("auch T1 und Kern")
-    && sw(html({ t1OnlyBusy: true })).includes('aria-busy="true"') && !html({ onFocusOnly: undefined }).includes('data-tap="focus-only"'));
+    focused: false, exam: "EXAM", onRebuildAll: noop, onFillProfile: noop, rows, onT1Only: noop, ...o }));
+  check("the card offers no „Nur Kontrollfragen lernen“ in this copy, and the route reads such a body only while `examCues` is on",
+    html({}).includes('data-tap="t1-only"') && !/focus-only|Nur Kontrollfragen/.test(html({})) && !html({ language: "english" }).includes("check questions only")
+    && p("const cues = CONCEPT_POLICY.examCues.on") > 0 && p("t1 || !cues ? null : parseFocusOnlyRequest(body)") > 0);
 }
 
 async function main() {

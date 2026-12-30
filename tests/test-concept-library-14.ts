@@ -92,11 +92,11 @@ console.log("§4 [TQ13-05] the exam panel's successor rule = concept-window.ts �
 console.log("§5 [COR-01] the budget editor never disables a control");
 {
   const day = (o: Partial<ConceptDayView> = {}) => dayView({ periods: [], plannedMin: 60, doneMin: 10, ...o });
-  const props = (o: Partial<ConceptBudgetProps> = {}): ConceptBudgetProps => ({ day: day(), language: "german", open: true, draftWeekdays: [0, 0, 0, 0, 0, 0, 240], draftKernCap: 1,
-    saving: false, onToggle: () => {}, onWeekday: () => {}, onKernCap: () => {}, onSave: () => {}, onOffToday: () => {}, ...o });
+  const props = (o: Partial<ConceptBudgetProps> = {}): ConceptBudgetProps => ({ day: day(), language: "german", open: true, draftWeekdays: [0, 0, 0, 0, 0, 0, 240],
+    saving: false, onToggle: () => {}, onWeekday: () => {}, onSave: () => {}, onOffToday: () => {}, ...o });
   // saving on a day off: „Heute doch lernen“ waits too (a study day has no day-off button since 2026-11-03)
   const off = day({ studyDay: false, budgetMin: 0, offReason: "off" });
-  const at = [renderToStaticMarkup(h(ConceptBudget, props())), renderToStaticMarkup(h(ConceptBudget, props({ day: off, saving: true, draftKernCap: 6 })))];
+  const at = [renderToStaticMarkup(h(ConceptBudget, props())), renderToStaticMarkup(h(ConceptBudget, props({ day: off, saving: true })))];
   check("at every bound and while saving: aria-disabled buttons, never `disabled` (a focused one would drop the focus to the body)",
     at.every((html) => !/\sdisabled=""/.test(html)) && at[0].split('aria-disabled="true"').length - 1 === 8 && at[1].split('aria-disabled="true"').length - 1 === 10,
     at.map((x) => x.split('aria-disabled="true"').length - 1));

@@ -34,9 +34,8 @@ their own (below). Why, and what was measured: `docs/decisions.md` 2026-12-01.
   Appendix A's row (calculations VIS14-1: a procedure unit's every slot, relearn too; integration items VIS15-1),
   `concept-plan-queries.ts › dayView`), „Neue Ergebnisse“ (the day's unseen deep
   results through the Runde's views, the opened one kept), „{n} Bewertungen in Arbeit“, „{k} nicht
-  bewertet — erneut bewerten“ (regrades `ungradedIds`), „Im Bau“, one card, two folds: „Heute nicht eingeplant“
-  (`src/components/concepts/ConceptDayDetails.tsx › ConceptDayDetails`; T1 or refresh gaps mark it)
-  and „Heute nach Modul“; `lectureCount` tells „Noch keine Vorlesung“ from „Heute ist nichts fällig“.
+  bewertet — erneut bewerten“ (regrades `ungradedIds`), „Im Bau“, „Heute nach Modul“ (a fold);
+  what found no place today is not listed: with no Runde at all the empty state reads „Für heute ist nichts geplant“; `lectureCount` tells „Noch keine Vorlesung“ from „Heute ist nichts fällig“.
   During a Runde it shows `ConceptRunde` and, from xl, its rail; else its own rail
   (`src/components/concepts/ConceptDeskRail.tsx › TeamDeskRail`, „Rail“ below); v1's due lectures, folded here until
   2026-11-29, left with v1.
@@ -96,13 +95,15 @@ their own (below). Why, and what was measured: `docs/decisions.md` 2026-12-01.
 - **Proposal and budget:** the day's first proposal he did not set aside this session reads „Vorschlag: ab {date} +{m}
   Min an Lerntagen“ with its projection; „Anpassen“ opens the editor with every study day raised
   (`library-sync.ts › raisedWeekdays`) and never saves, „Nicht jetzt“ hides it (one-tap proposals stay void, P3d).
-  „Tagesbudget“ (`src/components/concepts/ConceptBudget.tsx › ConceptBudget`, beside his desk switches; drafts in
-  `src/hooks/useConceptBudget.ts › useConceptBudget`): Mo–So in `› BUDGET_STEP_MIN`-minute steps up to
+  „Lernzeit“ (`src/components/concepts/ConceptBudget.tsx › ConceptBudget`, beside his desk switches; drafts in
+  `src/hooks/useConceptBudget.ts › useConceptBudget`): two steppers, „Montag bis Samstag“ (all six
+  at once) and „Sonntag“, each day of its own behind „Einzelne Tage anders einstellen“, in `› BUDGET_STEP_MIN`-minute steps up to
   `CONCEPT_POLICY.calendar.maxDayMinutes` (0 = „frei“); on a day off (a holiday) „Heute doch lernen“ gives it back —
   „Heute frei nehmen“ is gone [owner, 2026-11-03], today's study earns tomorrow's TV time (`src/lib/concepts/tv-status.ts`), and
-  the route refuses `offToday: true`; „Kernkonzepte je Vorlesung“ within the policy's Kern bounds; his study periods read-only with their
-  labels (`BudgetPatch` has no periods); „Was Minuten bringen“ (the P3d table with its [P3c C] note). „Speichern“ posts
-  `/api/concepts/budget` („Tagesbudget gespeichert.“). A stepper at its bound and the buttons while a request is out are
+  the route refuses `offToday: true`; a break or the exam period
+  that plans another number for today is named in one sentence (`› todayNote`); no table, no periods, no Kern cap (the route still
+  takes `kernCap`). „Speichern“ posts
+  `/api/concepts/budget` („Lernzeit gespeichert.“). A stepper at its bound and the buttons while a request is out are
   `aria-disabled`, never `disabled`: a focused button that turned disabled would drop the focus to the body, where Enter
   starts a review.
 - **Überblick zuerst — removed** [owner, 2026-11-29, the day it was built]. A switch that showed, in a module's card on

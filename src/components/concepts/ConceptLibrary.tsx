@@ -294,11 +294,6 @@ function TeamLibrary({ conceptLibrary: cl, team, language, currentSemester }: { 
                 parked={m.parked}
                 sprint={m.sprint}
                 onSprint={(on) => { void p.setSprint(m, on); }}
-                focusOnly={!!m.focusOnly}
-                onFocusOnly={(on) => { void p.setFocusOnly(m, on); }}
-                goalsOnly={!!m.goalsOnly}
-                onGoalsOnly={(on) => { void p.setGoalsOnly(m, on); }}
-                onReadDecks={() => { void p.readDecks(m); }}
                 notebooks={nb}
                 seminars
                 rows={rows}

@@ -352,7 +352,7 @@ export interface ConceptDayView {
    *  (P11). The empty day tells „no lecture yet“ from „nothing due“. */
   lectureCount: number;
   /** [owner, 2026-11-24] The names of his paused modules that have a lecture (`concept-t1-only.ts › pausedOn`), sorted: the
-   *  day plans nothing of them, and „Heute nicht eingeplant“ says so in one line. Set only when there is one. */
+   *  day plans nothing of them; their card says „Pausiert“. Set only when there is one. */
   paused?: string[];
   /** [owner, 2026-12-29] His modules on „Klausur-Sprint“ (`concept-project-scope.ts`), the soonest exam first: a running one is
    *  no part of the Runden above, its own day is read by GET /api/concepts/sprints; a waiting one is planned nowhere yet. Set

@@ -211,6 +211,11 @@ export const CONCEPT_POLICY = {
    *  picture — no day lines, no first-use tap in the Runde, no „Abbildungen“ in the library; the night confirms figure
    *  facts itself (`concept-tracking.ts › trustFigureFacts`). „Nicht mehr abfragen“ still takes a wrong one out. */
   pictureTaps: { on: false as boolean },
+  /** Off in this copy of the app: nothing looks for a lecturer's own check questions and objectives on the slides — an upload
+   *  plans no goal reader (`src/lib/quiz/concept-team-upload.ts`), „Prüffragen der Folien nachlesen“ is not offered and the two
+   *  strict switches („Nur Kontrollfragen“, „Nur Folien-Hinweise“) are gone: their requests answer 400. What the student
+   *  attaches himself (docs/concepts-attach.md) works as before. */
+  examCues: { on: false as boolean },
   /** ONE relearn call per study day across modules. */
   relearn: { targetsPerDay: 8 },
   /** The procedure stage dial: worked → faded → full, floor at faded once reached; a re-solve prefers a

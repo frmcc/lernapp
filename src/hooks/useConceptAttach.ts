@@ -285,34 +285,6 @@ export function useConceptAttach({ lectureId = "", module, language, host }: Use
     if ((r.status === 0 || r.status >= 500) && fresh?.attachments.some((a) => !shown.has(a.id))) { setFormError(null); done(); }
   }, [kind, file, uniDid, seminar, semester, subjectMain, lectureId, language, isMine, refusalText, apply, reloadHost, load]);
 
-  /** „Prüffragen der Folien nachlesen“ (owner, 2026-11-17): no file — the lecture's own check questions read again and
-   *  mapped like a Kontrollfragen file (POST with `deck`); refused, its sentence; a lecture's section only. */
-  const readDeck = useCallback(async () => {
-    if (sendingRef.current || seminar) return;
-    sendingRef.current = true;
-    setSending(true);
-    setFormError(null);
-    const form = new FormData();
-    form.append("lectureId", lectureId);
-    form.append("deck", "1");
-    form.append("language", language);
-    const r = await send(BASE, { method: "POST", body: form }, true);
-    const seq = ++sentRef.current;   // after the answer: a read sent while the server wrote never overwrites it
-    sendingRef.current = false;
-    setSending(false);
-    if (r.status === 201) {
-      if (isMine(r.body, false)) apply(r.body, seq);
-      else void load();
-      reloadHost();
-      return;
-    }
-    const error = errorOf(r.body);
-    setFormError(refusalText(r.status, error));
-    if (r.status === 409 && error === "engine") { hostRef.current.reloadDeck(); return; }
-    if (r.status === 404) hostRef.current.reloadLecture?.(lectureId);
-    void load();
-  }, [seminar, lectureId, language, isMine, refusalText, apply, reloadHost, load]);
-
   /** Each card's busy mark: its requests queued or under way. */
   const pend = useCallback((id: string, step: 1 | -1) => {
     const next = new Map(pendingRef.current);
@@ -366,7 +338,7 @@ export function useConceptAttach({ lectureId = "", module, language, host }: Use
 
   return {
     view, loadState, kind, file, uniDid, uniOpen, uniLoading, sending, formError, cardError, busyIds, removeArmedId,
-    pickKind, pickFile, pickUni, toggleUni, attach, readDeck, setFocus, remap, retry, remove, reload,
+    pickKind, pickFile, pickUni, toggleUni, attach, setFocus, remap, retry, remove, reload,
   };
 }
 

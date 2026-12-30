@@ -328,7 +328,7 @@ const p13 = dayOf({
   calibration7d: { n: 12, right: 10 },
 });
 const p13Text = plain(render(p13));
-check("P13's lines stay out: no taps, proposals, budget, calibration mini", !/Abbildung|Kern gestern|Vorschlag|\+15|Tagesbudget|Bei „sicher“|Boxplot/.test(p13Text), p13Text);
+check("P13's lines stay out: no taps, proposals, budget, calibration mini", !/Abbildung|Kern gestern|Vorschlag|\+15|Lernzeit|Bei „sicher“|Boxplot/.test(p13Text), p13Text);
 
 if (failures) {
   console.error(`\n${failures} check(s) failed`);

@@ -116,15 +116,14 @@ async function main() {
     route = answer("/api/concepts/budget", { status: 500, body: { error: "Failed" } });
     await step(() => b().onSave());
     check("a failed save: only the changed field went out; the toast; the editor and its draft stay", eq(posts("/api/concepts/budget"), [{ weekdays: [90, 120, 120, 120, 120, 0, 60] }])
-      && eq(toasts, ["Tagesbudget konnte nicht gespeichert werden — versuch es nochmal."]) && b().open && b().draftWeekdays[0] === 90 && !got("GET deck"), show({ c: calls, toasts }));
+      && eq(toasts, ["Lernzeit konnte nicht gespeichert werden — versuch es nochmal."]) && b().open && b().draftWeekdays[0] === 90 && !got("GET deck"), show({ c: calls, toasts }));
     route = answer("/api/concepts/budget", { status: 409, body: { error: "engine" } });
     await step(() => b().onSave());
     check("409 engine: the deck re-read only, no toast", got("GET deck") && !toasts.length && b().open);
     route = serve;
-    await step(() => b().onKernCap(4));
     await step(() => b().onSave());
-    check("saved: both changes, the toast, the deck re-read, the editor closed", eq(posts("/api/concepts/budget"), [{ weekdays: [90, 120, 120, 120, 120, 0, 60], kernCap: 4 }])
-      && eq(toasts, ["Tagesbudget gespeichert."]) && got("GET deck") && !b().open, show({ c: calls, toasts }));
+    check("saved: only the week goes out, the toast, the deck re-read, the editor closed", eq(posts("/api/concepts/budget"), [{ weekdays: [90, 120, 120, 120, 120, 0, 60] }])
+      && eq(toasts, ["Lernzeit gespeichert."]) && got("GET deck") && !b().open, show({ c: calls, toasts }));
     await step(() => b().onOffToday(false));
     check("„Heute doch lernen“: {offToday: false}", eq(posts("/api/concepts/budget"), [{ offToday: false }]) && got("GET deck"));
   }

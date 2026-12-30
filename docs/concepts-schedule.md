@@ -224,9 +224,8 @@ output: planned items, dropped items with a reason, lane use, module floors, int
   Runden stay. No memory row is written: off plans every row again, and the kept entry's `at` restarts the chronic-debt
   clock (`src/lib/team/team-night-upkeep.ts › demoteChronicDebt`). „Nur Kontrollfragen“ (2026-11-11) shares entry and
   rule: `docs/concepts-attach.md › "Nur Kontrollfragen"`.
-- **Dropped view** (`› droppedWhatOf`): each drop maps to one line of the day view's „Heute
-  nicht eingeplant“ (`src/lib/concepts/study-views.ts › DroppedWhat`); a dropped sweep reads
-  „Klausur-Wiederholungen“, never T2 reviews; the mock is never dropped.
+- **Dropped view** (`› droppedWhatOf`): each drop has one kind in the day view's `dropped`
+  (`src/lib/concepts/study-views.ts › DroppedWhat`); the desk lists none of it; the mock is never dropped.
 
 ## Runden, Prognose, Bedarf
 
@@ -278,7 +277,7 @@ The semester simulation (`scripts/concept-semester-sim.ts`) and what each schedu
 
 ## Begriffe
 
-- **Tagesbudget** — his minutes for a study day (base week, periods, off days).
+- **Lernzeit** — his minutes for a study day (base week, periods, off days).
 - **Lerntag-Maske** — the study-day mask: a due day on an off day moves to the study day before.
 - **Gedächtnis-Stabilität** — S, the days after which recall of a unit falls to 90 %.
 - **Fakten-Aufnahme** — a new fact's first Runde, until it is right `intakeCriterion` times.

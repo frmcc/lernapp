@@ -1,17 +1,13 @@
 // @suite conceptui
-// Konzept-Lernen team engine — the day view's details and build badges (book §6.6 item 8, §6.7 ConceptQueueBadge; orchestrator notes
-// erratum 6/7, F(1) chronic debt, decision D projection): ConceptDayDetails („Heute nicht eingeplant“: every DroppedWhat line, intake
-// debt, T1 and T2 sweep-only lines, both footers, the exam-day projection with and without „Schätzung“) and ConceptQueueBadge (each
-// state's one action, the six stage dots, questions live, „Was du lernst“, never „Löschen“). Pure, statistics fixtures (M5 Statistik II:
-// VL 1 Lagemaße, VL 2 Streuungsmaße). ConceptDayPlan: tests/test-concept-ui-day.ts.
+// Konzept-Lernen team engine — the build badges (book §6.7 ConceptQueueBadge): each state's one action, the six stage dots, questions
+// live, „Was du lernst“, never „Löschen“. Pure, statistics fixtures (M5 Statistik II: VL 1 Lagemaße, VL 2 Streuungsmaße).
+// ConceptDayPlan: tests/test-concept-ui-day.ts.
 import { createElement as h, isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ConceptDayDetails } from "../src/components/concepts/ConceptDayDetails";
 import { ConceptQueueBadge, type ConceptQueueBadgeProps } from "../src/components/concepts/ConceptQueueBadge";
-import { DROPPED_LABEL, STAGE_LABEL, label } from "../src/lib/concepts/concept-labels";
+import { STAGE_LABEL, label } from "../src/lib/concepts/concept-labels";
 import { TEAM_UPLOAD_PHASES, type TeamStudiedView } from "../src/lib/concepts/concept-team-contract";
 import type { LectureBuildView } from "../src/lib/concepts/library-views";
-import type { ConceptDayView, DroppedWhat, ExamReadinessRow } from "../src/lib/concepts/study-views";
 
 let failures = 0;
 function check(name: string, ok: boolean, detail?: string) {
@@ -47,156 +43,7 @@ function hosts(node: ReactNode): El[] {
 const textOf = (el: El): string => runs(renderToStaticMarkup(el)).join(" ");
 
 // ── fixtures ──
-const dayOf = (o: Partial<ConceptDayView> = {}): ConceptDayView => ({
-  day: "2026-11-10", budgetMin: 120, plannedMin: 96, doneMin: 45, overBudgetMin: 0, studyDay: true, offReason: null,
-  weekdays: [120, 120, 120, 120, 120, 120, 60], kernCap: 3,
-  lanes: { breadth: { budget: 60, used: 50 }, depth: { budget: 40, used: 30 }, format: { budget: 20, used: 16 } }, runden: [],
-  mix: [{ moduleCode: "M4", moduleName: "Statistik I", plannedMin: 20, doneMin: 0, lanes: { breadth: 20, depth: 0, format: 0 } }],
-  dropped: [], sweepOnly: [], demotedRecent: { t1: 0, t2: 0 }, intake: { newToday: 6, cap: 30, debt: [] },
-  exams: [], mock: null, upcomingMocks: [], proposals: [], taps: { figures: [], merges: [], kern: [] },
-  building: [], pendingGrades: 0, ungradedCount: 0, results: [], calibration7d: null, pendingIds: [], ungradedIds: [], lectureCount: 2, ...o,
-});
-const render = (day: ConceptDayView, language = "german", children?: ReactNode) => renderToStaticMarkup(h(ConceptDayDetails, { day, language }, children));
-const sweepRow = { moduleCode: "M5", lectureNo: 2, tier: "T2" as const, count: 4 };
-const NNBSP = "\u202F"; // fmtPercent's German narrow no-break space (TY-4)
-
-// §1 what the planner left out
-console.log("Heute nicht eingeplant — dropped lines");
-const WHATS: DroppedWhat[] = ["reviews_t1", "reviews_t2", "intake", "deep_repeat", "deep_start", "integration", "exam_window", "no_item", "sweeps"];
-const allDropped = dayOf({ dropped: WHATS.map((what, i) => ({ moduleCode: "M5", moduleName: "Statistik II", what, count: i + 2, minutes: i + 3 })) });
-const dHtml = render(allDropped);
-const dLis = lis(dHtml);
-for (const [i, what] of WHATS.entries()) {
-  if (what === "deep_start") continue;
-  const line = `Statistik II: ${i + 2} ${label(DROPPED_LABEL, what, true)} (≈ ${i + 3} Min)`;
-  check(`„{module}: {count} {what} (≈ {min} Min)“ for ${what}`, dLis.includes(line), line);
-}
-check("deep_start's sentence follows the Kern concepts it counts (one singular; English lower-cased after the dash)",
-  dLis.includes("Statistik II: 6 Kernkonzepte — Tiefe startet, sobald Platz ist (≈ 7 Min)") &&
-  lis(render(dayOf({ dropped: [{ moduleCode: "M5", moduleName: "Statistik II", what: "deep_start", count: 1, minutes: 8 }] }), "english"))
-    .includes("Statistik II: 1 core concept — depth starts as soon as there is room (≈ 8 min)"));
-check("sweeps read „Klausur-Wiederholungen“ / “exam reviews”, never „Wiederholungen (T2)“; the reviews name their tier",
-  label(DROPPED_LABEL, "sweeps", true) === "Klausur-Wiederholungen" && label(DROPPED_LABEL, "sweeps", false) === "exam reviews" &&
-  label(DROPPED_LABEL, "reviews_t2", true) === "Wiederholungen (T2)" && label(DROPPED_LABEL, "reviews_t1", true) === "Wiederholungen (T1)" &&
-  dLis.includes("Statistik II: 10 Klausur-Wiederholungen (≈ 11 Min)"));
-check("every label is distinct (no two whats read alike)", new Set(WHATS.map((w) => label(DROPPED_LABEL, w, true))).size === WHATS.length);
-check("English: „Statistik II: 10 exam reviews (≈ 11 min)“, summary „Not planned today“",
-  lis(render(allDropped, "english")).includes("Statistik II: 10 exam reviews (≈ 11 min)") && runs(render(allDropped, "english")).includes("Not planned today"));
-check("under a minute reads „< 1 Min“",
-  lis(render(dayOf({ dropped: [{ moduleCode: "M5", moduleName: "Statistik II", what: "intake", count: 1, minutes: 0 }] })))[0]?.endsWith("(< 1 Min)"));
-const calm = render(dayOf({ dropped: allDropped.dropped.filter((d) => d.what !== "exam_window" && d.what !== "reviews_t1") }));
-check("closed with its digest (planned, so calm): „Heute nicht eingeplant“ · „7 Posten“ as the summary (EN „9 items“), every line one tap away",
-  attrsOf(calm, "<details")?.open === undefined && runs(calm)[0] === "Heute nicht eingeplant" && runs(calm)[1] === "7 Posten" && dLis.length === 9
-  && runs(dHtml).includes("9 Posten") && runs(render(allDropped, "english")).includes("9 items"));
-{
-  // owner, 2026-11-24 („immer eingeklappt“): nothing opens the panel by itself; what used to open it sets a dot in the summary
-  const t1 = (o: Partial<ConceptDayView>) => { const html = render(dayOf(o)); return attrsOf(html, "<details")?.open === undefined ? (runs(html)[1] === "mit Hinweis" ? "" : undefined) : "open"; };
-  check("…a T1 warning marks it (a dot, „mit Hinweis“) and never opens it: a T1 fact demoted in 7 days, or a T1 sweep-only line; a T2 one does not",
-    t1({ demotedRecent: { t1: 1, t2: 0 } }) === "" && t1({ sweepOnly: [{ ...sweepRow, tier: "T1" }] }) === "" && t1({ sweepOnly: [sweepRow], demotedRecent: { t1: 0, t2: 2 } }) === undefined);
-  const win = (count: number, what: DroppedWhat = "exam_window") => t1({ dropped: [{ moduleCode: "M5", moduleName: "Statistik II", what, count, minutes: 4 }] });
-  check("…so do an exam refresh without a free day (E−10…E−2, `exam_window`) and a T1 review left out; a zero count or T2 does not",
-    win(2) === "" && win(0) === undefined && win(3, "reviews_t1") === "" && win(0, "reviews_t1") === undefined && win(3, "reviews_t2") === undefined
-    && attrsOf(dHtml, "<details")?.open === undefined && runs(dHtml)[1] === "mit Hinweis" && runs(render(allDropped, "english"))[1] === "with a note");
-  const one = render(dayOf({ dropped: [{ moduleCode: "M5", moduleName: "Statistik II", what: "intake", count: 1, minutes: 0 }] }), "english");
-  check("…one line „1 item“; only the footer (no line): no digest", runs(one)[1] === "1 item"
-    && runs(render(dayOf({ demotedRecent: { t1: 0, t2: 2 } })))[1] !== "0 Posten" && !/Posten/.test(render(dayOf({ demotedRecent: { t1: 0, t2: 2 } }))));
-  const bare = renderToStaticMarkup(h(ConceptDayDetails, { day: allDropped, language: "german", bare: true }));
-  check("…bare (inside ConceptDayPlan's accordion card): no card or rounded summary of its own", attrsOf(bare, "<details")?.class === "group/dropped"
-    && !bare.includes("card-surface") && !bare.includes("rounded-[17px]") && dHtml.includes("group/dropped card-surface") && dHtml.includes("rounded-[17px]"));
-}
-
-// §2 intake debt and the facts kept only for the exam
-console.log("intake debt, sweep-only lines");
-const debtDay = dayOf({
-  dropped: [{ moduleCode: "M5", moduleName: "Statistik II", what: "intake", count: 4, minutes: 6 }],
-  intake: { newToday: 30, cap: 30, debt: [{ moduleCode: "M5", count: 12 }, { moduleCode: "M4", count: 1 }, { moduleCode: "M9", count: 2 }, { moduleCode: "M3", count: 0 }] },
-});
-const debtLis = lis(render(debtDay));
-check("„{n} neue Fakten warten (höchstens {cap} am Tag)“ per module, named from the day's rows (M5 from dropped, M4 from the mix)",
-  debtLis.includes("Statistik II: 12 neue Fakten warten (höchstens 30 am Tag)") && debtLis.includes("Statistik I: 1 neuer Fakt wartet (höchstens 30 am Tag)"));
-check("a module no row names shows its code; a zero debt no line", debtLis.includes("M9: 2 neue Fakten warten (höchstens 30 am Tag)") && !debtLis.some((l) => l.startsWith("M3")));
-check("English: „12 new facts waiting (at most 30 a day)“", lis(render(debtDay, "english")).includes("Statistik II: 12 new facts waiting (at most 30 a day)"));
-const sweepDay = dayOf({
-  dropped: [{ moduleCode: "M5", moduleName: "Statistik II", what: "reviews_t2", count: 3, minutes: 4 }],
-  sweepOnly: [sweepRow, { moduleCode: "M5", lectureNo: 1, tier: "T1", count: 3 }, { moduleCode: "M5", lectureNo: 2, tier: "T1", count: 1 }, { moduleCode: "M5", lectureNo: 0, tier: "T2", count: 2 }],
-});
-const sweepLis = lis(render(sweepDay));
-check("T2: „{n} T2-Fakten aus VL {k} nur noch vor der Klausur“", sweepLis.includes("Statistik II: 4 T2-Fakten aus VL 2 nur noch vor der Klausur"));
-check("its T1 twin (a demoted T1 fact still counts as T1 overdue): „{n} T1-Fakten aus VL {k} …“, one is singular",
-  sweepLis.includes("Statistik II: 3 T1-Fakten aus VL 1 nur noch vor der Klausur") && sweepLis.includes("Statistik II: 1 T1-Fakt aus VL 2 nur noch vor der Klausur"));
-check("a lecture without a number drops „aus VL“", sweepLis.includes("Statistik II: 2 T2-Fakten nur noch vor der Klausur"));
-check("English: „3 T1 facts from lecture 1 only before the exam“, „4 T2 facts from lecture 2 …“",
-  lis(render(sweepDay, "english")).includes("Statistik II: 3 T1 facts from lecture 1 only before the exam") &&
-  lis(render(sweepDay, "english")).includes("Statistik II: 4 T2 facts from lecture 2 only before the exam"));
-check("lines in order: dropped, debt, sweeps", sweepLis[0].includes("Wiederholungen (T2)") && sweepLis[1].includes("T2-Fakten aus VL 2"));
-
-// §3 the footer
-console.log("footer");
-const VALVE_DE = " in die Klausur-Wiederholung — so geplant, kein Fehler; mehr Zeit gibst nur du frei.";
-const VALVE_EN = " to the exam review — as planned, not an error; only you can add time.";
-const FOOTERS: [number, number, string, string][] = [
-  [0, 0, "Nichts davon verfällt — es rückt nach, sobald Zeit ist. Mehr Zeit gibst nur du frei.", "Nothing is lost — it moves up when there is time. Only you can add time."],
-  [2, 3, `2 T1- und 3 T2-Fakten wandern${VALVE_DE}`, `2 T1 and 3 T2 facts move${VALVE_EN}`],
-  [0, 4, `4 T2-Fakten wandern${VALVE_DE}`, `4 T2 facts move${VALVE_EN}`],
-  [3, 0, `3 T1-Fakten wandern${VALVE_DE}`, `3 T1 facts move${VALVE_EN}`],
-  [1, 0, `1 T1-Fakt wandert${VALVE_DE}`, `1 T1 fact moves${VALVE_EN}`],
-  [0, 1, `1 T2-Fakt wandert${VALVE_DE}`, `1 T2 fact moves${VALVE_EN}`],
-  [1, 1, `1 T1- und 1 T2-Fakt wandern${VALVE_DE}`, `1 T1 fact and 1 T2 fact move${VALVE_EN}`],
-  [1, 2, `1 T1-Fakt und 2 T2-Fakten wandern${VALVE_DE}`, `1 T1 fact and 2 T2 facts move${VALVE_EN}`],
-];
-for (const [t1, t2, de, en] of FOOTERS) {
-  const d = dayOf({ sweepOnly: [sweepRow], demotedRecent: { t1, t2 } });
-  check(`demoted in 7 days T1 ${t1} · T2 ${t2}: „${de.slice(0, 34)}…“ (and English)`, runs(render(d)).includes(de) && runs(render(d, "english")).includes(en),
-    runs(render(d)).join(" | "));
-}
-check("the valve footer stands alone (demotions without a listed line)",
-  runs(render(dayOf({ demotedRecent: { t1: 0, t2: 2 } }))).includes(`2 T2-Fakten wandern${VALVE_DE}`));
-
-// §4 the exam-day projection
-console.log("exam-day projection");
-const exam = (o: Partial<ExamReadinessRow> = {}): ExamReadinessRow => ({
-  moduleCode: "M5", moduleName: "Statistik II", semester: 3, subjectMain: "Statistik II", teil: 0, examId: "ex-1", label: "Klausur Statistik II",
-  date: "2026-11-24", daysUntil: 14, phase: "runup", readiness: 84, reviewsSoFar: 240,
-  projection: { high: 0.816, t2: 0.61, core: 0.88, targetHigh: 0.9, belowTarget: 3, factor: 0.746, estimate: false, units: { high: 18, t2: 9, core: 3 } },
-  coverage: { t1Secure: 14, t1Total: 18, kernAtTarget: 2, kernTotal: 3, figurePagesOpen: 0 }, profile: "confirmed",
-  mock: { state: "none", day: null, availableToday: false, predicted: null, actual: null, rundeId: null, mockId: null }, windowUnplaced: 0, dormant: false, ...o,
-});
-const pDay = dayOf({ mix: [], exams: [
-  exam(),
-  exam({ examId: "ex-2", moduleCode: "M4", teil: 1, phase: "window", daysUntil: 9, projection: { high: 0.64, t2: 0.4, core: 0.7, targetHigh: 0.9, belowTarget: 9, factor: 1, estimate: true, units: { high: 12, t2: 5, core: 2 } } }),
-  exam({ examId: "ex-3", moduleCode: "M6", phase: "freeze", daysUntil: 5 }), exam({ examId: "ex-4", moduleCode: "M7", phase: "eve", daysUntil: 1 }),
-  exam({ examId: "ex-5", moduleCode: "M8", phase: "term", daysUntil: 40 }), exam({ examId: "ex-6", moduleCode: "M2", phase: "examDay", daysUntil: 0 }),
-  exam({ examId: "ex-7", moduleCode: "M1", phase: "runup", projection: null }),
-] });
-const pHtml = render(pDay);
-const pLis = lis(pHtml);
-check(`„{moduleCode} am Prüfungstag: {pct} % Kernfakten (Ziel {t} %)“ without „Schätzung“ once enough reviews count`,
-  pLis.includes(`M5 am Prüfungstag: 82${NNBSP}% Kernfakten (Ziel 90${NNBSP}%)`));
-check("an estimate carries the „Schätzung“ chip; a Teil exam names its Teil",
-  pLis.includes(`M4 Teil I am Prüfungstag: 64${NNBSP}% Kernfakten (Ziel 90${NNBSP}%)Schätzung`) && runs(pHtml).filter((t) => t === "Schätzung").length === 1);
-check("only E−21…E−1 (run-up, window, freeze, eve) with a projection: no term, exam-day or projection-less row",
-  eq(pLis.map((l) => l.split(" ")[0]), ["M5", "M4", "M6", "M7"]));
-check("English: „M5 on exam day: 82% of core facts (target 90%)“ and „Estimate“",
-  lis(render(pDay, "english")).includes("M5 on exam day: 82% of core facts (target 90%)") && runs(render(pDay, "english")).includes("Estimate"));
-check("projections alone: closed and marked, no footer (nothing was left out)", attrsOf(pHtml, "<details")?.open === undefined && runs(pHtml)[1] === "mit Hinweis" && !/verfällt|wandern/.test(pHtml));
-{
-  // declutter (D3): with the exam strip on screen its rows carry the projections, so the panel leaves them out and stays calm
-  const off = (d: ConceptDayView) => renderToStaticMarkup(h(ConceptDayDetails, { day: d, language: "german", projections: false }));
-  const withLine = dayOf({ ...pDay, dropped: [{ moduleCode: "M5", moduleName: "Statistik II", what: "reviews_t2", count: 3, minutes: 4 }], exams: pDay.exams.map((e) => ({ ...e, sweepsMissed: 2 })) });
-  check("projections={false}: no projection or missed-review line (they sit in the exam strip), so nothing marks it; alone: nothing at all",
-    off(pDay) === "" && attrsOf(off(withLine), "<details")?.open === undefined && !runs(off(withLine)).includes("mit Hinweis") && !/Prüfungstag|nicht geschafft|Schätzung/.test(off(withLine))
-    && lis(off(withLine)).length === 1 && /Prüfungstag/.test(render(withLine)));
-}
-
-// §5 when it shows at all
-console.log("presence");
-check("nothing left out, no debt, no sweep, no near projection, no children: nothing rendered",
-  render(dayOf({ exams: [exam({ phase: "term" })] })) === "");
-const kids = render(dayOf(), "german", h("p", { id: "budget" }, "Tagesbudget-Slot"));
-check("P13's children render at the end of a closed disclosure without a footer",
-  !!attrsOf(kids, "<details") && attrsOf(kids, "<details")?.open === undefined && kids.includes("<p id=\"budget\">Tagesbudget-Slot</p></div></details>") && !/verfällt/.test(kids));
-
-// §6 ConceptQueueBadge
+// ConceptQueueBadge
 console.log("ConceptQueueBadge");
 const studied: TeamStudiedView = {
   topics: [

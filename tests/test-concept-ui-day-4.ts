@@ -143,7 +143,7 @@ console.log("§3 states");
 
 // §4 the day view's files (-library-7 §7 pinned the P13 ones until the declutter pass moved them here)
 console.log("§4 text pins");
-for (const f of ["ConceptDayRunden", "ConceptDayPlan", "ConceptDayDetails", "ConceptDayTaps", "ConceptExamStrip", "ConceptBudget"]) {
+for (const f of ["ConceptDayRunden", "ConceptDayPlan", "ConceptDayTaps", "ConceptExamStrip", "ConceptBudget"]) {
   const src = fs.readFileSync(`src/components/concepts/${f}.tsx`, "utf8");
   const widths = [...src.matchAll(/(?<![\w-])(?:min-)?w-(?:\[(\d+(?:\.\d+)?)px\]|(\d+(?:\.\d+)?)(?![\w.[]))/g)].map((m) => (m[1] ? Number(m[1]) : Number(m[2]) * 4));
   check(`${f}: "use client", no fetch, listener, hook import or width over 343 px`, src.startsWith("\"use client\";\n") && !/\bfetch\(/.test(src)
@@ -208,14 +208,17 @@ console.log("§5 declutter");
   const withStrip = (o: Partial<ConceptDayPlanProps> = {}) => renderToStaticMarkup(h(ConceptDayPlan, { ...props([m6()]), day: dayView({ runden: [m6()], exams, results: [], building: [],
     pendingGrades: 0, ungradedCount: 0, dropped: [{ moduleCode: "M6", moduleName: "Diagnostik", what: "reviews_t2", count: 2, minutes: 3 }],
     mix: [{ moduleCode: "M6", moduleName: "Diagnostik", plannedMin: 5, doneMin: 0, lanes: { breadth: 5, depth: 0, format: 0 } }] }), ...o }));
-  const p13 = withStrip({ onOpenExam: noop, onStartMock: noop, onAcceptMock: noop, onResumeMock: noop }), p10 = withStrip();
-  const panel = (s: string) => s.slice(s.indexOf("Heute nicht eingeplant"));
-  check("with the strip its rows carry the projection and the panel none, so the panel is unmarked; without the strip (P10) the panel keeps them, closed and marked",
-    p13.indexOf("Am Prüfungstag") < p13.indexOf("Heute nicht eingeplant") && !/Prüfungstag|nicht geschafft|mit Hinweis/.test(panel(p13)) && !/<details open=""[^>]*group\/dropped/.test(p13)
-    && /M6 am Prüfungstag/.test(panel(p10)) && /<details class="group\/dropped">/.test(p10) && /mit Hinweis/.test(panel(p10)));
-  check("„Heute nicht eingeplant“ and „Heute nach Modul“ share one card, each a closed fold with its count („1 Posten“, „1 Modul“)",
-    /<div class="card-surface overflow-hidden divide-y divide-\(--hairline-card\) empty:hidden"><details class="group\/dropped">/.test(p13)
-    && /<details class="group\/mix"><summary[^>]*><span[^>]*>Heute nach Modul<\/span><span[^>]*>1 Modul<\/span>/.test(p13) && runs(p13).includes("1 Posten"));
+  const p13 = withStrip({ onOpenExam: noop, onStartMock: noop, onAcceptMock: noop, onResumeMock: noop });
+  check("the strip's rows carry the exam-day projection; „Heute nicht eingeplant“ is nowhere on the day, whatever the planner left out",
+    p13.includes("Am Prüfungstag") && ![p13, withStrip(), withStrip({ language: "english" })].some((x) => /Heute nicht eingeplant|Not planned today|Posten|group\/dropped/.test(x)));
+  check("„Heute nach Modul“ stands in a card of its own, a closed fold with its count („1 Modul“)",
+    /<div class="card-surface overflow-hidden"><details class="group\/mix"><summary[^>]*><span[^>]*>Heute nach Modul<\/span><span[^>]*>1 Modul<\/span>/.test(p13));
+  const idle = (o: Partial<Parameters<typeof dayView>[0]>) => renderToStaticMarkup(h(ConceptDayPlan, { ...props([]), day: dayView({ runden: [], exams: [], results: [], building: [], pendingGrades: 0, ungradedCount: 0,
+    mix: [], lectureCount: 2, studyDay: true, ...o }) }));
+  const left = [{ moduleCode: "M6", moduleName: "Diagnostik", what: "no_item" as const, count: 2, minutes: 3 }];
+  check("no Runde although something is due (left out today): the day is never blank — „Für heute ist nichts geplant“, not „nichts fällig“",
+    idle({ dropped: left }).includes("Für heute ist nichts geplant") && idle({ dropped: left }).includes("an den nächsten Tagen von selbst dran")
+    && idle({ dropped: [] }).includes("Heute ist nichts fällig") && !idle({ dropped: [] }).includes("Für heute ist nichts geplant"));
 }
 {
   const kern = [{ lectureId: "L2", lectureNo: 2, lectureTitle: "Streuung", moduleCode: "M6", names: ["Varianz"] }];

@@ -1,5 +1,5 @@
 "use client";
-// concepts · useConceptBudget: the day view's „Tagesbudget“ under engine "team" — weekday minutes, a day off, the Kern cap, proposals, the desk switches
+// concepts · useConceptBudget: the day view's „Lernzeit“ under engine "team" — weekday minutes, a day off, proposals, the desk switches
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { useToasts } from "@/components/ui/Toast";
@@ -16,7 +16,7 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 export interface UseConceptBudgetParams {
   /** Granted and engine "team" (useConceptDesk); false keeps every control inert. */
   active: boolean;
-  /** The deck's day view: its weekdays, Kern cap and proposals seed the editor. */
+  /** The deck's day view: its weekdays and proposals seed the editor. */
   day: ConceptDayView | null;
   /** Forced, coalesced deck refetch (useConceptDesk): the day as planned after a change. */
   fetchDeck: () => Promise<void>;
@@ -24,28 +24,25 @@ export interface UseConceptBudgetParams {
   language: string;
 }
 
-type Draft = { weekdays: number[]; kernCap: number };
+type Draft = { weekdays: number[] };
 
 /** Minutes of one weekday: whole, 0 („frei“) up to the calendar's day maximum. */
 const clampMinutes = (min: number): number => Math.min(CONCEPT_POLICY.calendar.maxDayMinutes, Math.max(0, Math.round(min)));
-/** The Kern cap's stepper: whole, within the policy's bounds (1–6, O20). */
-const clampKernCap = (cap: number): number => Math.min(CONCEPT_POLICY.kern.capMax, Math.max(CONCEPT_POLICY.kern.capMin, Math.round(cap)));
 
 /** The fields of the draft that differ from the day (none: nothing to send). */
-function changedOf(draft: Draft, day: Pick<ConceptDayView, "weekdays" | "kernCap">): BudgetRequest {
+function changedOf(draft: Draft, day: Pick<ConceptDayView, "weekdays">): BudgetRequest {
   const patch: BudgetRequest = {};
   if (draft.weekdays.length !== day.weekdays.length || draft.weekdays.some((m, i) => m !== day.weekdays[i])) patch.weekdays = draft.weekdays;
-  if (draft.kernCap !== day.kernCap) patch.kernCap = draft.kernCap;
   return patch;
 }
 
 /**
- * Called only by useConceptDesk.ts (hooks rule 2). The day view's „Tagesbudget“ under engine "team"
+ * Called only by useConceptDesk.ts (hooks rule 2). The day view's „Lernzeit“ under engine "team"
  * (book §6.6 items 10–11, §5.4.4): the editor's draft starts from the day (`library-sync.ts ›
- * budgetDraftOf`) — Mo–So minutes (0 = „frei“, at most the calendar's day maximum) and the Kern cap
- * (`CONCEPT_POLICY.kern` bounds); „Speichern“ posts only the fields that changed to POST
+ * budgetDraftOf`) — Mo–So minutes (0 = „frei“, at most the calendar's day maximum);
+ * „Speichern“ posts only the fields that changed to POST
  * /api/concepts/budget, „Heute doch lernen“ `{offToday: false}`; either refetches the deck and says
- * „Tagesbudget gespeichert.“ (or that it failed; the draft stays). A proposal („Vorschlag: ab …“) is the
+ * „Lernzeit gespeichert.“ (or that it failed; the draft stays). A proposal („Vorschlag: ab …“) is the
  * day's first unless he set it aside this session („Nicht jetzt“); „Anpassen“ only opens the editor
  * with its week (`› raisedWeekdays`) — he saves it himself, never this hook. Every request gives up
  * after `runde-sync.ts › requestTimeout`. Inert while !active: no request, every control returns
@@ -93,16 +90,16 @@ export function useConceptBudget({ active, day, fetchDeck, addToast, language }:
       setSaving(false);
     }
     if (status >= 200 && status < 300) {
-      addToast("success", de ? "Tagesbudget gespeichert." : "Daily budget saved.");
+      addToast("success", de ? "Lernzeit gespeichert." : "Study time saved.");
       void fetchDeck();
       return true;
     }
     if (status === 409 && error === "engine") { void fetchDeck(); return false; }
-    addToast("error", de ? "Tagesbudget konnte nicht gespeichert werden — versuch es nochmal." : "Couldn't save the daily budget — try again.");
+    addToast("error", de ? "Lernzeit konnte nicht gespeichert werden — versuch es nochmal." : "Couldn't save the study time — try again.");
     return false;
   }, [addToast, de, fetchDeck]);
 
-  /** „Tagesbudget“ opens the editor on the day's values, or closes it (its draft goes). */
+  /** „Lernzeit“ opens the editor on the day's values, or closes it (its draft goes). */
   const onToggle = useCallback(() => {
     const d = dayRef.current;
     if (!activeRef.current || !d) return;
@@ -124,10 +121,6 @@ export function useConceptBudget({ active, day, fetchDeck, addToast, language }:
   const onWeekday = useCallback((i: number, min: number) => {
     if (!Number.isInteger(i) || i < 0 || i > 6 || !Number.isFinite(min)) return;
     edit((x) => ({ ...x, weekdays: x.weekdays.map((m, k) => (k === i ? clampMinutes(min) : m)) }));
-  }, [edit]);
-  /** „Kernkonzepte je Vorlesung“ (1–6). */
-  const onKernCap = useCallback((cap: number) => {
-    if (Number.isFinite(cap)) edit((x) => ({ ...x, kernCap: clampKernCap(cap) }));
   }, [edit]);
 
   /** „Speichern“: what changed goes out; nothing changed closes the editor without a request. */
@@ -154,7 +147,7 @@ export function useConceptBudget({ active, day, fetchDeck, addToast, language }:
     const d = dayRef.current;
     const p = d?.proposals.find((x) => x.id === id);
     if (!activeRef.current || !d || !p) return;
-    setDraft({ weekdays: raisedWeekdays(d.weekdays, p.minutesDelta, CONCEPT_POLICY.calendar.maxDayMinutes), kernCap: d.kernCap });
+    setDraft({ weekdays: raisedWeekdays(d.weekdays, p.minutesDelta, CONCEPT_POLICY.calendar.maxDayMinutes) });
     setOpen(true);
   }, []);
   /** „Nicht jetzt“: the proposal stays aside this session. */
@@ -204,10 +197,9 @@ export function useConceptBudget({ active, day, fetchDeck, addToast, language }:
   return {
     open: shown && open,
     draftWeekdays: shown ? draft?.weekdays ?? day.weekdays : [],
-    draftKernCap: shown ? draft?.kernCap ?? day.kernCap : CONCEPT_POLICY.kern.capDefault,
     saving,
     proposal: first && !dismissed.has(first.id) ? first : null,
-    onToggle, onWeekday, onKernCap, onSave, onOffToday, onAdjust, onDismissProposal,
+    onToggle, onWeekday, onSave, onOffToday, onAdjust, onDismissProposal,
     /** „Kurzstart“ as its switch on the day reads it (the deck's flag, or his tap while out). */
     shortStart: { on: switchOn("shortStart", day?.shortStart === true), busy: switchBusy, onToggle: onShortStart },
   };
