@@ -218,6 +218,7 @@ const sum = render(h(ConceptRundeSummary, sp()));
 const st = text(sum);
 check("„Runde fertig“ and its lines", st.startsWith("STAT2 Runde fertig 11 Min · 7/9 beim ersten Versuch · 2 nachgelernt 4 Tiefenfragen bewertet · 1 in Arbeit Bei „sicher“: 4/5 richtig"));
 check("lines with nothing to say stay out", text(render(h(ConceptRundeSummary, sp({ runde: runde({ summary: { ...SUMMARY, relearned: 0, deepGraded: 0, deepPending: 0, sure: { n: 0, right: 0 } } }) })))).startsWith("STAT2 Runde fertig 11 Min · 7/9 beim ersten Versuch 3 nicht bewertet"));
+check("no first answer graded yet: no „0/0“ beside the minutes", text(render(h(ConceptRundeSummary, sp({ runde: runde({ summary: { ...SUMMARY, firstTry: 0, total: 0, relearned: 0, deepGraded: 0, deepPending: 2 } }) })))).startsWith("STAT2 Runde fertig 11 Min 0 Tiefenfragen bewertet · 2 in Arbeit"));
 check("the deep results: graded and pending, a chain once by its last step, never a list or quick answer", eq(summaryResults(runde()).map((a) => a.id), ["d-a", "d-b", "c-2", "d-c", "d-p"]));
 check("the two weakest by mastery open by default", eq([...weakestResultIds(summaryResults(runde()))].sort(), ["d-a", "d-c"]));
 check("open: opened elsewhere, else his tap, else the weakest",

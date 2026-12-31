@@ -178,7 +178,7 @@ async function database(prisma: PrismaClient) {
   const ended = await R.endRunde(u, runde!.id, at(TUE, 12)), next = ended?.summary?.next ?? null;
   check("the finished Runde offers the sprint's next one, never one of his day", !!next && next.key.startsWith(`${SKEY}#`) && next.key !== key && next.moduleName === STAT.subjectMain, ended?.summary);
   check("hours in the sprint are no minute of his day and never end it (no early night)", (await A.minutesDoneToday(u, at(TUE, 12), S.modulesApart(await S.planScopeOf(u, TUE)))) === 0 && (await viewOf(u, at(TUE, 12))).doneMin === 0
-    && (await prisma.conceptRun.count({ where: { userId: u } })) === runs0 && eq((await Q.fetchDayPlan(u, at(TUE, 12), { view: false })).rounds.map((r) => r.key), anaKeys));
+    && (await prisma.conceptRun.count({ where: { userId: u, kind: { not: "sprint" } } })) === runs0 && eq((await Q.fetchDayPlan(u, at(TUE, 12), { view: false })).rounds.map((r) => r.key), anaKeys));
   const after = await Q.buildPlanInput(u, at(TUE, 12), { project: SKEY });
   const answered = new Set((await prisma.conceptItem.findMany({ where: { id: { in: served } } })).map((i) => (JSON.parse(i.targets) as { primary: { id: string } }).primary.id));
   const again = after.input.candidates.filter((c) => answered.has(c.unitId ?? ""));
@@ -232,24 +232,29 @@ async function database(prisma: PrismaClient) {
 
 async function screens() {
   console.log("§10 the screens");
-  const { ConceptSprints, sprintProgress } = await import("../src/components/concepts/ConceptSprints");
+  const { ConceptSprints, sprintProgress, sprintTeamLine } = await import("../src/components/concepts/ConceptSprints");
   const { T1OnlySwitch, sprintNote } = await import("../src/components/concepts/ConceptScopeSwitch");
   const noop = () => {};
   const runs = { key: SKEY, semester: 3, subjectMain: STAT.subjectMain, phase: "runs" as const, examIso: "2027-02-10", startIso: "2027-01-11", daysLeft: 12 };
   const waits = { ...runs, key: AKEY, subjectMain: ANA.subjectMain, phase: "waits" as const, daysLeft: 60 };
   const runde = { key: `${SKEY}#2@2027-01-29`, rundeId: null, moduleCode: "M5", moduleName: STAT.subjectMain, semester: 3, subjectMain: STAT.subjectMain, estMin: 11, state: "planned" as const, progress: null, examWindow: false, examFormat: false,
     counts: { quick: 9, deep: 1, set: 0, closed: 0, procedure: 0, retry: 0, integration: 0, relearn: 0 }, topics: ["Streuungsmaße"] };
-  const day = { key: SKEY, runden: [runde], doneRunden: 3, doneMin: 34, writing: 1, points: { begun: 120, total: 340 }, kern: { explained: 14, contrasted: 8, applied: 5, total: 20 }, newPerDay: 19 };
+  const day = { key: SKEY, runden: [runde], doneRunden: 3, doneMin: 34, grading: 0, writing: 0, later: 1, points: { begun: 120, total: 340 }, kern: { explained: 14, contrasted: 8, applied: 5, total: 20 }, newPerDay: 19 };
   const html = (x: Record<string, unknown> = {}) => renderToStaticMarkup(createElement(ConceptSprints, { rows: [runs, waits], days: [day], failed: false, onRetry: noop, leads: true, de: true, onStart: noop, onResume: noop, ...x } as never));
   const h = html();
   check("the card: module, days to the exam, the next Runde with its lecture, one primary button", h.includes("Statistik II") && h.includes("Klausur in 12 Tagen") && h.includes("Streuungsmaße") && (h.match(/Runde starten/g) ?? []).length === 1 && h.includes("btn-primary") && !html({ leads: false }).includes("btn-primary"));
-  check("…what is done and what is left, with the pace", eq(sprintProgress(day, true), ["Heute: 34 Min · 3 Runden fertig", "Das Wichtigste: 120 von 340 Punkten schon abgefragt — mit etwa 19 neuen am Tag kommt bis zur Klausur alles einmal dran", "Kernkonzepte: 14 von 20 erklärt · 8 abgegrenzt · 5 im Fall angewendet", "1 Frage wird noch geschrieben"]), sprintProgress(day, true));
+  check("…what is done and what is left, with the pace", eq(sprintProgress(day, true), ["Heute: 34 Min · 3 Runden fertig", "Das Wichtigste: 120 von 340 Punkten schon abgefragt — mit etwa 19 neuen am Tag kommt bis zur Klausur alles einmal dran", "Kernkonzepte: 14 von 20 erklärt · 8 abgegrenzt · 5 im Fall angewendet"]), sprintProgress(day, true));
   check("a waiting one is a line with its start, no button", h.includes("Klausur-Sprint ab 11.01., 30 Tage vor der Klausur") && !html({ rows: [waits], days: null }).includes("<button"));
-  check("nothing left: said plainly, or that questions come overnight", html({ days: [{ ...day, runden: [], writing: 0 }] }).includes("Für heute ist nichts mehr offen.") && html({ days: [{ ...day, runden: [] }] }).includes("über Nacht geschrieben"));
+  check("nothing left: said plainly, or that questions come overnight", html({ days: [{ ...day, runden: [], later: 0 }] }).includes("Für heute ist nichts mehr offen.") && html({ days: [{ ...day, runden: [] }] }).includes("über Nacht geschrieben"));
+  const busy = html({ days: [{ ...day, runden: [], grading: 3, writing: 7 }] });
+  check("while the team works the card says at what, and that the next Runde comes by itself — not „nothing left“, not „overnight“", busy.includes("Dein Team bewertet noch 3 Antworten von dir und schreibt gerade 7 neue Fragen zum Verstehen.") && busy.includes("Die nächste Runde erscheint hier, sobald sie bereit ist.")
+    && busy.includes('role="status"') && !busy.includes("über Nacht") && !busy.includes("nichts mehr offen") && !h.includes("Dein Team"));
+  check("…one of a kind, one alone, English, and beside a Runde he can start", sprintTeamLine({ grading: 1, writing: 0 }, true) === "Dein Team bewertet noch 1 Antwort von dir." && sprintTeamLine({ grading: 0, writing: 1 }, true) === "Dein Team schreibt gerade 1 neue Frage zum Verstehen."
+    && sprintTeamLine({ grading: 0, writing: 0 }, true) === null && sprintTeamLine({ grading: 2, writing: 1 }, false) === "Your team is still grading 2 of your answers and is writing 1 new question that tests understanding." && html({ days: [{ ...day, writing: 2 }] }).includes("Runde starten"));
   check("not read yet, and a failed read with its way out", html({ days: null }).includes("Einen Moment…") && html({ days: null, failed: true }).includes("Erneut versuchen"));
   const en = html({ de: false, days: [{ ...day, runden: [] }] });
   check("English copy", en.includes("Exam in 12 days") && en.includes("exam sprint from 11 Jan") && en.includes("written overnight") && !/Klausur|Runde/.test(en), en);
-  check("the switch's line: when it starts, that it runs, no date, a pause, no exam ahead", sprintNote(waits, false, true) === "Startet am 11.01. (Klausur am 10.02.)." && sprintNote(runs, false, true).startsWith("Läuft — Klausur am 10.02.") && sprintNote({ ...runs, examIso: null }, false, true).includes("kein Klausurtermin eingetragen")
+  check("the switch's line: when it starts, that it runs, no date, a pause, no exam ahead", sprintNote(waits, false, true) === "Startet am 11.01. (Klausur am 10.02.)." && sprintNote(runs, false, true) === "Läuft — Klausur am 10.02." && sprintNote({ ...runs, examIso: null }, false, true).includes("kein Klausurtermin eingetragen")
     && sprintNote({ ...runs, phase: "none" }, true, true).includes("pausiert") && sprintNote({ ...runs, phase: "none" }, false, true).includes("keine Klausur mehr offen"));
   const sw = renderToStaticMarkup(createElement(T1OnlySwitch, { kind: "sprint", on: true, busy: false, onChange: noop, de: true, base: "b", note: "Startet am 11.01." }));
   check("the switch reads on and carries that line", sw.includes('aria-checked="true"') && sw.includes('data-tap="sprint-only"') && sw.includes("Startet am 11.01."));

@@ -156,8 +156,8 @@ const KNOW: TeamRole[] = ["goal_reader", "reader", "transcriber", "builder", "ve
 const AUTHOR: TeamRole[] = ["author_quick", "author_depth", "author_closed", "author_relearn", "author_holdout", "author_procedure", "author_integration", "item_check"];
 const GRADE: TeamRole[] = ["grader_micro", "grader_deep", "grader_audit", "appeal"];
 const HALL: TeamRole[] = ["hall_memo"], ATTACH: TeamRole[] = ["attach_reader"], LEAD: TeamRole[] = ["lead"], TUTORS: TeamRole[] = ["tutor", "author_follow"];
-check("24 roles = knowledge (the goal reader first) + authoring + grading + the Hörsaal memo + the attach reader (2026-10-28) + the team lead (2026-11-28) + the module tutor and the follow-up author (last, 2026-12-30); 6 code roles apart", eq(Object.keys(R).sort(), [...KNOW, ...AUTHOR, ...GRADE, ...HALL, ...ATTACH, ...LEAD, ...TUTORS].sort()) &&
-  TEAM_ROLES.length === 24 && TEAM_ROLES[0] === "goal_reader" && eq(TEAM_ROLES.slice(-5), [...HALL, ...ATTACH, ...LEAD, ...TUTORS]) && CODE_ROLES.length === 6 && CODE_ROLES.every((c) => !(TEAM_ROLES as readonly string[]).includes(c)));
+check("24 roles = knowledge (the goal reader first) + authoring + grading + the Hörsaal memo + the attach reader (2026-10-28) + the team lead (2026-11-28) + the module tutor and the follow-up author (last, 2026-12-30); 7 code roles (the sprint's refill planner, 2026-12-30) apart", eq(Object.keys(R).sort(), [...KNOW, ...AUTHOR, ...GRADE, ...HALL, ...ATTACH, ...LEAD, ...TUTORS].sort()) &&
+  TEAM_ROLES.length === 24 && TEAM_ROLES[0] === "goal_reader" && eq(TEAM_ROLES.slice(-5), [...HALL, ...ATTACH, ...LEAD, ...TUTORS]) && CODE_ROLES.length === 7 && CODE_ROLES.every((c) => !(TEAM_ROLES as readonly string[]).includes(c)));
 check("decision (c): KNOWLEDGE_PRO_TIERS puts the verifier and the construct builder on pro; ROLE_STATIC.verifier follows it",
   KNOWLEDGE_PRO_TIERS.verifier && KNOWLEDGE_PRO_TIERS.constructBuilder && knowledgeTier("verifier") === "pro" && knowledgeTier("constructBuilder") === "pro" &&
   R.verifier.tier === knowledgeTier("verifier"));
@@ -200,8 +200,8 @@ check("knowledge prompts end with grounding, the others with concept_language",
   eq(R.builder.promptKeys, ["concept_build", "concept_build_{family}", "concept_build_output", "concept_grounding"]));
 check("class 0 interactive … 5 backfill; parked is not terminal", PRIORITY_CLASS.interactive === 0 && PRIORITY_CLASS.backfill === 5 &&
   eq([...TERMINAL_TASK_STATUSES].sort(), ["cancelled", "done", "failed", "skipped"]));
-// [owner, 2026-10-23] a Runde's grade run 80: every typed answer reaches the AI (D4); [2026-12-30] a night 38: 30 and the tutors' 8
-check("fixed caps", eq(TEAM_RUN_CAPS, { upload: 40, import: 40, sheet: 20, grade: 80, mock: 40, appeal: 3, merge: 4, night: 38, week: 12, reverify: 10, hall: 2, attach: 4 }));
+// [owner, 2026-10-23] a Runde's grade run 80: every typed answer reaches the AI (D4); [2026-12-30] a night 38: 30 and the tutors' 8, a sprint's refill 16
+check("fixed caps", eq(TEAM_RUN_CAPS, { upload: 40, import: 40, sheet: 20, grade: 80, mock: 40, appeal: 3, merge: 4, night: 38, week: 12, reverify: 10, hall: 2, attach: 4, sprint: 16 }));
 check("upload 40 per started 30 text pages, ≤ 120", eq([1, 30, 31, 60, 61, 90, 400].map((n) => teamRunCap("upload", n)), [40, 40, 80, 80, 120, 120, 120]));
 check("no usable page count = 1 page; other kinds ignore pages", [undefined, 0, -3, Number.NaN, Infinity].every((n) => teamRunCap("upload", n) === 40) &&
   (Object.keys(TEAM_RUN_CAPS) as RunKind[]).filter((k) => k !== "upload").every((k) => teamRunCap(k, 500) === TEAM_RUN_CAPS[k]));

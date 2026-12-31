@@ -75,6 +75,9 @@ export function nightPeriodKey(studyDay: string): string {
 export function weekPeriodKey(isoWeek: string): string {
   return `week:${isoWeek}`;
 }
+/** A sprint refill's period key: the study day it writes for and what asked for it (`runde:<id>`, `on:<module key>`), so one
+ *  Runde starts one refill, and a day's are found by `sprintPeriodKey(studyDay, "")`. */
+export const sprintPeriodKey = (studyDay: string, by: string): string => `sprint:${studyDay}:${by}`;
 /** The night a deferring reducer targets: the one starting at `nextNightStart(nowMs)`. */
 export function nextNight(nowMs: number): { studyDay: string; startMs: number } {
   const startMs = nextNightStart(nowMs);

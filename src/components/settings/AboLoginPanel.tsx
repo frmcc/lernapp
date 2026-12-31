@@ -16,6 +16,7 @@ export interface AboLoginPanelProps {
 
 const SMALL = "btn-secondary px-3 py-1.5 text-[13px] cursor-pointer disabled:opacity-50";
 const ROW = "bg-paper-0 border border-(--hairline) rounded-[14px] px-4 py-3.5";
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 const DOT = { ok: "bg-(--grade-pass-text)", error: "bg-(--grade-fail-text)", unknown: "bg-ink-300" } as const;
 
 export function AboLoginPanel({ language, logins, onLogins, onSignedIn }: AboLoginPanelProps) {
@@ -125,7 +126,7 @@ export function AboLoginPanel({ language, logins, onLogins, onSignedIn }: AboLog
                 disabled={flow.phase !== "waiting" || delivering}
                 onChange={(e) => setCode(e.target.value)}
                 onPaste={(e) => {
-                  // A pasted code goes off at once: the server waits for it a minute at most.
+                  // A pasted code goes off at once: the server waits only a few minutes for it.
                   const pasted = e.clipboardData.getData("text").trim();
                   if (!pasted) return;
                   e.preventDefault();
@@ -143,7 +144,7 @@ export function AboLoginPanel({ language, logins, onLogins, onSignedIn }: AboLog
             </form>
             {flow.phase === "waiting" && secondsLeft !== null && (
               <p className={`text-xs mt-1.5 tnum ${secondsLeft <= 15 ? "text-(--grade-fail-text)" : "text-ink-600"}`}>
-                {de ? `Noch ${secondsLeft} Sekunden — danach musst du neu anfangen.` : `${secondsLeft} seconds left — after that you start again.`}
+                {de ? `Noch ${clock(secondsLeft)} Minuten — danach musst du neu anfangen.` : `${clock(secondsLeft)} minutes left — after that you start again.`}
               </p>
             )}
             {flow.phase === "exchanging" && <p className="text-xs mt-1.5 text-ink-600" role="status">{de ? "Code angekommen, Google prüft ihn …" : "Code received, Google is checking it …"}</p>}

@@ -1482,7 +1482,8 @@
   {
    "alias": "conceptsprint",
    "files": [
-    "tests/test-concept-sprint.ts"
+    "tests/test-concept-sprint.ts",
+    "tests/test-concept-sprint-refill.ts"
    ],
    "textPins": [],
    "needs": [],
@@ -1534,6 +1535,16 @@
    "alias": "helptip",
    "files": [
     "tests/test-help-tip.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
+  },
+  {
+   "alias": "setupstatus",
+   "files": [
+    "tests/test-setup-status.ts"
    ],
    "textPins": [],
    "needs": [],

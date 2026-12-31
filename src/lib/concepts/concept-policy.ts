@@ -261,8 +261,14 @@ export const CONCEPT_POLICY = {
    *  is always a next step while something is left). `nightMinutes`: how much of the next day the night writes questions for.
    *  `aheadDays`: once everything due and new is through, units due within these days may come early, weakest first.
    *  `depthShare`: the part of a step that asks for understanding (deep questions). `depthCap`: applying (3) is the goal,
-   *  transfer (4) is left out. `minGapStudyDays`: a Kern may take its next depth the next day (`depth.minGapStudyDays` in term). */
-  sprint: { days: 30, stepMinutes: 33, nightMinutes: 120, aheadDays: 7, depthShare: 0.35, depthCap: 3, minGapStudyDays: 1 },
+   *  transfer (4) is left out. `minGapStudyDays`: a Kern may take its next depth the next day (`depth.minGapStudyDays` in term).
+   *  [owner, 2026-12-30] The writing between two sittings (`src/lib/team/team-sprint-refill.ts`): once the next step of today
+   *  lacks a deep question, the team writes those the next `supplyMinutes` (two steps) lack; ≤ `refillCalls` calls planned at a
+   *  time, none any more once the day's refills took `refillCallsPerDay` (all sprints together; the night still comes). */
+  sprint: {
+    days: 30, stepMinutes: 33, nightMinutes: 120, aheadDays: 7, depthShare: 0.35, depthCap: 3, minGapStudyDays: 1,
+    supplyMinutes: 66, refillCalls: 4, refillCallsPerDay: 24,
+  },
   /** Minutes per item form [J]; the median of measured attempts replaces a prior. */
   minutesPrior: {
     intake_T1: 0.9, intake_T2: 0.5, intake_set: 1.5, reverse: 0.25, forward: 0.5, set: 0.75, closed: 0.5, statement: 0.8,

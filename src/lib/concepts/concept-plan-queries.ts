@@ -172,12 +172,15 @@ export function rundenOf(D: PlanData, build: PlanBuild, rounds: PlanRound[]): { 
   const todays = D.attempts.filter((a) => a.studyDay === D.today);
   const runden: RundeSummary[] = D.runden.map((r, started) => {
     const mine = todays.filter((a) => a.rundeId === r.id), active = r.status === "open";
+    // a done Runde's „{firstTry}/{total}“ leaves out the first answers without a grade (in work, or never graded): no miss — as „Runde fertig“ counts (`concept-runde-store.ts › summaryOf`)
+    const first = mine.filter((a) => a.requeueIndex === 0), hits = new Set(first.filter((a) => a.verdict === "correct" || a.verdict === "pass").map((a) => a.itemId));
+    const unjudged = active ? 0 : new Set(first.filter((a) => a.status !== "graded" && !hits.has(a.itemId)).map((a) => a.itemId)).size;
     const est = active ? (D.reserved.get(r.id) ?? []).reduce((s, x) => s + x.minutes, 0) : minutesOf(mine);
     return {
       key: r.key, rundeId: r.id, moduleCode: codeOfRunde(D, r), moduleName: r.subjectMain, semester: r.semester, subjectMain: r.subjectMain, estMin: Math.max(1, Math.round(est)),
       counts: countsOf(r.items.map((x) => ({ family: D.itemInfo.get(x.itemId)?.family ?? "", kind: x.planKind }))), state: active ? "active" : "done",
-      progress: { done: new Set(mine.map((a) => a.itemId)).size, total: r.items.length,
-        firstTry: new Set(mine.filter((a) => a.requeueIndex === 0 && (a.verdict === "correct" || a.verdict === "pass")).map((a) => a.itemId)).size },
+      progress: { done: new Set(mine.map((a) => a.itemId)).size, total: r.items.length - unjudged,
+        firstTry: hits.size },
       examWindow: r.items.some((x) => x.planKind === "window"), examFormat: r.items.some((x) => !!D.itemInfo.get(x.itemId)?.examFormat),
       topics: topicsOf(D, r.items.map((x) => D.itemInfo.get(x.itemId)?.lectureId)), started,
     };

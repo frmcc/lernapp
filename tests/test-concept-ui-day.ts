@@ -178,6 +178,10 @@ check("chips „Klausurfenster“ and „Klausurformat“ only on the row that h
   rRuns.filter((t) => t === "Klausurfenster").length === 1 && rRuns.filter((t) => t === "Klausurformat").length === 1);
 check("active → „Fortsetzen · {done}/{total}“; planned → „Runde starten“; done → „✓ {firstTry}/{total} beim ersten Versuch“",
   rRuns.includes("Fortsetzen · 3/9") && rRuns.filter((t) => t === "Runde starten").length === 2 && plain(rHtml).includes("✓ 5/7 beim ersten Versuch"));
+{
+  const t = plain(render(dayOf({ runden: [runde({ key: "k-later", rundeId: "rd-later", state: "done", progress: { done: 2, total: 0, firstTry: 0 } })] })));
+  check("done with every first answer still in work: the ✓ alone, no „0/0“", t.includes("✓") && !t.includes("beim ersten Versuch"));
+}
 const rTree = plan(fourStates);
 const rButtons = buttonsOf(rTree);
 const cls = (text: string) => String(rButtons.filter((b) => textOf(b) === text).map((b) => b.props.className));

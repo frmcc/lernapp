@@ -7,17 +7,39 @@ bezahlten API-Schlüssel. Die Daten liegen auf **deinem** Server.
 
 ## So bekommst du sie
 
-Du brauchst einen Server bei Contabo (rund 5 bis 7 € im Monat, Ubuntu 24.04, 8 GB RAM) und ein
-Google-Konto mit Google AI Pro. Dann:
+Du brauchst drei Dinge: einen Server bei Contabo (Cloud VPS mit 8 GB RAM, Ubuntu 24.04, rund 5 bis 7 € im
+Monat), ein Google-Konto mit Google AI Pro und einen Computer mit einem KI-Programm, das für dich
+arbeitet: **Codex**, **Antigravity** oder **Claude Code**. Den Server musst du noch nicht haben, die KI führt dich auch
+durch das Mieten.
 
-1. Hol dir dieses Repository mit `git clone` auf deinen Computer.
-2. Öffne den Ordner mit Claude Code oder Codex.
-3. Sag:
+1. Öffne das Terminal. **Unter Windows** zuerst PowerShell als Administrator öffnen, `wsl --install` eintippen, neu starten und dann
+   „Ubuntu“ aus dem Startmenü öffnen: Alles Weitere passiert dort.
+2. Installiere eins der drei Programme, falls du noch keins hast:
 
-> Ich will diesen Server haben. Lies SETUP.md und richte ihn mit mir ein.
+   | Programm | Installieren | Starten |
+   |---|---|---|
+   | Antigravity (mit deinem Google-Konto) | `curl -fsSL https://antigravity.google/cli/install.sh \| bash` | `agy` |
+   | Codex (mit deinem ChatGPT-Konto) | `curl -fsSL https://chatgpt.com/codex/install.sh \| sh` | `codex` |
+   | Claude Code (mit deinem Claude-Konto) | `curl -fsSL https://claude.ai/install.sh \| bash` | `claude` |
 
-Der Agent führt dich durch alles. Du selbst machst nur, was nur du darfst: den Server mieten,
-dich bei Google anmelden, Passwörter eintippen. Passwörter gehören nie in den Chat.
+3. Hol dir dieses Repository und geh in seinen Ordner. Fehlt `git`: unter Ubuntu `sudo apt-get install -y git`, auf dem Mac
+   `xcode-select --install`.
+
+   ```bash
+   git clone https://github.com/frmcc/lernapp.git ~/lernapp && cd ~/lernapp
+   ```
+
+4. Starte dort das Programm und sag:
+
+   > Ich will diesen Server haben. Lies SETUP.md und richte ihn Schritt für Schritt mit mir ein.
+
+   In English: *I want to set this up. Read SETUP.md and guide me through it step by step.*
+
+Die KI erledigt alles, was sie darf, und sagt dir genau, was du selbst tun musst: den Server mieten,
+dich bei Google anmelden, Passwörter eintippen. Passwörter gehören nie in den Chat. Pause gemacht? Öffne den Ordner wieder
+und sag: „Mach bei der Einrichtung weiter.“ Sie sieht selbst, was schon fertig ist.
+
+Danach meldest du dich in der App mit deinem Google-Konto an. Deine PDFs, Bilder und Antworten liegen auf deinem Server.
 
 ## For agents and developers
 
@@ -26,7 +48,7 @@ libsql-server on the rented server) · NextAuth v4 · Tailwind v4 · Gemini (the
 through the Antigravity CLI, or the paid API). The UI is German; every string and prompt also
 exists in English.
 
-- `SETUP.md` — a new server, step by step.
+- `SETUP.md` — a new server, step by step; `node scripts/setup-status.mjs` names the next step.
 - `AGENTS.md` — the rules that bite and where to read next (loaded by coding agents).
 - `docs/flat-rate-server.md` — the running server: commands, database, files, backups.
 - `docs/INDEX.md` — domains, where a new file goes, where each fact lives.

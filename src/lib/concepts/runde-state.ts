@@ -123,6 +123,11 @@ function mockNext(s: RundeState, r: RundeView, from: string | null): string | nu
   const order = [...r.items.slice(i + 1), ...r.items.slice(0, i + 1)];
   return order.find((x) => !answered.has(x.id) && !s.voided.includes(x.id))?.id ?? from ?? r.items[0]?.id ?? null;
 }
+/** The Runde a poll read: its summary names no next Runde (only „end“ plans one), so the one on screen stays. */
+function withNext(r: RundeView, before: RundeView): RundeView {
+  const next = before.summary?.next ?? null;
+  return next && r.summary && !r.summary.next ? { ...r, summary: { ...r.summary, next } } : r;
+}
 /** After the server moved the queue: an answering cursor that left it moves on (a view with a
  *  summary: to it); a summary whose Runde got an item back (a landed miss, a RETRY) resumes. */
 function settle(s: RundeState): RundeState {
@@ -187,7 +192,7 @@ function step(s: RundeState, e: RundeEvent): RundeState {
     case "polled":
       if (s.phase === "idle" || s.phase === "loading" || s.phase === "checking") return s;
       if (r?.id !== e.runde.id) return { ...s, ...absorb(s, e.runde.attempts), trust: appealOpen(s, e.runde.attempts) };   // another Runde's: its answers only
-      return settle({ ...s, ...absorb(s, e.runde.attempts), trust: appealOpen(s, e.runde.attempts), runde: e.runde });
+      return settle({ ...s, ...absorb(s, e.runde.attempts), trust: appealOpen(s, e.runde.attempts), runde: withNext(e.runde, r) });
     case "landed":
       return e.attempts.length ? { ...s, ...absorb(s, e.attempts), trust: appealOpen(s, e.attempts), runde: r && withAttempts(r, e.attempts) } : s;
     case "tapped": {

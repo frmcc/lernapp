@@ -38,6 +38,7 @@ import { assembleMockModule } from "@/lib/team/team-mock";
 import { withSettle } from "@/lib/team/team-knowledge-settle";
 import { transcriberReducer } from "@/lib/team/team-transcribe-reducer";
 import { planNightModule } from "@/lib/team/team-night";
+import { planSprintModule } from "@/lib/team/team-sprint-refill";
 import { planWeekModule, withCrossLinker } from "@/lib/team/team-week";
 import { resolveModule, withRecheck } from "@/lib/team/team-resolve";
 
@@ -146,6 +147,7 @@ export const TEAM_ROLE_MODULES: TeamRoleRegistry = {
   intake: intakeModule,
   barrier: withSettle(barrierModule),
   plan_night: planNightModule,
+  plan_sprint: planSprintModule,
   plan_week: planWeekModule,
   assemble_mock: assembleMockModule,
   resolve: resolveModule,

@@ -52,6 +52,12 @@ async function main() {
     const s = view.summary;
     check("a deep item and two integration items: deep 1 graded / 0 in work, integration 1 graded / 1 in work (it read 2 deep graded, 1 in work)",
       s?.deepGraded === 1 && s.deepPending === 0 && s.integrationGraded === 1 && s.integrationPending === 1, s);
+    check("[2026-12-30] first tries: over the answers graded so far (2/2, the one in work is no miss)", s?.total === 2 && s.firstTry === 2 && s.relearned === 0, s);
+    const allPending = await runde([deep, link]);
+    await answer(allPending.id, deep, false);
+    await answer(allPending.id, link, false);
+    const s0 = (await rundeView(u, allPending, NOW)).summary;
+    check("none graded yet: nothing to count (it read 0/2 beim ersten Versuch)", s0?.total === 0 && s0.firstTry === 0 && s0.deepPending === 1 && s0.integrationPending === 1, s0);
     const onlyLink = await runde([link]);
     await answer(onlyLink.id, link, true);
     const s2 = (await rundeView(u, onlyLink, NOW)).summary;

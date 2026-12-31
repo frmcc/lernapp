@@ -190,6 +190,17 @@ async function main() {
       JSON.stringify(two.runden.map((x) => [x.state, x.started ?? null])) === JSON.stringify([["active", 1], ["planned", null], ["done", 0]]),
       JSON.stringify(two.runden.map((x) => [x.key, x.state, x.started])));
 
+    // [2026-12-30] the same Runde, open: 3 items; done: the answer still in work leaves the first tries (it read as a miss) — a chain
+    // whose first step was right and whose second is in work stays the hit it is (never „2/1“)
+    const progressNow = async () => (await Q.fetchDayPlan(r.userId, at(TUE))).view!.runden.find((x) => x.rundeId === runde.id)?.progress;
+    const whileOpen = await progressNow();
+    await prisma.conceptRunde.update({ where: { id: runde.id }, data: { status: "done" } });
+    const whenDone = await progressNow();
+    await attempt(learningItem.id, "pending", null, 0);
+    const chained = await progressNow();
+    check("first tries of a done Runde: an answer still being graded is no miss, a hit stays one", whileOpen?.total === 3 && whenDone?.total === 2 && whenDone.firstTry === 1
+      && chained?.total === 2 && chained.firstTry === 1, JSON.stringify([whileOpen, whenDone, chained]));
+
     console.log("§4 depth lane, Kern intake, exam window, sweeps, the exam row");
     const k = await world("kern");
     const kern = await k.concept("Standardfehler", { kern: true, cardKind: "Theory", depth: 2, depthPasses: 0, depthLastPassAt: date(TUE - 7), depthLastDeepAt: date(TUE - 7) });

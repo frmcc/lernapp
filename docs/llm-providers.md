@@ -382,31 +382,33 @@ managed in Settings › „KI“):
 **Adding an account is a button** — *Konto hinzufügen* in the panel
 (`src/lib/llm/gemini-cli-login-flow.ts`). The server runs agy's own Google login
 *inside the container*, the one place that yields the right artifact (Linux,
-no keyring → a token file). What agy 1.1.21 does, measured 2026-09-15, is the
+no keyring → a token file). What agy 1.6.6 does, measured 2026-12-31, is the
 design:
 
-* Print mode on a terminal-like stdin prints a Google URL whose
+* `agy login --no-browser` (since 1.5.28) prints a Google URL whose
   `redirect_uri` is `https://antigravity.google/oauth-callback` — **not a
-  loopback** — then `Waiting for authentication (timeout 60s)... Or, paste
-  the authorization code here and press Enter:`. The hosted callback page
+  loopback** — then `Paste the authorization code (or full callback URL) and
+  press Enter:`. Until 1.6.5 print mode asked the same way and the flow used
+  it; 1.6.6 fails there at once („Run 'agy login'“). The hosted callback page
   shows the code with a *Copy to Clipboard* button and hands it to nobody
   (no localhost relay, no `postMessage` to the opener — its source was read).
   So the code can never reach the server by itself: **one paste by the owner
   is inherent**; everything around it is automated.
-* The paste prompt reads stdin only on a terminal (a pipe fails in under a
-  second, `/dev/null` waits but cannot be written to), so the flow runs agy
-  under `script`'s pseudo-terminal and types the code into it. A fake code
-  typed that way came back `oauth2: "invalid_grant" "Malformed auth code."` —
-  the input path is real.
-* The 60 s are a constant (no flag, no env var) counted from the printed URL;
+* The flow runs agy under `script`'s pseudo-terminal (print mode read the code
+  only from a terminal) and types the code into it. A fake code typed that way
+  came back `oauth2: "invalid_grant" "Bad Request"` — the input path is real.
+  On Linux `script` outlives agy while its stdin is open, so agy's end is read
+  from a file its shell writes: a refused code is reported at once.
+* agy gives up after five minutes; ours is shorter,
+  `src/lib/llm/gemini-cli-login-flow.ts › LOGIN_WINDOW_MS`, counted from the printed URL;
   the panel shows the countdown, expiry is a plain retry.
 * The flow streams `url → exchanging → done|failed` on the start request,
   served by construction by the instance running agy. The pasted
   code is a second request and may land on **another** Cloud Run instance,
   so it goes through `GeminiCliLoginFlow.code` — a row the agy instance polls
   — never through instance memory. The token is harvested from the
-  ephemeral HOME the moment the file appears (agy is killed before the
-  generation it would run), the account read out of it,
+  ephemeral HOME once the file is there and agy has ended (or ten seconds later: it
+  looks the address up after the token), the account read out of it,
   and the row upserted: a known address gets a fresh token and is re-enabled.
   The server login's own address too — its row then supersedes it.
 * Gated by `tokenLoginsEnabled()` like dispatch (a Mac's lands in the Keychain).

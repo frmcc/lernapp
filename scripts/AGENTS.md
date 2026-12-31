@@ -8,7 +8,7 @@
   on their explicit word (`SETUP.md` is that word for its own commands).
   `scripts/personal-local.sh` runs on prod data (root rule 3).
 - `prov` scripts are one-time and never part of a deploy: `scripts/new-env.mjs` writes `.env`
-  and never prints a value (`SETUP.md`).
+  and never prints a value, `scripts/setup-status.mjs` only reads and names the next step (`SETUP.md`).
 - `relay` files are inert (`docs/llm-providers.md` §3).
 - `.claude/launch.json` pins script paths: never rename a script.
 - `scripts/sync-obsidian.ts` runs on the owner's Mac from a LaunchAgent that pins its path, with an

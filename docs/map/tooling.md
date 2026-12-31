@@ -101,12 +101,13 @@
 | size | guard | tests/test-size.ts | — | — | no |
 | map | guard | tests/test-map.ts | — | — | no |
 | runner | guard | tests/test-runner.ts | tests/run.mjs deploy-gcp.sh | — | no |
-| conceptsprint | unit | tests/test-concept-sprint.ts | — | — | no |
+| conceptsprint | unit | tests/test-concept-sprint.ts tests/test-concept-sprint-refill.ts | — | — | no |
 | teamtutor | unit | tests/test-team-tutor-db.ts tests/test-team-tutor.ts | — | — | no |
 | conceptmerkbild | unit | tests/test-concept-merkbild.ts | — | — | no |
 | diskstorage | unit | tests/test-disk-storage.ts | — | — | no |
 | apikey | unit | tests/test-ai-setup.ts | — | — | no |
 | helptip | unit | tests/test-help-tip.ts | — | — | no |
+| setupstatus | unit | tests/test-setup-status.ts | — | — | no |
 
 ## Scripts
 
@@ -177,6 +178,7 @@
 |---|---|---|---|
 | scripts/new-env.mjs | S | prov · one-time: writes .env from .env.example and generates the secrets a computer can roll itself… | scripts/AGENTS.md |
 | scripts/reconcile-existing-db.mjs | S | prov · historical: apply prisma/reconcile-existing-db.sql to an existing Turso/SQLite database | scripts/AGENTS.md |
+| scripts/setup-status.mjs | M | prov · where the first install stands: checks this computer, the server and the app, and names the … | scripts/AGENTS.md |
 | scripts/setup-stripe.js | S | prov · one-time: create the credit-pack products and prices in Stripe (STRIPE_SECRET_KEY) | scripts/AGENTS.md |
 | scripts/vps-bootstrap.sh | S | prov · one-time setup of the flat-rate server (Docker, swap, firewall, Berlin time); VPS_BOOTSTRAP=… | scripts/AGENTS.md |
 
@@ -213,6 +215,7 @@
 | AGY_STUB_CREDITS | tests/test-cli-logins-quota.ts | no |
 | AGY_STUB_EMAIL | tests/test-cli-login-flow.ts | no |
 | AGY_STUB_FAIL | tests/test-cli-catalogue.ts tests/test-cli-exact.ts tests/test-cli-logins.ts +2 | no |
+| AGY_STUB_HANG | tests/test-cli-login-flow.ts | no |
 | AGY_STUB_LOG | tests/test-cli-argon.ts tests/test-cli-catalogue.ts tests/test-cli-exact.ts +6 | no |
 | AGY_STUB_MODE | tests/test-cli-stall.ts | no |
 | AGY_STUB_MODELS | tests/test-cli-catalogue.ts | no |
@@ -228,7 +231,6 @@
 | AGY_STUB_SHAPES | tests/test-cli-serial.ts | no |
 | AGY_STUB_SLEEP | tests/test-cli-logins-quota.ts tests/test-cli-logins.ts tests/test-team-lanes.ts | no |
 | AGY_STUB_TIMEOUT | tests/test-cli-logins.ts tests/test-team-lanes.ts | no |
-| AGY_STUB_WAIT | tests/test-cli-login-flow.ts | no |
 | AGY_STUB_WINDOW | tests/test-cli-logins-quota.ts | no |
 | ALLOW_LOCAL_FILE_URLS | src/lib/platform/blob-storage.ts tests/test-concept-hall-memo.ts tests/test-concept-hall.ts +3 | no |
 | AUTH_SECRET | src/lib/reviews/calendar-token.ts | no |
@@ -256,7 +258,7 @@
 | GEMINI_CLI_RELAY_URL | scripts/concept-preview.ts scripts/gemini-abo-relay.ts src/lib/llm/gemini-cli-agent.ts +11 | yes |
 | GEMINI_CLI_SESSIONS_PER_LOGIN | src/lib/llm/gemini-cli-runtime.ts tests/test-cli-quota.ts tests/test-cli-serial.ts | no |
 | GEMINI_CLI_TOKEN_LOGINS | src/lib/llm/gemini-cli-logins.ts tests/test-ai-setup.ts tests/test-cli-login-flow.ts +4 | no |
-| GEMINI_SUBSCRIPTION_EMAILS | scripts/concept-grade-preview.ts scripts/concept-preview.ts scripts/concept-team-walk-env.ts +12 | yes |
+| GEMINI_SUBSCRIPTION_EMAILS | scripts/concept-grade-preview.ts scripts/concept-preview.ts scripts/concept-team-walk-env.ts +13 | yes |
 | GOOGLE_CLIENT_ID | src/lib/auth.ts | yes |
 | GOOGLE_CLIENT_SECRET | src/lib/auth.ts | yes |
 | GOOGLE_PRIVATE_KEY | scripts/vps-db.mjs src/lib/platform/blob-storage.ts | yes |
@@ -272,7 +274,7 @@
 | NEXTAUTH_URL | scripts/setup-stripe.js src/app/api/checkout/route.ts src/app/api/concepts/obsidian/route.ts +1 | yes |
 | NEXT_PHASE | src/app/api/checkout/route.ts src/app/api/webhook/stripe/route.ts | no |
 | NODE_ENV | scripts/concept-team-walk-env.ts src/lib/db.ts src/lib/llm/ai-setup.ts +2 | no |
-| PATH | scripts/gemini-abo-relay.ts tests/test-cli-argon.ts tests/test-cli-catalogue.ts +8 | no |
+| PATH | scripts/gemini-abo-relay.ts scripts/setup-status.mjs tests/test-cli-argon.ts +9 | no |
 | PUBLIC_ORIGIN | scripts/setup-stripe.js | no |
 | REF_SHA | scripts/locate-range.ts | no |
 | SERVICE_ROLE | src/lib/platform/service-role.ts tests/test-concept-merkbild.ts tests/test-team-tick-gate-2.ts | no |

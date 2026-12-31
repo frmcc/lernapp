@@ -13,8 +13,9 @@ far apart anymore and the most load bearing crucial things just need to stick to
   any number of modules, off by default. Its line says when the sprint starts, that it runs, or why nothing comes of it.
 - **„Heute“**, above the day's own Runden (`src/components/concepts/ConceptSprints.tsx`): per running sprint a card with the
   days to the exam, the next Runde, today's minutes, how much of the essentials was asked at least once with the pace that
-  reaches all of it, and how many Kern he explained, told apart and applied to a case. After a Runde the next one stands there, until nothing is left that day. Per
-  waiting sprint one line with its start.
+  reaches all of it, and how many Kern he explained, told apart and applied to a case. After a Runde the next one stands there, until nothing is left that day. While
+  the team works for it, one sentence says at what (`› sprintTeamLine`: his answers it still grades, the questions it
+  writes), and the page looks again every minute (`src/hooks/useConceptSprints.ts`). Per waiting sprint one line with its start.
 
 ## The phases
 
@@ -58,11 +59,37 @@ shown on the exam strip and sat from there; a step never holds one.
 - **The memory rule is the app's own.** It already spaces short near an exam (`src/lib/concepts/concept-memory.ts`); the
   sprint changes what is offered and in which order, not the gaps.
 
+## Between two sittings
+
+Owner, 2026-12-30: „finish a session, let the orchestrators do stuff and then start again when they are finished“. An upload
+writes a question for every fact but no deep one; those were the night's alone, so on the day the switch went on the sprint
+had none at all, and past about two hours a day it ran out of them. Now the team writes them the same day:
+
+1. **When.** A sprint Runde ends (`src/lib/concepts/concept-runde-store.ts › closeRunde`) or the switch goes on
+   (`src/app/api/concepts/scope/route.ts › POST`): one run of kind `sprint` each
+   (`src/lib/concepts/concept-team-runs.ts › ensureSprintRun`; the same Runde ended twice is one run). A Runde of his normal
+   day makes none.
+2. **What.** Code decides (`src/lib/team/team-sprint-refill.ts › planSprintModule`): nothing while every question of the next
+   step is there; else the deep questions that the next `supplyMinutes` (66, two steps) of today lack, in plan order
+   (`src/lib/concepts/concept-sprint-day.ts › sprintLack`). A due Kern without its deep question counts as lacking one, though
+   the plan asks its core meanwhile. What is being written already is not asked for twice. Tomorrow stays the night's, and so
+   do quick and closed questions.
+3. **Who goes first.** His grades (class 0), then these (class 2), then the night's work. With one Abo login a long call waits
+   until he pauses, as ever (`src/lib/concepts/concept-team-policy.ts › laneAccepts`). Merkbilder wait for both
+   (`src/lib/quiz/concept-image-sweep.ts › sweepConceptImages`).
+4. **How much.** At most `refillCalls` (4) calls planned a time, two author calls of up to 8 questions with their blind checks,
+   and none any more once the day's refills, all sprints together, took `refillCallsPerDay` (24). The run's cap is 16, so that
+   a rewrite and its check fit; what the caps leave over is the night's, and the card says so.
+
+A run that waited past its study day, or whose sprint was switched off, paused or is over by then, plans nothing and is done.
+The tutors (`docs/concepts-tutors.md`) read a running sprint like any module, and a follow-up on an answer given there opens
+the sprint's next Runde, not his day's; a waiting sprint they leave alone.
+
 **The night** (`src/lib/team/team-night.ts › planNightModule`) plans each running sprint for tomorrow with `nightMinutes`
 (120) and writes its missing questions BEFORE his normal day's, within the night's one cap. The cap is not what runs short:
 38 calls less 12 in reserve (8 of them the tutors') are 13 author tasks of 2 calls, 8 deep questions or 6 facts each, and two hours of sprint ask for
 about 10 deep ones. What does run short is the plan itself: past about two hours a day the deep questions written for that day
-are used up, and the card then says that the next ones come overnight (facts have theirs from the upload).
+are used up, and the refill above writes the next (facts have theirs from the upload).
 
 ## What the simulator found (24 seeds, 2026-12-29)
 
@@ -95,6 +122,8 @@ One module (M8, 96 Kern, about 615 T1 rows) of the ten-uploads term on a sprint,
 ## Not built, not measured
 
 - No sprint has run on his data; the night's supply of deep questions for two or more sprints at once is untested.
+- The refill has run on scripted replies only: how long he waits for real ones, and how much of the Abo a long sprint day
+  takes, is unmeasured. The simulator takes every question as written, so its numbers do not show the refill's gain.
 - The phone widget and the TV status read his normal day (`src/lib/concepts/tv-status.ts`): a sprint's Runden and minutes
   are in neither. A day whose only modules are on a sprint has no Runde of its own and counts as done.
 - No choice of the start (30 days) per module, and no minutes per module: he stops when he wants.

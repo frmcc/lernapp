@@ -39,7 +39,7 @@ const SCOPE_TEXT = {
 export function sprintNote(s: SprintState, paused: boolean, de: boolean): string {
   if (s.phase === "waits") return de ? `Startet am ${dayMonth(s.startIso, true)} (Klausur am ${dayMonth(s.examIso, true)}).` : `Starts on ${dayMonth(s.startIso, false)} (exam on ${dayMonth(s.examIso, false)}).`;
   if (s.phase === "runs") {
-    return s.examIso ? (de ? `Läuft — Klausur am ${dayMonth(s.examIso, true)}.` : `Running — exam on ${dayMonth(s.examIso, false)}.`)
+    return s.examIso ? (de ? `Läuft — Klausur am ${dayMonth(s.examIso, true)}` : `Running — exam on ${dayMonth(s.examIso, false)}.`)
       : de ? `Läuft schon, weil kein Klausurtermin eingetragen ist. Trag ihn unten ein, dann startet der Sprint ${SPRINT_DAYS} Tage vorher.` : `Running already because no exam date is entered. Enter it below and the sprint starts ${SPRINT_DAYS} days before it.`;
   }
   return paused ? (de ? "Das Modul ist pausiert — der Sprint startet erst, wenn du die Pause ausschaltest." : "The module is paused — the sprint only starts once you switch the pause off.")

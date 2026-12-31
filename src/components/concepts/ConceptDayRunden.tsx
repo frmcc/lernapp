@@ -130,7 +130,7 @@ export function RundeRow({ r, no, of, own, lead, de, onStart, onResume, keyed, s
       {r.state === "done" && (
         <p className={`shrink-0 text-[13px] text-ink-600 tnum${no ? " max-sm:basis-full" : ""}`}>
           <span className="text-(--grade-pass-text) font-semibold">✓</span>
-          {r.progress ? (de ? ` ${r.progress.firstTry}/${r.progress.total} beim ersten Versuch` : ` ${r.progress.firstTry}/${r.progress.total} right first time`) : ""}
+          {r.progress && r.progress.total > 0 ? (de ? ` ${r.progress.firstTry}/${r.progress.total} beim ersten Versuch` : ` ${r.progress.firstTry}/${r.progress.total} right first time`) : ""}
         </p>
       )}
     </div>

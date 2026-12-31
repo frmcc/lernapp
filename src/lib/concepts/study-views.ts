@@ -363,10 +363,11 @@ export interface ConceptDayView {
 export interface SprintState { phase: "waits" | "runs" | "none"; examIso: string | null; startIso: string | null; daysLeft: number | null }
 export interface SprintRow extends SprintState { key: string; semester: number; subjectMain: string }
 /** One running sprint's own day (GET /api/concepts/sprints): the open Runden he left, else the next one (none: nothing left
- *  today), what he did today, how many slots still wait for their question, how much of the load-bearing material (Kern cores
+ *  today), what he did today; what the team does for it right now: `grading` his answers still being graded, `writing` the deep
+ *  questions a refill is writing; `later` the slots without a question once it is not (the night's); how much of the load-bearing material (Kern cores
  *  and T1) he has begun, how many Kern concepts he can apply, and about how many new points a day reach all of it in time. */
 export interface SprintDayView {
-  key: string; runden: RundeSummary[]; doneRunden: number; doneMin: number; writing: number;
+  key: string; runden: RundeSummary[]; doneRunden: number; doneMin: number; grading: number; writing: number; later: number;
   points: { begun: number; total: number }; kern: { explained: number; contrasted: number; applied: number; total: number }; newPerDay: number | null;
 }
 export interface SprintsResponse { sprints: SprintDayView[] }

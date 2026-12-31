@@ -33,6 +33,27 @@ export const CONCEPT_TEAM_NIGHT_PLAN_NODES: ConceptTeamFlowNode[] = [
     outputs: [{ de: "Die Aufträge des Nachtlaufs", en: "The night run's orders" }],
     built: true,
   },
+  {
+    id: "team_plan_sprint",
+    phase: "schedule",
+    kind: "system",
+    role: "plan_sprint",
+    title: { de: "Nachschub im Klausur-Sprint", en: "The exam sprint's refill" },
+    tagline: {
+      de: "Nach jeder Sprint-Runde stellt Code die Tiefenfragen ein, die der nächsten Stunde fehlen",
+      en: "After every sprint round code queues the deep questions the next hour lacks",
+    },
+    detail: {
+      de: "Kein KI-Schritt. Wenn eine Runde im Klausur-Sprint endet — und beim Einschalten —, plant Code die nächste gute Stunde des Moduls. Fehlt schon der nächsten halben Stunde eine Tiefenfrage, gehen die fehlenden sofort an den Autor für Tiefenfragen statt erst in der Nacht: höchstens 4 Aufrufe auf einmal und 24 am Tag, für alle Sprints zusammen. Deine Bewertungen gehen immer vor. Was morgen fehlt, schreibt weiter die Nacht.",
+      en: "Not an AI step. When a round of an exam sprint ends — and when it is switched on — code plans the module's next hour or so. If the next half hour already lacks a deep question, the missing ones go to the deep-question author right away instead of at night: at most 4 calls at a time and 24 a day, for all sprints together. Your grades always come first. What tomorrow lacks the night still writes.",
+    },
+    inputs: [
+      { de: "Der Plan für die nächste Stunde des Sprints", en: "The plan for the sprint's next hour" },
+      { de: "Was gerade schon geschrieben wird", en: "What is being written already" },
+    ],
+    outputs: [{ de: "Die Aufträge für fehlende Tiefenfragen", en: "The orders for missing deep questions" }],
+    built: true,
+  },
 ];
 
 /** Schedule: the night's authors of deep questions and relearn items (after P8's closed author). */

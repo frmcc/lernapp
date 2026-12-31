@@ -16,10 +16,11 @@ import type { AttemptView, RundeView } from "@/lib/concepts/study-views";
 import { DUR, EASE_OUT_SOFT, FINISH_BEAT, riseChild, staggerContainer } from "@/lib/ui/motion";
 
 type Summary = NonNullable<RundeView["summary"]>;
-/** „12 Min · 7/9 beim ersten Versuch · 2 nachgelernt“, the minutes and first tries as given (`StatsLine` counts the second). */
+/** „12 Min · 7/9 beim ersten Versuch · 2 nachgelernt“, the minutes and first tries as given (`StatsLine` counts the second).
+ *  [2026-12-30] With no first answer graded yet (`total` 0: only deep answers, all in work) no tries are named. */
 const statsText = (min: string, first: string, s: Pick<Summary, "total" | "relearned">, de: boolean) => [
   de ? `${min} Min` : `${min} min`,
-  de ? `${first}/${s.total} beim ersten Versuch` : `${first}/${s.total} right first time`,
+  s.total <= 0 ? null : de ? `${first}/${s.total} beim ersten Versuch` : `${first}/${s.total} right first time`,
   s.relearned > 0 ? (de ? `${s.relearned} nachgelernt` : `${s.relearned} relearned`) : null,
 ].filter(Boolean).join(" · ");
 /** „{g} Tiefenfragen bewertet · {p} in Arbeit“ (Appendix A, byte for byte while the Runde has no integration item); with one,

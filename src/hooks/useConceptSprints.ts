@@ -2,7 +2,7 @@
 // concepts · useConceptSprints: the running „Klausur-Sprints“ on „Heute“ — each one's next Runde and what is left
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ConceptDayView, SprintsResponse } from "@/lib/concepts/study-views";
+import { POLL_DAY_MS, type ConceptDayView, type SprintsResponse } from "@/lib/concepts/study-views";
 
 export interface UseConceptSprintsParams {
   /** The `concepts` grant on the team engine. */
@@ -16,7 +16,8 @@ export interface UseConceptSprintsParams {
 /**
  * Composed in useConceptDesk (hooks rule 2). Inert — no fetch — while the day view names no running sprint. It reads GET
  * /api/concepts/sprints when the desk shows the day: on the way to it, after each Runde, when a sprint starts, ends or its
- * exam moves, and as grades land (they decide the next Runde) — not with every poll of the deck. A failed read keeps the
+ * exam moves, and as grades land (they decide the next Runde) — not with every poll of the deck. While the team still grades
+ * or writes for one of them it reads on by itself (`POLL_DAY_MS`), so the next Runde appears without a tap. A failed read keeps the
  * last answer and says so (`failed`).
  */
 export function useConceptSprints({ active, day, activeTab, onScreen }: UseConceptSprintsParams) {
@@ -51,6 +52,13 @@ export function useConceptSprints({ active, day, activeTab, onScreen }: UseConce
     const first = window.setTimeout(() => void reload(), 0); // a task of its own: the read's state lands outside the effect
     return () => window.clearTimeout(first);
   }, [shown, running, studyDay, pendingGrades, reload]);
+
+  const working = shown && (data?.sprints ?? []).some((s) => s.grading > 0 || s.writing > 0);
+  useEffect(() => {
+    if (!working) return;
+    const id = window.setInterval(() => { if (document.visibilityState === "visible") void reload(); }, POLL_DAY_MS);
+    return () => window.clearInterval(id);
+  }, [working, reload]);
 
   return { days: data?.sprints ?? null, failed, reload };
 }

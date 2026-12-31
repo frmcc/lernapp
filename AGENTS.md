@@ -6,7 +6,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 # srs-saas — start here
 
-**Asked for the server („Ich will diesen Server haben“, „richte mir das ein“)? Read `SETUP.md` and follow it.**
+**Asked for the server („Ich will diesen Server haben“, „richte mir das ein“, “set this up with me”, „mach bei der Einrichtung weiter“)? Read `SETUP.md` and follow it, whichever agent you are; `node scripts/setup-status.mjs` names the next step.**
 
 Spaced-repetition study app · Next.js 16 · React 19 · Prisma 7 (better-sqlite3 local, libSQL on the server) · NextAuth v4 · Tailwind v4. The UI is German; every string and prompt exists in German and English. Production is ONE rented server that runs app, database, files and clock (`docs/flat-rate-server.md`); a deploy is `./deploy-vps.sh`. **The owner deploys; an agent only on their explicit word in that chat**, one go per deploy — never on its own a `./deploy-*.sh` or anything against the server's database. The block above is create-next-app's and is about Next.js itself — routing, special files, config, the server/client boundary (`src/app/AGENTS.md`) — not about every line of code.
 
