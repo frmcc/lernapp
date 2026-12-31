@@ -9,15 +9,15 @@
  *      agy over a pseudo-terminal, harvests the token file agy writes, reads
  *      the account out of its id_token — or agy 1.4's id_token_email, or
  *      Google's userinfo when the file names none — and stores the login
- *      encrypted, then kills agy instead of waiting for the generation it
- *      would run;
+ *      encrypted — after agy has ended by itself, or ten seconds later;
  *   2. the same account again RENEWS its token (enabled, errors cleared);
  *   3. the server login's own account is stored like any other (the Settings › „KI“
  *      renewal of a dead GEMINI_CLI_OAUTH_CREDS): its row supersedes the
  *      server login in every pool, under the row's reservation — paused too,
  *      which pauses the account; deleting the row removes the account (the
  *      env token stays off) until "Wiederherstellen" or a new sign-in;
- *   4. a rejected code and agy's 60-second expiry each become a plain
+ *   4. a rejected code (at once, though `script` outlives agy on Linux), an agy
+ *      that asks for nothing and our own time limit each become a plain
  *      German failure line, and the row records the verdict;
  *   5. where token logins cannot run (a Mac) the flow refuses before doing
  *      anything; and only one login runs at a time;
@@ -27,10 +27,10 @@
  *      "Wiederherstellen"; an account left with nothing is refused with the
  *      reason named. Where token logins cannot run, the flag is not read.
  *
- * A stub `agy` on PATH plays agy 1.1.21's print-mode login exactly as
- * measured on 2026-09-15 — URL, "Waiting for authentication (timeout 60s)",
- * "paste the authorization code here" — read from the pty the REAL `script`
- * gives it, so the terminal plumbing is exercised for real. A throwaway SQLite
+ * A stub `agy` on PATH plays agy 1.6.6's `agy login --no-browser` as measured
+ * on 2026-12-31 — URL, "Paste the authorization code (or full callback URL)" —
+ * and refuses print mode without a login as 1.6.6 does; the code is read from the
+ * pty the REAL `script` gives it, so the terminal plumbing is exercised for real. A throwaway SQLite
  * (`prisma db push`) holds the rows. No LLM calls, no quota, no network.
  * One child process per scenario: the flow's one-at-a-time guard and the pool
  * caches are module-level.
@@ -41,54 +41,56 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-type Scenario = "add" | "current" | "renew" | "builtin" | "remove" | "badcode" | "timeout" | "gate" | "single";
-const SCENARIOS: Scenario[] = ["add", "current", "renew", "builtin", "remove", "badcode", "timeout", "gate", "single"];
+type Scenario = "add" | "current" | "renew" | "builtin" | "remove" | "badcode" | "noask" | "timeout" | "gate" | "single";
+const SCENARIOS: Scenario[] = ["add", "current", "renew", "builtin", "remove", "badcode", "noask", "timeout", "gate", "single"];
 
 const OWN = "frank@example.test";
 const SECOND = "emma@example.test";
 
 /** The measured dialogue. A code containing GOOD is "redeemed": the stub
  *  writes the Linux token file (id_token = a JWT whose payload names the
- *  account from AGY_STUB_EMAIL) plus google_accounts.json, then sleeps as the
- *  generation would — the flow must not wait for that. AGY_STUB_SHAPE=current
+ *  account from AGY_STUB_EMAIL) plus google_accounts.json and ends, or hangs
+ *  on afterwards (AGY_STUB_HANG=1) — the flow must not wait for that. AGY_STUB_SHAPE=current
  *  writes agy 1.4's file instead (`id_token_email`, no JWT, no
- *  google_accounts.json), =bare one naming no account at all. Anything else is
- *  Google's invalid_grant; no code within AGY_STUB_WAIT seconds is the expiry. */
+ *  google_accounts.json), =bare one naming no account at all, =late the bare
+ *  one first and the address a second later, =said the bare one and the address
+ *  only on the terminal. Anything else is Google's invalid_grant. */
 const STUB = String.raw`#!/bin/bash
 if [ "$1" = "models" ]; then echo "gemini-3.7-flash-high"; exit 0; fi
-echo "Authentication required. Please visit the URL to log in:"
+if [ "$1 $2" != "login --no-browser" ] || [ "$AGY_STUB_SHAPE" = "noask" ]; then
+  echo "Error: authentication required. Run 'agy login' or 'agy' to log in, then retry."
+  exit 1
+fi
+echo "Open this URL in a browser to sign in with Google:"
+echo ""
 echo "  https://accounts.google.com/o/oauth2/auth?client_id=stub&redirect_uri=https%3A%2F%2Fantigravity.google%2Foauth-callback&response_type=code&state=STUBSTATE"
 echo ""
-echo "Waiting for authentication (timeout 60s)..."
-echo "Or, paste the authorization code here and press Enter:"
-CODE=""
-read -r -t "${"$"}{AGY_STUB_WAIT:-8}" CODE
+echo "Paste the authorization code (or full callback URL) and press Enter:"
+read -r CODE
 case "$CODE" in
   *GOOD*)
     mkdir -p "$HOME/.gemini/antigravity-cli"
     TOKEN_FILE="$HOME/.gemini/antigravity-cli/antigravity-oauth-token"
     if [ "$AGY_STUB_SHAPE" = "current" ]; then
       printf '{"auth_method":"oauth","id_token_email":"%s","token":{"access_token":"stub-access","refresh_token":"stub-refresh-%s"}}' "$AGY_STUB_EMAIL" "$CODE" > "$TOKEN_FILE"
-    elif [ "$AGY_STUB_SHAPE" = "bare" ]; then
+    elif [ "$AGY_STUB_SHAPE" = "bare" ] || [ "$AGY_STUB_SHAPE" = "late" ] || [ "$AGY_STUB_SHAPE" = "said" ]; then
       printf '{"auth_method":"oauth","token":{"access_token":"stub-access","refresh_token":"stub-refresh-%s"}}' "$CODE" > "$TOKEN_FILE"
+      if [ "$AGY_STUB_SHAPE" = "late" ]; then
+        sleep 1.2
+        printf '{"auth_method":"oauth","id_token_email":"%s","token":{"access_token":"stub-access","refresh_token":"stub-refresh-%s"}}' "$AGY_STUB_EMAIL" "$CODE" > "$TOKEN_FILE"
+      elif [ "$AGY_STUB_SHAPE" = "said" ]; then
+        echo "Signed in as $AGY_STUB_EMAIL."
+      fi
     else
       PAYLOAD=$(printf '{"email":"%s","sub":"1"}' "$AGY_STUB_EMAIL" | base64 | tr '+/' '-_' | tr -d '=\n')
       printf '{"auth_method":"oauth","id_token":"eyJhbGciOiJSUzI1NiJ9.%s.sig","token":{"access_token":"stub-access","refresh_token":"stub-refresh-%s"}}' "$PAYLOAD" "$CODE" > "$TOKEN_FILE"
       printf '{"active":"%s","old":[]}' "$AGY_STUB_EMAIL" > "$HOME/.gemini/google_accounts.json"
     fi
     echo "$CODE" >> "${"$"}{AGY_STUB_LOG:?}"
-    sleep 30
-    echo '{"status":"SUCCESS","response":"OK"}'
-    ;;
-  "")
-    echo "error: authentication failed or timed out"
-    echo '{"status":"ERROR","response":"","error":"authentication failed or timed out"}'
-    exit 1
+    if [ -n "$AGY_STUB_HANG" ]; then sleep 30; fi
     ;;
   *)
-    echo 'Error: authentication failed: token exchange failed: oauth2: "invalid_grant" "Malformed auth code."'
-    echo "error: authentication failed or timed out"
-    echo '{"status":"ERROR","response":"","error":"authentication failed or timed out"}'
+    echo 'Error: token exchange failed: oauth2: "invalid_grant" "Bad Request"'
     exit 1
     ;;
 esac
@@ -118,10 +120,10 @@ async function child(scenario: Scenario) {
   process.env.GEMINI_SUBSCRIPTION_EMAILS = scenario === "builtin" ? ` ${OWN.toUpperCase()} ;other@example.test` : OWN;
   process.env.NEXTAUTH_SECRET = "test-secret-for-cli-login-flow";
   delete process.env.UNI_PORTAL_SECRET;
-  delete process.env.AGY_STUB_WAIT;
+  delete process.env.AGY_STUB_SHAPE;
+  delete process.env.AGY_STUB_HANG;
   // The flow is gated to where token logins run; on a Mac the suite forces it.
   process.env.GEMINI_CLI_TOKEN_LOGINS = scenario === "gate" ? "0" : "1";
-  if (scenario === "timeout") process.env.AGY_STUB_WAIT = "2";
 
   const { prisma } = await import("../src/lib/db");
   const flow = await import("../src/lib/llm/gemini-cli-login-flow");
@@ -134,7 +136,7 @@ async function child(scenario: Scenario) {
 
   type Ev = import("../src/lib/llm/gemini-cli-login-flow").GeminiCliLoginFlowEvent;
   /** Run a flow; hand `codeFor(url)` over the DB the moment the URL arrives. */
-  const run = async (codeFor: ((url: string) => string) | null, flowOpts: { ownerUserId?: string | null } = {}) => {
+  const run = async (codeFor: ((url: string) => string) | null, flowOpts: { ownerUserId?: string | null; windowMs?: number } = {}) => {
     const events: Ev[] = [];
     const t0 = Date.now();
     await flow.runGeminiCliLoginFlow((e) => {
@@ -164,11 +166,11 @@ async function child(scenario: Scenario) {
     check("events: url, exchanging, done", kinds(events) === "url,exchanging,done", kinds(events));
     const url = events.find((e) => e.event === "url");
     check("the URL is Google's, with the hosted redirect", url?.event === "url" && /accounts\.google\.com/.test(url.url) && /antigravity\.google/.test(decodeURIComponent(url.url)), url && "url" in url ? url.url : "");
-    check("expiresAt is about a minute out", url?.event === "url" && Math.abs(Date.parse(url.expiresAt) - Date.now() - 58_000) < 5_000);
+    check("expiresAt leaves him about four minutes", url?.event === "url" && Math.abs(Date.parse(url.expiresAt) - Date.now() - flow.LOGIN_WINDOW_MS) < 9_000 && flow.LOGIN_WINDOW_MS === 4 * 60_000);
     const done = last(events);
     check("done names the account from the id_token", done.event === "done" && done.email === SECOND && done.outcome === "added", JSON.stringify(done));
     check("the code reached agy over the pty, URL-decoded", codesTyped().join() === "4/GOOD-add", codesTyped().join());
-    check(`agy was killed instead of waiting out its generation (${ms} ms)`, ms < 12_000);
+    check(`agy's own end is seen at once, though script outlives it (${ms} ms)`, ms < 6_000);
     const row = await prisma.geminiCliLogin.findUnique({ where: { email: SECOND } });
     check("a login row exists, enabled, with a fresh OK", !!row && row.enabled && !!row.lastOkAt && !row.lastError);
     const stored = row ? decryptSecret(row.tokenEnc, "gemini-cli-login") : "";
@@ -198,6 +200,22 @@ async function child(scenario: Scenario) {
     check("…without asking Google", asked.length === 0, JSON.stringify(asked));
     const row = await prisma.geminiCliLogin.findUnique({ where: { email: SECOND } });
     check("the stored token is the file agy wrote", !!row && /"id_token_email"/.test(decryptSecret(row.tokenEnc, "gemini-cli-login")));
+
+    console.log("the address arrives after the token: agy may finish first");
+    process.env.AGY_STUB_SHAPE = "late";
+    const late = last((await run(() => "4/GOOD-late-address")).events);
+    check("done names the account", late.event === "done" && late.email === SECOND, JSON.stringify(late));
+    console.log("the address only on the terminal");
+    process.env.AGY_STUB_SHAPE = "said";
+    const said = last((await run(() => "4/GOOD-said")).events);
+    check("done names the account agy printed, without the full stop", said.event === "done" && said.email === SECOND, JSON.stringify(said));
+    check("…still without asking Google", asked.length === 0, JSON.stringify(asked));
+    console.log("an agy that does not end is not waited for");
+    process.env.AGY_STUB_SHAPE = "current";
+    process.env.AGY_STUB_HANG = "1";
+    const hung = await run(() => "4/GOOD-hung");
+    check(`done after the settling time (${hung.ms} ms)`, last(hung.events).event === "done" && hung.ms < 15_000, kinds(hung.events));
+    delete process.env.AGY_STUB_HANG;
 
     console.log("a file naming no account: Google's userinfo answers");
     process.env.AGY_STUB_SHAPE = "bare";
@@ -331,10 +349,11 @@ async function child(scenario: Scenario) {
 
   if (scenario === "badcode") {
     console.log("a code Google rejects fails with a plain reason");
-    const { events } = await run(() => "4/BAD-malformed");
+    const { events, ms } = await run(() => "4/BAD-malformed");
     const done = last(events);
     check("events: url, exchanging, failed", kinds(events) === "url,exchanging,failed", kinds(events));
     check("names the rejection", done.event === "failed" && /abgelehnt/.test(done.error), JSON.stringify(done));
+    check(`within seconds, not at the flow's ceiling (${ms} ms)`, ms < 6_000);
     check("no row", (await prisma.geminiCliLogin.count()) === 0);
     const fr = done.event === "failed" && done.flowId ? await flowRow(done.flowId) : null;
     check("the flow row records the verdict", fr?.status === "failed" && /abgelehnt/.test(fr.error ?? ""), JSON.stringify(fr));
@@ -343,12 +362,21 @@ async function child(scenario: Scenario) {
     check("refused, status failed", !!late && !late.ok && late.status === "failed", JSON.stringify(late));
   }
 
+  if (scenario === "noask") {
+    console.log("an agy that asks for no login at all fails at once, in its own words");
+    process.env.AGY_STUB_SHAPE = "noask";
+    const { events, ms } = await run(null);
+    const done = last(events);
+    check(`one failed event within seconds (${ms} ms)`, kinds(events) === "failed" && ms < 6_000, kinds(events));
+    check("names agy's reason", done.event === "failed" && /authentication required/.test(done.error), JSON.stringify(done));
+  }
+
   if (scenario === "timeout") {
-    console.log("agy's 60-second expiry (stubbed to 2 s) fails with the countdown explanation");
-    const { events } = await run(null);
+    console.log("no code within the window (here 2 s) fails with the reason");
+    const { events } = await run(null, { windowMs: 2_000 });
     const done = last(events);
     check("events: url, failed", kinds(events) === "url,failed", kinds(events));
-    check("names the 60 seconds", done.event === "failed" && /60 Sekunden/.test(done.error), JSON.stringify(done));
+    check("says the time is over", done.event === "failed" && /Zeit abgelaufen/.test(done.error), JSON.stringify(done));
     console.log("a paste for an unknown flow");
     const unknown = await flow.deliverGeminiCliLoginCode("nope", "4/GOOD-x");
     check("refused", !unknown.ok && /Unbekannte/.test(unknown.reason), JSON.stringify(unknown));

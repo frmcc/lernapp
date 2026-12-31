@@ -38,7 +38,7 @@ import { deliverGeminiCliLoginCode, geminiCliLoginFlowStatus, runGeminiCliLoginF
 // end a quota bench past 5 min on this instance (clearGeminiCliLoginBench): the
 // owner says the login works again, so it need not sit out its named reset.
 
-/** The login flow holds a request open for up to three minutes (the flow's own
+/** The login flow holds a request open for up to five minutes (the flow's own
  *  ceiling); Cloud Run allows an hour. */
 export const maxDuration = 300;
 

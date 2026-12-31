@@ -45,9 +45,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-cert
 # CLI stopped serving individual accounts on 2026-06-18; agy is its successor.
 # Installed via Google's official installer (drops the binary in
 # ~/.local/bin), then moved onto the global PATH for the runtime user.
+# Always the newest version, and a new one can change how it signs in (1.6.6
+# did): the last line says so in the build's output, where „Mit Google
+# anmelden“ would only fail later.
 RUN curl -fsSL https://antigravity.google/cli/install.sh | bash \
     && mv /root/.local/bin/agy /usr/local/bin/agy \
-    && agy --version
+    && agy --version \
+    && { agy login --help 2>&1 | grep -q -- --no-browser \
+         || echo "WARNING: this agy has no 'login --no-browser' (src/lib/llm/gemini-cli-login-flow.ts)"; }
 
 ENV NODE_ENV production
 ENV NEXT_TELEMETRY_DISABLED 1
