@@ -97,9 +97,9 @@ console.log("the profile form shows it");
     draft: { id: "pr-m5", semester: 3, subjectMain: "Statistik II", moduleCode: "M5", teil: 0, examId: null, formatMix, durationMin: 90, aids: [], literature: { slides: true, chapters: [] },
       teilScope: "own", software: null, successorCode: null, hasAltklausur: false, source: null, note: "", confirmedAt: null },
   }));
-  const line = (html: string) => /<p data-profile-practice[^>]*>([^<]*)<\/p>/.exec(html)?.[1] ?? null;
+  const line = (html: string) => /class="help-pop"><span data-profile-practice[^>]*>([^<]*)<\/span>/.exec(html)?.[1] ?? null;
   const ticked = line(form({ sc: 100 })) ?? "";
-  check("a full mix with single choice: the line under the shares, in his language",
+  check("a full mix with single choice: the line behind the shares' „?“, in his language",
     ticked.startsWith("So übst du damit:") && ticked.includes("im Semester etwa 23") && ticked.endsWith("keine Transferfragen.") &&
     (line(form({ sc: 100 }, "english")) ?? "").startsWith("How you practise with it:"), ticked);
   check("no line while the format is unknown, the shares do not add up, or the mix changes nothing",

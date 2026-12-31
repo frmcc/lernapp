@@ -106,6 +106,7 @@
 | conceptmerkbild | unit | tests/test-concept-merkbild.ts | — | — | no |
 | diskstorage | unit | tests/test-disk-storage.ts | — | — | no |
 | apikey | unit | tests/test-ai-setup.ts | — | — | no |
+| helptip | unit | tests/test-help-tip.ts | — | — | no |
 
 ## Scripts
 

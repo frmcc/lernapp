@@ -244,3 +244,13 @@ This repository was split off as a stand-alone copy. Decided with it: the databa
 the first deploy (`VPS_DB=first`, no Turso), uploaded files lie on that server's disk (`STORAGE_DIR`, no Google bucket),
 the Gemini subscription alone is enough (no API key needed), nobody is admin unless `ADMIN_EMAILS` names them, and no
 address is built into the scripts (`.env.server`). `docs/flat-rate-server.md` describes it, `SETUP.md` sets it up.
+
+## 2026-12-30 — explanations wait behind a „?“
+
+Owner: „so much explaining Text … under so many switches and tabs … That is fine but it needs to be hidden … a question mark,
+a small one“; the app has to look simple to someone new. Every explaining paragraph moved behind a small „?“ beside its
+label (`src/components/ui/HelpTip.tsx › HelpTip`); the sentences stayed as they were. What stays on screen: `src/components/AGENTS.md ›
+"Explanations"`. Don't put a paragraph back under a switch.
+
+Rejected: the hover bubble (`src/components/ui/Tooltip.tsx › Tip`) — it never opens on a phone; an accordion under each
+label — it moves the page while he reads; a help page of its own — nobody looks there for one switch.

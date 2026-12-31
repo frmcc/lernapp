@@ -8,6 +8,7 @@ import { ConceptExamPanel } from "@/components/concepts/ConceptExamPanel";
 import { ConceptLectureRow, type LectureRows } from "@/components/concepts/ConceptLectureRow";
 import { ConceptModuleCard } from "@/components/concepts/ConceptModuleCard";
 import { newProfileDraft, newProfileKey } from "@/components/concepts/ConceptProfileForm";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { studyDayIso, type ConceptLectureView, type ConceptTeamLibraryData } from "@/lib/concepts/concept-contract";
 import { CONCEPT_POLICY } from "@/lib/concepts/concept-policy";
 import { rowsInOrder } from "@/lib/concepts/lecture-order-view";
@@ -41,17 +42,21 @@ function groupLectures(lectures: ConceptLectureView[]): Map<number, Map<string, 
   return bySemester;
 }
 
-/** The tab's header under both engines: „Archiv“, „Deine Bibliothek“, the engine's subline; the ladder's render stays 47e765c's
- *  but for the „Klassische Bibliothek“ button, gone with v1 (tests/test-concept-library-9.ts §1). `team`: no kicker (the title
- *  says it), the subline from sm up (in the markup on a phone), the page rhythm of every tab header. */
-function LibraryHeader({ de, subline, team }: { de: boolean; subline: string; team?: boolean }) {
+/** The tab's header under both engines: „Archiv“, „Deine Bibliothek“ and its „?“ with what the engine keeps here; the ladder's
+ *  render stays 47e765c's but for the „Klassische Bibliothek“ button, gone with v1, and that „?“ (tests/test-concept-library-9.ts
+ *  §1). `team`: no kicker (the title says it), the page rhythm of every tab header. */
+function LibraryHeader({ de, help, team }: { de: boolean; help: string; team?: boolean }) {
+  const name = de ? "Deine Bibliothek" : "Your library";
+  const title = (
+    <div className="flex items-center gap-2.5">
+      <h1 className="font-display text-[34px] sm:text-[40px] tracking-[-0.02em] leading-[1.05] text-ink-900" style={{ fontWeight: 470 }}>{name}</h1>
+      <HelpTip about={name} language={de ? "german" : "english"}>{help}</HelpTip>
+    </div>
+  );
   if (team) {
     return (
       <header className="mb-6 sm:mb-8 md:mb-10">
-        <h1 className="font-display text-[34px] sm:text-[40px] tracking-[-0.02em] leading-[1.05] text-ink-900 mb-3" style={{ fontWeight: 470 }}>
-          {de ? "Deine Bibliothek" : "Your library"}
-        </h1>
-        <p className="max-sm:hidden text-ink-600 text-sm sm:text-[15px]">{subline}</p>
+        {title}
       </header>
     );
   }
@@ -59,10 +64,7 @@ function LibraryHeader({ de, subline, team }: { de: boolean; subline: string; te
     <header className="mb-8 md:mb-10 flex items-start justify-between gap-4">
       <div>
         <p className="caps-label tracking-[0.14em] mb-3">{de ? "Archiv" : "Archive"}</p>
-        <h1 className="font-display text-[34px] sm:text-[40px] tracking-[-0.02em] leading-[1.05] text-ink-900 mb-3" style={{ fontWeight: 470 }}>
-          {de ? "Deine Bibliothek" : "Your library"}
-        </h1>
-        <p className="text-ink-600 text-sm sm:text-[15px]">{subline}</p>
+        {title}
       </div>
     </header>
   );
@@ -307,7 +309,7 @@ export function ConceptLibrary({ conceptLibrary, language, currentSemester }: Co
   const bySemester = useMemo(() => groupLectures(lectures ?? []), [lectures]);
 
   // Engine "team": the summary's modules — also before its first read answered while the desk is the team's (its builds
-  // are known), so a team account never sees the ladder's subline flash by.
+  // are known), so a team account never sees the ladder's header flash by.
   const { team } = conceptLibrary;
   if (team || (!data && conceptLibrary.builds !== null)) {
     const teamDe = language !== "english"; // German unless the account is English
@@ -317,7 +319,7 @@ export function ConceptLibrary({ conceptLibrary, language, currentSemester }: Co
         <LibraryHeader
           team
           de={teamDe}
-          subline={teamDe
+          help={teamDe
             ? CONCEPT_POLICY.connections.on ? "Vorlesungen, Karten und Fakten — mit Folienbeleg, Zusammenhängen und deinem Stand." : "Vorlesungen, Karten und Fakten — mit Folienbeleg und deinem Stand."
             : CONCEPT_POLICY.connections.on ? "Lectures, cards and facts — with slide sources, connections and where you stand." : "Lectures, cards and facts — with slide sources and where you stand."}
         />
@@ -339,7 +341,7 @@ export function ConceptLibrary({ conceptLibrary, language, currentSemester }: Co
     <>
       <LibraryHeader
         de={de}
-        subline={de
+        help={de
           ? "Vorlesungen als Konzepte — Rang, Stufe und die nächste fällige Frage je Konzept."
           : "Lectures as concepts — rank, Stufe and the next due question per concept."}
       />

@@ -159,13 +159,13 @@ async function surface() {
   const html = (o: Partial<Props> = {}) => renderToStaticMarkup(h(ConceptModuleCard, { module: mod, lectures: [], language: "german", sections: { exam: true, lectures: false },
     onSection: noop, focused: false, exam: "EXAM", onRebuildAll: noop, onFillProfile: noop, rows, ...o }));
   const on = html({ paused: true, onPaused: noop, onT1Only: noop }), body = on.split('id="concept-module-3-Statistik-II-exam"')[1] ?? "";
-  check("the card: the chip „Pausiert“ while on; its switch the first under „Lernumfang“, above „Nur T1 lernen“, with its line",
-    on.split("Prüfung &amp; Profil")[0].includes('<span class="pill">Pausiert</span>') && body.indexOf(">Modul pausieren</span>") > 0
-    && body.indexOf(">Modul pausieren</span>") < body.indexOf(">Nur T1 lernen</span>") && /data-tap="paused-only"/.test(body) && /role="switch" aria-checked="true"/.test(body)
+  check("the card: the chip „Pausiert“ while on; its switch the first under „Lernumfang“, above „Nur T1 lernen“, with its „?“",
+    on.split("Prüfung &amp; Profil")[0].includes('<span class="pill">Pausiert</span>') && body.indexOf(">Modul pausieren</label>") > 0
+    && body.indexOf(">Modul pausieren</label>") < body.indexOf(">Nur T1 lernen</label>") && /data-tap="paused-only"/.test(body) && /role="switch" aria-checked="true"/.test(body)
     && body.includes("Dieses Modul kommt nicht mehr in deine täglichen Runden: keine Wiederholungen, keine neuen Fakten. Nichts geht verloren — beim Ausschalten ist alles wieder da."), body.slice(0, 300));
   check("…off: no chip, the switch unchecked; English copy; without its handler no switch and the markup of before",
     !html({ onPaused: noop }).includes("Pausiert") && /data-tap="paused-only"[^>]*>|aria-checked="false"/.test(html({ onPaused: noop }))
-    && html({ paused: true, onPaused: noop, language: "english" }).includes(">Pause module</span>") && html({ paused: true, language: "english" }).includes('<span class="pill">Paused</span>')
+    && html({ paused: true, onPaused: noop, language: "english" }).includes(">Pause module</label>") && html({ paused: true, language: "english" }).includes('<span class="pill">Paused</span>')
     && html({ paused: false }) === html() && !html().includes("pausieren"));
 }
 

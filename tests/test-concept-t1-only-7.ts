@@ -229,19 +229,19 @@ async function surface() {
     onSection: noop, focused: false, exam: "EXAM", onRebuildAll: noop, onFillProfile: noop, rows, ...o }));
   const bodyOf = (s: string) => s.split('id="concept-module-3-Statistik-II-exam"')[1] ?? "";
   const off = html({ onPaused: noop, onCatchUp: noop, onT1Only: noop, parked: 312 }), offBody = bodyOf(off);
-  check("the card, off: no chip; the switch between „Modul pausieren“ and „Nur T1 lernen“, unchecked, with its line and how many parked facts it brings back",
-    !off.split("Prüfung &amp; Profil")[0].includes(">Aufholen</span>") && offBody.indexOf(">Modul pausieren</span>") < offBody.indexOf(">Aufholen</span>")
-    && offBody.indexOf(">Aufholen</span>") < offBody.indexOf(">Nur T1 lernen</span>") && /data-tap="catchUp-only"/.test(offBody)
+  check("the card, off: no chip; the switch between „Modul pausieren“ and „Nur T1 lernen“, unchecked, with its „?“ and, on screen, how many parked facts it brings back",
+    !off.split("Prüfung &amp; Profil")[0].includes(">Aufholen</span>") && offBody.indexOf(">Modul pausieren</label>") < offBody.indexOf(">Aufholen</label>")
+    && offBody.indexOf(">Aufholen</label>") < offBody.indexOf(">Nur T1 lernen</label>") && /data-tap="catchUp-only"/.test(offBody)
     && offBody.includes("wird hier nichts mehr geparkt") && offBody.includes("der Rest wartet") && offBody.includes("ruht weiter.")
-    && offBody.includes('<span data-tap="catchUp-note" class="block mt-1 font-semibold text-ink-900 tnum">312 geparkte Fakten kommen beim Einschalten zurück.</span>'), offBody.slice(0, 400));
+    && offBody.includes('data-tap="catchUp-note" class="px-1 pb-2 -mt-1 text-[12.5px] leading-snug text-ink-600 tnum">312 geparkte Fakten kommen beim Einschalten zurück.</p>'), offBody.slice(0, 400));
   const on = html({ catchUp: true, onCatchUp: noop, onT1Only: noop });
   check("…on: the chip „Aufholen“, the switch checked, no count once nothing is parked; one fact reads in the singular; a count left while on says how to fetch it",
     on.split("Prüfung &amp; Profil")[0].includes('<span class="pill">Aufholen</span>') && /data-tap="catchUp-only"/.test(bodyOf(on)) && !bodyOf(on).includes("catchUp-note")
-    && bodyOf(html({ onCatchUp: noop, parked: 1 })).includes(">1 geparkter Fakt kommt beim Einschalten zurück.</span>")
-    && bodyOf(html({ catchUp: true, onCatchUp: noop, parked: 7 })).includes(">7 geparkte Fakten sind noch nicht zurück — aus- und wieder einschalten holt sie.</span>"));
+    && bodyOf(html({ onCatchUp: noop, parked: 1 })).includes(">1 geparkter Fakt kommt beim Einschalten zurück.</p>")
+    && bodyOf(html({ catchUp: true, onCatchUp: noop, parked: 7 })).includes(">7 geparkte Fakten sind noch nicht zurück — aus- und wieder einschalten holt sie.</p>"));
   check("…English copy; without its handler no switch and the markup of before",
-    html({ catchUp: true, onCatchUp: noop, language: "english" }).includes(">Catch up</span>") && html({ catchUp: true, language: "english" }).includes('<span class="pill">Catching up</span>')
-    && bodyOf(html({ onCatchUp: noop, parked: 2, language: "english" })).includes(">2 parked facts return when you switch it on.</span>")
+    html({ catchUp: true, onCatchUp: noop, language: "english" }).includes(">Catch up</label>") && html({ catchUp: true, language: "english" }).includes('<span class="pill">Catching up</span>')
+    && bodyOf(html({ onCatchUp: noop, parked: 2, language: "english" })).includes(">2 parked facts return when you switch it on.</p>")
     && html({ catchUp: false }) === html() && !html().includes("Aufholen") && !html({ parked: 5 }).includes("geparkt"));
   const lib = fs.readFileSync("src/components/concepts/ConceptLibrary.tsx", "utf8"), hook = fs.readFileSync("src/hooks/useConceptProfiles.ts", "utf8");
   check("the library: „Semester aufholen (n)“ only while a module of the semester has parked facts, „Aufholen beenden“ once every module is on — one request for the semester",

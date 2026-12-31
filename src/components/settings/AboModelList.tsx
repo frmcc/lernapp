@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { ChevronRightIcon } from "@heroicons/react/24/outline";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { exactAboModelId, type AboModelPick } from "@/lib/llm/gemini-cli-exact";
 import type { GeminiCliCatalogueRead, GeminiCliModelTest } from "@/lib/llm/gemini-cli-check";
 import { modelEffortKey } from "@/lib/llm/step-models";
@@ -78,18 +79,20 @@ export function AboModelList({ language, picks, hidden, stepModels, onPicks }: A
   const offered = catalogue?.ok ? catalogue.models.filter((m) => !picks.some((p) => p.id === m.id)) : [];
   return (
     <div className="pt-6 border-t border-(--hairline-card)">
-      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex items-center gap-2 text-[13px] font-semibold text-ink-900 cursor-pointer">
-        <ChevronRightIcon className={`w-3.5 h-3.5 text-ink-400 transition-transform ${open ? "rotate-90" : ""}`} strokeWidth={2} />
-        {de ? "Weitere Modelle aus deinem Abo" : "More models from your subscription"}
-      </button>
+      <div className="flex items-center gap-2">
+        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex items-center gap-2 text-[13px] font-semibold text-ink-900 cursor-pointer">
+          <ChevronRightIcon className={`w-3.5 h-3.5 text-ink-400 transition-transform ${open ? "rotate-90" : ""}`} strokeWidth={2} />
+          {de ? "Weitere Modelle aus deinem Abo" : "More models from your subscription"}
+        </button>
+        <HelpTip about={de ? "Weitere Modelle aus deinem Abo" : "More models from your subscription"} language={language}>
+          {de
+            ? "Flash und Argon sind immer dabei. Was dein Abo sonst noch kann, zeigt die Liste — was du einschaltest, steht danach oben zur Auswahl."
+            : "Flash and Argon are always there. The list shows what else your subscription offers — whatever you switch on can then be picked above."}
+        </HelpTip>
+      </div>
       {open && (
         <div className="mt-3">
-          <p className="text-xs text-ink-600 leading-relaxed">
-            {de
-              ? "Flash und Argon sind immer dabei. Was dein Abo sonst noch kann, zeigt die Liste — was du einschaltest, steht danach oben zur Auswahl."
-              : "Flash and Argon are always there. The list shows what else your subscription offers — whatever you switch on can then be picked above."}
-          </p>
-          <div className="mt-2">
+          <div>
             {TEAM_ROLE_MODELS.map((m) => row(m.id, de ? m.de : m.en))}
             {picks.map((p) => row(exactAboModelId(p.id), p.label, p))}
           </div>

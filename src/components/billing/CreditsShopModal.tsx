@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { overlayMotion } from "@/lib/ui/motion";
 import ModalDialog from "@/components/ui/ModalDialog";
 import { ArrowPathIcon, XMarkIcon, CloudArrowUpIcon, ExclamationTriangleIcon, LockClosedIcon } from "@heroicons/react/24/outline";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { Tip } from "@/components/ui/Tooltip";
 import { CREDIT_PACKS, PACK_VALUE_LINES, CREDITS_PER_MODULE } from "@/lib/billing/credit-packs";
 import type { UseCreditsResult } from "@/hooks/useCredits";
@@ -61,7 +62,7 @@ export function CreditsShopModal({
                   </h2>
                   <p className="text-[13px] text-ink-400 mt-1">
                     {isOut
-                      ? (de ? "Deine Module, Vorlesungen und Statistiken bleiben erhalten — Credits treiben die KI-Arbeit an (Generieren & Bewerten)." : "Your modules, lectures and stats are safe — credits power the AI work (generating & grading).")
+                      ? (de ? "Deine Module, Vorlesungen und Statistiken bleiben erhalten." : "Your modules, lectures and stats are safe.")
                       : (de ? "Einmalige Pakete, kein Abo. Credits verfallen nie." : "One-time packs, no subscription. Credits never expire.")}
                   </p>
                 </div>
@@ -154,7 +155,12 @@ export function CreditsShopModal({
 
                 {/* What credits power */}
                 <div>
-                  <div className="caps-label mb-2.5">{de ? "Was Credits antreiben" : "What credits power"}</div>
+                  <div className="flex items-center gap-1.5 mb-2.5">
+                    <div className="caps-label">{de ? "Was Credits antreiben" : "What credits power"}</div>
+                    <HelpTip about={de ? "Was Credits antreiben" : "What credits power"} language={language}>
+                      {de ? "Credits treiben die KI-Arbeit an (Generieren & Bewerten). Schätzwerte für ein typisches Vorlesungs-PDF mit dem Standard-Modell — Lite ist günstiger, Pro etwas teurer." : "Credits power the AI work (generating & grading). Estimates for a typical lecture PDF on the standard model — Lite costs less, Pro a bit more."}
+                    </HelpTip>
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5.5 gap-y-2">
                     <div className="flex items-center gap-2">
                       <CloudArrowUpIcon className="w-[15px] h-[15px] text-ink-400 shrink-0" strokeWidth={1.6} />
@@ -162,9 +168,6 @@ export function CreditsShopModal({
                       <span className="text-[13px] font-semibold text-ink-900 tnum">≈ 40</span>
                     </div>
                   </div>
-                  <p className="text-[11px] text-ink-400 mt-3">
-                    {de ? "Schätzwerte für ein typisches Vorlesungs-PDF mit dem Standard-Modell — Lite ist günstiger, Pro etwas teurer." : "Estimates for a typical lecture PDF on the standard model — Lite costs less, Pro a bit more."}
-                  </p>
                 </div>
 
                 {/* Checkout */}

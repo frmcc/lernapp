@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
+import { HelpTip } from "@/components/ui/HelpTip";
 import type { UseAiSetupResult } from "@/hooks/useAiSetup";
 import type { GeminiApiKeyView } from "@/lib/llm/gemini-api-key";
 
@@ -33,7 +34,14 @@ export function ApiKeyPanel({ language, apiKey, pending, check, saveKey, checkKe
 
   return (
     <div>
-      <h5 className="caps-label mb-3">{de ? "Dein API-Schlüssel" : "Your API key"}</h5>
+      <div className="flex items-center gap-1.5 mb-3">
+        <h5 className="caps-label">{de ? "Dein API-Schlüssel" : "Your API key"}</h5>
+        <HelpTip about={de ? "Dein API-Schlüssel" : "Your API key"} language={language}>
+          {de
+            ? "Den Schlüssel erstellst du bei Google AI Studio; dort hinterlegst du auch die Bezahlung und siehst, was du verbrauchst. Hier wird er verschlüsselt gespeichert und nie wieder angezeigt."
+            : "You create the key in Google AI Studio, where you also set up payment and see what you use. Here it is stored encrypted and never shown again."}
+        </HelpTip>
+      </div>
       {stored && (
         <div className="bg-paper-0 border border-(--hairline) rounded-[14px] px-4 py-3.5 flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="text-sm font-medium text-ink-900 flex-1 basis-[180px]">
@@ -93,9 +101,6 @@ export function ApiKeyPanel({ language, apiKey, pending, check, saveKey, checkKe
         </form>
       )}
       <p className="text-xs text-ink-600 mt-3 leading-relaxed">
-        {de
-          ? "Den Schlüssel erstellst du bei Google AI Studio; dort hinterlegst du auch die Bezahlung und siehst, was du verbrauchst. Hier wird er verschlüsselt gespeichert und nie wieder angezeigt."
-          : "You create the key in Google AI Studio, where you also set up payment and see what you use. Here it is stored encrypted and never shown again."}{" "}
         <a href={KEY_PAGE} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-ink-900 underline underline-offset-2">
           {de ? "Google AI Studio öffnen" : "Open Google AI Studio"}
           <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" strokeWidth={2} />

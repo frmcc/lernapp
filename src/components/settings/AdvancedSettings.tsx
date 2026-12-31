@@ -3,6 +3,7 @@
 
 import type { ComponentType, SVGProps } from "react";
 import { BeakerIcon, PhotoIcon } from "@heroicons/react/24/outline";
+import { HelpTip } from "@/components/ui/HelpTip";
 import type { UseSemesterSettingsResult } from "@/hooks/useSemesterSettings";
 import type { UseAnswerToolsResult } from "@/hooks/useAnswerTools";
 import type { UseConceptImageSwitchResult } from "@/hooks/useConceptImageSwitch";
@@ -19,25 +20,25 @@ export interface AdvancedSettingsProps {
   toggleConceptImages: UseConceptImageSwitchResult["toggleConceptImages"];
 }
 
-/** One switch of this tab: its heading, its state in words, the switch, and what it does. */
-function SwitchBlock({ title, Icon, on, busy, onToggle, stateText, label, hint }: {
+/** One switch of this tab, on one line: its name, „?“ with what it does, the switch. */
+function SwitchBlock({ title, Icon, on, busy, onToggle, label, hint, language }: {
   title: string;
   Icon: ComponentType<SVGProps<SVGSVGElement>>;
   on: boolean;
   busy: boolean;
   onToggle: () => void;
-  stateText: string;
   /** The switch's accessible name. */
   label: string;
   hint: string;
+  language: string;
 }) {
   return (
-    <div className="pt-6 border-t border-(--hairline-card)">
-      <h5 className="caps-label mb-3">{title}</h5>
+    <div className="pt-5 border-t border-(--hairline-card)">
       <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
-          <Icon className="w-[18px] h-[18px] shrink-0 text-ink-400" strokeWidth={1.6} />
-          <span className="text-sm text-ink-900 font-medium">{stateText}</span>
+        <div className="flex items-center gap-2 min-w-0">
+          <Icon className="w-[18px] h-[18px] mr-1 shrink-0 text-ink-400" strokeWidth={1.6} />
+          <h5 className="font-sans text-sm text-ink-900 font-medium">{title}</h5>
+          <HelpTip about={title} language={language}>{hint}</HelpTip>
         </div>
         <button
           onClick={onToggle}
@@ -53,7 +54,6 @@ function SwitchBlock({ title, Icon, on, busy, onToggle, stateText, label, hint }
           </span>
         </button>
       </div>
-      <p className="text-xs text-ink-600 mt-3 leading-relaxed">{hint}</p>
     </div>
   );
 }
@@ -66,13 +66,13 @@ export function AdvancedSettings({
     <>
       {/* The first child drops its divider — the tab bar already separates. */}
       <section role="tabpanel" className={settingsTab === "advanced" ? "tab-panel-in" : "hidden"}>
-        <div className="space-y-7 [&>div:first-child]:!border-t-0 [&>div:first-child]:!pt-0">
+        <div className="space-y-5 [&>div:first-child]:!border-t-0 [&>div:first-child]:!pt-0">
           {/* Memory images (AppConfig.conceptImages, docs/concepts-merkbild.md). */}
           {conceptImages !== null && (
             <SwitchBlock
               title={de ? "Merkbilder" : "Memory images"} Icon={PhotoIcon}
               on={conceptImages} busy={conceptImagesBusy} onToggle={toggleConceptImages}
-              stateText={conceptImages ? (de ? "Merkbilder an" : "Memory images on") : (de ? "Merkbilder aus" : "Memory images off")}
+              language={language}
               label={de ? "Merkbilder umschalten" : "Toggle memory images"}
               hint={de
                 ? "Zu jedem wichtigen Konzept eine kleine Zeichnung, die beim Merken hilft: nach deiner Antwort und in der Bibliothek. Gezeichnet wird nur über das Google-Abo, das kostet etwas von seinem Kontingent. Aus: Es entstehen keine neuen, und die vorhandenen sind ausgeblendet, bis du sie wieder einschaltest."
@@ -85,7 +85,7 @@ export function AdvancedSettings({
           <SwitchBlock
             title={de ? "Chemie-Modus" : "Chemistry mode"} Icon={BeakerIcon}
             on={chemEnabled} busy={chemBusy} onToggle={toggleChemMode}
-            stateText={chemEnabled ? (de ? "Chemie-Modus an" : "Chemistry mode on") : (de ? "Chemie-Modus aus" : "Chemistry mode off")}
+            language={language}
             label={de ? "Chemie-Modus umschalten" : "Toggle chemistry mode"}
             hint={de
               ? "Chemie-Eingabehilfe (h2so4 → H₂SO₄, -> → →), die Chemie-Zeile der Symbolleiste und Chemie-Darstellung und -Bewertung in deinen Antworten."

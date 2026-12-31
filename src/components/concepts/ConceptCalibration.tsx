@@ -4,6 +4,7 @@
 
 import { useState } from "react";
 import { ChevronDownIcon } from "@heroicons/react/24/outline";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { CALIBRATION_IDEAL, calibrationVerdict, type CalibrationVerdict } from "@/lib/concepts/concept-calibration";
 import { CONFIDENCE_LABEL, label, moduleLabel } from "@/lib/concepts/concept-labels";
 import type { Confidence } from "@/lib/concepts/concept-item-contract";
@@ -139,10 +140,12 @@ export function ConceptCalibration({ calibration, moduleCode, language }: Concep
 
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0 flex items-center gap-1.5">
           <p className="caps-label">{de ? "Selbsteinschätzung" : "Calibration"}</p>
-          <p className="text-[12.5px] text-ink-600 mt-1">{de ? "Wie oft du richtig lagst, wenn du dir sicher warst." : "How often you were right when you felt sure."}</p>
+          <HelpTip about={de ? "Selbsteinschätzung" : "Calibration"} language={language}>
+            {de ? "Wie oft du richtig lagst, wenn du dir sicher warst." : "How often you were right when you felt sure."}
+          </HelpTip>
         </div>
         <div role="group" aria-label={de ? "Zeitraum" : "Period"} className="inline-flex gap-1 p-0.5 rounded-[10px] bg-paper-2">
           {PERIODS.map((w) => (

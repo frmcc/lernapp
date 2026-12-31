@@ -194,17 +194,18 @@ async function main() {
   check("unmounted: read aborted, nothing else", f?.signal?.aborted === true && !calls.length && !host.length && !timers.size);
 
   console.log("§3 ConceptSheetSection");
-  const I = "Übungsblatt hinzufügen Lade ein Übungsblatt mit seiner Musterlösung hoch. Jede Zahl kommt wörtlich aus der Musterlösung; die KI bewertet deine Rechnung dagegen.";
-  const E = "Add exercise sheet Upload an exercise sheet with its model solution. Every number comes word for word from the model solution; the AI grades your calculation against it.";
+  // The row's name, and what the form's „?“ (HelpTip) says right after its submit button.
+  const I = "Übungsblatt hinzufügen", IT = "Lade ein Übungsblatt mit seiner Musterlösung hoch. Jede Zahl kommt wörtlich aus der Musterlösung; die KI bewertet deine Rechnung dagegen.";
+  const E = "Add exercise sheet", ET = "Upload an exercise sheet with its model solution. Every number comes word for word from the model solution; the AI grades your calculation against it.";
   const F = "Übungsblatt (PDF oder Word) Blatt 3.pdf Musterlösung (PDF oder Word) Lösung 3.docx Übungsblatt hinzufügen", L = "Blatt gelesen Aufgaben …";
   const both = { sheet: SHEET, solution: SOLUTION }, run = { ...both, phase: "sending" as const, lines: [{ step: 1, text: "Blatt gelesen" }, { step: 2, text: "Aufgaben …" }] };
   const V = { shut: sec({ open: false }), empty: sec({}), ready: sec(both), wait: sec(run), job: sec({ ...run, jobId: "J1" }),
     stopping: sec({ ...run, jobId: "J1", stopping: true }), done: sec({ ...both, phase: "done", message: DONE }), error: sec({ phase: "error", error: CREDITS }) };
-  const texts: [string, string][] = [[V.shut, "Übungsblatt hinzufügen"], [V.empty, `${I} Übungsblatt (PDF oder Word) Datei wählen Musterlösung (PDF oder Word) Datei wählen Übungsblatt hinzufügen`],
-    [sec({}, "english"), `${E} Exercise sheet (PDF or Word) Choose a file Model solution (PDF or Word) Choose a file Add sheet`], [V.wait, `${I} ${F} ${L}`],
-    [V.job, `${I} ${F} Stoppen ${L}`], [V.done, `${I} ${DONE} Noch ein Blatt`], [V.error, `${I} ${CREDITS} Noch ein Blatt`], [sec({ phase: "error", error: GEN_EN }, "english"), `${E} ${GEN_EN} Another sheet`]];
+  const texts: [string, string][] = [[V.shut, "Übungsblatt hinzufügen"], [V.empty, `${I} Übungsblatt (PDF oder Word) Datei wählen Musterlösung (PDF oder Word) Datei wählen Übungsblatt hinzufügen ${IT}`],
+    [sec({}, "english"), `${E} Exercise sheet (PDF or Word) Choose a file Model solution (PDF or Word) Choose a file Add sheet ${ET}`], [V.wait, `${I} ${F} ${IT} ${L}`],
+    [V.job, `${I} ${F} ${IT} Stoppen ${L}`], [V.done, `${I} ${DONE} Noch ein Blatt`], [V.error, `${I} ${CREDITS} Noch ein Blatt`], [sec({ phase: "error", error: GEN_EN }, "english"), `${E} ${GEN_EN} Another sheet`]];
   const wrong = texts.filter(([html, w]) => T(html) !== w).map(([html]) => T(html));
-  check("copy per state, DE + EN", !wrong.length && T(sec({ ...run, jobId: "J1" }, "english")).includes("Lösung 3.docx Add sheet Stop Blatt"), wrong);
+  check("copy per state, DE + EN", !wrong.length && T(sec({ ...run, jobId: "J1" }, "english")).includes(`Lösung 3.docx Add sheet ${ET} Stop Blatt`), wrong);
   const id = "concept-module-3-Statistik-II", LIVE = '<div role="status" aria-live="polite">', submit = (html: string) => /<button type="submit" data-tap="sheet:submit"([^>]*)>/.exec(html)?.[1] ?? "<none>";
   check("row and panel; two labelled pickers in the tab order", /aria-expanded="false" class/.test(V.shut) && !V.shut.includes(`${id}-sheet`)
     && V.empty.includes(`aria-expanded="true" aria-controls="${id}-sheet"`) && V.empty.includes(`<div id="${id}-sheet"`) && ["sheet", "solution"].every((k) =>

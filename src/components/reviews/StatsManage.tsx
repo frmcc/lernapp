@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AdjustmentsHorizontalIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { accordion, riseChild } from "@/lib/ui/motion";
 import { ARM_CONFIRM_MS } from "@/lib/ui/ui-timing";
 import type { StatsAction, StatsFilterView, StatsModuleCount } from "@/lib/reviews/stats-contract";
@@ -143,12 +144,14 @@ export function StatsManage({ language, locale, filter, modules, lectureModules,
           >
             {/* ── Start afresh ── */}
             <section className="pt-5 mt-4 border-t border-(--hairline-card)">
-              <h5 className="caps-label mb-2">{de ? "Neu anfangen" : "Start afresh"}</h5>
-              <p className="text-[13px] text-ink-600 leading-relaxed max-w-prose">
-                {de
-                  ? "Zählt Streak, Aktivität, Quoten und die Gesamtzahl ab jetzt neu. Dein Lernplan, deine Level und alle Rückmeldungen bleiben, wie sie sind."
-                  : "Counts the streak, activity, pass rates and the total from now on. Your study plan, levels and all feedback stay as they are."}
-              </p>
+              <div className="flex items-center gap-1.5">
+                <h5 className="caps-label">{de ? "Neu anfangen" : "Start afresh"}</h5>
+                <HelpTip about={de ? "Neu anfangen" : "Start afresh"} language={language}>
+                  {de
+                    ? "Zählt Streak, Aktivität, Quoten und die Gesamtzahl ab jetzt neu. Dein Lernplan, deine Level und alle Rückmeldungen bleiben, wie sie sind."
+                    : "Counts the streak, activity, pass rates and the total from now on. Your study plan, levels and all feedback stay as they are."}
+                </HelpTip>
+              </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3.5">
                 <button
                   type="button"
@@ -181,12 +184,14 @@ export function StatsManage({ language, locale, filter, modules, lectureModules,
 
             {/* ── Modules ── */}
             <section className="pt-5 mt-5 border-t border-(--hairline-card)">
-              <h5 className="caps-label mb-2">{de ? "Module" : "Modules"}</h5>
-              <p className="text-[13px] text-ink-600 leading-relaxed max-w-prose">
-                {de
-                  ? "Ein ausgeblendetes Modul fehlt in Aktivität, Quoten, Pensum und Level. Seine Wiederholungen bleiben gespeichert, du kannst es jederzeit wieder einblenden."
-                  : "A hidden module is left out of activity, pass rates, load and levels. Its reviews stay stored; you can show it again any time."}
-              </p>
+              <div className="flex items-center gap-1.5">
+                <h5 className="caps-label">{de ? "Module" : "Modules"}</h5>
+                <HelpTip about={de ? "Module" : "Modules"} language={language}>
+                  {de
+                    ? "Ein ausgeblendetes Modul fehlt in Aktivität, Quoten, Pensum und Level. Seine Wiederholungen bleiben gespeichert, du kannst es jederzeit wieder einblenden."
+                    : "A hidden module is left out of activity, pass rates, load and levels. Its reviews stay stored; you can show it again any time."}
+                </HelpTip>
+              </div>
               {counted.length === 0 ? (
                 <p className="text-[13px] text-ink-400 mt-3.5">{de ? "Keine Module in der Statistik." : "No modules in the statistics."}</p>
               ) : (

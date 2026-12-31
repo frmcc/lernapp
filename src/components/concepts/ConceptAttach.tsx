@@ -9,6 +9,7 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { CloudArrowDownIcon, DocumentArrowUpIcon } from "@heroicons/react/24/outline";
 import { ConceptAttachList, ConceptAttachSummary } from "@/components/concepts/ConceptAttachList";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { useConceptAttach, type AttachHost, type UseConceptAttachResult } from "@/hooks/useConceptAttach";
 import { ATTACH_KINDS, attachDay, attachFocusHomes, attachText, type AttachKind, type AttachUniView, type SeminarView } from "@/lib/concepts/concept-attach-view";
 import type { LectureSegment } from "@/lib/concepts/library-views";
@@ -37,6 +38,13 @@ const STRICT_HINT = {
   en: "This module studies exam-relevant material only: what no check question touches fully rests — T1 and the core too, with no recognition round before the exam. You can switch it off in the library under “Exam & profile”.",
 };
 
+/** The „?“ beside the kinds: what the picked one does; none picked yet, both. */
+function kindHelp(kind: AttachKind | null, strict: boolean, de: boolean) {
+  const text = (k: AttachKind) => (k === "kontrollfragen" && strict ? (de ? STRICT_HINT.de : STRICT_HINT.en) : de ? KIND_TEXT[k].hintDe : KIND_TEXT[k].hintEn);
+  if (kind) return text(kind);
+  return ATTACH_KINDS.map((k, i) => <span key={k}>{i > 0 && <><br /><br /></>}<b>{de ? KIND_TEXT[k].de : KIND_TEXT[k].en}:</b> {text(k)}</span>);
+}
+
 /** „{Titel} · {Vorlesung|Seminar|Übung|Sonstiges} · {TT.MM.}“, the day left out when the portal gives none. */
 function uniRowText(u: AttachUniView, language: string): string {
   const day = u.day ? attachDay(u.day, language) : "";
@@ -52,17 +60,19 @@ interface AttachFormProps {
   uniList: AttachUniView[] | undefined;
   /** The kind's radiogroup (a lecture's file); a module's seminar has none. */
   kinds?: boolean;
-  /** The line under the kind, null none. */
-  hint: string | null;
+  /** The module studies exam-relevant material only: the Kontrollfragen explanation says so (`STRICT_HINT`). */
+  strict?: boolean;
+  /** What the upload is good for, behind the submit's „?“ (a lecture's file says it at its heading). */
+  help?: string;
   /** The submit's words, idle and while it sends. */
   submit: string;
   busy: string;
 }
 
 /** The form of a section (a lecture's file or a module's seminar): the kind (a radiogroup: arrow keys move and pick) and its
- *  hint, „Datei wählen (PDF oder Word)“, „Aus dem Uni-Portal“ with the grant (its list read on first opening), the submit
+ *  „?“, „Datei wählen (PDF oder Word)“, „Aus dem Uni-Portal“ with the grant (its list read on first opening), the submit
  *  (aria-disabled until a kind and a file are picked, busy while it sends — never `disabled`) and the refusal (an alert). */
-function AttachForm({ base, language, attach, uniPortal, uniList, kinds = false, hint, submit, busy }: AttachFormProps) {
+function AttachForm({ base, language, attach, uniPortal, uniList, kinds = false, strict = false, help, submit, busy }: AttachFormProps) {
   const de = language !== "english"; // German unless the account is English
   const { kind, file, uniDid, uniOpen, uniLoading, sending, formError } = attach;
   const picked = file ? file.name : uniDid ? uniList?.find((u) => u.did === uniDid)?.title ?? null : null;
@@ -79,24 +89,28 @@ function AttachForm({ base, language, attach, uniPortal, uniList, kinds = false,
   };
   return (
     <form onSubmit={(e) => { e.preventDefault(); void attach.attach(); }} className="flex flex-col gap-2.5">
-      {kinds && <div role="radiogroup" aria-label={de ? "Art der Datei" : "Kind of file"} onKeyDown={onKindKey} className="segmented self-start">
-        {ATTACH_KINDS.map((k, i) => (
-          <button
-            key={k}
-            type="button"
-            role="radio"
-            aria-checked={kind === k}
-            tabIndex={kind === k || (!kind && i === 0) ? 0 : -1}
-            data-tap={`attach:kind-${k}`}
-            data-active={kind === k || undefined}
-            onClick={() => attach.pickKind(k)}
-            className="segmented-item whitespace-nowrap"
-          >
-            {de ? KIND_TEXT[k].de : KIND_TEXT[k].en}
-          </button>
-        ))}
-      </div>}
-      {hint && <p className={NOTE}>{hint}</p>}
+      {kinds && (
+        <div className="flex items-center gap-1.5">
+          <div role="radiogroup" aria-label={de ? "Art der Datei" : "Kind of file"} onKeyDown={onKindKey} className="segmented">
+            {ATTACH_KINDS.map((k, i) => (
+              <button
+                key={k}
+                type="button"
+                role="radio"
+                aria-checked={kind === k}
+                tabIndex={kind === k || (!kind && i === 0) ? 0 : -1}
+                data-tap={`attach:kind-${k}`}
+                data-active={kind === k || undefined}
+                onClick={() => attach.pickKind(k)}
+                className="segmented-item whitespace-nowrap"
+              >
+                {de ? KIND_TEXT[k].de : KIND_TEXT[k].en}
+              </button>
+            ))}
+          </div>
+          <HelpTip about={kind ? (de ? KIND_TEXT[kind].de : KIND_TEXT[kind].en) : de ? "Art der Datei" : "Kind of file"} language={language}>{kindHelp(kind, strict, de)}</HelpTip>
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <input
           id={`${base}-file`}
@@ -163,7 +177,7 @@ function AttachForm({ base, language, attach, uniPortal, uniList, kinds = false,
         </div>
       )}
       {picked && <p className={`${NOTE} break-words`}>{de ? `Gewählt: ${picked}` : `Chosen: ${picked}`}</p>}
-      <div className="pt-1">
+      <div className="pt-1 flex items-center gap-2.5">
         <button
           type="submit"
           data-tap="attach:submit"
@@ -174,6 +188,7 @@ function AttachForm({ base, language, attach, uniPortal, uniList, kinds = false,
           {sending && <span aria-hidden="true" className="spinner animate-spin shrink-0" />}
           {sending ? busy : submit}
         </button>
+        {help && <HelpTip about={submit} language={language}>{help}</HelpTip>}
       </div>
       {formError && (
         <p data-tap="attach:error" tabIndex={-1} role="alert" className="text-[13px] leading-snug text-(--grade-fail-text) outline-none">{formError}</p>
@@ -193,15 +208,15 @@ export interface ConceptAttachSectionProps {
 /**
  * The section (spec §1): its heading (the last focus home, `attach:heading`); „Lädt…“ before the first read, a failed read
  * with „Nochmal laden“; then, for an upload split into two or three topics, the line that its files count for all of them
- * (the open one in bold); the empty state or one card per attached file, the upload's focus and the form — the kind
- * (a radiogroup: arrow keys move and pick), its hint, „Datei wählen (PDF oder Word)“, „Aus dem Uni-Portal“ with the
+ * (the open one in bold); one card per attached file, the upload's focus and the form — the kind
+ * (a radiogroup: arrow keys move and pick), its „?“, „Datei wählen (PDF oder Word)“, „Aus dem Uni-Portal“ with the
  * grant (its list read on first opening, a pick preselects the kind its title suggests), „Anhängen“ (aria-disabled until
  * a kind and a file are picked, busy while it sends — never `disabled`) and the refusal (an alert). At the cap the form
  * gives way to the cap's sentence. A lecture that takes no attachment (404: a rebuilt one): the heading and why.
  */
 export function ConceptAttachSection({ lectureId, language, attach, onSegment }: ConceptAttachSectionProps) {
   const de = language !== "english"; // German unless the account is English
-  const { loadState, kind, cardError, busyIds, removeArmedId } = attach;
+  const { loadState, cardError, busyIds, removeArmedId } = attach;
   const view = attach.view && !("scope" in attach.view) ? attach.view : null;
   const base = `concept-attach-${lectureId}`;
   // The focus (the lecture detail's record-and-home pattern, VIS13-1): the `data-tap` key of the control that has it or was just
@@ -228,9 +243,18 @@ export function ConceptAttachSection({ lectureId, language, attach, onSegment }:
       // a tap also where a press does not focus its button (Safari)
       onClick={(e) => { const b = (e.target as Element).closest("button"); if (b) focusKey.current = b.getAttribute("data-tap") ?? ""; }}
     >
-      <h3 id={`${base}-heading`} data-tap="attach:heading" tabIndex={-1} className="caps-label mb-2 outline-none">
-        {de ? "Kontrollfragen & Seminar" : "Check questions & seminar"}
-      </h3>
+      <div className="flex items-center gap-1.5 mb-2">
+        <h3 id={`${base}-heading`} data-tap="attach:heading" tabIndex={-1} className="caps-label outline-none">
+          {de ? "Kontrollfragen & Seminar" : "Check questions & seminar"}
+        </h3>
+        {view && (
+          <HelpTip about={de ? "Kontrollfragen & Seminar" : "Check questions & seminar"} language={language}>
+            {de
+              ? "Hast du Kontrollfragen oder Seminarfolien zu dieser Vorlesung? Häng sie an — dann lernst du vor allem, wonach gefragt wird."
+              : "Do you have check questions or seminar slides for this lecture? Attach them — then you mainly study what is asked."}
+          </HelpTip>
+        )}
+      </div>
       {loadState === "gone" ? (
         <p className={NOTE}>{attachText("notHere", language)}</p>
       ) : !view ? (
@@ -258,13 +282,7 @@ export function ConceptAttachSection({ lectureId, language, attach, onSegment }:
               ))}
             </p>
           )}
-          {view.attachments.length === 0 ? (
-            <p className="text-[13px] leading-relaxed text-ink-600">
-              {de
-                ? "Hast du Kontrollfragen oder Seminarfolien zu dieser Vorlesung? Häng sie an — dann lernst du vor allem, wonach gefragt wird."
-                : "Do you have check questions or seminar slides for this lecture? Attach them — then you mainly study what is asked."}
-            </p>
-          ) : (
+          {view.attachments.length > 0 && (
             <div className="flex flex-col gap-3">
               {view.attachments.map((a) => (
                 <ConceptAttachList
@@ -293,7 +311,7 @@ export function ConceptAttachSection({ lectureId, language, attach, onSegment }:
               uniPortal={view.uniPortal}
               uniList={view.uni}
               kinds
-              hint={kind ? (kind === "kontrollfragen" && view.focus.strict ? (de ? STRICT_HINT.de : STRICT_HINT.en) : de ? KIND_TEXT[kind].hintDe : KIND_TEXT[kind].hintEn) : null}
+              strict={!!view.focus.strict}
               submit={de ? "Anhängen" : "Attach"}
               busy={de ? "Wird angehängt …" : "Attaching …"}
             />
@@ -332,9 +350,9 @@ export interface ConceptSeminarSectionProps {
 /**
  * A module's seminars (owner, 2026-11-05: „not drastically … a good signal on what is important“): „Lädt…“ before the first
  * read, a failed read with „Nochmal laden“; a module without a team lecture says why it waits (still building: so); else
- * what a seminar does, how many of its lectures are still being built (a mapping leaves them out), one card per seminar
+ * how many of its lectures are still being built (a mapping leaves them out), one card per seminar
  * (ConceptAttachList, the module's words), the foreground of its seminars (ConceptAttachSummary, no background) and the
- * form without a kind: a PDF or Word file or a portal file, „Seminar hochladen“. At the cap the form gives way to the cap's
+ * form without a kind: a PDF or Word file or a portal file, „Seminar hochladen“ and what a seminar does behind its „?“. At the cap the form gives way to the cap's
  * sentence. The engine's refusal (a 409 read): its sentence.
  */
 export function ConceptSeminarSection({ semester, subjectMain, language, attach, place }: ConceptSeminarSectionProps) {
@@ -355,7 +373,6 @@ export function ConceptSeminarSection({ semester, subjectMain, language, attach,
       if (home && doc.activeElement === home) return; // one that cannot take the focus is passed over
     }
   });
-  const NOTE_P = "text-[13px] leading-relaxed text-ink-600";
   return (
     <section
       ref={rootRef}
@@ -383,13 +400,6 @@ export function ConceptSeminarSection({ semester, subjectMain, language, attach,
         )
       ) : (
         <>
-          {view.attachments.length === 0 && (
-            <p className={NOTE_P}>
-              {de
-                ? "Ein Seminar übt oft Stoff aus mehreren Vorlesungen und zeigt mit Beispielfragen, wie gut du ihn können sollst. Lade seine Folien hier hoch: Sie gelten für jede Vorlesung des Moduls. Was das Seminar fragt und übt, kommt in deinem Lernplan nach vorn — nichts rückt deswegen in den Hintergrund."
-                : "A seminar often practises material from several lectures and shows with example questions how well you should know it. Upload its slides here: they count for every lecture of the module. What the seminar asks and practises comes first in your study plan — nothing moves to the background because of it."}
-            </p>
-          )}
           {view.lectures === 0 ? (
             <p className={NOTE}>{attachText(view.building > 0 ? "seminarBuilding" : "seminarNoLecture", language)}</p>
           ) : view.building > 0 && (
@@ -428,7 +438,9 @@ export function ConceptSeminarSection({ semester, subjectMain, language, attach,
               attach={attach}
               uniPortal={view.uniPortal}
               uniList={view.uni}
-              hint={null}
+              help={de
+                ? `Ein Seminar übt oft Stoff aus mehreren Vorlesungen und zeigt mit Beispielfragen, wie gut du ihn können sollst. Lade seine Folien hier hoch: Sie gelten für jede Vorlesung des Moduls. Was das Seminar fragt und übt, kommt in deinem Lernplan nach vorn — nichts rückt deswegen in den Hintergrund.${place === "upload" ? " Du findest die Seminare auch in der Bibliothek, beim Modul unter „Seminare“." : ""}`
+                : `A seminar often practises material from several lectures and shows with example questions how well you should know it. Upload its slides here: they count for every lecture of the module. What the seminar asks and practises comes first in your study plan — nothing moves to the background because of it.${place === "upload" ? " You also find the seminars in the library, on the module under “Seminars”." : ""}`}
               submit={de ? "Seminar hochladen" : "Upload seminar"}
               busy={de ? "Wird hochgeladen …" : "Uploading …"}
             />

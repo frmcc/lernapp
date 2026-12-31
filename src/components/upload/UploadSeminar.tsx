@@ -65,17 +65,12 @@ export interface UploadSeminarProps {
 const noop = () => {};
 
 /** The seminar side of the upload menu: without a module „Wähle oben ein Modul.“, else that module's seminars (read anew per
- *  module) and where they live in the Bibliothek. */
+ *  module; where they live in the Bibliothek stands behind the upload's „?“). */
 export function UploadSeminar({ language, semester, subjectMain, refreshBalance }: UploadSeminarProps) {
   const de = language !== "english"; // German unless the account is English
   if (!subjectMain.trim()) return <p className="text-[13px] leading-relaxed text-ink-600">{de ? "Wähle oben ein Modul." : "Choose a module above."}</p>;
   const host: AttachHost = { refreshBalance: refreshBalance ?? noop, reloadDeck: noop };
   return (
-    <div className="flex flex-col gap-3">
-      <ConceptModuleSeminars key={`${semester}|${subjectMain}`} semester={semester} subjectMain={subjectMain} language={language} host={host} place="upload" />
-      <p className="text-[12.5px] leading-snug text-ink-400">
-        {de ? "Du findest die Seminare auch in der Bibliothek, beim Modul unter „Seminare“." : "You also find the seminars in the library, on the module under “Seminars”."}
-      </p>
-    </div>
+    <ConceptModuleSeminars key={`${semester}|${subjectMain}`} semester={semester} subjectMain={subjectMain} language={language} host={host} place="upload" />
   );
 }

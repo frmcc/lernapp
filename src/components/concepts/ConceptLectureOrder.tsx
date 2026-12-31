@@ -4,18 +4,19 @@
 // A move shows at once (`src/hooks/useLectureOrder.ts`); „VL n“ follows his order everywhere (`concept-lecture-order.ts`).
 
 import { ArrowDownIcon, ArrowUpIcon, ArrowsUpDownIcon } from "@heroicons/react/24/outline";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { uploadLines } from "@/lib/concepts/lecture-order-view";
 import type { ConceptLectureSummary } from "@/lib/concepts/library-views";
 
-/** The section's top line: in the mode a hint and „Fertig“, else „Reihenfolge ändern“ (a module of two or more uploads). */
+/** The section's top line: in the mode „Fertig“ and its „?“, else „Reihenfolge ändern“ (a module of two or more uploads). */
 export function LectureOrderBar({ on, onToggle, language }: { on: boolean; onToggle: () => void; language: string }) {
   const de = language !== "english"; // German unless the account is English
   return (
     <div className="flex items-center justify-end gap-3 px-5 py-1.5 border-b border-(--hairline-card)">
       {on && (
-        <p className="flex-1 min-w-0 text-[12.5px] leading-snug text-ink-600">
+        <HelpTip about={de ? "Reihenfolge ändern" : "Reorder"} language={language}>
           {de ? "Oben die neueste. „VL n“ folgt deiner Reihenfolge — überall in der App." : "Newest on top. “Lecture n” follows your order — everywhere in the app."}
-        </p>
+        </HelpTip>
       )}
       <button type="button" data-tap="lecture-order" aria-pressed={on} onClick={onToggle} className="btn-ghost is-quiet tap-target whitespace-nowrap shrink-0">
         <ArrowsUpDownIcon aria-hidden className="w-4 h-4" strokeWidth={1.8} />

@@ -152,12 +152,12 @@ const rows = [row("e1", { state: "planned", day: "2026-11-21" }, { teil: 1, prof
 const s = strip(rows), pro = `Prognose 72${NN}% — Eine Schätzung aus deinen bisherigen Antworten — keine Note.`, near = `Statistik II · Di 24.11. · 14 Tage ab heute im Klausurformat ${pro}`;
 const ap = ` Am Prüfungstag: 82${NN}% Kernfakten (Ziel 90${NN}%)`, apEn = " On exam day: 82% of core facts (target 90%)";
 {
-  check("„Nächste Klausuren“: head, phase, forecast, profile or mock; E−21…E−1 the exam-day line", T(s).startsWith("Nächste Klausuren") && show(lis(s)) === show([
+  check("„Nächste Klausuren“: head, phase, forecast, profile or mock; E−21…E−1 the exam-day line", T(s).startsWith("Nächste Klausuren Prognose je Klausur ab 20 Wiederholungen Statistik II") && show(lis(s)) === show([
     `Statistik II Teil I · Di 24.11. · 14 Tage ab heute im Klausurformat ${pro} Probeklausur 21.11. · 90 Min${ap}`,
     `Statistik I · Mi 18.11. · 8 Tage Auffrischfenster Probeklausur-Vorschlag 14.11. — übernehmen?${ap}`,
     `Statistik II · Mi 11.11. · morgen keine neuen Tiefen ${pro} Probeklausur starten${ap}`, `Statistik II · Fr 13.11. · 3 Tage keine neuen Tiefen geplant für 07.11. Probeklausur starten${ap}`,
     `Statistik II · Do 10.12. · 30 Tage ${pro} Probeklausur fortsetzen`, `${near} Profil fehlt${ap}`, `${near} Profil fehlt Probeklausur fortsetzen${ap}`, "Statistik II · Di 10.11. · heute"])
-    && T(s).endsWith("heute Prognose je Klausur ab 20 Wiederholungen"), show(lis(s)));
+    && T(s).endsWith("heute"), show(lis(s)));
   check("the forecast from 20 reviews, in a Tip", FORECAST_MIN_REVIEWS === 20 && !T(strip([exam({ reviewsSoFar: 19 })])).includes("Prognose 72")
     && /<span style="display:contents"><span[^>]*>Prognose 72/.test(M(strip([exam()]))));
   presses(s, [["Statistik II Teil I · Di 24.11. · 14 Tage", `open("e1")`], ["Probeklausur-Vorschlag 14.11. — übernehmen?", `accept("m2")`], ["Probeklausur fortsetzen", `resume("r5")`]]);

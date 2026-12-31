@@ -57,8 +57,17 @@ const LADDER: [string, ConceptLibraryProps][] = [
 // END LADDER FIXTURES
 // [2026-11-29] v1 left, and with it the „Klassische Bibliothek“ button: cases 2 and 6 rendered it, so their hashes are
 // 47e765c's render without that button (checked: today's render = 47e765c's file rendered with hasClassicLibrary false).
+// [2026-12-30] The header's line under „Deine Bibliothek“ went behind its „?“ (HelpTip): `headerLine` puts heading and line back as
+// 47e765c had them before hashing, so every other byte still equals its render.
 // Case 5's hash is this copy's empty library: 47e765c's rendered the book shelf's panel there, which this copy does not have.
 const ORACLE = "c5121a5a9ca5764d,e001abca8f28218e,cef31f454b0388d3,5afdd1e8c3b92869,c342c7c08d8bff6d,5cf789204d57e52a".split(",");
+
+const headerLine = (html: string) => {
+  const parts = html.split(/<div class="flex items-center gap-2\.5"><h1 class="([^"]*)" style="([^"]*)">([^<]*)<\/h1><span class="inline-flex shrink-0 print:hidden "><button .*?<\/button><span id="[^"]*" role="note" popover="manual" class="help-pop">([^<]*)<\/span><\/span><\/div>/);
+  if (parts.length !== 6) return "";
+  const [before, cls, style, title, line, after] = parts;
+  return `${before}<h1 class="${cls} mb-3" style="${style}">${title}</h1><p class="text-ink-600 text-sm sm:text-[15px]">${line}</p>${after}`;
+};
 
 /** What a component function returns, called in a probe's render (its hooks are the probe's). */
 function treeOf<P>(fn: (p: P) => ReactNode, p: P): ReactNode {
@@ -158,7 +167,7 @@ async function main() {
 
   console.log("§1 the ladder library = 47e765c");
   LADDER.forEach(([name, props], i) => {
-    const got = createHash("sha256").update(renderToStaticMarkup(h(ConceptLibrary, props))).digest("hex").slice(0, 16);
+    const got = createHash("sha256").update(headerLine(renderToStaticMarkup(h(ConceptLibrary, props)))).digest("hex").slice(0, 16);
     check(`ladder library, ${name}: byte-equal to 47e765c's render`, got === ORACLE[i], got);
   });
   check("…the desk's builds never turn a ladder read into the team's (data wins)", lib(ladder({ builds: [] })) === lib(ladder()));

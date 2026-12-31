@@ -6,6 +6,7 @@
 import type { ReactNode } from "react";
 import { ChevronDownIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { ModuleExams } from "@/components/reviews/ModuleExams";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { MODULE_CODE_MAX } from "@/lib/concepts/concept-facts";
 import { DERIVED_MODULE_PREFIX, EXAM_FORMAT_LABEL, label, practiceNote } from "@/lib/concepts/concept-labels";
 import { CONCEPT_POLICY } from "@/lib/concepts/concept-policy";
@@ -69,9 +70,14 @@ const toggleCls = (on: boolean) => `h-9 px-3 rounded-[10px] text-[12.5px] font-s
 const TRIGGER = "btn-ghost is-bar"; // level with the 44 px SECONDARY beside it (SY5)
 const SECONDARY = "btn-secondary btn-md cursor-pointer";
 
-/** One labelled control; `narrow` caps a short one at 320 px from sm on. */
-function Field({ id, text, narrow = false, children }: { id: string; text: string; narrow?: boolean; children: ReactNode }) {
-  return <div className={narrow ? "sm:max-w-xs" : undefined}><label htmlFor={id} className={LEGEND}>{text}</label>{children}</div>;
+/** One labelled control; `narrow` caps a short one at 320 px from sm on, `help` is the label's „?“ (HelpTip). */
+function Field({ id, text, narrow = false, help, children }: { id: string; text: string; narrow?: boolean; help?: ReactNode; children: ReactNode }) {
+  return (
+    <div className={narrow ? "sm:max-w-xs" : undefined}>
+      <div className="flex items-center gap-1.5 mb-1.5"><label htmlFor={id} className="block text-[12.5px] font-semibold text-ink-900">{text}</label>{help}</div>
+      {children}
+    </div>
+  );
 }
 /** A radio group: its legend, one choice per option, then whatever belongs to it. */
 function Radios<T>({ name, legend, options, value, onPick, de, children }: {
@@ -154,14 +160,14 @@ export function ConceptProfileForm({
 
   return (
     <div id={id} role="group" aria-labelledby={`${id}-title`} data-profile-form={formKey} className="rounded-[14px] border border-(--hairline-card) bg-paper-1 p-4 md:p-5 flex flex-col gap-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0 flex items-center gap-1.5">
           <h3 id={`${id}-title`} className="text-[15px] font-semibold tracking-[-0.01em] font-sans text-ink-900">{de ? "Modulprofil" : "Module profile"}</h3>
-          <p className="text-[12.5px] leading-relaxed text-ink-600 mt-1">
+          <HelpTip about={de ? "Modulprofil" : "Module profile"} language={language}>
             {de
               ? "Aus TraiNex, Modulhandbuch oder von der Dozentin — bestimmt, in welchem Format du vor der Klausur übst."
               : "From TraiNex, the module handbook or the lecturer — decides the format you practise in before the exam."}
-          </p>
+          </HelpTip>
         </div>
         <button
           type="button"
@@ -177,10 +183,10 @@ export function ConceptProfileForm({
         </button>
       </div>
 
-      <Field narrow id={`${id}-code`} text={de ? "Modulkürzel" : "Module code"}>
+      <Field narrow id={`${id}-code`} text={de ? "Modulkürzel" : "Module code"}
+        help={<HelpTip id={`${id}-code-hint`} about={de ? "Modulkürzel" : "Module code"} language={language}>{de ? "Ein neues Kürzel gilt für alle Vorlesungen des Moduls." : "A new code applies to every lecture of the module."}</HelpTip>}>
         <input id={`${id}-code`} type="text" autoFocus value={draft.moduleCode.startsWith(DERIVED_MODULE_PREFIX) ? "" : draft.moduleCode} maxLength={MODULE_CODE_MAX}
           placeholder={de ? "z. B. M5" : "e.g. M5"} aria-describedby={`${id}-code-hint`} onChange={(e) => set({ moduleCode: e.currentTarget.value })} className={FIELD} />
-        <p id={`${id}-code-hint`} className="text-[11.5px] text-ink-400 mt-1">{de ? "Ein neues Kürzel gilt für alle Vorlesungen des Moduls." : "A new code applies to every lecture of the module."}</p>
       </Field>
 
       <Radios name={`${id}-teil`} legend={de ? "Teil" : "Part"} options={TEILE} value={draft.teil} de={de}
@@ -213,15 +219,17 @@ export function ConceptProfileForm({
 
       <fieldset>
         <legend className={LEGEND}>{de ? "Aufgabenformat (Anteil an Punkten)" : "Item format (share of points)"}</legend>
-        <Check checked={unknown} text={de ? "Format noch unbekannt" : "Format not known yet"}
-          onToggle={() => set({ formatMix: unknown ? effectiveMix(null, draft.software === "spss" || draft.software === "r") : {} })} />
-        {unknown && (
-          <p className="text-[12px] leading-relaxed text-ink-600 mb-2">
-            {de
-              ? `Bis dahin gilt der Standard: ${defaultShare} deiner Kurzfragen als Einfachwahl, dazu „Stimmt das?“-Aussagen; alles andere offen.`
-              : `Until then the default applies: ${defaultShare} of your quick items as single choice, plus "True or false?" statements; everything else open.`}
-          </p>
-        )}
+        <div className="flex items-center">
+          <Check checked={unknown} text={de ? "Format noch unbekannt" : "Format not known yet"}
+            onToggle={() => set({ formatMix: unknown ? effectiveMix(null, draft.software === "spss" || draft.software === "r") : {} })} />
+          {unknown && (
+            <HelpTip about={de ? "Format noch unbekannt" : "Format not known yet"} language={language} className="-ml-1.5">
+              {de
+                ? `Bis dahin gilt der Standard: ${defaultShare} deiner Kurzfragen als Einfachwahl, dazu „Stimmt das?“-Aussagen; alles andere offen.`
+                : `Until then the default applies: ${defaultShare} of your quick items as single choice, plus "True or false?" statements; everything else open.`}
+            </HelpTip>
+          )}
+        </div>
         <ul className="flex flex-col">
           {EXAM_FORMATS.map((f) => {
             const v = mix[f] ?? 0, name = label(EXAM_FORMAT_LABEL, f, de);
@@ -238,12 +246,16 @@ export function ConceptProfileForm({
           })}
         </ul>
         {!unknown && (
-          <p aria-live="polite" className="text-[12.5px] text-ink-600 mt-2 tnum">
-            {de ? `Summe ${fmtPercent(sum, lang)} — noch ${fmtPercent(Math.max(0, 100 - sum), lang)} offen` : `Sum ${fmtPercent(sum, lang)} — ${fmtPercent(Math.max(0, 100 - sum), lang)} left`}
-          </p>
+          <div className="mt-2 flex items-center gap-1.5">
+            <p aria-live="polite" className="text-[12.5px] text-ink-600 tnum">
+              {de ? `Summe ${fmtPercent(sum, lang)} — noch ${fmtPercent(Math.max(0, 100 - sum), lang)} offen` : `Sum ${fmtPercent(sum, lang)} — ${fmtPercent(Math.max(0, 100 - sum), lang)} left`}
+            </p>
+            {practice && (
+              <HelpTip about={de ? "Aufgabenformat" : "Item format"} language={language}><span data-profile-practice>{practice}</span></HelpTip>
+            )}
+          </div>
         )}
         {!mixOk && <p className="text-[12.5px] text-(--grade-fail-text) mt-1">{de ? `Die Anteile müssen ${fmtPercent(100, lang)} ergeben.` : `Shares must add up to ${fmtPercent(100, lang)}.`}</p>}
-        {practice && <p data-profile-practice className="text-[12px] leading-relaxed text-ink-600 mt-1">{practice}</p>}
       </fieldset>
 
       <div role="group" aria-labelledby={`${id}-aids`}>

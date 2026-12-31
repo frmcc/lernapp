@@ -7,6 +7,7 @@
 import { ChevronDownIcon } from "@heroicons/react/24/outline";
 import ChemText from "@/components/chem/ChemText";
 import { ConceptPageChip } from "@/components/concepts/ConceptCardView";
+import { HelpTip } from "@/components/ui/HelpTip";
 import {
   attachDay, attachText, type AttachConceptView, type AttachExamView, type AttachFocusView, type AttachItemView, type AttachKind,
   type AttachQuestionView, type AttachSlideView,
@@ -213,7 +214,7 @@ export interface ConceptAttachSummaryProps {
 
 /**
  * The upload's focus (spec §1 „Summary block“): „Im Fokus“ with how many of its concepts it newly scheduled, „Im Hintergrund“
- * with its names behind a disclosure and, with an exam, the first recognition day („ab …“ only with a capacity) — or that no
+ * with its names behind a disclosure; what either means is behind its „?“ (HelpTip), with an exam, the first recognition day („ab …“ only with a capacity) — or that no
  * study day is left for a new round (`late`: no capacity line); no exam said; the capacity when the sweeps still waiting for
  * the exam outnumber the recognition days; the Kern concepts no question asks about with at most two that would suit the Kern
  * and „Im Reiter Konzepte tauschen“ — this section writes nothing. Nothing to say: nothing rendered. [owner, 2026-11-11]
@@ -233,14 +234,14 @@ export function ConceptAttachSummary({ focus, exam, noExam, language, onSegment 
   // no exam: the no-exam line says the rest; late: no study day is left in the recognition days (past, off, sick or 0 minutes)
   // — „neue“: a sweep the night already placed on today (E − 11) is still served
   const when = strict ? (de
-    ? " — dieses Modul lernt nur Klausurrelevantes: keine Wiederholung und keine Erkennungsrunde, auch nicht für T1 und Kern."
-    : " — this module studies exam-relevant material only: no review and no recognition round, not for T1 or the core either.") : de
-    ? (late ? " — vor dieser Klausur keine neue Erkennungsrunde mehr: in den Tagen dafür bleibt kein Lerntag."
-      : !exam ? " — bis zur Klausur keine Wiederholung."
+    ? "Dieses Modul lernt nur Klausurrelevantes: keine Wiederholung und keine Erkennungsrunde, auch nicht für T1 und Kern."
+    : "This module studies exam-relevant material only: no review and no recognition round, not for T1 or the core either.") : de
+    ? (late ? "Vor dieser Klausur keine neue Erkennungsrunde mehr: in den Tagen dafür bleibt kein Lerntag."
+      : !exam ? "Bis zur Klausur keine Wiederholung."
         // „ab 23.02.“ ends the sentence with the date's own point
-        : ` — bis zur Klausur keine Wiederholung, dann eine kurze Erkennungsrunde${from ? ` ab ${from}` : "."}`)
-    : (late ? " — no new recognition round before this exam any more: no study day is left in the days for it."
-      : !exam ? " — no review until the exam." : ` — no review until the exam, then one short recognition round${from ? ` from ${from}` : ""}.`);
+        : `Bis zur Klausur keine Wiederholung, dann eine kurze Erkennungsrunde${from ? ` ab ${from}` : "."}`)
+    : (late ? "No new recognition round before this exam any more: no study day is left in the days for it."
+      : !exam ? "No review until the exam." : `No review until the exam, then one short recognition round${from ? ` from ${from}` : ""}.`);
   const count = (n: number) => (lifted > 0 ? `${n}, ${attachText("lifted", language, lifted)}` : String(n));
   return (
     <section className="flex flex-col gap-2 text-[12.5px] leading-relaxed text-ink-600">
@@ -255,9 +256,11 @@ export function ConceptAttachSummary({ focus, exam, noExam, language, onSegment 
         <p>
           <span className="font-semibold text-ink-900">{de ? `Im Fokus (${count(fg.length)}): ` : `In focus (${count(fg.length)}): `}</span>
           {names(fg)}
-          {de
-            ? " — sie kommen zuerst dran, bekommen vor der Klausur sicher eine Auffrischung und zählen in der Probeklausur am meisten."
-            : " — they come first, are sure to get a refresh before the exam and count most in the mock exam."}
+          <HelpTip about={de ? "Im Fokus" : "In focus"} language={language} className="ml-1 align-middle">
+            {de
+              ? "Sie kommen zuerst dran, bekommen vor der Klausur sicher eine Auffrischung und zählen in der Probeklausur am meisten."
+              : "They come first, are sure to get a refresh before the exam and count most in the mock exam."}
+          </HelpTip>
         </p>
       )}
       {kept.length > 0 && (
@@ -268,18 +271,21 @@ export function ConceptAttachSummary({ focus, exam, noExam, language, onSegment 
         </p>
       )}
       {bg.length > 0 && (
-        <details className="group/bg">
-          <summary className="list-none [&::-webkit-details-marker]:hidden flex items-start gap-1.5 cursor-pointer hover:text-ink-900">
-            <span className="min-w-0">
+        // the „?“ stands beside the disclosure, not in its summary: a press on it must not open the names
+        <div className="flex items-start gap-1.5">
+          <details className="group/bg min-w-0">
+            <summary className="list-none [&::-webkit-details-marker]:hidden flex items-center gap-1.5 cursor-pointer hover:text-ink-900">
               <span className="font-semibold text-ink-900">{strict ? (de ? `Ruht (${bg.length})` : `Resting (${bg.length})`) : de ? `Im Hintergrund (${bg.length})` : `In the background (${bg.length})`}</span>
-              {when}
-              {strict ? (de ? " In der Bibliothek bleiben sie." : " They stay in the library.")
-                : de ? " In der Bibliothek bleiben sie; ihre T1-Fakten bleiben im Plan." : " They stay in the library; their T1 facts stay in the plan."}
-            </span>
-            <ChevronDownIcon aria-hidden="true" className="mt-[5px] h-3.5 w-3.5 shrink-0 text-ink-400 transition-transform duration-200 group-open/bg:rotate-180" strokeWidth={2} />
-          </summary>
-          <p className="mt-1 text-ink-900">{names(bg)}</p>
-        </details>
+              <ChevronDownIcon aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-ink-400 transition-transform duration-200 group-open/bg:rotate-180" strokeWidth={2} />
+            </summary>
+            <p className="mt-1 text-ink-900">{names(bg)}</p>
+          </details>
+          <HelpTip about={strict ? (de ? "Ruht" : "Resting") : de ? "Im Hintergrund" : "In the background"} language={language}>
+            {when}
+            {strict ? (de ? " In der Bibliothek bleiben sie." : " They stay in the library.")
+              : de ? " In der Bibliothek bleiben sie; ihre T1-Fakten bleiben im Plan." : " They stay in the library; their T1 facts stay in the plan."}
+          </HelpTip>
+        </div>
       )}
       {noExam && !strict && (
         <p>

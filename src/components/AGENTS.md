@@ -32,6 +32,13 @@ lives in `src/hooks/`, logic in `src/lib/<domain>/`.
 - CSS: root rule 10. The Uni-Portal week grid is styled by the `uni-cal-*` classes in
   `src/app/globals.css`.
 
+## Explanations
+
+[owner, 2026-12-30] What a switch, tab or setting does stands behind a small „?“ (`src/components/ui/HelpTip.tsx ›
+HelpTip`) beside its name, never as a paragraph under it. On screen: the name, his state and numbers, errors, the next
+step, and what an armed second press destroys. The „?“ is a sibling of the label (not inside a heading, `<summary>`,
+`<label>` or button), its text full sentences in both languages. `Tip` only names an icon on hover.
+
 ## Mirrors
 
 - =ext `src/lib/quiz/upload-contract.ts › UPLOAD_EXTENSIONS` ↔ `src/components/upload/UploadTab.tsx › ".pdf,.xlsx,.csv,.docx,.txt"` ↔ `src/components/upload/UploadTab.tsx › "PDF, DOCX, XLSX, CSV oder TXT · oder füge unten Text ein"` ↔ `src/components/upload/UploadTab.tsx › "PDF, DOCX, XLSX, CSV or TXT · or paste text below"` ↔ `src/hooks/useUploadPipeline.ts › "bitte PDF, DOCX, XLSX, CSV oder TXT"` ↔ `src/hooks/useUploadPipeline.ts › "please use PDF, DOCX, XLSX, CSV or TXT"` ↔ `src/hooks/useUniHandover.ts › "nur PDF, DOCX, XLSX, CSV, TXT"` ↔ `src/hooks/useUniHandover.ts › "PDF, DOCX, XLSX, CSV, TXT only"` ↔ `src/lib/uni/uni-material-types.ts › QUIZABLE_MATERIAL_TYPES`

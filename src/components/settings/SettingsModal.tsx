@@ -32,17 +32,10 @@ export function SettingsModal({
     >
       {/* Pinned header — the body scrolls beneath it, so Close is always in
           reach on the full-height mobile sheet. Safe-area top inset on mobile. */}
-      <div className="shrink-0 flex justify-between items-start gap-3 px-5 sm:px-8 pt-[max(1.25rem,var(--safe-top))] sm:pt-8 short:!pt-4 pb-3 sm:pb-4 short:!pb-2">
-        <div>
-          <h3 id="settings-modal-title" className="font-display text-xl text-ink-900 tracking-[-0.015em]" style={{ fontWeight: 480 }}>
-            {language === "german" ? "Einstellungen" : "Settings"}
-          </h3>
-          {/* Subtitle is nice-to-have; hidden on short (landscape-phone) screens
-              so the header doesn't dominate the centered card. */}
-          <p className="text-[13px] text-ink-600 mt-1.5 short:hidden">
-            {language === "german" ? "Semester, Module, Sprache, Darstellung und KI." : "Semester, modules, language, appearance and AI."}
-          </p>
-        </div>
+      <div className="shrink-0 flex justify-between items-center gap-3 px-5 sm:px-8 pt-[max(1.25rem,var(--safe-top))] sm:pt-8 short:!pt-4 pb-3 sm:pb-4 short:!pb-2">
+        <h3 id="settings-modal-title" className="font-display text-xl text-ink-900 tracking-[-0.015em]" style={{ fontWeight: 480 }}>
+          {language === "german" ? "Einstellungen" : "Settings"}
+        </h3>
         <div className="flex items-center gap-1 shrink-0">
           <Tip label={language === "german" ? "Schließen — Esc" : "Close — Esc"}>
             <button

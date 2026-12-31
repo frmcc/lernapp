@@ -4,6 +4,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { XMarkIcon, LockClosedIcon } from "@heroicons/react/24/outline";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { Tip } from "@/components/ui/Tooltip";
 import { stepEffortKey } from "@/lib/llm/step-models";
 import { TEAM_ALL_KEY, TEAM_API_MODELS, TEAM_ROLE_DEFAULTS, TEAM_ROLE_GROUPS, TEAM_ROLE_MODELS, teamRoleStepKey } from "@/lib/team/team-role-picks";
@@ -53,15 +54,15 @@ export function StepCustomizeModal({
       onClick={(e) => e.stopPropagation()}
     >
       <div className="shrink-0 flex justify-between items-start gap-3 px-5 sm:px-8 pt-[max(1.25rem,var(--safe-top))] sm:pt-8 pb-4 border-b border-(--hairline-card)">
-        <div>
+        <div className="flex items-center gap-2 min-w-0">
           <h3 id="step-customize-title" className="font-display text-xl text-ink-900 tracking-[-0.015em]" style={{ fontWeight: 480 }}>
             {de ? "Modell je Aufgabe" : "Model per task"}
           </h3>
-          <p className="text-[13px] text-ink-600 mt-1.5">
+          <HelpTip about={de ? "Modell je Aufgabe" : "Model per task"} language={language}>
             {de
               ? `Ohne eigene Wahl läuft eine Aufgabe auf dem Modell für alles (${allName}).`
               : `A task without a choice of its own runs on the model for everything (${allName}).`}
-          </p>
+          </HelpTip>
         </div>
         <Tip label={de ? "Schließen — Esc" : "Close — Esc"}>
           <button onClick={() => setShowStepCustomize(false)} className="btn-ghost-icon w-8 h-8 flex items-center justify-center cursor-pointer shrink-0">

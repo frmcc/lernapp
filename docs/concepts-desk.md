@@ -113,7 +113,7 @@ their own (below). Why, and what was measured: `docs/decisions.md` 2026-12-01.
   has is never dropped); the route's body refuses its old name. Suite `conceptoverview` guards that it stays out.
 - **Kurzstart** [owner, 2026-11-29: „Yes, build it“ — starting is the costly part] — the day's first Runde as a short
   one. The desk's own switch (`ConceptDayOverview.tsx › ShortStartSwitch`, the hook's `shortStart`; on a phone it
-  wraps under the budget) posts `{name: "shortStart", on}` to POST /api/concepts/desk-switch (`AppConfig.conceptShortStart`,
+  wraps under the budget; what it does is behind its „?“) posts `{name: "shortStart", on}` to POST /api/concepts/desk-switch (`AppConfig.conceptShortStart`,
   off by default). It is read once per plan (`src/lib/concepts/concept-desk-switches.ts › readDeskSwitches` in
   `src/lib/concepts/concept-plan-queries.ts › fetchDayPlan`; an unmigrated database reads every switch as off), so the
   desk, a Runde's start, the widget and the summary's next Runde see one split
@@ -130,13 +130,13 @@ their own (below). Why, and what was measured: `docs/decisions.md` 2026-12-01.
   ConceptCalibrationMini` („Bei „sicher“ {pct} % richtig · 7 Tage“ over `ConceptDayView.calibration7d`; nothing while
   the server sends null, below its minimum); with neither card the column collapses (`empty:hidden`). [owner, 2026-11-26]
   No „Material hinzufügen“ card (upload is the sidebar's „Material hochladen“) and no 30-day pass rate; the ladder desk
-  keeps both in `› DeskRail`, byte-pinned (`tests/test-concept-ui-hooks-2.ts` §9).
+  keeps both in `› DeskRail`, pinned (`tests/test-concept-ui-hooks-2.ts` §9).
 
 ## Bibliothek
 
 The library tab under engine `team` (P13; book §6.7, D72). `src/components/concepts/ConceptLibrary.tsx › ConceptLibrary`
-renders the ladder's library byte for byte under `ladder` (its `de` = `language === "german"` kept); under `team` — the
-summary is the team's, or none is read yet while the desk is (its builds known) — `› TeamLibrary`: the header's subline
+renders the ladder's library byte for byte (its header's line behind a „?“ since 2026-12-30) under `ladder` (its `de` = `language === "german"` kept); under `team` — the
+summary is the team's, or none is read yet while the desk is (its builds known) — `› TeamLibrary`: behind the title's „?“
 „Vorlesungen, Karten und Fakten — mit Folienbeleg und deinem Stand.“ ([2026-10-20] „Zusammenhänge“ off: `docs/concepts-graph.md`), no kicker, „Klassische Bibliothek“ a quiet
 link, the reading panel one folded line, „Lädt…“, „Noch nichts hier“, then per semester one
 `src/components/concepts/ConceptModuleCard.tsx › ConceptModuleCard` (a lone semester's rule hides where the sidebar names it). State: `src/hooks/useConceptLibrary.ts ›

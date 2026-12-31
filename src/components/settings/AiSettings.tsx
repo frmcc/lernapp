@@ -6,6 +6,7 @@ import { AboLoginPanel } from "@/components/settings/AboLoginPanel";
 import { AboModelList } from "@/components/settings/AboModelList";
 import { ApiKeyPanel } from "@/components/settings/ApiKeyPanel";
 import { EffortSelect, effortWord } from "@/components/settings/EffortSelect";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { hasGoogleLogin, useAiSetup } from "@/hooks/useAiSetup";
 import type { UseModelPrefsResult } from "@/hooks/useModelPrefs";
 import type { UseSemesterSettingsResult } from "@/hooks/useSemesterSettings";
@@ -34,7 +35,7 @@ export function AiSettings({
   const ai = useAiSetup({ active: settingsTab === "ai", language, setAiModel, setStepModels, setAboModels });
   const { setup } = ai;
 
-  const card = (source: AiSource, title: string, text: string, ready: boolean, state: string) => {
+  const card = (source: AiSource, title: string, ready: boolean, state: string) => {
     const runs = setup?.source === source && ready;
     const shown = (ai.chosen ?? setup?.source) === source;
     return (
@@ -56,8 +57,7 @@ export function AiSettings({
             </span>
           )}
         </span>
-        <span className="block text-xs text-ink-600 mt-1 leading-relaxed">{text}</span>
-        <span className={`block text-[11.5px] mt-1.5 ${ready ? "text-ink-600" : "text-ink-400"}`}>{state}</span>
+        <span className={`block text-[11.5px] mt-1 ${ready ? "text-ink-600" : "text-ink-400"}`}>{state}</span>
       </button>
     );
   };
@@ -91,13 +91,20 @@ export function AiSettings({
     return (
       <>
         <div>
-          <h5 id="ai-source-title" className="caps-label mb-3">{de ? "Womit die App arbeitet" : "What the app runs on"}</h5>
+          <div className="flex items-center gap-1.5 mb-3">
+            <h5 id="ai-source-title" className="caps-label">{de ? "Womit die App arbeitet" : "What the app runs on"}</h5>
+            <HelpTip about={de ? "Womit die App arbeitet" : "What the app runs on"} language={language}>
+              <b>{de ? "Google-Abo" : "Google subscription"}:</b>{" "}
+              {de ? "Über dein eigenes Google-Konto (Antigravity). Kostet nichts extra, hat aber ein Kontingent." : "Through your own Google account (Antigravity). No extra cost, but a quota."}
+              <br />
+              <b>{de ? "Bezahlte API" : "Paid API"}:</b>{" "}
+              {de ? "Mit deinem eigenen Schlüssel von Google AI Studio. Google rechnet nach Verbrauch mit dir ab." : "With your own key from Google AI Studio. Google charges you for what you use."}
+            </HelpTip>
+          </div>
           <div role="radiogroup" aria-labelledby="ai-source-title" className="grid gap-2 sm:grid-cols-2">
             {card("abo", de ? "Google-Abo" : "Google subscription",
-              de ? "Über dein eigenes Google-Konto (Antigravity). Kostet nichts extra, hat aber ein Kontingent." : "Through your own Google account (Antigravity). No extra cost, but a quota.",
               googleReady, googleReady ? (de ? "Konto angemeldet" : "Account signed in") : (de ? "Noch kein Konto angemeldet" : "No account signed in yet"))}
             {card("api", de ? "Bezahlte API" : "Paid API",
-              de ? "Mit deinem eigenen Schlüssel von Google AI Studio. Google rechnet nach Verbrauch mit dir ab." : "With your own key from Google AI Studio. Google charges you for what you use.",
               keyReady, keyReady ? (de ? "Schlüssel hinterlegt" : "Key stored") : (de ? "Noch kein Schlüssel hinterlegt" : "No key stored yet"))}
           </div>
           {shown !== setup.source && (
@@ -118,7 +125,15 @@ export function AiSettings({
 
         {shown === setup.source && (abo ? googleReady : keyReady) && (
           <div className="pt-6 border-t border-(--hairline-card)">
-            <h5 className="caps-label mb-3">{de ? "Modell" : "Model"}</h5>
+            <div className="flex items-center gap-1.5 mb-3">
+              <h5 className="caps-label">{de ? "Modell" : "Model"}</h5>
+              <HelpTip about={de ? "Modell" : "Model"} language={language}>
+                {de
+                  ? "Gilt für alles: Vorlesungen lesen, Fragen schreiben, Antworten bewerten. Neue Versionen kommen von selbst."
+                  : "Used for everything: reading lectures, writing questions, grading answers. New versions arrive by themselves."}
+                {abo && (de ? " Mehr Denken macht die Antworten besser, aber langsamer, und braucht mehr Kontingent." : " More thinking gives better answers, but slower ones, and uses more quota.")}
+              </HelpTip>
+            </div>
             <div className="flex flex-wrap items-center gap-2">
               <select
                 aria-label={de ? "Modell für alles" : "Model for everything"}
@@ -140,12 +155,6 @@ export function AiSettings({
                 />
               )}
             </div>
-            <p className="text-xs text-ink-600 mt-3 leading-relaxed">
-              {de
-                ? "Gilt für alles: Vorlesungen lesen, Fragen schreiben, Antworten bewerten. Neue Versionen kommen von selbst."
-                : "Used for everything: reading lectures, writing questions, grading answers. New versions arrive by themselves."}
-              {abo && (de ? " Mehr Denken macht die Antworten besser, aber langsamer, und braucht mehr Kontingent." : " More thinking gives better answers, but slower ones, and uses more quota.")}
-            </p>
             <button
               type="button"
               onClick={() => setShowStepCustomize(true)}

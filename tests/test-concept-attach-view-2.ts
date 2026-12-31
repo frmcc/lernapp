@@ -26,7 +26,6 @@ console.log("§3 the section: loading, the empty state, the form, the Uni-Portal
     h(ConceptAttachSection, { lectureId: "L1", language, attach: RESULT(o), onSegment: noop, ...x });
   const EMPTY_DE = "Kontrollfragen & Seminar Hast du Kontrollfragen oder Seminarfolien zu dieser Vorlesung? Häng sie an — dann lernst du vor allem, wonach gefragt wird.";
   const EMPTY_EN = "Check questions & seminar Do you have check questions or seminar slides for this lecture? Attach them — then you mainly study what is asked.";
-  const FORM_DE = "Kontrollfragen Seminar Datei wählen (PDF oder Word)";
   const SPLIT = [{ id: "L1", title: "Nominalskala" }, { id: "L2", title: "Ordinalskala" }, { id: "L3", title: "Intervallskala" }];
   const SCOPE_DE = "Gilt für alle 3 Themen dieser Vorlesung — einmal anhängen reicht: Nominalskala · Ordinalskala · Intervallskala";
   const SCOPE_EN = "Counts for all 3 topics of this lecture — attach once: Nominalskala · Ordinalskala · Intervallskala";
@@ -37,6 +36,11 @@ console.log("§3 the section: loading, the empty state, the form, the Uni-Portal
   const HINT_EN = "What no check question touches moves to the background — your T1 topics and the core stay as they are. Background means: no review "
     + "until shortly before the exam, then one short recognition round (about three to one and a half weeks before). If the exam is already closer or "
     + "has no date yet, the background does not come up again before it.";
+  const SEM_DE = "Was das Seminar fragt und übt, kommt nach vorn. In den Hintergrund rückt nur, was es ausdrücklich als nicht klausurrelevant bezeichnet.";
+  const SEM_EN = "What the seminar asks and practises comes first. Only what it explicitly calls not exam-relevant moves to the background.";
+  // no kind picked: the „?“ beside the kinds explains both
+  const FORM_DE = `Kontrollfragen Seminar Kontrollfragen: ${HINT_DE} Seminar: ${SEM_DE} Datei wählen (PDF oder Word)`;
+  const FORM_EN = `Check questions Seminar Check questions: ${HINT_EN} Seminar: ${SEM_EN} Choose a file (PDF or Word)`;
   const uni = [{ did: "d1", title: "Lern- und Kontrollfragen Skalen", kind: "exercise" as const, day: "2026-10-23", suggested: "kontrollfragen" as const },
     { did: "d2", title: "SE 04 Messen", kind: "seminar" as const, day: null, suggested: "seminar" as const }];
   texts([
@@ -45,8 +49,8 @@ console.log("§3 the section: loading, the empty state, the form, the Uni-Portal
     ["…EN", sec({ view: null, loadState: "failed" }, "english"), "Check questions & seminar Could not be loaded. Load again"],
     ["L9: a lecture that takes no attachment (404, a rebuilt one): the heading and why", sec({ view: null, loadState: "gone" }), `Kontrollfragen & Seminar ${ATTACH_TEXT.notHere.de}`],
     ["…EN", sec({ view: null, loadState: "gone" }, "english"), `Check questions & seminar ${ATTACH_TEXT.notHere.en}`],
-    ["empty: the invitation and the form (no portal without the grant)", sec(), `${EMPTY_DE} ${FORM_DE} Anhängen`],
-    ["…EN", sec({}, "english"), `${EMPTY_EN} Check questions Seminar Choose a file (PDF or Word) Attach`],
+    ["empty: the invitation (the heading's „?“) and the form (no portal without the grant)", sec(), `${EMPTY_DE} ${FORM_DE} Anhängen`],
+    ["…EN", sec({}, "english"), `${EMPTY_EN} ${FORM_EN} Attach`],
     ["the grant: „Aus dem Uni-Portal“", sec({ view: VIEW({ uniPortal: true }) }), `${EMPTY_DE} ${FORM_DE} Aus dem Uni-Portal Anhängen`],
     ["Kontrollfragen picked: its hint", sec({ kind: "kontrollfragen" }), `${EMPTY_DE} Kontrollfragen Seminar ${HINT_DE} Datei wählen (PDF oder Word) Anhängen`],
     ["…EN", sec({ kind: "kontrollfragen" }, "english"), `${EMPTY_EN} Check questions Seminar ${HINT_EN} Choose a file (PDF or Word) Attach`],
@@ -58,29 +62,29 @@ console.log("§3 the section: loading, the empty state, the form, the Uni-Portal
       `${EMPTY_DE} Kontrollfragen Seminar ${HINT_DE} Datei wählen (PDF oder Word) Aus dem Uni-Portal Lern- und Kontrollfragen Skalen · Übung · 23.10. SE 04 Messen · Seminar `
       + "Gewählt: Lern- und Kontrollfragen Skalen Anhängen"],
     ["…EN", sec({ view: VIEW({ uniPortal: true, uni }), uniOpen: true }, "english"),
-      `${EMPTY_EN} Check questions Seminar Choose a file (PDF or Word) From the Uni-Portal Lern- und Kontrollfragen Skalen · Exercise · 23/10 SE 04 Messen · Seminar Attach`],
+      `${EMPTY_EN} ${FORM_EN} From the Uni-Portal Lern- und Kontrollfragen Skalen · Exercise · 23/10 SE 04 Messen · Seminar Attach`],
     ["…empty", sec({ view: VIEW({ uniPortal: true, uni: [] }), uniOpen: true }),
       `${EMPTY_DE} ${FORM_DE} Aus dem Uni-Portal Im Uni-Portal liegt zu diesem Modul keine PDF- oder Word-Datei. Anhängen`],
     ["…EN", sec({ view: VIEW({ uniPortal: true, uni: [] }), uniOpen: true }, "english"),
-      `${EMPTY_EN} Check questions Seminar Choose a file (PDF or Word) From the Uni-Portal The Uni-Portal has no PDF or Word file for this module. Attach`],
+      `${EMPTY_EN} ${FORM_EN} From the Uni-Portal The Uni-Portal has no PDF or Word file for this module. Attach`],
     ["…being read", sec({ view: VIEW({ uniPortal: true }), uniOpen: true, uniLoading: true }), `${EMPTY_DE} ${FORM_DE} Aus dem Uni-Portal Lädt… Anhängen`],
     ["…its read failed", sec({ view: VIEW({ uniPortal: true }), uniOpen: true }), `${EMPTY_DE} ${FORM_DE} Aus dem Uni-Portal ${ATTACH_TEXT.failedRequest.de} Anhängen`],
     ["sending: „Wird angehängt …“", sec({ kind: "seminar", sending: true }),
       `${EMPTY_DE} Kontrollfragen Seminar Was das Seminar fragt und übt, kommt nach vorn. In den Hintergrund rückt nur, was es ausdrücklich als nicht klausurrelevant `
       + "bezeichnet. Datei wählen (PDF oder Word) Wird angehängt …"],
-    ["…EN", sec({ sending: true }, "english"), `${EMPTY_EN} Check questions Seminar Choose a file (PDF or Word) Attaching …`],
+    ["…EN", sec({ sending: true }, "english"), `${EMPTY_EN} ${FORM_EN} Attaching …`],
     ["a refusal under the form", sec({ formError: ATTACH_TEXT.pages.de }), `${EMPTY_DE} ${FORM_DE} Anhängen Zu viele Seiten: höchstens 40.`],
     ["at the cap: the cap's sentence, no form", sec({ view: VIEW({ attachments: [1, 2, 3, 4].map((i) => ITEM({ id: `a${i}`, questions: [] })) }) }),
-      `Kontrollfragen & Seminar ${Array(4).fill(`${R} Fokus an Neu zuordnen Entfernen`).join(" ")} An einer Vorlesung hängen höchstens 4 Dateien.`],
+      `${EMPTY_DE} ${Array(4).fill(`${R} Fokus an Neu zuordnen Entfernen`).join(" ")} An einer Vorlesung hängen höchstens 4 Dateien.`],
     // owner 2026-11-05: Kontrollfragen come for the whole lecture, the upload was split — one file counts for every topic
-    ["a split upload: the line that its files count for all its topics, before the invitation", sec({ view: VIEW({ topics: SPLIT }) }),
-      `Kontrollfragen & Seminar ${SCOPE_DE} ${EMPTY_DE.replace("Kontrollfragen & Seminar ", "")} ${FORM_DE} Anhängen`],
+    ["a split upload: the line that its files count for all its topics, above the form", sec({ view: VIEW({ topics: SPLIT }) }),
+      `${EMPTY_DE} ${SCOPE_DE} ${FORM_DE} Anhängen`],
     ["…EN", sec({ view: VIEW({ topics: SPLIT }) }, "english"),
-      `Check questions & seminar ${SCOPE_EN} ${EMPTY_EN.replace("Check questions & seminar ", "")} Check questions Seminar Choose a file (PDF or Word) Attach`],
+      `${EMPTY_EN} ${SCOPE_EN} ${FORM_EN} Attach`],
     ["…and above the cards once a file hangs (opened at another topic: the same line, the same card)", sec({ view: VIEW({ lectureId: "L2", topics: SPLIT, attachments: [ITEM({ questions: [] })] }) }, "german", { lectureId: "L2" }),
-      `Kontrollfragen & Seminar ${SCOPE_DE} ${R} Fokus an Neu zuordnen Entfernen ${FORM_DE} Anhängen`],
+      `${EMPTY_DE} ${SCOPE_DE} ${R} Fokus an Neu zuordnen Entfernen ${FORM_DE} Anhängen`],
     ["…a topic without a title by its place", sec({ view: VIEW({ topics: [SPLIT[0], { id: "L2", title: " " }] }) }),
-      `Kontrollfragen & Seminar Gilt für alle 2 Themen dieser Vorlesung — einmal anhängen reicht: Nominalskala · Thema 2 ${EMPTY_DE.replace("Kontrollfragen & Seminar ", "")} ${FORM_DE} Anhängen`],
+      `${EMPTY_DE} Gilt für alle 2 Themen dieser Vorlesung — einmal anhängen reicht: Nominalskala · Thema 2 ${FORM_DE} Anhängen`],
   ]);
   check("…the open topic in bold, the others plain; one topic: no line", /<span class="font-medium text-ink-900">Nominalskala<\/span>/.test(M(sec({ view: VIEW({ topics: SPLIT }) })))
     && !/font-medium text-ink-900">Ordinalskala/.test(M(sec({ view: VIEW({ topics: SPLIT }) }))) && !T(sec()).includes("Gilt für alle"));

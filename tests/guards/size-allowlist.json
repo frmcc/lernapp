@@ -12,7 +12,7 @@
   "why": "byte-identical copy of TOOLS/verify-move.ts (D50): it may never diverge from the original"
  },
  "src/app/globals.css": {
-  "maxBytes": 80053,
+  "maxBytes": 88244,
   "why": "partials under src/styles, or SECTIONS banners, in lane C1; +2026-10-24 the shell-mode variants (collapsed sidebar, Fokusmodus); +2026-10-25 SY1: the ink --focus-ring/--focus-halo tokens; SY2: the unlayered pressed-chip rule and ink checkboxes (selected speaks ink); SY9: the --ink-700 reading tone (@theme + :root); SY10: the --switch-knob token (paper, ink); SY3: the unlayered .pill family (five tones, .pill-soft) and the page link, .badge-due gone; SY6: the ink .live-dot and the one .spinner; +2026-10-26 SY4: the unlayered button sizes .btn-sm/-md/-lg/-sq (one corner per height); SY5: the quiet .btn-ghost (is-bar, is-quiet, is-edge, its own press) and .btn-link; review fixes: the page link is .page-tag (KaTeX's equation numbers are .tag), native boxes and radios keep the focus ring (WCAG 2.4.7), .btn-link keeps opacity in its transition list; B1V final pass: .btn-ghost.is-edge-icon (a leading icon's glyph on the edge, the Runde's „Pause“) and the button family's notes (every „Runde starten“ md; rem heights under the phone root)"
  },
  "src/components/reviews/StatsPanel.tsx": {

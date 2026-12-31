@@ -515,8 +515,8 @@ async function runDbSuite(db: PrismaClient) {
     }));
     const switchOf = (html: string, name: string) => new RegExp(`<button[^>]*role="switch"[^>]*aria-checked="(true|false)"[^>]*aria-label="${name}"`).exec(html)?.[1] ?? null;
     check("Settings › „Erweitert“: the switch says its state, in both languages; an account without pictures has none",
-      switchOf(settings({}), "Merkbilder umschalten") === "true" && settings({}).includes("Merkbilder an") && switchOf(settings({ conceptImages: false }), "Merkbilder umschalten") === "false"
-      && settings({ conceptImages: false, language: "english" }).includes("Memory images off") && !settings({ conceptImages: null }).includes("Merkbilder")
+      switchOf(settings({}), "Merkbilder umschalten") === "true" && settings({}).includes(">Merkbilder</h5>") && switchOf(settings({ conceptImages: false }), "Merkbilder umschalten") === "false"
+      && switchOf(settings({ conceptImages: false, language: "english" }), "Toggle memory images") === "false" && !settings({ conceptImages: null }).includes("Merkbilder")
       && switchOf(settings({ conceptImages: null }), "Chemie-Modus umschalten") === "false");
 
     const itemQuick = await db.conceptItem.create({

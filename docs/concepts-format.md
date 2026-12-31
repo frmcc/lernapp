@@ -39,7 +39,7 @@ learning. One place sets it: the format shares of „Prüfung & Profil“; no ne
   `src/lib/quiz/concept-team-intake.ts › uploadCapsFor`): a new upload's depth-4 slots × what the confirmed exam leaves open
   (1 − sc − mc − kprim − statement; the most open of a module's Teil profiles), a half rounding down — a ticked exam asks
   for no free transfer answer, its Kern stop at depth 3. Lectures already uploaded keep their targets.
-- **The form says it** (`src/lib/concepts/concept-labels.ts › practiceNote`): under the shares, what the mix does.
+- **The form says it** (`src/lib/concepts/concept-labels.ts › practiceNote`): behind the „?“ beside the shares, what the mix does.
 - **Simulated** (`scripts/concept-semester-sim.ts`, 24 seeds; the table and the rule for changing this:
   `docs/concepts-algorithm.md`): at 6 uploads a week „C·sc100“ holds C's T1 recall on exam day (95 %) and Kern at target
   (92 %) with 28 % fewer deep items and T2 recall 71 % → 87 %; at his 10 a week „C·u10·sc100“ holds 89 % against C·u10's

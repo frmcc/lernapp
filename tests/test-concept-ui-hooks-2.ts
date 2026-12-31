@@ -235,10 +235,18 @@ async function main() {
       return `<button type="button" role="switch" aria-checked="false" aria-label="${long}" class="shrink-0 h-11 inline-flex items-center gap-2 px-1 text-[12.5px] font-semibold text-ink-600 hover:text-ink-900 cursor-pointer transition-colors"><span class="sm:hidden">${short}</span><span class="hidden sm:inline">${long}</span><span aria-hidden="true" class="w-8 h-[18px] rounded-full relative inline-block transition-colors bg-[color-mix(in_srgb,var(--foreground)_18%,transparent)]"><span class="absolute top-1/2 left-[2px] -translate-y-1/2 w-[14px] h-[14px] rounded-full bg-paper-1 transition-transform "></span></span></button>`;
     };
     const withSwitch = (html: string, language: string) => html.replace(/(beantwortet\)|answered\))<\/span><\/button>/, (m) => m + examSwitch(language));
+    // [2026-12-30] the third: the rail's „Material hinzufügen“ line went behind a „?“ (HelpTip). The card's title and line go back
+    // as a190c7e had them, once per render.
+    const railLine = (html: string) => {
+      const parts = html.split(/<div class="flex items-center gap-1\.5 mt-3"><div class="([^"]*)">([^<]*)<\/div><span class="inline-flex shrink-0 print:hidden "><button .*?<\/button><span id="[^"]*" role="note" popover="manual" class="help-pop">([^<]*)<\/span><\/span><\/div>/);
+      if (parts.length !== 5) return "";
+      const [before, cls, title, line, after] = parts;
+      return `${before}<div class="${cls} mt-3">${title}</div><p class="text-[13px] leading-relaxed text-ink-600 mt-1">${line}</p>${after}`;
+    };
     for (const [oracle, name, deck, language, edit, extra] of A190) {
       const html = renderDesk(params({ initialConceptDeck: deck, language, ...TOOLS }), edit, extra);
       const [now, then] = heading(language);
-      const hash = createHash("sha256").update(withSwitch(html, language).replace(now, then)).digest("hex").slice(0, 16);
+      const hash = createHash("sha256").update(railLine(withSwitch(html, language)).replace(now, then)).digest("hex").slice(0, 16);
       check(`ladder desk, ${name}: byte-equal to a190c7e's render, its heading „${now.slice(1, -5)}“ aside`, html.split(now).length === 2 && !/Hallo|Hello,/.test(html) && hash === oracle, hash);
     }
     const desk = fs.readFileSync(path.join(process.cwd(), "src/components/concepts/ConceptDesk.tsx"), "utf8");

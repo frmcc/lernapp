@@ -229,13 +229,13 @@ function card() {
     chips(on).endsWith('<span class="pill">Nur T1</span>') && chips(quietOn) === '<span class="pill">Nur T1</span>' && html({ t1Only: true, language: "english" }).includes(">T1 only</span>"), chips(on));
   const sw = html({ sections: open, t1Only: true, onT1Only: noop }), header = sw.split("Prüfung &amp; Profil")[0];
   const body = sw.split('id="concept-module-3-Statistik-II-exam"')[1] ?? "";
-  check("the switch stands in the section body under „Lernumfang“, below the exam panel: role switch, aria-checked, its line described, data-tap „t1-only“; never in the header band",
+  check("the switch stands in the section body under „Lernumfang“, below the exam panel: role switch, aria-checked, its „?“ text as its description (shut: HelpTip), data-tap „t1-only“; never in the header band",
     body.indexOf("EXAM") > 0 && body.indexOf("EXAM") < body.indexOf(">Lernumfang</p>") && body.indexOf(">Lernumfang</p>") < body.indexOf('role="switch"') && /aria-checked="true"/.test(body) && body.includes('data-tap="t1-only"')
-    && body.includes('aria-describedby="concept-module-3-Statistik-II-t1-only"') && body.includes(">Nur T1 lernen</span>")
-    && body.includes("Nur die Kernpunkte der Vorlesung werden abgefragt — T2 ruht, bis du es ausschaltest. Was deine Kontrollfragen in den Fokus rücken, bleibt.")
+    && body.includes('aria-describedby="concept-module-3-Statistik-II-t1-only"') && body.includes(">Nur T1 lernen</label>")
+    && body.includes('<span id="concept-module-3-Statistik-II-t1-only" role="note" popover="manual" class="help-pop">Nur die Kernpunkte der Vorlesung werden abgefragt — T2 ruht, bis du es ausschaltest. Was deine Kontrollfragen in den Fokus rücken, bleibt.</span>')
     && !header.includes("switch"), body.slice(0, 400));
   const en = html({ sections: open, onT1Only: noop, language: "english" });
-  check("…off reads aria-checked false; English copy", /role="switch" aria-checked="false"/.test(en) && en.includes(">Study T1 only</span>")
+  check("…off reads aria-checked false; English copy", /role="switch" aria-checked="false"/.test(en) && en.includes(">Study T1 only</label>")
     && en.includes("Only the lecture&#x27;s core points are asked — T2 rests until you switch it off. What your check questions put in focus stays."));
   check("…no switch while the section is closed or without a handler", !html({ t1Only: true, onT1Only: noop }).includes('role="switch"') && !html({ sections: open, t1Only: true }).includes('role="switch"'));
   const busy = html({ sections: open, onT1Only: noop, t1OnlyBusy: true });

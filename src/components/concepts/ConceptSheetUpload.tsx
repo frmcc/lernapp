@@ -5,6 +5,7 @@
 
 import { useEffect, useRef } from "react";
 import { ChevronDownIcon, DocumentArrowUpIcon, DocumentTextIcon } from "@heroicons/react/24/outline";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { useConceptSheetUpload, type SheetHost, type UseConceptSheetUploadResult } from "@/hooks/useConceptSheetUpload";
 import { sheetFocusHomes } from "@/lib/concepts/library-sync";
 import type { ConceptModuleSummary } from "@/lib/concepts/library-views";
@@ -74,7 +75,7 @@ export interface ConceptSheetSectionProps {
 }
 
 /**
- * The section in the module card's look: its row opens and closes it; open, the intro, the two files and „Übungsblatt
+ * The section in the module card's look: its row opens and closes it; open, the two files and „Übungsblatt
  * hinzufügen“ (aria-disabled until both are picked, busy while the run is read — never `disabled`, so a focused button never
  * drops the focus), „Stoppen“ once the run's job is known, the run's lines (polite), then its outcome — saved (polite) or
  * refused, failed or stopped (an alert) — with „Noch ein Blatt“. The form goes with the run's end, so its focus does too.
@@ -124,13 +125,8 @@ export function ConceptSheetSection({ module: m, language, upload }: ConceptShee
       </button>
       {open && (
         <div id={`${base}-sheet`} className="px-5 pb-5 pt-1">
-          <p className="text-[13px] leading-snug text-ink-600">
-            {de
-              ? "Lade ein Übungsblatt mit seiner Musterlösung hoch. Jede Zahl kommt wörtlich aus der Musterlösung; die KI bewertet deine Rechnung dagegen."
-              : "Upload an exercise sheet with its model solution. Every number comes word for word from the model solution; the AI grades your calculation against it."}
-          </p>
           {!ended && (
-            <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="mt-3 flex flex-col gap-2.5">
+            <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="mt-1 flex flex-col gap-2.5">
               <SheetFile id={`${base}-sheet-file`} tap="sheet:sheet" label={de ? "Übungsblatt (PDF oder Word)" : "Exercise sheet (PDF or Word)"}
                 file={sheet} de={de} locked={sending} onPick={pickSheet} />
               <SheetFile id={`${base}-solution-file`} tap="sheet:solution" label={de ? "Musterlösung (PDF oder Word)" : "Model solution (PDF or Word)"}
@@ -147,6 +143,11 @@ export function ConceptSheetSection({ module: m, language, upload }: ConceptShee
                   {sending && <span aria-hidden="true" className="spinner animate-spin shrink-0" />}
                   {de ? "Übungsblatt hinzufügen" : "Add sheet"}
                 </button>
+                <HelpTip about={de ? "Übungsblatt hinzufügen" : "Add exercise sheet"} language={language}>
+                  {de
+                    ? "Lade ein Übungsblatt mit seiner Musterlösung hoch. Jede Zahl kommt wörtlich aus der Musterlösung; die KI bewertet deine Rechnung dagegen."
+                    : "Upload an exercise sheet with its model solution. Every number comes word for word from the model solution; the AI grades your calculation against it."}
+                </HelpTip>
                 {sending && jobId && (
                   <button
                     type="button"

@@ -99,49 +99,47 @@ console.log("§2 the upload's focus: foreground, background, the recognition day
   const sum = (o: Partial<ConceptAttachSummaryProps> = {}, language = "german") => h(ConceptAttachSummary, { focus: F(), exam: null, noExam: false, language, onSegment: noop, ...o });
   texts([
     ["nothing to say: nothing", sum(), ""],
-    ["fg and bg with the exam: „ab {TT.MM.}“, the background names behind a disclosure", sum({ focus: F({ fg, bg }), exam }),
-      "Im Fokus (2): Skalenniveaus, Nominalskala — sie kommen zuerst dran, bekommen vor der Klausur sicher eine Auffrischung und zählen in der Probeklausur am meisten. "
-      + "Im Hintergrund (2) — bis zur Klausur keine Wiederholung, dann eine kurze Erkennungsrunde ab 23.02. In der Bibliothek bleiben sie; ihre T1-Fakten bleiben im Plan. Messgenauigkeit, Variablentypen"],
+    ["fg and bg with the exam: „ab {TT.MM.}“, the background names behind a disclosure, what either means behind its „?“", sum({ focus: F({ fg, bg }), exam }),
+      "Im Fokus (2): Skalenniveaus, Nominalskala Sie kommen zuerst dran, bekommen vor der Klausur sicher eine Auffrischung und zählen in der Probeklausur am meisten. "
+      + "Im Hintergrund (2) Messgenauigkeit, Variablentypen Bis zur Klausur keine Wiederholung, dann eine kurze Erkennungsrunde ab 23.02. In der Bibliothek bleiben sie; ihre T1-Fakten bleiben im Plan."],
     ["…EN", sum({ focus: F({ fg, bg }), exam }, "english"),
-      "In focus (2): Skalenniveaus, Nominalskala — they come first, are sure to get a refresh before the exam and count most in the mock exam. "
-      + "In the background (2) — no review until the exam, then one short recognition round from 23/02. They stay in the library; their T1 facts stay in the plan. Messgenauigkeit, Variablentypen"],
+      "In focus (2): Skalenniveaus, Nominalskala They come first, are sure to get a refresh before the exam and count most in the mock exam. "
+      + "In the background (2) Messgenauigkeit, Variablentypen No review until the exam, then one short recognition round from 23/02. They stay in the library; their T1 facts stay in the plan."],
     ["A1 / C10: how many of its concepts the focus newly scheduled (k of the n)", sum({ focus: F({ fg, lifted: 1 }), exam }),
-      "Im Fokus (2, davon 1 neu eingeplant): Skalenniveaus, Nominalskala — sie kommen zuerst dran, bekommen vor der Klausur sicher eine Auffrischung und zählen in der Probeklausur am meisten."],
+      "Im Fokus (2, davon 1 neu eingeplant): Skalenniveaus, Nominalskala Sie kommen zuerst dran, bekommen vor der Klausur sicher eine Auffrischung und zählen in der Probeklausur am meisten."],
     ["…EN", sum({ focus: F({ fg, lifted: 1 }), exam }, "english"),
-      "In focus (2, 1 newly scheduled): Skalenniveaus, Nominalskala — they come first, are sure to get a refresh before the exam and count most in the mock exam."],
+      "In focus (2, 1 newly scheduled): Skalenniveaus, Nominalskala They come first, are sure to get a refresh before the exam and count most in the mock exam."],
     ["no exam and a background: no recognition round promised, the line that it never comes up", sum({ focus: F({ bg }), noExam: true }),
-      "Im Hintergrund (2) — bis zur Klausur keine Wiederholung. In der Bibliothek bleiben sie; ihre T1-Fakten bleiben im Plan. Messgenauigkeit, Variablentypen "
+      "Im Hintergrund (2) Messgenauigkeit, Variablentypen Bis zur Klausur keine Wiederholung. In der Bibliothek bleiben sie; ihre T1-Fakten bleiben im Plan. "
       + "Ohne Klausurtermin kommt der Hintergrund gar nicht mehr dran — trag den Termin unter „Prüfung & Profil“ ein."],
     ["…EN", sum({ focus: F({ bg }), noExam: true }, "english"),
-      "In the background (2) — no review until the exam. They stay in the library; their T1 facts stay in the plan. Messgenauigkeit, Variablentypen "
+      "In the background (2) Messgenauigkeit, Variablentypen No review until the exam. They stay in the library; their T1 facts stay in the plan. "
       + "Without an exam date the background never comes up again — enter the date under “Exam & profile”."],
     ["C9 / S3: no study day left in the recognition days (late: past, off, sick or 0 minutes): no NEW round — a sweep placed on today is "
       + "still served —, no date, no capacity line though rows wait", sum({ focus: F({ bg }), exam: late }),
-      "Im Hintergrund (2) — vor dieser Klausur keine neue Erkennungsrunde mehr: in den Tagen dafür bleibt kein Lerntag. In der Bibliothek bleiben sie; ihre T1-Fakten bleiben im Plan. "
-      + "Messgenauigkeit, Variablentypen"],
+      "Im Hintergrund (2) Messgenauigkeit, Variablentypen Vor dieser Klausur keine neue Erkennungsrunde mehr: in den Tagen dafür bleibt kein Lerntag. In der Bibliothek bleiben sie; ihre T1-Fakten bleiben im Plan."],
     ["…EN", sum({ focus: F({ bg }), exam: late }, "english"),
-      "In the background (2) — no new recognition round before this exam any more: no study day is left in the days for it. They stay in the library; their T1 facts stay in the plan. "
-      + "Messgenauigkeit, Variablentypen"],
+      "In the background (2) Messgenauigkeit, Variablentypen No new recognition round before this exam any more: no study day is left in the days for it. They stay in the library; their T1 facts stay in the plan."],
     ["S3: a capacity of 0 for any other reason: no „ab {TT.MM.}“ (the capacity line says the rest)", sum({ focus: F({ bg: bg.slice(0, 1) }), exam: { ...exam, capacity: 0, waiting: 0 } }),
-      "Im Hintergrund (1) — bis zur Klausur keine Wiederholung, dann eine kurze Erkennungsrunde. In der Bibliothek bleiben sie; ihre T1-Fakten bleiben im Plan. Messgenauigkeit"],
+      "Im Hintergrund (1) Messgenauigkeit Bis zur Klausur keine Wiederholung, dann eine kurze Erkennungsrunde. In der Bibliothek bleiben sie; ihre T1-Fakten bleiben im Plan."],
     ["…EN", sum({ focus: F({ bg: bg.slice(0, 1) }), exam: { ...exam, capacity: 0, waiting: 0 } }, "english"),
-      "In the background (1) — no review until the exam, then one short recognition round. They stay in the library; their T1 facts stay in the plan. Messgenauigkeit"],
+      "In the background (1) Messgenauigkeit No review until the exam, then one short recognition round. They stay in the library; their T1 facts stay in the plan."],
     ["…late and nothing else to say: nothing", sum({ focus: F(), exam: late }), ""],
     ["the capacity: only when the module's waiting sweeps outnumber it", sum({ focus: F({ bg: bg.slice(0, 1) }), exam: { ...exam, capacity: 24, waiting: 31 } }),
-      "Im Hintergrund (1) — bis zur Klausur keine Wiederholung, dann eine kurze Erkennungsrunde ab 23.02. In der Bibliothek bleiben sie; ihre T1-Fakten bleiben im Plan. Messgenauigkeit "
+      "Im Hintergrund (1) Messgenauigkeit Bis zur Klausur keine Wiederholung, dann eine kurze Erkennungsrunde ab 23.02. In der Bibliothek bleiben sie; ihre T1-Fakten bleiben im Plan. "
       + "Vor der Klausur passen etwa 24 Erkennungsfragen in die Wiederholungstage (23.02.–05.03.); in diesem Modul warten 31. Was nicht passt, fällt weg."],
     ["…EN", sum({ focus: F(), exam: { ...exam, capacity: 24, waiting: 31 } }, "english"),
       "Before the exam about 24 recognition questions fit into the review days (23/02–05/03); 31 are waiting in this module. What does not fit is dropped."],
     ["…equal: not shown", sum({ focus: F(), exam: { ...exam, capacity: 31, waiting: 31 } }), ""],
     ["Kern without a question, at most two suggestions, the swap button", sum({ focus: F({ fg, kernWithout: [C("k1", "Messen")],
       kernSuggest: [{ ...C("c1", "Skalenniveaus"), questions: 3 }, { ...C("c2", "Nominalskala"), questions: 2 }, { ...C("c3", "Ordinalskala"), questions: 2 }] }) }),
-      "Im Fokus (2): Skalenniveaus, Nominalskala — sie kommen zuerst dran, bekommen vor der Klausur sicher eine Auffrischung und zählen in der Probeklausur am meisten. "
+      "Im Fokus (2): Skalenniveaus, Nominalskala Sie kommen zuerst dran, bekommen vor der Klausur sicher eine Auffrischung und zählen in der Probeklausur am meisten. "
       + "Kern ohne Kontrollfrage: Messen — bleibt im Kern. Für den Kern geeignet: Skalenniveaus (3 Kontrollfragen) Für den Kern geeignet: Nominalskala (2 Kontrollfragen) "
       + "Im Reiter Konzepte tauschen"],
     ["…EN", sum({ focus: F({ kernWithout: [C("k1", "Messen")], kernSuggest: [{ ...C("c1", "Skalenniveaus"), questions: 3 }] }) }, "english"),
       "Core without a check question: Messen — stays in the core. Suited to the core: Skalenniveaus (3 check questions) Swap in the Concepts tab"],
     ["a suggestion without a Kern line: not shown", sum({ focus: F({ fg, kernSuggest: [{ ...C("c1", "Skalenniveaus"), questions: 3 }] }) }),
-      "Im Fokus (2): Skalenniveaus, Nominalskala — sie kommen zuerst dran, bekommen vor der Klausur sicher eine Auffrischung und zählen in der Probeklausur am meisten."],
+      "Im Fokus (2): Skalenniveaus, Nominalskala Sie kommen zuerst dran, bekommen vor der Klausur sicher eine Auffrischung und zählen in der Probeklausur am meisten."],
   ]);
   const segs: LectureSegment[] = [];
   const els = hosts(ConceptAttachSummary({ focus: F({ kernWithout: [C("k1", "Messen")] }), exam: null, noExam: false, language: "german", onSegment: (s) => { segs.push(s); } }));

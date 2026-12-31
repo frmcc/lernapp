@@ -5,6 +5,7 @@
 
 import type { ReactNode } from "react";
 import { CloudArrowUpIcon } from "@heroicons/react/24/outline";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { fmtPercent } from "@/lib/ui/format";
 import type { UseAppShellResult } from "@/hooks/useAppShell";
 
@@ -26,12 +27,14 @@ export function DeskRail({ language, setActiveTab, passRate30, children }: DeskR
         <div className="w-[34px] h-[34px] rounded-[10px] bg-paper-2 flex items-center justify-center">
           <CloudArrowUpIcon className="w-[18px] h-[18px] text-ink-600" strokeWidth={1.6} />
         </div>
-        <div className="text-[15px] font-semibold tracking-[-0.01em] text-ink-900 mt-3">{de ? "Material hinzufügen" : "Add material"}</div>
-        <p className="text-[13px] leading-relaxed text-ink-600 mt-1">
-          {de
-            ? "Wirf eine Vorlesung hinein — Konzepte und Karten entstehen von selbst. Die ersten Fragen kommen morgen."
-            : "Drop in a lecture — concepts and cards draft themselves. The first questions land tomorrow."}
-        </p>
+        <div className="flex items-center gap-1.5 mt-3">
+          <div className="text-[15px] font-semibold tracking-[-0.01em] text-ink-900">{de ? "Material hinzufügen" : "Add material"}</div>
+          <HelpTip about={de ? "Material hinzufügen" : "Add material"} language={language}>
+            {de
+              ? "Wirf eine Vorlesung hinein — Konzepte und Karten entstehen von selbst. Die ersten Fragen kommen morgen."
+              : "Drop in a lecture — concepts and cards draft themselves. The first questions land tomorrow."}
+          </HelpTip>
+        </div>
         <button
           type="button"
           onClick={() => setActiveTab("upload")}

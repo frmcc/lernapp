@@ -14,6 +14,7 @@ import {
   SparklesIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { Tip } from "@/components/ui/Tooltip";
 import { UploadKindSwitch, UploadSeminar, type UploadKind } from "@/components/upload/UploadSeminar";
 import { conceptUploadSteps, CONCEPT_UPLOAD_DONE_STEP } from "@/lib/concepts/concept-contract";
@@ -83,10 +84,14 @@ export function UploadTab({
   return (
     <>
       <header className="mb-6 sm:mb-8 md:mb-10">
-        <h1 className="font-display text-[34px] sm:text-[40px] tracking-[-0.02em] leading-[1.05] text-ink-900 mb-3" style={{ fontWeight: 470 }}>
-          {language === 'german' ? <>Aus einer Vorlesung werden <em className="italic">Konzepte</em>.</> : <>Turn a lecture into <em className="italic">concepts</em>.</>}
-        </h1>
-        <p className="text-ink-600 text-sm sm:text-[15px] leading-relaxed">{language === 'german' ? 'Lade dein Material hoch — Konzepte und Karten entstehen automatisch, die ersten Fragen kommen morgen.' : 'Upload your material — concepts and cards draft themselves; the first questions land tomorrow.'}</p>
+        <div className="flex items-center gap-2.5">
+          <h1 className="font-display text-[34px] sm:text-[40px] tracking-[-0.02em] leading-[1.05] text-ink-900" style={{ fontWeight: 470 }}>
+            {language === 'german' ? <>Aus einer Vorlesung werden <em className="italic">Konzepte</em>.</> : <>Turn a lecture into <em className="italic">concepts</em>.</>}
+          </h1>
+          <HelpTip about={language === 'german' ? 'Material hochladen' : 'Upload material'} language={language}>
+            {language === 'german' ? 'Lade dein Material hoch — Konzepte und Karten entstehen automatisch, die ersten Fragen kommen morgen.' : 'Upload your material — concepts and cards draft themselves; the first questions land tomorrow.'}
+          </HelpTip>
+        </div>
       </header>
 
       {/* Form ↔ progress swap with a quick fade instead of a cut (submit,

@@ -86,7 +86,7 @@ export function CreditsCard({ isFree, tokenBalance, language, setPendingWork, se
             </div>
             {state === "out" && (
               <p className="relative text-[11px] leading-[1.5] text-ink-400 mt-2">
-                {de ? "Deine Module & Vorlesungen bleiben erhalten. Lade auf, um weiter zu generieren & zu bewerten." : "Your modules & lectures stay yours. Top up to keep generating & grading."}
+                {de ? "Deine Module & Vorlesungen bleiben erhalten." : "Your modules & lectures stay yours."}
               </p>
             )}
             {state === "low" && (

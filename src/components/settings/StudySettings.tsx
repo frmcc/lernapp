@@ -5,6 +5,7 @@ import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowPathIcon, XMarkIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 import type { useToasts } from "@/components/ui/Toast";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { Tip } from "@/components/ui/Tooltip";
 import type { UseUploadPipelineResult } from "@/hooks/useUploadPipeline";
 import type { UseSemesterSettingsResult } from "@/hooks/useSemesterSettings";
@@ -232,8 +233,12 @@ export function DangerZone({
           state), below the study sections. No top divider: the red
           section header already sets it apart. */}
       <div className={settingsTab === "study" ? "pt-8 tab-panel-in" : "hidden"}>
-        <h4 className="caps-label !text-(--grade-fail-text) mb-2">{language === "german" ? "Semesterwechsel" : "Semester change"}</h4>
-        <p className="text-ink-600 text-xs mb-4 leading-relaxed">{language === "german" ? "Der Start eines neuen Semesters erhöht den Semesterzähler und löscht deine aktuellen Modul-Voreinstellungen." : "Starting a new semester will increment your semester counter and wipe your current module presets so you can start fresh."}</p>
+        <div className="flex items-center gap-1.5 mb-3">
+          <h4 className="caps-label !text-(--grade-fail-text)">{language === "german" ? "Semesterwechsel" : "Semester change"}</h4>
+          <HelpTip about={language === "german" ? "Semesterwechsel" : "Semester change"} language={language}>
+            {language === "german" ? "Der Start eines neuen Semesters erhöht den Semesterzähler und löscht deine aktuellen Modul-Voreinstellungen." : "Starting a new semester will increment your semester counter and wipe your current module presets so you can start fresh."}
+          </HelpTip>
+        </div>
         <button
           onClick={() => {
             // Two-step confirmation instead of a blocking confirm().
@@ -265,6 +270,16 @@ export function DangerZone({
             </span>
           </span>
         </button>
+        {/* What the second press deletes, said where it is pressed: nobody has to have opened the „?“ first. */}
+        <AnimatePresence initial={false}>
+          {confirmingNewSemester && (
+            <motion.div key="wipes" variants={accordion} initial="initial" animate="animate" exit="exit" style={{ overflow: "hidden" }}>
+              <p role="status" className="pb-2 text-xs text-center text-(--grade-fail-text)">
+                {language === "german" ? "Löscht deine Modul-Voreinstellungen." : "Deletes your module presets."}
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
         <button
           onClick={() => {
             // Two-step confirmation instead of a blocking confirm().

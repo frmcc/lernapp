@@ -21,6 +21,7 @@ import { accordion } from "@/lib/ui/motion";
 import UniSchedule from "./UniSchedule";
 import UniMaterialsView from "./UniMaterialsView";
 import { ConnectCard, EmptyState } from "./UniPortalParts";
+import { HelpTip } from "@/components/ui/HelpTip";
 import type { useToasts } from "@/components/ui/Toast";
 import { useUniPortalData } from "@/hooks/useUniPortalData";
 import { isUnread } from "@/lib/uni/uni-material-kinds";
@@ -64,8 +65,6 @@ export default function UniPortalPanel({ language, onCreateQuiz, addToast, hall 
   const unreadCount = materials.filter(isUnread).length;
 
   const busy = syncing || !!data?.syncing;
-  /** Before the first read too: the loading header already has the connected shape (no description on a phone). */
-  const connected = data?.configured !== false;
 
   const syncMeta = (() => {
     if (!data?.configured) return null;
@@ -90,13 +89,9 @@ export default function UniPortalPanel({ language, onCreateQuiz, addToast, hall 
 
   const blocked = syncBlocked || isBlockedStatus(data?.lastSyncStatus);
   const statusIsError = !blocked && !!data?.lastSyncStatus && data.lastSyncStatus !== "ok";
-  const blockedHint = (syncing || data?.syncing)
-    ? (de
-      ? "Sync angefordert — dein Mac übernimmt gleich (TraiNex blockiert Cloud-Zugriffe)…"
-      : "Sync requested — your Mac takes over in a moment (TraiNex blocks cloud requests)…")
-    : (de
-      ? "TraiNex blockiert Cloud-Zugriffe — die Synchronisierung läuft über den Agenten auf deinem Mac und landet in derselben Datenbank."
-      : "TraiNex blocks cloud requests — syncing runs via the agent on your Mac and lands in this same database.");
+  const blockedLine = (syncing || data?.syncing)
+    ? (de ? "Sync angefordert — dein Mac übernimmt gleich…" : "Sync requested — your Mac takes over in a moment…")
+    : (de ? "Synchronisierung über deinen Mac" : "Syncing through your Mac");
 
   const TABS: { id: UniTab; label: string; icon: typeof CalendarDaysIcon; count?: number }[] = [
     { id: "plan", label: de ? "Stundenplan" : "Schedule", icon: CalendarDaysIcon },
@@ -108,19 +103,19 @@ export default function UniPortalPanel({ language, onCreateQuiz, addToast, hall 
   return (
     <div>
       {/* ── Header ── */}
-      {/* A phone gives the plan its first screen: title and an icon square on one row, no description once connected. */}
+      {/* A phone gives the plan its first screen: title and an icon square on one row. */}
       <header className="mb-6 sm:mb-8 md:mb-10">
         <p className="caps-label !tracking-[0.14em] mb-3">HMU · TraiNex</p>
-        <div className="flex items-center justify-between gap-3 sm:items-end sm:flex-wrap sm:gap-4">
-          <div>
-            <h1 className={`font-display text-[34px] sm:text-[40px] tracking-[-0.02em] leading-[1.05] text-ink-900 ${connected ? "mb-0 sm:mb-3" : "mb-3"}`} style={{ fontWeight: 470 }}>
+        <div className="flex items-center justify-between gap-3 sm:flex-wrap sm:gap-4">
+          <div className="flex items-center gap-2.5">
+            <h1 className="font-display text-[34px] sm:text-[40px] tracking-[-0.02em] leading-[1.05] text-ink-900" style={{ fontWeight: 470 }}>
               Uni-Portal
             </h1>
-            <p className={`text-ink-600 text-sm sm:text-[15px] ${connected ? "hidden sm:block" : ""}`}>
+            <HelpTip about="Uni-Portal" language={language}>
               {de
                 ? "Stundenplan, Lernmaterial und Mitteilungen deiner Hochschule — gespiegelt aus dem Campus-System."
                 : "Your university's schedule, learning material and messages — mirrored from the campus system."}
-            </p>
+            </HelpTip>
           </div>
           {/* Maintenance, not the next step: btn-secondary. The syncing face keeps btn-sm, so its corners never go square. */}
           {data?.configured && (
@@ -143,7 +138,14 @@ export default function UniPortalPanel({ language, onCreateQuiz, addToast, hall 
           </p>
         )}
         {blocked && (
-          <p className="text-[12px] text-ink-600 mt-1.5 max-w-xl leading-relaxed">{blockedHint}</p>
+          <div className="flex items-center gap-1.5 mt-1.5">
+            <p className="text-[12px] text-ink-600">{blockedLine}</p>
+            <HelpTip about={de ? "Synchronisierung über deinen Mac" : "Syncing through your Mac"} language={language}>
+              {de
+                ? "TraiNex blockiert Cloud-Zugriffe — die Synchronisierung läuft über den Agenten auf deinem Mac und landet in derselben Datenbank."
+                : "TraiNex blocks cloud requests — syncing runs via the agent on your Mac and lands in this same database."}
+            </HelpTip>
+          </div>
         )}
         {!blocked && (syncError || statusIsError) && (
           <p className="text-[12px] text-(--grade-fail-text) mt-1.5">{syncError ?? data?.lastSyncStatus}</p>

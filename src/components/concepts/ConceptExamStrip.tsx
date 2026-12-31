@@ -3,11 +3,12 @@
 // day and countdown, the forecast, the profile or the mock, the phase, and from E−21 its exam-day projection and the exam reviews
 // not reached (ConceptDayDetails' lines; the panel shows them only without the strip); a row opens the module's „Prüfung & Profil“.
 // The next two exams, every near one and every one with a live mock show; the rest fold behind „{n} weitere Klausuren“, and the
-// forecast's threshold is said once under the card. Also exports the day label the day view's P13 parts share (`dayMonth`).
+// forecast's threshold is said once, behind the heading's „?“. Also exports the day label the day view's P13 parts share (`dayMonth`).
 // Server days only, no client clock (PP-1).
 
 import { ChevronDownIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
 import { FOLD_SUMMARY, NEAR_PHASES, projectionText, sweepsMissedText } from "@/components/concepts/ConceptDayDetails";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { Tip } from "@/components/ui/Tooltip";
 import { moduleTag } from "@/lib/concepts/concept-labels";
 import type { ExamPhase, ExamReadinessRow, MockView } from "@/lib/concepts/study-views";
@@ -198,7 +199,14 @@ export function ConceptExamStrip({ exams, mocks, today, language, onOpen, onAcce
 
   return (
     <section>
-      <p className="caps-label mb-3">{de ? "Nächste Klausuren" : "Upcoming exams"}</p>
+      <div className="flex items-center gap-1.5 mb-3">
+        <p className="caps-label">{de ? "Nächste Klausuren" : "Upcoming exams"}</p>
+        {exams.some((e) => e.reviewsSoFar < FORECAST_MIN_REVIEWS) && (
+          <HelpTip about={de ? "Nächste Klausuren" : "Upcoming exams"} language={language}>
+            {de ? `Prognose je Klausur ab ${FORECAST_MIN_REVIEWS} Wiederholungen` : `Forecast per exam after ${FORECAST_MIN_REVIEWS} reviews`}
+          </HelpTip>
+        )}
+      </div>
       <div className="card-surface overflow-hidden">
         <ul>{shown.map(row)}</ul>
         {rest.length > 0 && (
@@ -210,11 +218,6 @@ export function ConceptExamStrip({ exams, mocks, today, language, onOpen, onAcce
             </summary>
             <ul className="border-t border-(--hairline-card)">{rest.map(row)}</ul>
           </details>
-        )}
-        {exams.some((e) => e.reviewsSoFar < FORECAST_MIN_REVIEWS) && (
-          <p className="px-5 py-2.5 border-t border-(--hairline-card) text-[12px] text-ink-400 tnum">
-            {de ? `Prognose je Klausur ab ${FORECAST_MIN_REVIEWS} Wiederholungen` : `Forecast per exam after ${FORECAST_MIN_REVIEWS} reviews`}
-          </p>
         )}
       </div>
     </section>

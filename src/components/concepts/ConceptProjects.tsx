@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import { ChevronDownIcon, DocumentArrowUpIcon, PlusIcon } from "@heroicons/react/24/outline";
 import { RundeRow, ownTopics, rundenByModule } from "@/components/concepts/ConceptDayRunden";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { PROJECT_LIMITS, daysLeftLabel, type ProjectDraft, type ProjectSourceView, type ProjectView } from "@/lib/concepts/concept-project";
 import { ARM_CONFIRM_MS } from "@/lib/ui/ui-timing";
 import type { ConceptProjectsBundle } from "@/hooks/useConceptProjects";
@@ -61,7 +62,12 @@ export function ProjectForm({ project, modules, busy, de, onSave, onCancel }: Pr
           <input id={`${id}-due`} type="date" value={draft.dueDate ?? ""} onChange={(e) => set({ dueDate: e.currentTarget.value || null })} className={FIELD} />
         </div>
         <div>
-          <label htmlFor={`${id}-minutes`} className={LEGEND}>{de ? "Minuten pro Tag" : "Minutes a day"}</label>
+          <div className="flex items-center gap-1.5 mb-1.5">
+            <label htmlFor={`${id}-minutes`} className="block text-[12.5px] font-semibold text-ink-900">{de ? "Minuten pro Tag" : "Minutes a day"}</label>
+            <HelpTip about={de ? "Minuten pro Tag" : "Minutes a day"} language={de ? "german" : "english"}>
+              {de ? "Diese Minuten kommen zu deinem Tag dazu — sie zählen nicht zu deiner Lernzeit." : "These minutes come on top of your day — they do not count in your daily budget."}
+            </HelpTip>
+          </div>
           <input id={`${id}-minutes`} type="number" inputMode="numeric" min={PROJECT_LIMITS.minutesMin} max={PROJECT_LIMITS.minutesMax} step={5} value={draft.minutes}
             onChange={(e) => set({ minutes: Number(e.currentTarget.value) || PROJECT_LIMITS.minutesDefault })} className={FIELD + " tnum"} />
         </div>
@@ -71,9 +77,6 @@ export function ProjectForm({ project, modules, busy, de, onSave, onCancel }: Pr
         <textarea id={`${id}-task`} rows={6} value={draft.task} maxLength={PROJECT_LIMITS.taskMax} onChange={(e) => set({ task: e.currentTarget.value })}
           placeholder={de ? "Was sollst du vortragen? Dauer, Gruppe, Vorgaben der Dozentin, Bewertung …" : "What do you have to present? Length, group, the lecturer's requirements, grading …"} className={AREA} />
       </div>
-      <p className="text-[12.5px] leading-snug text-ink-400">
-        {de ? "Diese Minuten kommen zu deinem Tag dazu — sie zählen nicht zu deiner Lernzeit." : "These minutes come on top of your day — they do not count in your daily budget."}
-      </p>
       <div className="flex flex-wrap items-center gap-2">
         <button type="submit" aria-disabled={!ready} className="btn-primary btn-md cursor-pointer">{project ? (de ? "Speichern" : "Save") : (de ? "Anlegen" : "Create")}</button>
         <button type="button" onClick={onCancel} className="btn-ghost btn-md cursor-pointer">{de ? "Abbrechen" : "Cancel"}</button>
@@ -250,12 +253,15 @@ export function ConceptProjects({ projects, language, onStartRunde, onResumeRund
   return (
     <div>
       <header className="mb-6 sm:mb-8 md:mb-10">
-        <h1 className="font-display text-[34px] sm:text-[40px] tracking-[-0.02em] leading-[1.05] text-ink-900 mb-3" style={{ fontWeight: 470 }}>
-          {de ? "Referat" : "Project"}
-        </h1>
-        <p className="text-ink-600 text-sm sm:text-[15px]">
-          {de ? "Ein eigener Bereich für ein Referat oder Projekt: Quellen sammeln, in eigenen Runden lernen — getrennt von deinem Tag." : "A place of its own for a presentation or project: collect sources, study in rounds of their own — apart from your day."}
-        </p>
+        <div className="flex items-center gap-2.5">
+          <h1 className="font-display text-[34px] sm:text-[40px] tracking-[-0.02em] leading-[1.05] text-ink-900" style={{ fontWeight: 470 }}>
+            {de ? "Referat" : "Project"}
+          </h1>
+          <HelpTip about={de ? "Referat" : "Project"} language={language}>
+            {de ? "Ein eigener Bereich für ein Referat oder Projekt: Quellen sammeln, in eigenen Runden lernen — getrennt von deinem Tag. Lege eines an, gib die Aufgabe ein und lade deine Quellen hoch — das Team baut daraus Konzepte und Fragen."
+              : "A place of its own for a presentation or project: collect sources, study in rounds of their own — apart from your day. Create one, enter the task and upload your sources — the team builds concepts and questions from them."}
+          </HelpTip>
+        </div>
       </header>
 
       {adding ? (
@@ -276,10 +282,7 @@ export function ConceptProjects({ projects, language, onStartRunde, onResumeRund
       )}
       {data !== null && list.length === 0 && !adding && (
         <div className="card-surface p-8 sm:p-12 text-center">
-          <p className="text-ink-600 text-sm leading-relaxed max-w-md mx-auto">
-            {de ? "Noch kein Referat. Lege eines an, gib die Aufgabe ein und lade deine Quellen hoch — das Team baut daraus Konzepte und Fragen, und du lernst sie hier in eigenen Runden."
-              : "No project yet. Create one, enter the task and upload your sources — the team builds concepts and questions from them, and you study them here in rounds of their own."}
-          </p>
+          <p className="text-ink-600 text-sm">{de ? "Noch kein Referat." : "No project yet."}</p>
         </div>
       )}
       {list.map((p) => <ProjectCard key={p.id} p={p} de={de} bundle={projects} onStartRunde={onStartRunde} onResumeRunde={onResumeRunde} />)}

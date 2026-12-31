@@ -1,9 +1,10 @@
 "use client";
 // ConceptScopeSwitch: a module's study-scope switch in the team library's „Prüfung & Profil“ (ConceptModuleCard) — „Modul
-// pausieren“, „Aufholen“, „Klausur-Sprint“, „Nur T1 lernen“, each with its line.
+// pausieren“, „Aufholen“, „Klausur-Sprint“, „Nur T1 lernen“, each with its „?“ (HelpTip) and, where there is one, its note.
 // Exports T1OnlySwitch (the name its first switch gave it; `kind` picks the text) and sprintNote (the sprint's line: its phase).
 
 import { dayMonth } from "@/components/concepts/ConceptExamStrip";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { CONCEPT_POLICY } from "@/lib/concepts/concept-policy";
 import type { SprintState } from "@/lib/concepts/study-views";
 
@@ -46,31 +47,36 @@ export function sprintNote(s: SprintState, paused: boolean, de: boolean): string
 }
 
 /** „Nur T1 lernen“ (owner, 2026-11-01; `src/lib/concepts/concept-t1-only.ts`): a desk switch's markup
- *  (`ConceptDayOverview.tsx › DaySwitch`), with its line below; while his tap is being saved it stays focusable (aria-disabled, aria-busy). */
+ *  (`ConceptDayOverview.tsx › DaySwitch`) on one line: its name, „?“ with what it does (read out as the switch's description), the
+ *  switch — the name and the free space beside it flip it too. `note` (when the sprint starts, what a catch-up brings back) is
+ *  his state, so it stays on screen. While his tap is being saved it stays focusable (aria-disabled, aria-busy). */
 export function T1OnlySwitch({ on, busy, onChange, de, base, kind = "t1", note }: { on: boolean; busy: boolean; onChange: (on: boolean) => void; de: boolean; base: string; kind?: keyof typeof SCOPE_TEXT; note?: string }) {
-  const id = `${base}-${kind}-only`, t = SCOPE_TEXT[kind];
+  const id = `${base}-${kind}-only`, t = SCOPE_TEXT[kind], name = de ? t.de : t.en;
+  const noteId = note ? `${id}-note` : undefined;
   return (
-    <div className="mb-3 pb-3 border-b border-(--hairline-card)">
-      <button
-        type="button"
-        role="switch"
-        aria-checked={on}
-        aria-describedby={id}
-        aria-disabled={busy || undefined}
-        aria-busy={busy || undefined}
-        data-tap={`${kind}-only`}
-        onClick={() => { if (!busy) onChange(!on); }}
-        className={`w-full min-h-11 flex items-center justify-between gap-3 px-1 rounded-[12px] text-left text-[13px] font-semibold text-ink-600 hover:text-ink-900 cursor-pointer transition-colors ${busy ? "opacity-60" : ""}`}
-      >
-        <span>{de ? t.de : t.en}</span>
-        <span aria-hidden="true" className={`w-8 h-[18px] rounded-full relative inline-block shrink-0 transition-colors ${on ? "bg-ink-900" : "bg-[color-mix(in_srgb,var(--foreground)_18%,transparent)]"}`}>
-          <span className={`absolute top-1/2 left-[2px] -translate-y-1/2 w-[14px] h-[14px] rounded-full ${on ? "bg-paper-1" : "bg-(--switch-knob)"} shadow-[0_1px_2px_var(--overlay)] transition-transform ${on ? "translate-x-[14px]" : ""}`} />
-        </span>
-      </button>
-      <p id={id} className="px-1 text-[12.5px] leading-snug text-ink-600">
-        {de ? t.hintDe : t.hintEn}
-        {note && <span data-tap={`${kind}-note`} className="block mt-1 font-semibold text-ink-900 tnum">{note}</span>}
-      </p>
+    <div className="py-1 border-b border-(--hairline-card)">
+      <div className="flex items-center gap-1.5 px-1">
+        <label htmlFor={`${id}-switch`} className="py-3 text-[13px] font-semibold text-ink-900 cursor-pointer">{name}</label>
+        <HelpTip id={id} about={name} language={de ? "german" : "english"}>{de ? t.hintDe : t.hintEn}</HelpTip>
+        <button
+          id={`${id}-switch`}
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-label={name}
+          aria-describedby={noteId ? `${id} ${noteId}` : id}
+          aria-disabled={busy || undefined}
+          aria-busy={busy || undefined}
+          data-tap={`${kind}-only`}
+          onClick={() => { if (!busy) onChange(!on); }}
+          className={`flex-1 min-h-11 flex items-center justify-end rounded-[12px] cursor-pointer ${busy ? "opacity-60" : ""}`}
+        >
+          <span aria-hidden="true" className={`w-8 h-[18px] rounded-full relative inline-block shrink-0 transition-colors ${on ? "bg-ink-900" : "bg-[color-mix(in_srgb,var(--foreground)_18%,transparent)]"}`}>
+            <span className={`absolute top-1/2 left-[2px] -translate-y-1/2 w-[14px] h-[14px] rounded-full ${on ? "bg-paper-1" : "bg-(--switch-knob)"} shadow-[0_1px_2px_var(--overlay)] transition-transform ${on ? "translate-x-[14px]" : ""}`} />
+          </span>
+        </button>
+      </div>
+      {note && <p id={noteId} data-tap={`${kind}-note`} className="px-1 pb-2 -mt-1 text-[12.5px] leading-snug text-ink-600 tnum">{note}</p>}
     </div>
   );
 }

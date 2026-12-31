@@ -287,8 +287,8 @@ export function ConceptModuleCard({
                 {/* His scope switches, below the exam they serve [2026-12-30]: stacked above it, a tap on an exam opened on
                     two phone screens of them. */}
                 {(onPaused || onCatchUp || onSprint || onT1Only) && (
-                  <div role="group" aria-labelledby={`${base}-scope`} className="mt-6 pt-5 border-t border-(--hairline-card) [&>:last-child]:mb-0 [&>:last-child]:pb-0 [&>:last-child]:border-b-0">
-                    <p id={`${base}-scope`} className="caps-label mb-2">{de ? "Lernumfang" : "Study scope"}</p>
+                  <div role="group" aria-labelledby={`${base}-scope`} className="mt-6 pt-5 border-t border-(--hairline-card) [&>:last-child]:pb-0 [&>:last-child]:border-b-0">
+                    <p id={`${base}-scope`} className="caps-label mb-1">{de ? "Lernumfang" : "Study scope"}</p>
                   {onPaused && <T1OnlySwitch kind="paused" on={!!paused} busy={!!t1OnlyBusy} onChange={onPaused} de={de} base={base} />}
                   {onCatchUp && (
                     <T1OnlySwitch

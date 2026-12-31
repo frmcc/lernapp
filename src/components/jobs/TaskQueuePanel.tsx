@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowPathIcon, CheckIcon, ChevronDownIcon, ExclamationTriangleIcon, QueueListIcon, StopIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { HelpTip } from "@/components/ui/HelpTip";
 import ModalDialog from "@/components/ui/ModalDialog";
 import type { BgTask, LlmCallRow } from "@/lib/jobs/bg-tasks";
 import { accordion, overlayMotion } from "@/lib/ui/motion";
@@ -59,10 +60,7 @@ export function TaskQueuePanel({
       >
         <div className="flex items-center gap-3 px-5 py-4 border-b border-(--hairline-card)">
           <QueueListIcon className="w-4.5 h-4.5 text-ink-400" strokeWidth={1.6} />
-          <div className="flex-1">
-            <h3 id="task-queue-title" className="text-[15px] font-semibold text-ink-900">{de ? "Aufgaben" : "Tasks"}</h3>
-            <p className="text-[11.5px] text-ink-400">{de ? "Warteschlange & Fortschritt dieser Sitzung" : "This session's queue & progress"}</p>
-          </div>
+          <h3 id="task-queue-title" className="flex-1 text-[15px] font-semibold text-ink-900">{de ? "Aufgaben" : "Tasks"}</h3>
           {isAdmin && (
             // The label stays (it collapsed to "…" and the button shrank); busy,
             // it is disabled instead of taking a second request.
@@ -164,7 +162,14 @@ export function TaskQueuePanel({
           {/* Metering log — the authoritative who-did-what (admins only) */}
           {isAdmin && (
           <div>
-            <h4 className="caps-label !text-ink-400 mb-2.5">{de ? "Modell-Aufrufe (Server-Log)" : "Model calls (server log)"}</h4>
+            <div className="flex items-center gap-1.5 mb-2.5">
+              <h4 className="caps-label !text-ink-400">{de ? "Modell-Aufrufe (Server-Log)" : "Model calls (server log)"}</h4>
+              <HelpTip about={de ? "Modell-Aufrufe (Server-Log)" : "Model calls (server log)"} language={language}>
+                {de
+                  ? "Backend „Gemini-Abo“ = über dein Abo, 0 Credits. Aufgaben-Timelines gelten für diese Browser-Sitzung; das Server-Log bleibt dauerhaft."
+                  : "Backend “Gemini-Abo” = via your subscription, 0 credits. Task timelines are per browser session; the server log is permanent."}
+              </HelpTip>
+            </div>
             {callsLoading && !calls && <p className="text-[12.5px] text-ink-400">{de ? "Lade…" : "Loading…"}</p>}
             {callsError && !callsLoading && (
               <p className="text-[12.5px] text-(--grade-fail-text)">
@@ -204,11 +209,6 @@ export function TaskQueuePanel({
                 </table>
               </div>
             )}
-            <p className="text-[11px] text-ink-400 mt-2 leading-relaxed">
-              {de
-                ? "Backend „Gemini-Abo“ = über dein Abo, 0 Credits. Aufgaben-Timelines gelten für diese Browser-Sitzung; das Server-Log bleibt dauerhaft."
-                : "Backend “Gemini-Abo” = via your subscription, 0 credits. Task timelines are per browser session; the server log is permanent."}
-            </p>
           </div>
           )}
         </div>

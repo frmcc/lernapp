@@ -11,6 +11,7 @@ import {
   CalendarDaysIcon,
   LinkIcon,
 } from "@heroicons/react/24/outline";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { accordion } from "@/lib/ui/motion";
 import { ARM_CONFIRM_MS } from "@/lib/uni/uni-portal-rows";
 
@@ -99,12 +100,12 @@ export function ConnectCard({ de, onConnected, compact = false, hasMirror = fals
           <div className="text-[15px] font-semibold tracking-[-0.01em] text-ink-900 mt-1.5 flex items-center gap-2">
             <LinkIcon className="w-[18px] h-[18px] text-ink-600" strokeWidth={1.6} />
             {de ? "Uni-Portal verbinden" : "Connect the uni portal"}
+            <HelpTip about={de ? "Uni-Portal verbinden" : "Connect the uni portal"} language={de ? "german" : "english"}>
+              {de
+                ? "Hinterlege deinen TraiNex-Login. Der Server meldet sich damit im Campus-System an und spiegelt Stundenplan, Materialien und Mitteilungen hierher. Das Passwort wird verschlüsselt gespeichert, nie angezeigt und nie an Dritte geschickt."
+                : "Store your TraiNex login. The server signs into the campus system with it and mirrors your schedule, materials and messages here. The password is stored encrypted, never shown and never sent to third parties."}
+            </HelpTip>
           </div>
-          <p className="text-[12.5px] text-ink-600 mt-2 leading-relaxed">
-            {de
-              ? "Hinterlege deinen TraiNex-Login. Der Server meldet sich damit im Campus-System an und spiegelt Stundenplan, Materialien und Mitteilungen hierher. Das Passwort wird verschlüsselt gespeichert, nie angezeigt und nie an Dritte geschickt."
-              : "Store your TraiNex login. The server signs into the campus system with it and mirrors your schedule, materials and messages here. The password is stored encrypted, never shown and never sent to third parties."}
-          </p>
         </>
       )}
       {/* A real form: Enter in either field connects. */}
@@ -171,12 +172,12 @@ export function ConnectCard({ de, onConnected, compact = false, hasMirror = fals
               {clearArmed ? (de ? "Trennen?" : "Disconnect?") : (de ? "Trennen" : "Disconnect")}
             </button>
           )}
+          {compact && hasMirror && (
+            <HelpTip about={de ? "Trennen" : "Disconnect"} language={de ? "german" : "english"}>
+              {de ? "Trennen löscht nur die Zugangsdaten — die gespiegelten Daten bleiben." : "Disconnecting removes only the credentials — the mirrored data stays."}
+            </HelpTip>
+          )}
         </div>
-        {compact && hasMirror && (
-          <p className="text-[11px] text-ink-400 leading-snug">
-            {de ? "Trennen löscht nur die Zugangsdaten — die gespiegelten Daten bleiben." : "Disconnecting removes only the credentials — the mirrored data stays."}
-          </p>
-        )}
       </form>
     </div>
   );

@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PlusIcon } from "@heroicons/react/24/outline";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { useAboLogin } from "@/hooks/useAboLogin";
 import type { GeminiCliLoginsView } from "@/lib/llm/gemini-cli-logins-view";
 
@@ -42,7 +43,14 @@ export function AboLoginPanel({ language, logins, onLogins, onSignedIn }: AboLog
 
   return (
     <div>
-      <h5 className="caps-label mb-3">{de ? "Dein Google-Konto" : "Your Google account"}</h5>
+      <div className="flex items-center gap-1.5 mb-3">
+        <h5 className="caps-label">{de ? "Dein Google-Konto" : "Your Google account"}</h5>
+        <HelpTip about={de ? "Dein Google-Konto" : "Your Google account"} language={language}>
+          {de
+            ? "Melde dich mit dem Google-Konto an, auf dem dein Google-AI-Abo läuft. Alles, was die App liest, schreibt und bewertet, läuft dann darüber. Mehrere Konten wechseln sich ab; ist eines leer, übernimmt das nächste."
+            : "Sign in with the Google account that holds your Google AI subscription. Everything the app reads, writes and grades then runs on it. Several accounts take turns; when one is out of quota, the next takes over."}
+        </HelpTip>
+      </div>
 
       {!logins.tokenLoginsActive && (
         <p className="text-xs text-ink-600 mb-3 leading-relaxed">
@@ -52,13 +60,6 @@ export function AboLoginPanel({ language, logins, onLogins, onSignedIn }: AboLog
         </p>
       )}
       {logins.unavailable && <p className="text-xs text-(--grade-fail-text) mb-3 break-words" role="alert">{de ? "Die Konten ließen sich nicht lesen" : "The accounts could not be read"}: {logins.unavailable}</p>}
-      {none && (
-        <p className="text-sm text-ink-600 mb-3 leading-relaxed">
-          {de
-            ? "Melde dich mit dem Google-Konto an, auf dem dein Google-AI-Abo läuft. Alles, was die App liest, schreibt und bewertet, läuft dann darüber."
-            : "Sign in with the Google account that holds your Google AI subscription. Everything the app reads, writes and grades then runs on it."}
-        </p>
-      )}
 
       <div className="space-y-2">
         {ownOn && (
@@ -168,11 +169,6 @@ export function AboLoginPanel({ language, logins, onLogins, onSignedIn }: AboLog
             </p>
           )}
           {flow.phase === "failed" && <p className="text-xs mt-2.5 text-(--grade-fail-text) break-words" role="alert">{flow.error}</p>}
-          {logins.logins.length > 1 && (
-            <p className="text-xs text-ink-600 mt-2.5 leading-relaxed">
-              {de ? "Mehrere Konten wechseln sich ab; ist eines leer, übernimmt das nächste." : "Several accounts take turns; when one is out of quota, the next takes over."}
-            </p>
-          )}
         </>
       )}
     </div>

@@ -8,6 +8,7 @@ import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "rea
 import { ArrowPathIcon, EllipsisHorizontalIcon, FlagIcon, ScaleIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { ConceptSourceLine } from "@/components/concepts/ConceptSourceLine";
 import { AutoGrowTextarea } from "@/components/ui/AutoGrowTextarea";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { REPORT_REASON_LABEL, label, reportThanks } from "@/lib/concepts/concept-labels";
 import type { ReportReason } from "@/lib/concepts/concept-item-contract";
 import { appealOutcome } from "@/lib/concepts/runde-results";
@@ -251,10 +252,12 @@ function AppealEditor({ id, attempt, de, actions }: { id: string; attempt: Attem
   return (
     <div id={id} role="group" aria-labelledby={headingId} data-trust-form="" className="w-full basis-full mt-2 rounded-[14px] border border-(--hairline-card) bg-paper-1 p-4 md:p-5">
       <div className="flex items-center justify-between gap-2 mb-1.5">
-        <span id={headingId} className="caps-label">{de ? "Einspruch gegen die Bewertung" : "Appeal this grade"}</span>
+        <span className="flex items-center gap-1.5 min-w-0">
+          <span id={headingId} className="caps-label">{de ? "Einspruch gegen die Bewertung" : "Appeal this grade"}</span>
+          {context && <HelpTip about={de ? "Einspruch gegen die Bewertung" : "Appeal this grade"} language={de ? "german" : "english"}>{context}</HelpTip>}
+        </span>
         <CloseButton formId={id} onClose={actions.closeTrust} de={de} />
       </div>
-      {context && <p className="text-[12px] leading-relaxed text-ink-400 mb-3">{context}</p>}
       <AutoGrowTextarea
         autoFocus
         value={text}

@@ -2,6 +2,7 @@
 // ModuleExams: the exam chips (Prüfungen) of one library module, with inline add, edit and delete; the parent persists.
 
 import { useEffect, useState } from "react";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { ARM_CONFIRM_MS } from "@/lib/ui/ui-timing";
 import { AcademicCapIcon, CheckIcon, PencilIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { examCountdownLabel, examDaysUntil, examLocalDate, type ExamRow } from "@/lib/reviews/exam-dates";
@@ -173,9 +174,9 @@ export function ModuleExams({
         </button>
       )}
       {visible.length === 0 && editing !== "new" && (
-        <span className="text-[11px] text-ink-400">
+        <HelpTip about={de ? "Prüfungen" : "Exams"} language={language}>
           {de ? "Mit Datum rücken Wiederholungen automatisch näher an die Prüfung." : "With a date set, reviews automatically tighten toward the exam."}
-        </span>
+        </HelpTip>
       )}
     </div>
   );

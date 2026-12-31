@@ -7,6 +7,7 @@ import { ArrowPathIcon, ChevronDownIcon } from "@heroicons/react/24/outline";
 import ChemText from "@/components/chem/ChemText";
 import { FeedbackBody } from "@/components/grading/FeedbackBody";
 import { AutoGrowTextarea } from "@/components/ui/AutoGrowTextarea";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { Tip } from "@/components/ui/Tooltip";
 import { goodAnswerBullets, RETRIEVAL_MASTERY_MAX, type PerTaskAssessment } from "@/lib/grading/feedback-parse";
 import { fmtPercent } from "@/lib/ui/format";
@@ -146,7 +147,14 @@ export function TaskReviewCard({
         <motion.div key="retrieve" variants={accordion} initial="initial" animate="animate" exit="exit" className="-mx-1 px-1" style={{ overflow: "hidden" }}>
         <div className="border-t border-(--hairline) mt-5 pt-4">
           <div className="flex items-center justify-between gap-2 mb-1.5">
-            <span className="caps-label !text-(--accent-text-strong)">{de ? "Nachziehen" : "Retry from memory"}</span>
+            <span className="flex items-center gap-1.5">
+              <span className="caps-label !text-(--accent-text-strong)">{de ? "Nachziehen" : "Retry from memory"}</span>
+              <HelpTip about={de ? "Nachziehen" : "Retry from memory"} language={de ? "german" : "english"}>
+                {de
+                  ? "Nur für dich: Nichts wird gespeichert oder bewertet. Deine Note, dein Level und dein Wiederholungstermin bleiben genau so, wie sie sind."
+                  : "Just for you: nothing is saved or graded. Your score, your level and your review date stay exactly as they are."}
+              </HelpTip>
+            </span>
             <button
               type="button"
               onClick={() => { setRetrieveOpen(false); setRetrieveShown(false); setRetrieveText(""); setRetrieveTicks(new Set()); }}
@@ -157,11 +165,7 @@ export function TaskReviewCard({
           </div>
           {/* Said plainly, because the screen it sits on IS a verdict screen:
               this is practice AFTER the verdict, not a second attempt at it. */}
-          <p className="text-[11.5px] leading-relaxed text-ink-400 mb-3">
-            {de
-              ? "Nur für dich: Nichts wird gespeichert oder bewertet. Deine Note, dein Level und dein Wiederholungstermin bleiben genau so, wie sie sind."
-              : "Just for you: nothing is saved or graded. Your score, your level and your review date stay exactly as they are."}
-          </p>
+          <p className="text-[11.5px] leading-relaxed text-ink-400 mb-3">{de ? "Nur zum Üben, ohne Bewertung." : "Just practice, not graded."}</p>
           {!retrieveShown ? (
             <>
               <AutoGrowTextarea

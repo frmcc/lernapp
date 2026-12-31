@@ -5,6 +5,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { accordion } from "@/lib/ui/motion";
 import { CheckIcon } from "@heroicons/react/24/outline";
+import { HelpTip } from "@/components/ui/HelpTip";
 import { Tip } from "@/components/ui/Tooltip";
 import { APPEARANCE_ACCENTS, SECRET_ACCENTS, type AppearanceAccent } from "@/lib/ui/appearance";
 import { ACCENT_PREVIEW_DOT, ACCENT_SWATCH, ACCENT_COPY } from "@/lib/ui/appearance-swatches";
@@ -32,9 +33,6 @@ export function AppearanceSettings({
       <section role="tabpanel" className={settingsTab === "appearance" ? "space-y-6 tab-panel-in" : "hidden"}>
       <div>
         <h5 className="caps-label mb-3">Theme</h5>
-        <p className="text-xs text-ink-600 mb-4">
-          {language === "german" ? "Wie dein Lernraum beleuchtet ist — speichert sich von selbst." : "How your study space is lit — it saves itself."}
-        </p>
         <div className="flex gap-2.5">
           {([
             { mode: "paper" as const, label: "Paper", sub: language === "german" ? "Warm & hell" : "Warm & light" },
@@ -95,7 +93,13 @@ export function AppearanceSettings({
 
         {/* Five quick taps on this heading unlock the secret designs
             (Rosé / Labor) — deliberately without any visual hint. */}
-        <h5 className="caps-label mt-6 mb-3 select-none" onClick={onAccentHeadingTap}>{language === "german" ? "Akzent" : "Accent"}</h5>
+        <div className="flex items-center gap-1.5 mt-6 mb-3">
+          <h5 className="caps-label select-none" onClick={onAccentHeadingTap}>{language === "german" ? "Akzent" : "Accent"}</h5>
+          <HelpTip about={language === "german" ? "Akzent" : "Accent"} language={language}>
+            {ACCENT_COPY[appearance.accent].name} {language === "german" ? ACCENT_COPY[appearance.accent].de : ACCENT_COPY[appearance.accent].en}{" "}
+            {language === "german" ? "Bestanden bleibt Salbei, Wiederholen bleibt Ton — Noten behalten ihre Farben in jedem Theme." : "Passed stays sage, repeat stays clay — grades keep their colours in every theme."}
+          </HelpTip>
+        </div>
         {(() => {
           const renderSwatch = (accent: AppearanceAccent) => {
             const sw = ACCENT_SWATCH[accent];
@@ -159,19 +163,20 @@ export function AppearanceSettings({
             </>
           );
         })()}
-        <p className="text-[13px] leading-[1.5] text-ink-600 mt-3.5 min-h-5">
-          <span className="text-ink-900" style={{ fontWeight: 650 }}>{ACCENT_COPY[appearance.accent].name}</span>{" "}
-          {language === "german" ? ACCENT_COPY[appearance.accent].de : ACCENT_COPY[appearance.accent].en}
-        </p>
-        <p className="text-xs text-ink-400 mt-2">
-          {language === "german" ? "Bestanden bleibt Salbei, Wiederholen bleibt Ton — Noten behalten ihre Farben in jedem Theme." : "Passed stays sage, repeat stays clay — grades keep their colours in every theme."}
-        </p>
+        <p className="text-[13px] leading-[1.5] text-ink-900 mt-3.5 min-h-5" style={{ fontWeight: 650 }}>{ACCENT_COPY[appearance.accent].name}</p>
 
         {/* [owner, 2026-11-01] The bottom of the sidebar without a name: off, no name and no e-mail, the avatar alone (AppSidebar.tsx). */}
         <h5 className="caps-label mt-6 mb-3">Name</h5>
         <div className="flex items-center justify-between gap-4">
-          <span id="show-name-label" className="text-sm text-ink-900 font-medium">
-            {language === "german" ? "Namen in der Seitenleiste zeigen" : "Show your name in the sidebar"}
+          <span className="flex items-center gap-2 min-w-0">
+            <span id="show-name-label" className="text-sm text-ink-900 font-medium">
+              {language === "german" ? "Namen in der Seitenleiste zeigen" : "Show your name in the sidebar"}
+            </span>
+            <HelpTip about={language === "german" ? "Namen in der Seitenleiste zeigen" : "Show your name in the sidebar"} language={language}>
+              {language === "german"
+                ? "Aus: Unten in der Seitenleiste stehen weder dein Name noch deine E-Mail, nur dein Bild."
+                : "Off: the bottom of the sidebar shows neither your name nor your email, only your picture."}
+            </HelpTip>
           </span>
           <button
             onClick={() => updateShowName(!showName)}
@@ -185,11 +190,6 @@ export function AppearanceSettings({
             </span>
           </button>
         </div>
-        <p className="text-xs text-ink-600 mt-3 leading-relaxed">
-          {language === "german"
-            ? "Aus: Unten in der Seitenleiste stehen weder dein Name noch deine E-Mail, nur dein Bild."
-            : "Off: the bottom of the sidebar shows neither your name nor your email, only your picture."}
-        </p>
       </div>
       </section>
     </>
