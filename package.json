@@ -114,6 +114,7 @@
     "test:conceptsprint": "tsx tests/test-concept-sprint.ts && tsx tests/test-concept-sprint-refill.ts",
     "test:teamtutor": "tsx tests/test-team-tutor-db.ts && tsx tests/test-team-tutor.ts",
     "test:diskstorage": "tsx tests/test-disk-storage.ts",
+    "test:setupstatus": "tsx tests/test-setup-status.ts",
     "move-files": "tsx scripts/move-files.ts",
     "locate-range": "tsx scripts/locate-range.ts",
     "cut-range": "tsx scripts/cut-range.ts",

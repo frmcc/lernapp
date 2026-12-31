@@ -39,7 +39,8 @@ esac
 
 echo "── Pakete ──"
 $APT_GET update -qq
-$APT_GET install -y -qq ca-certificates curl cron ufw unattended-upgrades >/dev/null
+# rsync: the weekly copy of the uploaded files (docs/flat-rate-server.md › "Backups").
+$APT_GET install -y -qq ca-certificates curl cron rsync ufw unattended-upgrades >/dev/null
 
 echo "── Docker ──"
 if ! command -v docker >/dev/null 2>&1; then

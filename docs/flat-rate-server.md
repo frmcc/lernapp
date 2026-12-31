@@ -5,14 +5,16 @@ clock that starts the night's work. First setup, step by step: [`SETUP.md`](../S
 This page is for afterwards: what is where, the commands, backups, what to do when
 something is wrong.
 
-**What is proven and what is not (2026-12-30).** The original project has run the app,
+**What is proven and what is not (2026-12-31).** The original project has run the app,
 Caddy, the image build and the clock this way on a Contabo „Cloud VPS 4“ (4 vCPU, 8 GB,
-Ubuntu 24.04) since 2026-11-25. New in this copy, and tested only offline on stand-ins
-(`tests/test-vps-deploy.ts`, `tests/test-vps-db.ts`, `tests/test-disk-storage.ts`): the first
-install without Turso (`VPS_DB=first`) and files on the server's disk. The database container
-itself (the pinned image: set up, checked, written to, restarted) ran on the original's server for
-the first time on 2026-12-30. The first real server is therefore also their first real run: read each step's
-output before the next one, and when it is through, write the date here.
+Ubuntu 24.04) since 2026-11-25, and the database container there since 2026-12-30. The first
+install of this copy was rehearsed on 2026-12-31 against an empty Ubuntu 24.04 test machine, over
+SSH, with the real images: `VPS_DB=first`, the migrations through the public HTTPS name, the image build,
+the switch, `VPS_CLOCK=on`, the tick, the nightly backup, files written to the server's disk by the app's user,
+the owner's first page load, and agy's sign-in up to Google's answer to a false code. **Not rehearsed:**
+`VPS_BOOTSTRAP=1` on a fresh server (the test machine had no systemd), a Let's Encrypt certificate for
+a new name (it used Caddy's own), and both Google sign-ins with a real account. Read those steps'
+output before the next one, and when the first real server is through, write the date here.
 
 ---
 
