@@ -74,6 +74,11 @@ const nameOf = (i: number) => {
   const mod = MODS[Math.floor(i / (STEMS.length * PREFIXES.length)) % MODS.length];
   return `${PREFIXES[Math.floor(i / STEMS.length) % PREFIXES.length]}${STEMS[i % STEMS.length]}${mod ? ` ${mod}` : ""}`;
 };
+/** Node's own fetch died on the closed socket up to undici 6.24 and 7.24 (Node 20.20, 22.22, 25.9; the image runs Node 20) and
+ *  sees the close by itself from 6.27 and 7.30 (Node 22.23, 24.24; measured 2026-12-31). There the plain requests live: what
+ *  they show about the defect is asserted only where Node has it, what the guard does is asserted everywhere. */
+const [UNDICI, UNDICI_MINOR] = (process.versions.undici ?? "0.0").split(".").map(Number);
+const FETCH_DIES = UNDICI < 6 || (UNDICI <= 7 && UNDICI_MINOR <= 24);
 const socketGone = () => new TypeError("fetch failed", { cause: Object.assign(new Error("other side closed"), { code: "UND_ERR_SOCKET" }) });
 
 async function main() {
@@ -100,9 +105,11 @@ async function main() {
     console.log("a held event loop and the next request on a kept-alive socket");
     await prime(fetch);
     hold(3 * IDLE_MS);
-    const dead = await failure(post(fetch));
-    check("the request after a stretch longer than the peer's idle close: TypeError „fetch failed“, cause „other side closed“ (UND_ERR_SOCKET)",
-      dead instanceof TypeError && dead.message === "fetch failed" && dead.cause?.message === "other side closed" && dead.cause.code === "UND_ERR_SOCKET", dead && [dead.message, dead.cause]);
+    const died = await failure(post(fetch)), asserted = FETCH_DIES || died !== null;
+    if (asserted) check("the request after a stretch longer than the peer's idle close: TypeError „fetch failed“, cause „other side closed“ (UND_ERR_SOCKET)",
+      died instanceof TypeError && died.message === "fetch failed" && died.cause?.message === "other side closed" && died.cause.code === "UND_ERR_SOCKET", died && [died.message, died.cause]);
+    else console.log(`  this Node's fetch (undici ${process.versions.undici}) sees the closed socket by itself: the plain requests are not asserted, the guarded ones are`);
+    const dead = asserted ? died : socketGone();
     check("the message alone names no reason (what the log said); with its cause it does", errText(dead) === "fetch failed" && causeText(dead) === "fetch failed ← other side closed (UND_ERR_SOCKET)", causeText(dead));
     check("the cause changes no failure class a stored error is read back as", storedFailureClass(causeText(dead)) === storedFailureClass("fetch failed"));
     check("the request right after goes out on a fresh socket", (await failure(post(fetch))) === null);
@@ -122,7 +129,7 @@ async function main() {
       return failure(post(f));
     };
     const collateral = await during(fetch);
-    check("a request answered during the stretch: its next plain query dies the same way („[concepts/deck] read failed“)", collateral !== null && causeText(collateral).includes("other side closed"), collateral && causeText(collateral));
+    if (FETCH_DIES || collateral !== null) check("a request answered during the stretch: its next plain query dies the same way („[concepts/deck] read failed“)", collateral !== null && causeText(collateral).includes("other side closed"), collateral && causeText(collateral));
     check("through turnFirstFetch that next query lives too (the held stretch was counted)", (await during(byDefault)) === null);
     // turnFirstFetch waits only after a held stretch: any other call reaches its fetch in the same tick
     let inCall = false, sameTick = false;
@@ -244,7 +251,8 @@ async function main() {
     const afterSteps = await failure(post(fetch));
     console.warn = warn;
     console.log(`  the pass in one stretch: ${Math.round(stretch)} ms for ${parsed.cues.length} cues over ${dc.lexicon.terms.length} lexicon terms`);
-    if (stretch > 2 * IDLE_MS) check("in one stretch: the next request dies as prod's did", after instanceof TypeError && causeText(after) === "fetch failed ← other side closed (UND_ERR_SOCKET)", after && causeText(after));
+    if (!FETCH_DIES && after === null) console.log("  in one stretch: the next request lives on this Node");
+    else if (stretch > 2 * IDLE_MS) check("in one stretch: the next request dies as prod's did", after instanceof TypeError && causeText(after) === "fetch failed ← other side closed (UND_ERR_SOCKET)", after && causeText(after));
     else console.log("  SKIP in one stretch: this machine ran the pass faster than the peer's idle close");
     check("in steps: the next request lives, and the drafts are the same, byte for byte", afterSteps === null && strip(stepped) === strip(whole) && whole.drafts.length >= 4, [afterSteps && causeText(afterSteps), whole.drafts.length]);
     const stretches = stalls.filter((x) => x.during === "author_quick").length;
