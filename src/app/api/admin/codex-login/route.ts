@@ -5,7 +5,9 @@ import { isAdminEmail } from "@/lib/access/admin";
 import { checkCodexLogin } from "@/lib/llm/codex-dispatch";
 import { codexLoginView, removeCodexLogin } from "@/lib/llm/codex-login";
 import { cancelCodexLogin, codexLoginFlow, startCodexLogin } from "@/lib/llm/codex-login-flow";
+import { forgetSubscriptionPair } from "@/lib/llm/subscription-pair";
 import { kickOrigin, resumeAfterAiSetup } from "@/lib/team/team-kick";
+import { forgetTeamModelConfig } from "@/lib/team/team-models";
 
 // Owner-only (ADMIN_EMAILS): the ChatGPT account of Settings › „KI“ (src/lib/llm/codex-login.ts).
 //   GET                    → { login, flow }: is an account signed in, and the sign-in under way
@@ -46,6 +48,8 @@ export async function POST(req: NextRequest) {
     case "remove":
       cancelCodexLogin();
       await removeCodexLogin();
+      forgetSubscriptionPair(userId);
+      forgetTeamModelConfig(userId);
       return answer();
     default:
       return NextResponse.json({ error: "unknown_action" }, { status: 400 });

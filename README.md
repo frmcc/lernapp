@@ -2,7 +2,7 @@
 
 Du lädst Vorlesungsfolien hoch, die App zerlegt sie in Konzepte und Fakten, fragt dich in kurzen
 täglichen Runden ab, eine KI bewertet jede Antwort, und alles wird auf deine Klausurtermine hin
-geplant. Die KI läuft über **dein** Google-Abo (Antigravity), über **dein** ChatGPT-Abo (Codex) oder,
+geplant. Die KI läuft über **dein** Google-Abo (Antigravity), über **dein** ChatGPT-Abo (Codex), über beide im Wechsel oder,
 wenn du willst, über deinen eigenen bezahlten API-Schlüssel von Google. Die Daten liegen auf **deinem** Server.
 
 ## So bekommst du sie

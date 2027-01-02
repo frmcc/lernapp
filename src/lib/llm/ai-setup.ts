@@ -2,7 +2,7 @@
 // of Settings › „KI“ (ai-source.ts). Suite: apikey.
 import { prisma } from "@/lib/db";
 import { accessForUser } from "@/lib/access/access";
-import { aiSourceOf, type AiSource } from "./ai-source";
+import { aiChoiceOf, type AiChoice, type AiSource } from "./ai-source";
 import { codexAllowedForUser, hasCodexLogin } from "./codex-login";
 import { hasGeminiApiKey } from "./gemini-api-key";
 import { geminiCliAllowedForUser, geminiCliConfigured } from "./gemini-cli-agent";
@@ -17,7 +17,7 @@ export async function sourceReady(userId: string, source: AiSource): Promise<boo
   return (await geminiCliLoginPool(geminiCliConfigured(), userId)).length > 0;
 }
 
-const MISSING: Record<AiSource, { de: string; en: string }> = {
+const MISSING: Record<AiChoice, { de: string; en: string }> = {
   abo: {
     de: "Es ist noch kein Google-Konto angemeldet. Öffne die Einstellungen, Reiter „KI“, und melde dort dein Google-Konto an.",
     en: "No Google account is signed in yet. Open Settings, tab “AI”, and sign in with your Google account there.",
@@ -25,6 +25,10 @@ const MISSING: Record<AiSource, { de: string; en: string }> = {
   codex: {
     de: "Es ist noch kein ChatGPT-Konto angemeldet. Öffne die Einstellungen, Reiter „KI“, und melde dort dein ChatGPT-Konto an.",
     en: "No ChatGPT account is signed in yet. Open Settings, tab “AI”, and sign in with your ChatGPT account there.",
+  },
+  both: {
+    de: "Es ist weder ein Google- noch ein ChatGPT-Konto angemeldet. Öffne die Einstellungen, Reiter „KI“, und melde dort eines an.",
+    en: "Neither a Google nor a ChatGPT account is signed in. Open Settings, tab “AI”, and sign one in there.",
   },
   api: {
     de: "Es ist noch kein API-Schlüssel hinterlegt. Öffne die Einstellungen, Reiter „KI“, und trag ihn dort ein.",
@@ -38,9 +42,11 @@ export async function aiMissing(userId: string): Promise<string | null> {
   if (process.env.CONCEPT_TEAM_FAKE_FILE && process.env.NODE_ENV !== "production") return null;
   const [access, config] = await Promise.all([
     accessForUser(userId),
-    prisma.appConfig.findUnique({ where: { userId }, select: { aiModel: true, stepModels: true, modelOverride: true, language: true } }),
+    prisma.appConfig.findUnique({ where: { userId }, select: { aiModel: true, aiPairModel: true, stepModels: true, modelOverride: true, language: true } }),
   ]);
-  const source = aiSourceOf((await resolveStepModels(access.selfModels, config)).defaultModel);
-  if (await sourceReady(userId, source)) return null;
+  const source = aiChoiceOf({ aiModel: (await resolveStepModels(access.selfModels, config)).defaultModel, aiPairModel: config?.aiPairModel });
+  // Of two subscriptions one is enough to start: it serves alone until the other is there.
+  const ready = source === "both" ? (await sourceReady(userId, "abo")) || (await sourceReady(userId, "codex")) : await sourceReady(userId, source);
+  if (ready) return null;
   return config?.language === "english" ? MISSING[source].en : MISSING[source].de;
 }

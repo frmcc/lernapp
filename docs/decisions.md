@@ -261,5 +261,9 @@ Owner: „chatgpt codex api should also be an option not just antigravity cli“
 Codex CLI, beside the Google subscription and the paid API (`docs/llm-providers.md` §1.5). It has no paid fallback, and the
 CLI version is pinned because its tools have to stay switched off.
 
-Left out: an OpenAI API key as a fourth source (a provider of its own with prices and metering; not asked for in that word), pictures
-and a quota display on ChatGPT, a thinking level of one's own there.
+Same day, owner: „ich kann chatgpt und antigravity theoretisch gleichzeitig haben sodass die sich abwechseln … und das Kontingent muss
+auch gut gelesen werden“. So „Beide Abos“ (§1.6): lanes of both side by side in the queue, each call handed over when one cannot, the
+ChatGPT quota in the meter. Work follows what is left, not a strict one-two: strict turns would stop at the smaller quota.
+
+Left out: an OpenAI API key as a source (a provider of its own with prices and metering; not asked for in that word), pictures on
+ChatGPT, a thinking level of one's own there.

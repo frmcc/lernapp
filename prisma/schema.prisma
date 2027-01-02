@@ -259,6 +259,8 @@ model AppConfig {
   // reads as a name (owner, 2026-11-01). Display only: no pipeline reads it.
   showName                 Boolean  @default(true)
   aiModel                  String   @default("gemini-3.5-flash")
+  // Both subscriptions in turn (docs/llm-providers.md §1.6): the ChatGPT model beside aiModel (then a Google one). Null = one source.
+  aiPairModel              String?
   // Per-step model overrides (VIP-only): JSON map { "<step key>": "<model id>" };
   // a step not listed uses aiModel. Non-VIP users are always on gemini-3.5-flash.
   stepModels               String   @default("{}")

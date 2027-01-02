@@ -109,6 +109,7 @@
 | helptip | unit | tests/test-help-tip.ts | — | — | no |
 | setupstatus | unit | tests/test-setup-status.ts | — | — | no |
 | codex | unit | tests/test-codex.ts | — | — | no |
+| aipair | unit | tests/test-ai-pair.ts | — | — | no |
 
 ## Scripts
 
@@ -215,7 +216,7 @@
 | AGY_STUB_ARGON | tests/test-cli-argon.ts | no |
 | AGY_STUB_CREDITS | tests/test-cli-logins-quota.ts | no |
 | AGY_STUB_EMAIL | tests/test-cli-login-flow.ts | no |
-| AGY_STUB_FAIL | tests/test-cli-catalogue.ts tests/test-cli-exact.ts tests/test-cli-logins.ts +2 | no |
+| AGY_STUB_FAIL | tests/test-ai-pair.ts tests/test-cli-catalogue.ts tests/test-cli-exact.ts +3 | no |
 | AGY_STUB_HANG | tests/test-cli-login-flow.ts | no |
 | AGY_STUB_LOG | tests/test-cli-argon.ts tests/test-cli-catalogue.ts tests/test-cli-exact.ts +6 | no |
 | AGY_STUB_MODE | tests/test-cli-stall.ts | no |
@@ -223,7 +224,7 @@
 | AGY_STUB_ODD | tests/test-cli-quota.ts | no |
 | AGY_STUB_OLD_CATALOGUE | tests/test-cli-logins.ts | no |
 | AGY_STUB_PID | tests/test-cli-stall.ts | no |
-| AGY_STUB_QUOTA | tests/test-cli-argon.ts tests/test-cli-logins-quota.ts | no |
+| AGY_STUB_QUOTA | tests/test-ai-pair.ts tests/test-cli-argon.ts tests/test-cli-logins-quota.ts | no |
 | AGY_STUB_QUOTA_TEXT | tests/test-cli-argon.ts | no |
 | AGY_STUB_RATE | tests/test-cli-logins-quota.ts | no |
 | AGY_STUB_REFUSE | tests/test-cli-argon.ts | no |
@@ -253,7 +254,7 @@
 | GEMINI_CLI_MODEL_ARGON | tests/test-gemini-cli.ts | no |
 | GEMINI_CLI_MODEL_FLASH | tests/test-cli-argon.ts tests/test-cli-catalogue.ts tests/test-cli-exact.ts +2 | no |
 | GEMINI_CLI_MODEL_PRO | tests/test-cli-argon.ts tests/test-cli-catalogue.ts tests/test-cli-exact.ts +3 | no |
-| GEMINI_CLI_OAUTH_CREDS | scripts/concept-preview.ts scripts/gemini-abo-relay.ts src/lib/llm/gemini-cli-agent.ts +13 | yes |
+| GEMINI_CLI_OAUTH_CREDS | scripts/concept-preview.ts scripts/gemini-abo-relay.ts src/lib/llm/gemini-cli-agent.ts +14 | yes |
 | GEMINI_CLI_PROJECT | src/lib/llm/gemini-cli-runtime.ts | no |
 | GEMINI_CLI_RELAY_PORT | scripts/gemini-abo-relay.ts | no |
 | GEMINI_CLI_RELAY_SECRET | scripts/gemini-abo-relay.ts src/lib/llm/gemini-cli-agent.ts src/lib/llm/gemini-cli-process.ts +9 | yes |
@@ -276,7 +277,7 @@
 | NEXTAUTH_URL | scripts/setup-stripe.js src/app/api/checkout/route.ts src/app/api/concepts/obsidian/route.ts +1 | yes |
 | NEXT_PHASE | src/app/api/checkout/route.ts src/app/api/webhook/stripe/route.ts | no |
 | NODE_ENV | scripts/concept-team-walk-env.ts src/lib/db.ts src/lib/llm/ai-setup.ts +2 | no |
-| PATH | scripts/gemini-abo-relay.ts scripts/setup-status.mjs tests/test-cli-argon.ts +10 | no |
+| PATH | scripts/gemini-abo-relay.ts scripts/setup-status.mjs tests/test-ai-pair.ts +11 | no |
 | PUBLIC_ORIGIN | scripts/setup-stripe.js | no |
 | REF_SHA | scripts/locate-range.ts | no |
 | SERVICE_ROLE | src/lib/platform/service-role.ts tests/test-concept-merkbild.ts tests/test-team-tick-gate-2.ts | no |

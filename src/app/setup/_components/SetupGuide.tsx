@@ -237,7 +237,7 @@ export default function SetupGuide({ language }: { language: string }) {
             </p>
           </Step>
           <Step n={3} title={de ? "Fertig" : "Done"}>
-            <p>{de ? "Die App merkt es von selbst und arbeitet ab dann mit deinem ChatGPT-Abo. Drück zur Probe „Prüfen“." : "The app notices by itself and runs on your ChatGPT subscription from then on. Press “Check” to try it."}</p>
+            <p>{de ? "Die App merkt es von selbst und arbeitet ab dann mit deinem ChatGPT-Abo. Drück zur Probe „Prüfen“. Hast du beide Abos, wähle „Beide Abos“ und melde beide Konten an: Dann wechseln sie sich ab." : "The app notices by itself and runs on your ChatGPT subscription from then on. Press “Check” to try it. If you have both subscriptions, choose “Both subscriptions” and sign in with both accounts: they then take turns."}</p>
           </Step>
         </ol>
       </section>

@@ -8,6 +8,7 @@ The UI is German; code and docs are English. Each term: meaning · domain · anc
   `src/lib/llm/gemini-cli-models.ts › GEMINI_CLI_MODELS`.
 - **ChatGPT-Abo** — also `codex`, Codex CLI: the owner's ChatGPT subscription as the app's AI. Personal (root rule 2).
   llm · `src/lib/llm/codex-models.ts › CODEX_MODELS`.
+- **Beide Abos** — the Google and the ChatGPT subscription in turn, by what is left of each. llm · `src/lib/llm/subscription-pair.ts`.
 - **Bibliothek** — the tab listing modules and their lectures. library (components only) ·
   `src/components/shell/MobileBars.tsx › "Bibliothek"`.
 - **Modul** — a course, `subjectMain`, grouping its lectures (v1's generated unit of the same name left

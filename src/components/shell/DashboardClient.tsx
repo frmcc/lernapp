@@ -152,7 +152,7 @@ export default function DashboardClient({
   });
 
   const {
-    aiModel, setAiModel, stepModels, setStepModels, aboModels, setAboModels, showStepCustomize, setShowStepCustomize, updateStepModel,
+    aiModel, setAiModel, pairModel, setPairModel, stepModels, setStepModels, aboModels, setAboModels, showStepCustomize, setShowStepCustomize, updateStepModel,
   } = useModelPrefs({ addToast, language, initialAboModels });
   const {
     appearance, resolvedTheme, updateAppearance, secretDesigns, onAccentHeadingTap, showName, updateShowName,
@@ -441,7 +441,7 @@ export default function DashboardClient({
               {adminSettings && canManageModels && (
                 <AiSettings
                   settingsTab={settingsTab} language={language} stepModels={stepModels} updateStepModel={updateStepModel} aboModels={aboModels}
-                  setAiModel={setAiModel} setStepModels={setStepModels} setAboModels={setAboModels} setShowStepCustomize={setShowStepCustomize}
+                  setAiModel={setAiModel} setPairModel={setPairModel} setStepModels={setStepModels} setAboModels={setAboModels} setShowStepCustomize={setShowStepCustomize}
                 />
               )}
 
@@ -469,7 +469,7 @@ export default function DashboardClient({
           >
             <StepCustomizeModal
               language={language} setShowStepCustomize={setShowStepCustomize} bgTasks={bgTasks} stepModels={stepModels}
-              updateStepModel={updateStepModel} aiModel={aiModel} aboModels={aboModels}
+              updateStepModel={updateStepModel} aiModel={aiModel} pairModel={pairModel} aboModels={aboModels}
             />
           </motion.div>
         )}

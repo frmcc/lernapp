@@ -43,7 +43,7 @@ Every step can be repeated without harm.
 |---|---|---|
 | a server: Contabo „Cloud VPS“, the plan with **8 GB RAM** and at least 75 GB disk, **Ubuntu 24.04** | about €5–7 a month (2026; the order page has the current price) | the person orders it and sets the root password |
 | a Google account, to sign in to the app | free | the person |
-| the app's AI, one of three (chosen in step 9, changeable later): **Google AI Pro** or higher on a Google account (runs on the Antigravity CLI, `agy`; a free trial works with a smaller quota), **or** a **ChatGPT** subscription (runs on the Codex CLI; Plus or higher, the free plan is too small for lectures), **or** a paid Gemini API key | the subscription, or by use | the person |
+| the app's AI, chosen in step 9, changeable later: **Google AI Pro** or higher on a Google account (runs on the Antigravity CLI, `agy`; a free trial works with a smaller quota), **or** a **ChatGPT** subscription (runs on the Codex CLI; Plus or higher, the free plan is too small for lectures), or both of them in turn, **or** a paid Gemini API key | the subscription, or by use | the person |
 | a computer with macOS, Linux or Windows with WSL (step 1) | — | — |
 | optional: a domain of their own | about €10 a year | the person |
 
@@ -245,6 +245,8 @@ VPS_CLOCK=on ./deploy-vps.sh
      their own computer keeps a sign-in of its own; never copy one to the other. Then press „Prüfen“: it must answer. This source draws no
      memory pictures („Merkbilder“), everything else is the same. If the sign-in fails, `docker logs --since 10m srs-app-1 | grep Codex`
      on the server and the head of `src/lib/llm/codex-login-flow.ts` say what was expected.
+   - **„Beide Abos“** (who has both): sign in with both accounts on the same page, as above. They then work side by side, the one with
+     more quota left gets more to do, and when one is used up the other goes on.
    - **„Bezahlte API“** (Google charges by use): the person creates a key of their own at Google AI
      Studio and enters it there themselves. It never goes through the chat.
 3. The model is preset (Flash, on ChatGPT Sol) and need not be changed. The same tab offers others, also per task.

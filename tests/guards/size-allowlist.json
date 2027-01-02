@@ -1,6 +1,6 @@
 {
  "docs/llm-providers.md": {
-  "maxBytes": 44064,
+  "maxBytes": 49228,
   "why": "baseline: F7a-2 moves the relay, history and measurement sections to docs/archive/; raised by hand 2026-10-31 for the one-command-line rule (agy's prompt is ONE argv element, Linux caps it at 128 KiB) and 2026-11-01 for its U+0000 / refused-argv clause — a provider trap whose home is here; [owner, 2026-11-05] + the stall line's section (§5, gemini-cli-stall.ts); [owner, 2026-11-06] + the Flash stand-in's section (§1, gemini-cli-standin.ts) and the linger paragraph (§5); [owner, 2026-11-06] Argon as a tier (a pick at low) and the two-way stand-in; [owner, 2026-11-19] catalogue picks (a new Abo model without a deploy) and the account's own thinking level, which rewrites the „pinned to high“ section; the same day raised to the headroom instead of the exact size, so a sentence no longer needs a hand edit here"
  },
  "scripts/concept-semester-sim.ts": {

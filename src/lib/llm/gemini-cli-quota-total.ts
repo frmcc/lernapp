@@ -28,7 +28,7 @@ export function quotaWindowKind(window: string | null): QuotaWindowKind | null {
   return /^\d+\s*h|session|sitzung|hour/i.test(window) ? "session" : null;
 }
 
-/** The Abo serves Gemini only; agy also lists the Claude and GPT group. By name or id: a display name („Argon“) need
+/** The Google subscription serves Gemini only; agy also lists the Claude and GPT group. By name or id: a display name („Argon“) need
  *  not say Gemini. */
 export function isGeminiQuotaLine(m: AboQuotaModel): boolean {
   return /gemini/i.test(`${m.label} ${m.id ?? ""}`);

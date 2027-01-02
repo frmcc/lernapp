@@ -9,9 +9,9 @@ One dispatcher: `src/lib/llm/gemini-retry.ts › generateContentWithRetry`.
 - The Abo is personal (root rule 2): an account may use it only when
   `src/lib/access/access.ts › accessFor` sets `subscriptionProvider` (own-models grant AND
   one of the owner's addresses), else the API serves it.
-- One source at a time, a subscription or the paid API (`src/lib/llm/ai-source.ts`): the default model's
-  provider. The API key comes from `src/lib/llm/gemini-api-key.ts › geminiClient`, never from the env
-  directly; it is never logged and never returned.
+- One source, a subscription or the paid API (`src/lib/llm/ai-source.ts`): the default model's provider; or both
+  subscriptions in turn (`src/lib/llm/subscription-pair.ts`), never with an API fallback. The API key comes from
+  `src/lib/llm/gemini-api-key.ts › geminiClient`, never from the env directly; it is never logged and never returned.
 - `subscriptionOnly` removes the API fallback — a step the Abo cannot serve FAILS, never
   billed. AND-ed with `subscriptionProvider`, it never bricks an account without one.
 - Metering trap: a failed Abo call is metered under the fallback model's name; trust
@@ -58,9 +58,9 @@ or its logins.
 
 ## Tests
 
-`apikey`, `cli`, `cliserial`, `catalogue`, `cliexact`, `clilogins`, `cliflow`, `cliquota`, `codex`, `muse`.
+`apikey`, `cli`, `cliserial`, `catalogue`, `cliexact`, `clilogins`, `cliflow`, `cliquota`, `codex`, `aipair`, `muse`.
 
 ## Deep dive
 
 `docs/llm-providers.md` (§1.1 floating pickers, "Catalogue picks", "Thinking level",
-§1.2 `subscriptionOnly`, §1.4 comparison, §1.5 ChatGPT-Abo, §2.1 logins).
+§1.2 `subscriptionOnly`, §1.4 comparison, §1.5 ChatGPT-Abo, §1.6 both in turn, §2.1 logins).

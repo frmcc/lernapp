@@ -15,6 +15,8 @@
 import { prisma } from "@/lib/db";
 import { geminiCliAllowedForUser, geminiCliConfigured } from "@/lib/llm/gemini-cli-agent";
 import { aiSourceOf } from "@/lib/llm/ai-source";
+import { CODEX_SLOTS } from "@/lib/llm/codex-login";
+import { pairLean, pairSideOut, type PairSide } from "@/lib/llm/subscription-pair";
 import { geminiCliLoginBenched, geminiCliLoginPool } from "@/lib/llm/gemini-cli-logins";
 import { geminiCliApiFallbackModel } from "@/lib/llm/gemini-cli-models";
 import { sessionsPerLogin } from "@/lib/llm/gemini-cli-runtime";
@@ -34,7 +36,7 @@ import {
 } from "@/lib/concepts/concept-team-queue";
 import { tidyRuns } from "@/lib/concepts/concept-team-stranded";
 import { heldGradesFirst } from "@/lib/concepts/concept-grade-hold";
-import { teamModelConfig, teamModelFor, type TeamModelConfig } from "@/lib/team/team-models";
+import { sideConfig, teamModelConfig, teamModelFor, type TeamModelConfig } from "@/lib/team/team-models";
 import { afterRecoveredFailures, createSourceReader, executeTask, type ExecOutcome, type SourceReader } from "@/lib/team/team-exec";
 import {
   acquireDrainer, drainerHolderId, heartbeat, readDrainer, registerLiveSlice, releaseDrainer, type DrainerLease,
@@ -65,24 +67,24 @@ export const YIELD_JOB_TYPES = ["quiz_generation", "grading", "concept_upload", 
 /** The lanes of one slice from the account's Abo pool (own logins before shared ones, as `geminiCliLoginPool` orders them): `width`
  *  lanes per login (P9i: `sessionsPerLogin()`; suites pass it) for the first `maxAboLanes` logins (it caps logins, not lanes),
  *  slot-major so the logins spread first and lane 0 is the first login's slot 0 (`laneAccepts`); one API lane (two when there is no
- *  Abo lane), and the code lane first (code steps unblock the others). */
-export function lanesFor(pool: readonly { id: string; email: string }[], team: ConceptPolicy["team"] = CONCEPT_POLICY.team, width = sessionsPerLogin()): LaneSpec[] {
+ *  Abo lane; with both subscriptions in use `chatgpt` lanes, the ChatGPT account's), and the code lane first (code steps unblock the others). */
+export function lanesFor(pool: readonly { id: string; email: string }[], team: ConceptPolicy["team"] = CONCEPT_POLICY.team, width = sessionsPerLogin(), chatgpt = 0): LaneSpec[] {
   const logins = pool.slice(0, Math.max(0, team.maxAboLanes));
   const slots = Number.isInteger(width) && width > 1 ? width : 1;
   const abo: LaneSpec[] = [];
   for (let slot = 0; slot < slots; slot++) {
     for (const l of logins) abo.push({ id: aboLaneId(l.id, slot), kind: "abo", loginId: l.id, email: l.email, index: abo.length });
   }
-  const api = Array.from({ length: abo.length ? 1 : 2 }, (_, index): LaneSpec => ({ id: apiLaneId(index), kind: "api", loginId: null, email: null, index }));
+  const api = Array.from({ length: chatgpt || (abo.length ? 1 : 2) }, (_, index): LaneSpec => ({ id: apiLaneId(index), kind: "api", loginId: null, email: null, index }));
   return [{ id: CODE_LANE_ID, kind: "code", loginId: null, email: null, index: 0 }, ...abo, ...api];
 }
 
 /** The lanes of the user's next slice: Abo lanes only when his team runs on the Abo (Settings › „KI“: on the API no call may use one, so
  *  the API keeps both lanes) and it may serve him (root rule 2); an empty pool gives none (it is refused, never borrowed). */
 export async function teamLanes(userId: string, team: ConceptPolicy["team"] = CONCEPT_POLICY.team, nowMs?: number): Promise<LaneSpec[]> {
-  const onAbo = aiSourceOf((await teamModelConfig(userId, nowMs)).defaultModel) === "abo";
+  const cfg = await teamModelConfig(userId, nowMs), onAbo = aiSourceOf(cfg.defaultModel) === "abo";
   const pool = onAbo && (await geminiCliAllowedForUser(userId)) ? await geminiCliLoginPool(geminiCliConfigured(), userId) : [];
-  return lanesFor(pool, team);
+  return lanesFor(pool, team, undefined, cfg.pairModel ? CODEX_SLOTS : 0);
 }
 
 // §2 One slice
@@ -96,6 +98,8 @@ export interface DrainOptions {
   lanes?: (userId: string) => Promise<LaneSpec[]>;
   modelConfig?: (userId: string, nowMs: number) => Promise<TeamModelConfig>;
   benched?: (loginId: string) => boolean;
+  /** With both subscriptions in use: is this side out while the other can serve, and which has clearly more left? */
+  pair?: { out: (userId: string, side: PairSide) => boolean; lean: (userId: string) => PairSide | null };
   holder?: string;
   /** Hand the rest to a new request (team-kick.ts › selfRekick); false = continue in-process. */
   rekick?: (userId: string, storedBaseUrl: string | null) => Promise<boolean>;
@@ -208,13 +212,18 @@ class Slice {
     this.scanCache = null;
   }
 
-  private async model(task: TaskRecord, now: number): Promise<string | null> {
+  /** The subscription a lane works on while both are in use; null for one source alone, and for the code lane. */
+  private side(lane: LaneSpec): PairSide | null {
+    return this.modelCfg?.pairModel && lane.kind !== "code" ? (lane.kind === "abo" ? "abo" : "codex") : null;
+  }
+
+  private async model(lane: LaneSpec, task: TaskRecord, now: number): Promise<string | null> {
     if (isCodeRole(task.role)) return null;
     if (!this.modelCfg) this.modelCfg = await (this.opts.modelConfig ?? teamModelConfig)(this.userId, now);
     const role = task.role as TeamRole;
     const entry = registryEntry(this.registry, role);
     const tier = task.tier ?? (entry?.kind === "llm" ? entry.mod.tierFor?.(task) : undefined) ?? ROLE_STATIC[role].tier;
-    return teamModelFor(role, tier, this.modelCfg);
+    return teamModelFor(role, tier, sideConfig(this.modelCfg, lane.kind === "abo" ? "abo" : "codex"));
   }
 
   private aboLanes(): LaneSpec[] {
@@ -222,6 +231,8 @@ class Slice {
   }
 
   private benched(lane: LaneSpec): boolean {
+    const side = this.side(lane);
+    if (side && (this.opts.pair?.out ?? pairSideOut)(this.userId, side)) return true;
     return lane.kind === "abo" && !!lane.loginId && (this.opts.benched ?? geminiCliLoginBenched)(lane.loginId);
   }
 
@@ -306,6 +317,7 @@ class Slice {
    *  login idled. Class 0, and any task while a call is crossed, keep the old rule. `pick` and `lookahead` share this rule. */
   private async wouldTake(lane: LaneSpec, task: ReadyTask, model: string | null, now: number): Promise<boolean> {
     if (this.benched(lane) || !(await this.accepts(lane, task, model, now))) return false;
+    if (await this.leftToOtherSide(lane, task, now)) return false;
     if (!prefersOtherLane(lane, task.avoidLoginId, this.aboLanes().length)) return true;
     const waits = task.priorityClass > PRIORITY_CLASS.interactive && this.crossed.size === 0;
     for (const other of this.aboLanes()) {
@@ -313,6 +325,19 @@ class Slice {
       if (await this.accepts(other, task, model, now)) return false;
     }
     return true;
+  }
+
+  /** Both subscriptions in use: background work goes to an idle lane of the one with clearly more quota left. While its lanes
+   *  are busy this one works too, so the two run side by side. An answer he waits for takes the first free lane. */
+  private async leftToOtherSide(lane: LaneSpec, task: ReadyTask, now: number): Promise<boolean> {
+    const side = this.side(lane);
+    if (!side || task.priorityClass <= PRIORITY_CLASS.interactive) return false;
+    const lean = (this.opts.pair?.lean ?? pairLean)(this.userId);
+    if (!lean || lean === side) return false;
+    for (const other of this.lanes) {
+      if (this.side(other) === lean && !this.busyLanes.has(other.id) && (await this.wouldTake(other, task, await this.model(other, task, now), now))) return true;
+    }
+    return false;
   }
 
   /* claiming */
@@ -363,7 +388,7 @@ class Slice {
     for (const t of await this.scan(now)) {
       // A coalesced sibling requeued by a call still reducing its other members waits for it.
       if (this.executing.has(t.id)) continue;
-      const model = await this.model(t, now);
+      const model = await this.model(lane, t, now);
       if (!(await this.wouldTake(lane, t, model, now))) continue;
       const deadlineMs = roleDeadlineMs(t.role);
       if (!launchAllowed(this.lease.sliceStartedAt, now, deadlineMs, this.team)) continue;
@@ -468,10 +493,9 @@ class Slice {
     if (reducible.some((t) => !this.reduceTried.has(t.id) && !this.executing.has(t.id))) out.launchable = out.acceptable = true;
     for (const t of await this.scan(now)) {
       if (out.launchable) return out;
-      const model = await this.model(t, now);
       let taken = false;
       for (const lane of this.lanes) {
-        if (!(await this.wouldTake(lane, t, model, now))) continue;
+        if (!(await this.wouldTake(lane, t, await this.model(lane, t, now), now))) continue;
         taken = out.acceptable = true;
         if (launchAllowed(this.lease.sliceStartedAt, now, roleDeadlineMs(t.role), this.team)) out.launchable = true;
       }

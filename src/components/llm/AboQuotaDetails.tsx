@@ -147,6 +147,10 @@ export function AboQuotaDetails({ aboQuota, language, showName }: AboQuotaDetail
 
   const count = total?.logins.length ?? 0;
   const others = total?.others ?? 0;
+  // With both subscriptions in use a row says whose quota it is: the same address can stand for a Google and a ChatGPT account.
+  const mixed = !!total?.logins.some((s) => s.login.provider === "chatgpt") && total.logins.some((s) => !s.login.provider);
+  const nameOf = (s: AboQuotaLoginShares, i: number) =>
+    `${mixed ? `${s.login.provider === "chatgpt" ? "ChatGPT" : "Google"} · ` : ""}${showName ? s.login.email : `${de ? "Konto" : "Account"} ${i + 1}`}`;
   return (
     <motion.div
       ref={(el) => {
@@ -167,7 +171,7 @@ export function AboQuotaDetails({ aboQuota, language, showName }: AboQuotaDetail
           {total && (
             <p className="text-[12px] text-ink-500 mt-1">
               {count === 1 ? (de ? "Ein Konto" : "One account") : de ? `${count} Konten zusammen` : `${count} accounts together`}
-              {others > 0 && (de ? ` · ${others} nicht mitgezählt (pausiert oder für ein anderes Konto)` : ` · ${others} not counted (paused or for another account)`)}
+              {others > 0 && (de ? ` · ${others} nicht mitgezählt (pausiert oder gerade nicht benutzt)` : ` · ${others} not counted (paused or not in use)`)}
             </p>
           )}
         </div>
@@ -186,7 +190,7 @@ export function AboQuotaDetails({ aboQuota, language, showName }: AboQuotaDetail
       {view?.unavailable && <p className="text-[12px] text-(--grade-fail-text) mt-3 break-words">{de ? "Logins nicht lesbar" : "Logins unreadable"}: {view.unavailable}</p>}
       {!total && loading && <p className="text-[12px] text-ink-500 mt-3">{de ? "Liest die Kontingente …" : "Reading the quotas …"}</p>}
       {total && count === 0 && !view?.unavailable && (
-        <p className="text-[12px] text-ink-500 mt-3">{de ? "Kein aktives Gemini-Abo-Konto für dieses Konto." : "No active Gemini subscription account for this account."}</p>
+        <p className="text-[12px] text-ink-500 mt-3">{de ? "Kein Abo-Konto, das die App gerade benutzt." : "No subscription account the app uses right now."}</p>
       )}
       {total && count > 0 && (
         <>
@@ -196,7 +200,7 @@ export function AboQuotaDetails({ aboQuota, language, showName }: AboQuotaDetail
           </div>
           <div className="mt-4 pt-3.5 border-t border-(--hairline)">
             {total.logins.map((s, i) => (
-              <LoginRow key={s.login.id} s={s} name={showName ? s.login.email : `${de ? "Konto" : "Account"} ${i + 1}`} now={now} de={de} language={language} />
+              <LoginRow key={s.login.id} s={s} name={nameOf(s, i)} now={now} de={de} language={language} />
             ))}
           </div>
         </>

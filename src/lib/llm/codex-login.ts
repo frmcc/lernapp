@@ -214,7 +214,7 @@ const nearRenewal = (home: CodexHome): boolean => {
   return until != null && until - Date.now() < RENEWAL_NEAR_MS;
 };
 
-const taken = (home: CodexHome): boolean => home.exclusive || home.active >= CODEX_SLOTS || (home.active > 0 && nearRenewal(home));
+const taken = (home: CodexHome, beside = false): boolean => home.exclusive || (!beside && home.active >= CODEX_SLOTS) || (home.active > 0 && nearRenewal(home));
 
 export interface CodexSlotOptions {
   throwIfCancelled?: () => Promise<void>;
@@ -222,12 +222,14 @@ export interface CodexSlotOptions {
   onQueued?: () => void;
   /** Do not wait: answer null instead. */
   noWait?: boolean;
+  /** A short question that runs no model (codex-quota.ts): it needs no free slot, only a sign-in nobody is renewing. */
+  beside?: boolean;
 }
 
 /** Runs `run` on the stored sign-in, at most CODEX_SLOTS at once and alone while its tokens are about to be renewed. */
 export async function withCodexSlot<T>(o: CodexSlotOptions, run: (home: CodexHome) => Promise<T>): Promise<T | null> {
   let home = await currentHome();
-  for (let told = false; taken(home);) {
+  for (let told = false; taken(home, o.beside);) {
     if (o.noWait) return null;
     if (!told) { told = true; o.onQueued?.(); }
     const here = home;

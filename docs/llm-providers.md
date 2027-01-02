@@ -13,7 +13,7 @@ are recorded so nobody has to rediscover them.
 
 One dispatcher — `generateContentWithRetry()` in `src/lib/llm/gemini-retry.ts` — picks
 a provider **per step** from the model id, and falls back to the paid Gemini API
-on *any* failure (never from the ChatGPT subscription, §1.5). A run therefore never dies on a provider; the worst case is
+on *any* failure (never from the ChatGPT subscription, §1.5, nor with both subscriptions in turn, §1.6). A run therefore never dies on a provider; the worst case is
 that it costs money — **unless the account carries the `subscriptionOnly` grant,
 which trades that guarantee the other way round.** See §1.2.
 
@@ -178,10 +178,26 @@ ChatGPT account.**
 * **What OpenAI says** (learn.chatgpt.com/docs/auth, 2027-01-02): API keys are the recommended way to automate; a ChatGPT
   sign-in is allowed for trusted private automation, on one machine. So: the owner's own account on his own server, never shared.
   The quota is the one his ChatGPT uses (a 5-hour window, on some plans a weekly one).
-* **Left on the Google subscription:** Merkbilder (`src/lib/concepts/concept-image-store.ts › imageSettings`) and the quota display.
-  An OpenAI API key is no source of this app.
+* **The quota** is read before it runs out: `codex app-server` names both windows with their resets, runs no model and spends
+  nothing (`src/lib/llm/codex-quota.ts`). It is one more account in the sidebar meter.
+* **Left on the Google subscription:** Merkbilder (`src/lib/concepts/concept-image-store.ts › imageSettings`). An OpenAI API key is
+  no source of this app.
 
 Logs: `[Codex] … served by …`. Suite: `npm run test:codex`.
+
+### 1.6 Both subscriptions in turn
+„Beide Abos“ in Settings › „KI“: a Google default model with a ChatGPT one beside it (`AppConfig.aiPairModel`,
+`src/lib/llm/ai-source.ts › aiChoiceOf`). The rules stand in the head of `src/lib/llm/subscription-pair.ts`:
+
+* **The queue** has the lanes of both, so they work side by side (`src/lib/team/team-drain.ts › teamLanes`). Background work is
+  left to an idle lane of the side with clearly more quota (`› leanOf`); a side that is out takes nothing.
+* **Any single call** goes to the side with clearly more left, else in turn. If that side cannot serve it, the other takes the
+  same call at once; no paid API ever does, whatever `subscriptionOnly` says. With both out, the failure names both resets and
+  the queue waits for the sooner.
+* **Models:** „Modell für alles“ once per side. A pick for one task counts on the side its model belongs to.
+* **One account signed out or refused:** the other serves alone.
+
+Logs: `[pair] … handing the call to …`. Suite: `npm run test:aipair`.
 
 ### Argon — a pick at `low`, and Flash's stand-in (both ways)
 [owner, 2026-11-06] **Gemini 4 Argon is a tier of its own:** `gemini-cli-argon-latest` („Argon
