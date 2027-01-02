@@ -84,8 +84,8 @@ alone on its own minutes; its sources run through the team upload, its Runden th
 writes for it. Step 1 of three is built, one migration (20261130120000_concept_project), no new prompt or role; the task
 is stored but no agent reads it yet (`docs/concepts-project.md`).
 
-**Merkbilder** (owner, 2026-12-11): visual mnemonics generated through headless `agy` (`image-generator` / Nano Banana)
-strictly on the personal Gemini-Abo (zero paid API fallback). One Merkbild per Kern concept is armed when a team upload
+**Merkbilder** (owner, 2026-12-11): visual mnemonics drawn by headless `agy` (Nano Banana) or the Codex CLI
+strictly on a personal subscription (zero paid API fallback). One Merkbild per Kern concept is armed when a team upload
 closes, plus manual create/regenerate in the Bibliothek; revealed under slide citations after answering in a Runde and
 inside concept cards under the due veil. A switch in Settings › „Erweitert“ turns them off
 (`docs/concepts-merkbild.md`; migration `20261211160000_concept_images`).
@@ -218,7 +218,7 @@ covers its tables (`scripts/backup-turso.ts › TABLES`).
 | `docs/concepts-lead.md` | the head tutor (the team lead): the nightly brief code counts, the one call that reads it, its notes on the Heute desk, what keeps years of nights from piling up |
 | `docs/concepts-project.md` | Referat projects: a project is a module of its own — its section, its sources through the team upload, its own minutes and Runden, the plan's scope that keeps it out of Heute, the night's needs for it; what is built (step 1) and what is not (the Rahmen, presenting) |
 | `docs/concepts-sprint.md` | „Klausur-Sprint“ per module: nothing until 30 days before its exam, then planned alone with no minute limit, what carries the exam first; the simulator's numbers |
-| `docs/concepts-merkbild.md` | Merkbilder (visual mnemonics via Nano Banana on the personal Gemini-Abo): upload arming, Abo-only sweep, private serving, Runde reveal and Bibliothek card view |
+| `docs/concepts-merkbild.md` | Merkbilder (visual mnemonics on the personal Gemini- or ChatGPT-Abo): upload arming, Abo-only sweep, private serving, Runde reveal and Bibliothek card view |
 | `docs/concepts-items-suites.md` | what the item suites pin |
 
 ## §3–§7 moved

@@ -227,6 +227,10 @@
     "sha256": "f8ab4d9ccf5077a59085dc818d4c7824e1c17182d224357c93fcfa9f4e4b4f12",
     "bytes": 1117
   },
+  "QUIZ_PROMPTS_DE.merkbild_picture": {
+    "sha256": "d39c960afe56918874f1b7b8d49c405f7b23340ce56f354c810773f2a1616344",
+    "bytes": 920
+  },
   "QUIZ_PROMPTS_EN.concept_attach": {
     "sha256": "5518cbdfa793db60c1636ebca0451a9c109b0452b789b5a529a7ffcb7fc26af7",
     "bytes": 4787
@@ -399,6 +403,10 @@
     "sha256": "85ae0c8338c1f1a38780816a3de3c86f5589a7bc84c83785e10a54b072e66c6a",
     "bytes": 1007
   },
+  "QUIZ_PROMPTS_EN.merkbild_picture": {
+    "sha256": "ebeb4f7b8bd8e91aec1e61b6563afcd0b5d4e67ed828936d609862cdd1b2fa0d",
+    "bytes": 845
+  },
   "STUDENT_CONTEXT_DE": {
     "sha256": "8488e4464346730cde22c96d1ff8fc723d3e79f42f6fc4b986657b1022b79714",
     "bytes": 1380
@@ -472,20 +480,20 @@
     "bytes": 818
   },
   "quizPromptsFor(\"englisch\")": {
-    "sha256": "b474dff7b11ea4e706b7638e0e5326878accbb8256f5d3beae9de01d07ea916b",
-    "bytes": 251227
+    "sha256": "58bcbf03aef3d9faae3e2e77ecc085882f2f8afa63eea127cd3ae20c88f43a9f",
+    "bytes": 252180
   },
   "quizPromptsFor(\"english\")": {
-    "sha256": "3f479e599e0991ce22e4ae52907c706be4b70dc1ae71aed16f6194f3d1935966",
-    "bytes": 237079
+    "sha256": "22e0215c23d215fcb0375a766ebcedfad95e236697020638447f6bf4cc252a98",
+    "bytes": 237959
   },
   "quizPromptsFor(\"german\")": {
-    "sha256": "b474dff7b11ea4e706b7638e0e5326878accbb8256f5d3beae9de01d07ea916b",
-    "bytes": 251227
+    "sha256": "58bcbf03aef3d9faae3e2e77ecc085882f2f8afa63eea127cd3ae20c88f43a9f",
+    "bytes": 252180
   },
   "quizPromptsFor(\"klingonisch\")": {
-    "sha256": "b474dff7b11ea4e706b7638e0e5326878accbb8256f5d3beae9de01d07ea916b",
-    "bytes": 251227
+    "sha256": "58bcbf03aef3d9faae3e2e77ecc085882f2f8afa63eea127cd3ae20c88f43a9f",
+    "bytes": 252180
   },
   "studentContextFor(\"englisch\")": {
     "sha256": "8488e4464346730cde22c96d1ff8fc723d3e79f42f6fc4b986657b1022b79714",

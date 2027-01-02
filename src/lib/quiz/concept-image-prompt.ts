@@ -1,4 +1,4 @@
-// Konzept-Lernen × Merkbilder (docs/concepts-merkbild.md): composes the headless `agy` prompt
+// Konzept-Lernen × Merkbilder (docs/concepts-merkbild.md): composes the two prompts (Google's agy, ChatGPT)
 // for one concept's Merkbild from its verified/teachable facts (or legacy card fallback) using
 // `src/lib/prompts/quiz-merkbild-concept.prompt.ts › MERKBILD_CONCEPT`. Lives in `src/lib/quiz/` because only
 // quiz may import `src/lib/prompts/`. No model call, no DB write.
@@ -20,7 +20,10 @@ export interface MerkbildBriefInput {
 }
 
 export interface MerkbildBrief {
+  /** For Google's agy. */
   prompt: string;
+  /** For ChatGPT's image tool: the same picture, without agy's orders. */
+  picturePrompt: string;
   altText: string;
 }
 
@@ -66,7 +69,7 @@ export function legacyCardFactLines(card: string | null | undefined): string[] {
   return out;
 }
 
-/** Fill the bilingual `merkbild_concept` prompt template in one pass (no recursive placeholder expansion). */
+/** Fill the bilingual `merkbild_concept` and `merkbild_picture` templates, each in one pass (no recursive placeholder expansion). */
 export function merkbildPromptFor(input: MerkbildBriefInput, language: string | undefined): MerkbildBrief {
   const en = language === "english";
   const concept = oneLine(input.concept) || (en ? "Concept" : "Konzept");
@@ -88,10 +91,10 @@ export function merkbildPromptFor(input: MerkbildBriefInput, language: string | 
     LECTURE: lecture,
     FACTS: factsBlock,
   };
-  const template = quizPromptsFor(en ? "english" : "german").merkbild_concept;
-  const prompt = template.replace(/\{\{([A-Z]+)\}\}/g, (_m, key: string) => values[key] ?? "");
+  const templates = quizPromptsFor(en ? "english" : "german");
+  const fill = (template: string) => template.replace(/\{\{([A-Z]+)\}\}/g, (_m, key: string) => values[key] ?? "");
   const altText = trimText(en ? `Memory image: ${concept}` : `Merkbild: ${concept}`, ALT_MAX_CHARS);
-  return { prompt, altText };
+  return { prompt: fill(templates.merkbild_concept), picturePrompt: fill(templates.merkbild_picture), altText };
 }
 
 const TIER_ORDER: Record<string, number> = { T1: 0, T2: 1, T3: 2 };

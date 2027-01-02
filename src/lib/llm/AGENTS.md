@@ -40,8 +40,8 @@ One dispatcher: `src/lib/llm/gemini-retry.ts › generateContentWithRetry`.
   server login's address, removal and the quota benches: `docs/llm-providers.md` §2.1.
 - No API key in agy's env (the CLI would bill it).
 - Token logins are Linux-only: the Mac never reads or mints them.
-- ChatGPT-Abo (`codex-*`, `docs/llm-providers.md` §1.5): same personal gate, NO API fallback ever; the CLI gets no tool and no
-  secret (`src/lib/llm/codex-config.ts`), its version is pinned in the `Dockerfile`; a refresh token counts once, so every run goes
+- ChatGPT-Abo (`codex-*`, `docs/llm-providers.md` §1.5): same personal gate, NO API fallback ever; the CLI gets no secret and no
+  tool (`src/lib/llm/codex-config.ts`; a picture's run its image tool, `src/lib/llm/codex-image.ts`), its version is pinned in the `Dockerfile`; a refresh token counts once, so every run goes
   through `src/lib/llm/codex-login.ts › withCodexSlot`.
 - Muse (`muse-*`, `docs/llm-providers.md` §1.3): not offered in this copy; effort pinned
   in `src/lib/llm/muse-models.ts › MUSE_EFFORT`.
@@ -58,7 +58,7 @@ or its logins.
 
 ## Tests
 
-`apikey`, `cli`, `cliserial`, `catalogue`, `cliexact`, `clilogins`, `cliflow`, `cliquota`, `codex`, `aipair`, `muse`.
+`apikey`, `cli`, `cliserial`, `catalogue`, `cliexact`, `clilogins`, `cliflow`, `cliquota`, `codex`, `codexpicture`, `aipair`, `muse`.
 
 ## Deep dive
 

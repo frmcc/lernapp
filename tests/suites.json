@@ -1570,6 +1570,16 @@
    "needs": [],
    "timing": false,
    "group": "unit"
+  },
+  {
+   "alias": "codexpicture",
+   "files": [
+    "tests/test-codex-picture.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
   }
  ]
 }

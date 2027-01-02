@@ -49,6 +49,7 @@ import { CONCEPT_TRANSCRIBE } from "./quiz-concept-transcribe.prompt";
 import { CONCEPT_TUTOR } from "./quiz-concept-tutor.prompt";
 import { CONCEPT_VERIFY } from "./quiz-concept-verify.prompt";
 import { MERKBILD_CONCEPT } from "./quiz-merkbild-concept.prompt";
+import { MERKBILD_PICTURE } from "./quiz-merkbild-picture.prompt";
 import { STUDENT_CONTEXT } from "./quiz-student-context.prompt";
 
 export const STUDENT_CONTEXT_DE = STUDENT_CONTEXT.de;
@@ -115,6 +116,7 @@ export const QUIZ_PROMPTS_DE = {
   // 2026-12-11: Merkbild brief for one concept — passed to headless `agy` (`image-generator` subagent / Nano Banana)
   // via src/lib/quiz/concept-image-prompt.ts › merkbildPromptFor (not `concept_*`: outside the team role flow map).
   merkbild_concept: MERKBILD_CONCEPT.de,
+  merkbild_picture: MERKBILD_PICTURE.de,
 };
 
 export const STUDENT_CONTEXT_EN = STUDENT_CONTEXT.en;
@@ -163,6 +165,7 @@ export const QUIZ_PROMPTS_EN: typeof QUIZ_PROMPTS_DE = {
   concept_tutor: CONCEPT_TUTOR.en,
   concept_follow_author: CONCEPT_FOLLOW_AUTHOR.en,
   merkbild_concept: MERKBILD_CONCEPT.en,
+  merkbild_picture: MERKBILD_PICTURE.en,
 };
 
 export function quizPromptsFor(language: string) {

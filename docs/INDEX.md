@@ -14,7 +14,7 @@ The closed vocabulary (`tests/guards/domains.json`). One word per product area, 
 | explainer | the Konzept-Lernen flow map (pinned, not yet drawn; v1's Settings explainer left 2026-11-29) | ✓ | — | — | conceptflow | — |
 | grading | Bewertung: the ladder's grader, the team's graders, the result card | ✓ | ✓ | concepts/grade, grade/shortcut (410 stub) | conceptgrade, conceptbatch, teamgrading | `src/lib/grading/AGENTS.md` |
 | jobs | BackgroundJob stop/heartbeat, NDJSON streams, task tray, Warteschlange | ✓ | ✓ | jobs/cancel, debug/llm-calls | cancel, heartbeat | — |
-| llm | LLM dispatch, Gemini-Abo (agy), ChatGPT-Abo (Codex) and Muse (Meta API) providers, logins, models | ✓ | ✓ | admin/cli-logins, admin/codex-login | cli, cliserial, catalogue, clilogins, cliflow, codex, aipair, muse | `src/lib/llm/AGENTS.md` |
+| llm | LLM dispatch, Gemini-Abo (agy), ChatGPT-Abo (Codex) and Muse (Meta API) providers, logins, models | ✓ | ✓ | admin/cli-logins, admin/codex-login | cli, cliserial, catalogue, clilogins, cliflow, codex, codexpicture, aipair, muse | `src/lib/llm/AGENTS.md` |
 | platform | file storage, secret sealing | ✓ | — | — | — | — |
 | prompts | all server prompt text | ✓ | — | — | parity, prompts, snapshot | `src/lib/prompts/AGENTS.md` |
 | quiz | Konzept-Lernen's generation (ladder upload and writer, team roles), the answer card | ✓ | ✓ | quiz, quiz/submit (410 stubs) | conceptparse, teamupload | `src/lib/quiz/AGENTS.md` |

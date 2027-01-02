@@ -1,5 +1,5 @@
 // Both subscriptions in turn („Beide Abos“ in Settings › „KI“): which of the two serves a call, by what is left of each, and
-// the hand-over when one cannot. Callers: gemini-retry.ts, the team queue (team-drain.ts). Server only. Suite: aipair.
+// the hand-over when one cannot. Callers: gemini-retry.ts, team-drain.ts, subscription-picture.ts. Server only. Suite: aipair.
 import { prisma } from "@/lib/db";
 import { PipelineCancelledError } from "@/lib/jobs/pipeline-cancel";
 import { aiChoiceOf } from "./ai-source";
@@ -53,9 +53,14 @@ function stateOf(userId: string): UserState {
   return state;
 }
 
+/** What is known about a side from its pictures says nothing about its texts, and the other way round: Google counts the
+ *  two apart. So pictures keep a state of their own. */
+const pictureKey = (userId: string): string => `${userId}/pictures`;
+
 /** He signed in, signed out or chose anew: nothing known before counts. */
 export function forgetSubscriptionPair(userId: string): void {
   users.delete(userId);
+  users.delete(pictureKey(userId));
 }
 
 /** The account's two subscriptions; null when it does not run on both. */
@@ -156,15 +161,18 @@ export interface PairCall {
   /** The caller chose the side itself (a lane of the team queue): start with the side `modelName` belongs to. */
   keepSide?: boolean;
   stepLabel: string;
+  /** A picture, not a text (`pictureKey`). */
+  picture?: boolean;
 }
 
 /** Serves one call on the two subscriptions: `call` runs it on the model it is given. */
 export async function serveOnPair<T>(pair: SubscriptionPair, p: PairCall, call: (modelName: string) => Promise<T>): Promise<T> {
-  const state = stateOf(p.userId);
+  const key = p.picture ? pictureKey(p.userId) : p.userId;
+  const state = stateOf(key);
   const given: PairSide = isCodexModel(p.modelName) ? "codex" : "abo";
   const models = { ...pair, ...(pair[given] ? { [given]: p.modelName } : {}) };
   const wanted = p.keepSide ? given : pairLean(p.userId) ?? (state.last ? other(state.last) : given);
-  const order = (pairSideOut(p.userId, wanted) ? [other(wanted), wanted] : [wanted, other(wanted)]).filter((side) => models[side]);
+  const order = (pairSideOut(key, wanted) ? [other(wanted), wanted] : [wanted, other(wanted)]).filter((side) => models[side]);
   if (!order.length) return call(p.modelName);
   const failed: { side: PairSide; err: unknown; text: string }[] = [];
   for (const side of order) {

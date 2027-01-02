@@ -138,6 +138,8 @@ export interface CodexHome {
   /** The auth.json as the database holds it. */
   stored: string;
   active: number;
+  /** Those of `active` that hold no slot (CodexSlotOptions.beside). */
+  beside: number;
   exclusive: boolean;
   /** Settings shows this sign-in as refused. */
   refused: boolean;
@@ -178,7 +180,7 @@ async function currentHome(): Promise<CodexHome> {
     if (!tokenLoginsEnabled() || !text || !row?.codexLoginId) throw new CodexGenerationError("plan", "subscription provider not available: no ChatGPT account is signed in (Settings › „KI“)");
     let home = state.homes.get(row.codexLoginId);
     if (!home) {
-      home = { loginId: row.codexLoginId, dir: await makeCodexHome(), stored: "", active: 0, exclusive: false, refused: false, dropped: false, waiting: new Set() };
+      home = { loginId: row.codexLoginId, dir: await makeCodexHome(), stored: "", active: 0, beside: 0, exclusive: false, refused: false, dropped: false, waiting: new Set() };
       state.homes.set(home.loginId, home);
     }
     home.refused = !!row.codexError;
@@ -214,7 +216,7 @@ const nearRenewal = (home: CodexHome): boolean => {
   return until != null && until - Date.now() < RENEWAL_NEAR_MS;
 };
 
-const taken = (home: CodexHome, beside = false): boolean => home.exclusive || (!beside && home.active >= CODEX_SLOTS) || (home.active > 0 && nearRenewal(home));
+const taken = (home: CodexHome, beside = false): boolean => home.exclusive || (!beside && home.active - home.beside >= CODEX_SLOTS) || (home.active > 0 && nearRenewal(home));
 
 export interface CodexSlotOptions {
   throwIfCancelled?: () => Promise<void>;
@@ -222,7 +224,8 @@ export interface CodexSlotOptions {
   onQueued?: () => void;
   /** Do not wait: answer null instead. */
   noWait?: boolean;
-  /** A short question that runs no model (codex-quota.ts): it needs no free slot, only a sign-in nobody is renewing. */
+  /** Needs no free slot and takes none, only a sign-in nobody is renewing: a question that runs no model (codex-quota.ts),
+   *  a picture (codex-image.ts). */
   beside?: boolean;
 }
 
@@ -243,6 +246,7 @@ export async function withCodexSlot<T>(o: CodexSlotOptions, run: (home: CodexHom
     if (home.dropped) home = await currentHome();
   }
   home.active++;
+  if (o.beside) home.beside++;
   home.exclusive = nearRenewal(home);
   let syncing: Promise<void> = Promise.resolve();
   const sync = () => { syncing = syncing.then(() => keepRenewedAuth(home)).catch((err) => console.warn("[Codex] could not store the renewed sign-in:", err instanceof Error ? err.message : err)); return syncing; };
@@ -253,6 +257,7 @@ export async function withCodexSlot<T>(o: CodexSlotOptions, run: (home: CodexHom
     clearInterval(timer);
     await sync();
     home.active--;
+    if (o.beside) home.beside--;
     home.exclusive = false;
     if (home.dropped) dropHome(home);
     for (const wake of [...home.waiting]) wake();

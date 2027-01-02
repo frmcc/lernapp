@@ -50,7 +50,7 @@ The UI is German; code and docs are English. Each term: meaning · domain · anc
 - **Konzept · Rang A/B/C · Stufe 1–5** — Konzept-Lernen's ladder engine: the concept is the scheduled
   card, a question only renders it; Rang A is scheduled, B/C ride along inside A questions
   until promoted. concepts · `src/lib/concepts/concept-ladder.ts › applyRankCap`.
-- **Merkbild** — a concept's visual mnemonic generated via headless `agy` (`image-generator` / Nano Banana)
+- **Merkbild** — a concept's visual mnemonic drawn by headless `agy` (Nano Banana) or the Codex CLI
   strictly on the personal Gemini-Abo; revealed alongside slide citations after answering in a Runde and inside
   concept cards under the due veil. concepts · `src/lib/concepts/concept-image-store.ts › armUploadImages`;
   `docs/concepts-merkbild.md`.

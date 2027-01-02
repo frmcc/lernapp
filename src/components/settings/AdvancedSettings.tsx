@@ -75,8 +75,8 @@ export function AdvancedSettings({
               language={language}
               label={de ? "Merkbilder umschalten" : "Toggle memory images"}
               hint={de
-                ? "Zu jedem wichtigen Konzept eine kleine Zeichnung, die beim Merken hilft: nach deiner Antwort und in der Bibliothek. Gezeichnet wird nur über das Google-Abo, das kostet etwas von seinem Kontingent. Aus: Es entstehen keine neuen, und die vorhandenen sind ausgeblendet, bis du sie wieder einschaltest."
-                : "A small drawing for every key concept that helps you remember it: after your answer and in the library. They are drawn on the Google subscription only and use some of its quota. Off: no new ones are made, and the existing ones are hidden until you switch them back on."}
+                ? "Zu jedem wichtigen Konzept eine kleine Zeichnung, die beim Merken hilft: nach deiner Antwort und in der Bibliothek. Gezeichnet wird nur über dein Abo (Google oder ChatGPT), das kostet etwas von seinem Kontingent, bei ChatGPT deutlich mehr als ein Text. Aus: Es entstehen keine neuen, und die vorhandenen sind ausgeblendet, bis du sie wieder einschaltest."
+                : "A small drawing for every key concept that helps you remember it: after your answer and in the library. They are drawn on your subscription only (Google or ChatGPT) and use some of its quota, on ChatGPT clearly more than a text does. Off: no new ones are made, and the existing ones are hidden until you switch them back on."}
             />
           )}
 

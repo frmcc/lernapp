@@ -52,7 +52,7 @@ const REASONS: Readonly<Record<ConceptImageActionReason, readonly [string, strin
   up_to_date: ["Merkbild ist schon da", "Memory image is already there", false],
   in_progress: ["Merkbild wird schon erstellt", "Memory image is already being created", false],
   not_found: ["Nicht gefunden", "Not found", true],
-  no_abo: ["Merkbilder laufen nur über das persönliche Gemini-Abo.", "Memory images only run on the personal Gemini subscription.", true],
+  no_abo: ["Merkbilder laufen nur über ein Abo (Google oder ChatGPT).", "Memory images only run on a subscription (Google or ChatGPT).", true],
   off: ["Merkbilder sind ausgeschaltet (Einstellungen › Erweitert).", "Memory images are switched off (Settings › Advanced).", true],
 };
 const isReason = (r: unknown): r is ConceptImageActionReason =>

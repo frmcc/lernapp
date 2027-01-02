@@ -110,6 +110,7 @@
 | setupstatus | unit | tests/test-setup-status.ts | — | — | no |
 | codex | unit | tests/test-codex.ts | — | — | no |
 | aipair | unit | tests/test-ai-pair.ts | — | — | no |
+| codexpicture | unit | tests/test-codex-picture.ts | — | — | no |
 
 ## Scripts
 
@@ -238,7 +239,7 @@
 | AUTH_SECRET | src/lib/reviews/calendar-token.ts | no |
 | BACKUP_DIR | scripts/backup-turso.ts scripts/restore-turso.ts | no |
 | CALENDAR_TOKEN_SECRET | src/lib/reviews/calendar-token.ts | no |
-| CODEX_HOME | tests/test-codex.ts | no |
+| CODEX_HOME | tests/test-codex-picture.ts tests/test-codex.ts | no |
 | CONCEPT_TEAM_BASE_URL | src/lib/team/team-kick.ts | yes |
 | CONCEPT_TEAM_FAKE_FILE | src/lib/llm/ai-setup.ts src/lib/team/team-fake.ts | no |
 | CONCEPT_TEAM_SECRET | src/app/api/concepts/team/drain/route.ts src/lib/team/team-kick.ts tests/test-team-tick-gate-2.ts | yes |
@@ -277,7 +278,7 @@
 | NEXTAUTH_URL | scripts/setup-stripe.js src/app/api/checkout/route.ts src/app/api/concepts/obsidian/route.ts +1 | yes |
 | NEXT_PHASE | src/app/api/checkout/route.ts src/app/api/webhook/stripe/route.ts | no |
 | NODE_ENV | scripts/concept-team-walk-env.ts src/lib/db.ts src/lib/llm/ai-setup.ts +2 | no |
-| PATH | scripts/gemini-abo-relay.ts scripts/setup-status.mjs tests/test-ai-pair.ts +11 | no |
+| PATH | scripts/gemini-abo-relay.ts scripts/setup-status.mjs tests/test-ai-pair.ts +12 | no |
 | PUBLIC_ORIGIN | scripts/setup-stripe.js | no |
 | REF_SHA | scripts/locate-range.ts | no |
 | SERVICE_ROLE | src/lib/platform/service-role.ts tests/test-concept-merkbild.ts tests/test-team-tick-gate-2.ts | no |

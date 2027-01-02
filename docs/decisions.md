@@ -265,5 +265,6 @@ Same day, owner: „ich kann chatgpt und antigravity theoretisch gleichzeitig ha
 auch gut gelesen werden“. So „Beide Abos“ (§1.6): lanes of both side by side in the queue, each call handed over when one cannot, the
 ChatGPT quota in the meter. Work follows what is left, not a strict one-two: strict turns would stop at the smaller quota.
 
-Left out: an OpenAI API key as a source (a provider of its own with prices and metering; not asked for in that word), pictures on
-ChatGPT, a thinking level of one's own there.
+Left out: an OpenAI API key as a source (a provider of its own with prices and metering; not asked for in that word), a
+thinking level of one's own on ChatGPT. Pictures were left out as well until the owner said „codex macht auch Fotos“ (same day): they
+follow the source now (`docs/concepts-merkbild.md`).

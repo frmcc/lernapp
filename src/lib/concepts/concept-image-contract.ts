@@ -36,7 +36,7 @@ export interface ConceptImageView {
 
 /** `GET /api/concepts/images`. */
 export interface ConceptImagesResponse {
-  /** Whether pictures can be made: the personal subscription, chosen as the AI source, and „Merkbilder“ on. */
+  /** Whether pictures can be made: a personal subscription, chosen as the AI source, and „Merkbilder“ on. */
   enabled: boolean;
   /** conceptId → its Merkbild row. */
   images: Record<string, ConceptImageView>;
