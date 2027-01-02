@@ -5,6 +5,8 @@ import { authOptions } from "@/lib/auth";
 import { accessFor } from "@/lib/access/access";
 import { isEffortEntry, parseStepModels } from "@/lib/llm/step-models";
 import { aiSourceOf, picksForSource } from "@/lib/llm/ai-source";
+import { codexAllowedForUser } from "@/lib/llm/codex-login";
+import { CODEX_MODELS } from "@/lib/llm/codex-models";
 import { geminiCliAllowedForUser } from "@/lib/llm/gemini-cli-agent";
 import { isExactAboModel } from "@/lib/llm/gemini-cli-exact";
 import { aboExtraModelIds } from "@/lib/llm/gemini-cli-exact-store";
@@ -176,7 +178,9 @@ export async function POST(req: NextRequest) {
         // …and the catalogue picks switched on in Settings › „KI“ (gemini-cli-exact.ts).
         ...(await geminiCliAllowedForUser(session.user.id)
           ? [...GEMINI_CLI_MODELS.map((m) => m.id), ...Object.keys(SUBSCRIPTION_MODEL_UPGRADES), ...(await aboExtraModelIds())]
-          : [])];
+          : []),
+        // The ChatGPT subscription's: the same personal gate.
+        ...(await codexAllowedForUser(session.user.id) ? CODEX_MODELS.map((m) => m.id) : [])];
       const entries = Object.entries(stepModels as Record<string, unknown>);
       if (entries.length > 200) {
         return NextResponse.json({ error: "too many steps" }, { status: 400 });

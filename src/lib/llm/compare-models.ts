@@ -2,8 +2,8 @@
 // served it, on which provider and login. Born as comparison mode's model list and run summaries; that mode left with
 // v1 on 2026-11-29 (docs/decisions.md), the dispatcher (src/lib/llm/gemini-retry.ts) still reports each call this way.
 
-/** The three providers a step can be served by. */
-export type CompareProvider = "api" | "abo" | "muse";
+/** The four providers a step can be served by. */
+export type CompareProvider = "api" | "abo" | "codex" | "muse";
 
 /** One model call inside a lane, as the dispatcher saw it served
  *  (src/lib/llm/compare-lanes.ts › noteLaneCall). */

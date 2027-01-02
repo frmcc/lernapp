@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { isAdminEmail } from "@/lib/access/admin";
 import { SOURCE_MODEL, aiSourceOf, isAiSource, picksForSource } from "@/lib/llm/ai-source";
 import { sourceReady } from "@/lib/llm/ai-setup";
+import { codexLoginView } from "@/lib/llm/codex-login";
 import {
   checkGeminiApiKey, checkStoredGeminiApiKey, geminiApiKeyView, normalizeApiKey, removeGeminiApiKey, saveGeminiApiKey,
 } from "@/lib/llm/gemini-api-key";
@@ -17,13 +18,15 @@ import { kickOrigin, resumeAfterAiSetup } from "@/lib/team/team-kick";
 import { forgetTeamModelConfig } from "@/lib/team/team-models";
 
 // Owner-only (ADMIN_EMAILS): Settings › „KI“ — which AI the app runs on, and the paid API's key.
-//   GET                               → the source, the models, whether a key is stored, the Google logins, the model list
-//   { action: "set_source", source }  → run on the subscription ("abo") or the paid API ("api"); 409 while it is not ready
+//   GET                               → the source, the models, whether a key is stored, the sign-ins, the model list
+//   { action: "set_source", source }  → run on the Google subscription ("abo"), the ChatGPT subscription
+//                                       ("codex") or the paid API ("api"); 409 while it is not ready
 //   { action: "save_key", key }       → check the key with Google (free), then store it sealed
 //   { action: "check_key" }           → check the stored key
 //   { action: "remove_key" }          → forget it
 // The key goes in and never comes back out: every answer says only whether there is one (src/lib/llm/gemini-api-key.ts).
-// Errors are codes; the view words them in his language. The Google logins have their own route (api/admin/cli-logins).
+// Errors are codes; the view words them in his language. The sign-ins have their own routes (api/admin/cli-logins,
+// api/admin/codex-login).
 
 async function owner(): Promise<{ userId: string } | null> {
   const session = await getServerSession(authOptions);
@@ -31,14 +34,15 @@ async function owner(): Promise<{ userId: string } | null> {
 }
 
 async function view(userId: string) {
-  const [config, key, logins, models] = await Promise.all([
+  const [config, key, logins, codex, models] = await Promise.all([
     prisma.appConfig.findUnique({ where: { userId }, select: { aiModel: true, stepModels: true } }),
     geminiApiKeyView(),
     geminiCliLoginsView(geminiCliBuiltinSource()),
+    codexLoginView(),
     aboModelConfig(),
   ]);
   const aiModel = config?.aiModel ?? DEFAULT_MODEL;
-  return { source: aiSourceOf(aiModel), aiModel, stepModels: parseStepModels(config?.stepModels), key, logins, picks: models.picks, hidden: models.hidden };
+  return { source: aiSourceOf(aiModel), aiModel, stepModels: parseStepModels(config?.stepModels), key, logins, codex, picks: models.picks, hidden: models.hidden };
 }
 
 export async function GET() {

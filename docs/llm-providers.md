@@ -13,7 +13,7 @@ are recorded so nobody has to rediscover them.
 
 One dispatcher — `generateContentWithRetry()` in `src/lib/llm/gemini-retry.ts` — picks
 a provider **per step** from the model id, and falls back to the paid Gemini API
-on *any* failure. A run therefore never dies on a provider; the worst case is
+on *any* failure (never from the ChatGPT subscription, §1.5). A run therefore never dies on a provider; the worst case is
 that it costs money — **unless the account carries the `subscriptionOnly` grant,
 which trades that guarantee the other way round.** See §1.2.
 
@@ -21,6 +21,7 @@ which trades that guarantee the other way round.** See §1.2.
 |---|---|---|---|
 | `gemini-*` | Official Gemini API | user credits (`src/lib/billing/metering.ts › MODEL_PRICING`) | none |
 | `gemini-cli-*` | Owner's **Google AI Pro** subscription via the Antigravity CLI (`agy`) | 0 credits | `subscriptionProvider`: the own-models grant (`modelOverride`) AND one of the owner's addresses (`GEMINI_SUBSCRIPTION_EMAILS`, empty = `ADMIN_EMAILS`) |
+| `codex-*` | Owner's **ChatGPT** subscription via OpenAI's Codex CLI (`codex`) | 0 credits | the same `subscriptionProvider` (§1.5) |
 | `muse-*` | **Muse Spark** via the Meta Model API, Contributor tier | user credits, Muse rate | not offered in this copy (§1.3) |
 
 ### 1.1 Both pickers FLOAT — but only one of them gets it for free
@@ -150,6 +151,37 @@ Muse per step when that matters.
 It ran only on v1's uploads and gradings and left with v1 on 2026-11-29 (the original project's archive). Its lane
 context stays in `src/lib/llm/compare-lanes.ts`: the dispatcher reports each served call into it, and the team-lanes
 suite opens one to see which model served a call.
+
+### 1.5 The ChatGPT subscription — OpenAI's Codex CLI
+The third source in Settings › „KI“: everything the app runs goes to the owner's ChatGPT account. Files: `src/lib/llm/codex-models.ts`
+(ids), `codex-config.ts` (the CLI's switches), `codex-process.ts` (a run), `codex-payload.ts` (PDFs), `codex-login.ts` (the stored
+sign-in), `codex-login-flow.ts` (signing in), `codex-errors.ts`, `codex-dispatch.ts`. Each header holds what was measured on
+codex-cli 0.180.0 (2027-01-02), against a local stand-in for OpenAI's server. **Not yet seen by anyone: a sign-in and a call on a real
+ChatGPT account.**
+
+* **No fallback, for anyone.** A failed step throws `CodexGenerationError`; the queue retries it or waits by its text
+  (`src/lib/llm/codex-errors.ts › codexFailure`): a limit until the reset it names, a refused sign-in until the owner signs in again.
+* **Models float** like the others: `codex-sol-latest` is the newest Sol on the account's own list (`codex debug models`, kept
+  6 h). One fixed thinking level, `src/lib/llm/codex-models.ts › CODEX_EFFORT`.
+* **A plain model call, not an agent.** The CLI gets the step's instruction in place of its own, and no shell, file, web or plugin
+  tool: it reads uploaded material, and nothing written there may run something on the server. Its environment is an allowlist
+  without any key. That is why the Dockerfile **pins** the version. To raise it: change `CODEX_VERSION`, run one call with the new CLI
+  and look at the `tools` of its request, adjust `src/lib/llm/codex-config.ts`.
+* **PDFs go as page pictures** with their text layer beside them (poppler, in the image): Codex reads no PDF. At most
+  `src/lib/llm/codex-payload.ts › CODEX_MAX_PAGES` pages a call; above it the step fails instead of reading half.
+* **The sign-in renews itself, and each refresh token counts once.** So it lives in one folder per process, is written back to
+  `GlobalConfig.codexAuthEnc` after every renewal, and a run whose token is about to expire runs alone
+  (`src/lib/llm/codex-login.ts › withCodexSlot`; otherwise `› CODEX_SLOTS` at once). Never copy the sign-in of a computer onto the
+  server or the other way: each renewal would end the other one.
+* **Signing in** is OpenAI's device code: the app shows a code, he enters it on OpenAI's page, nothing is pasted back. ChatGPT
+  allows it once device codes are switched on in its security settings.
+* **What OpenAI says** (learn.chatgpt.com/docs/auth, 2027-01-02): API keys are the recommended way to automate; a ChatGPT
+  sign-in is allowed for trusted private automation, on one machine. So: the owner's own account on his own server, never shared.
+  The quota is the one his ChatGPT uses (a 5-hour window, on some plans a weekly one).
+* **Left on the Google subscription:** Merkbilder (`src/lib/concepts/concept-image-store.ts › imageSettings`) and the quota display.
+  An OpenAI API key is no source of this app.
+
+Logs: `[Codex] … served by …`. Suite: `npm run test:codex`.
 
 ### Argon — a pick at `low`, and Flash's stand-in (both ways)
 [owner, 2026-11-06] **Gemini 4 Argon is a tier of its own:** `gemini-cli-argon-latest` („Argon

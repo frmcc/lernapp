@@ -55,7 +55,7 @@ export interface TeamClock { now(): number; sleep(ms: number): Promise<void>; se
 
 /** What actually served a call (from the dispatcher's onServed): copied to the task, and by
  *  the reducers to items and attempts. */
-export interface ServedCall { step: string; requested: string; served: string; provider: "abo" | "api" | "muse"; login?: string; inputTokens?: number; outputTokens?: number }
+export interface ServedCall { step: string; requested: string; served: string; provider: "abo" | "codex" | "api" | "muse"; login?: string; inputTokens?: number; outputTokens?: number }
 export type TeamPart = { text: string } | { inlineData: { data: string; mimeType: string } };
 export interface TeamRequest { contents: { role: "user"; parts: TeamPart[] }[]; config: { systemInstruction: string } }
 /** `keyMap`: the call-local keys the prompt shows (F1…, Q1…) → row ids, saved on the task so

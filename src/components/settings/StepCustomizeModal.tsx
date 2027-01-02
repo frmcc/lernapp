@@ -10,6 +10,7 @@ import { stepEffortKey } from "@/lib/llm/step-models";
 import { TEAM_ALL_KEY, TEAM_API_MODELS, TEAM_ROLE_DEFAULTS, TEAM_ROLE_GROUPS, TEAM_ROLE_MODELS, teamRoleStepKey } from "@/lib/team/team-role-picks";
 import ModalDialog from "@/components/ui/ModalDialog";
 import { aiSourceOf } from "@/lib/llm/ai-source";
+import { CODEX_MODELS } from "@/lib/llm/codex-models";
 import { aboModelsWithCurrent, aboShortLabel } from "@/lib/llm/gemini-cli-exact";
 import { canonicalModelId } from "@/lib/llm/gemini-models";
 import { EffortSelect, effortWord } from "@/components/settings/EffortSelect";
@@ -39,12 +40,12 @@ export function StepCustomizeModal({
   const de = language === "german";
   // a row restored after a reload runs on the server with its models already chosen: it locks nothing here
   const locked = bgTasks.some((t) => !t.dismissed && t.status === "running" && !t.server);
-  const abo = aiSourceOf(aiModel) === "abo";
+  const source = aiSourceOf(aiModel), abo = source === "abo";
   const picks = aboModelsWithCurrent(aboModels, Object.values(stepModels));
   const models = abo
     ? [...TEAM_ROLE_MODELS.map((m) => ({ id: m.id, label: de ? m.de : m.en })), ...picks.map((m) => ({ id: m.id, label: aboShortLabel(m, language) }))]
-    : TEAM_API_MODELS.map((m) => ({ id: m.id, label: de ? m.de : m.en }));
-  /** What a task without a pick of its own runs: the model chosen for everything, else the source's Flash. */
+    : (source === "codex" ? CODEX_MODELS : TEAM_API_MODELS).map((m) => ({ id: m.id, label: de ? m.de : m.en }));
+  /** What a task without a pick of its own runs: the model chosen for everything, else the source's first. */
   const all = canonicalModelId(stepModels[TEAM_ALL_KEY] ?? "") || models[0].id;
   const allName = models.find((m) => m.id === all)?.label ?? all;
   return (

@@ -1,5 +1,5 @@
 // generateContentWithRetry: the single entry point of every LLM step — retries, the Gemini-Abo
-// and Muse (Meta) dispatch with their API fallback, and token metering (MODEL_PRICING).
+// and Muse (Meta) dispatch with their API fallback, the ChatGPT-Abo (Codex) without one, and token metering (MODEL_PRICING).
 import { GoogleGenAI } from "@google/genai";
 import { DEFAULT_MODEL } from "./model-resolution";
 import { subscriptionOnlyForUser } from "@/lib/access/access";
@@ -8,6 +8,8 @@ import { GeminiApiKeyError, isKeyRefusal } from "./gemini-api-key";
 import { geminiCliAllowedForUser, geminiCliGenerate, type GeminiCliAttempt } from "./gemini-cli-agent";
 import { isGeminiCliModel, geminiCliApiFallbackModel } from "./gemini-cli-models";
 import { flashFloorFor, type GeminiCliFlashFloor } from "./gemini-cli-catalogue";
+import { generateWithCodex } from "./codex-dispatch";
+import { isCodexModel } from "./codex-models";
 import { generateWithMuse } from "./muse-dispatch";
 import { isMuseModel, MUSE_API_FALLBACK_MODEL } from "./muse-models";
 import { toGeminiCliPayload } from "./gemini-cli-payload";
@@ -212,6 +214,13 @@ export async function generateContentWithRetry(
       return museRes;
     }
     modelName = MUSE_API_FALLBACK_MODEL;
+  }
+  // ── Codex dispatch (the owner's ChatGPT subscription, codex-dispatch.ts): it serves the step or throws; nothing below
+  // may take over, so choosing this source never bills an API.
+  if (isCodexModel(modelName)) {
+    const res = await generateWithCodex({ modelName, request, progressCallback, stepLabel, userId, throwIfCancelled: opts?.throwIfCancelled, language: opts?.language, timeoutMin: opts?.timeoutMin });
+    served({ step: stepLabel, requested, served: res.served, provider: "codex" }, res.inputTokens, res.outputTokens);
+    return res.response;
   }
   // ── Gemini-CLI dispatch (personal Google AI subscription, second provider)
   // A `gemini-cli-*` model routes through the owner's Gemini CLI OAuth login

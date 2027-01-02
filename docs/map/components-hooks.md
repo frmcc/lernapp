@@ -126,9 +126,10 @@
 | src/components/settings/AiSettings.tsx | M | AiSettings | page → DashboardClient | — | src/components/AGENTS.md |
 | src/components/settings/ApiKeyPanel.tsx | S | ApiKeyPanel | page → DashboardClient → AiSettings | — | src/components/AGENTS.md |
 | src/components/settings/AppearanceSettings.tsx | M | AppearanceSettings | page → DashboardClient | — | src/components/AGENTS.md |
+| src/components/settings/CodexLoginPanel.tsx | M | CodexLoginPanel | page → DashboardClient → AiSettings | — | src/components/AGENTS.md |
 | src/components/settings/EffortSelect.tsx | S | EffortSelect | page → DashboardClient → AiSettings | — | src/components/AGENTS.md |
 | src/components/settings/SettingsModal.tsx | S | SettingsModal | page → DashboardClient | — | src/components/AGENTS.md |
-| src/components/settings/StepCustomizeModal.tsx | S | StepCustomizeModal | page → DashboardClient | — | src/components/AGENTS.md |
+| src/components/settings/StepCustomizeModal.tsx | M | StepCustomizeModal | page → DashboardClient | — | src/components/AGENTS.md |
 | src/components/settings/StudySettings.tsx | M | StudySettings DangerZone | page → DashboardClient | — | src/components/AGENTS.md |
 
 ### shell
@@ -236,6 +237,7 @@
 |---|---|---|---|---|---|
 | useAboLogin | src/hooks/useAboLogin.ts | language ← local, onLogins ← local, onSignedIn ← local | act, busy, checks, codeError, deliver, delivering, error, flow, pending, secondsLeft, start | — | src/hooks/AGENTS.md |
 | useAiSetup | src/hooks/useAiSetup.ts | active ← local, language ← local, setAboModels ← local, setAiModel ← local, setStepModels ← local | ai | — | src/hooks/AGENTS.md |
+| useCodexLogin | src/hooks/useCodexLogin.ts | language ← local, onLogin ← local, onSignedIn ← local | act, check, error, flow, pending, running, secondsLeft | — | src/hooks/AGENTS.md |
 | useModelPrefs | src/hooks/useModelPrefs.ts | addToast ← useToasts, initialAboModels ← local, language ← local | aboModels, aiModel, setAboModels, setAiModel, setShowStepCustomize, setStepModels, showStepCustomize, stepModels, updateStepModel | — | src/hooks/AGENTS.md |
 | useSemesterSettings | src/hooks/useSemesterSettings.ts | addToast ← useToasts, initialModulePresets ← local, initialSemester ← local, language ← local, setSubjectInput ← useUploadPipeline | closeSettingsModal, confirmingNewSemester, confirmingResetSemester, currentSemester, isSemesterActionBusy, modulePresets, newPresetInput, renamePreset, runSemesterAction, savePresets, setConfirmingNewSemester, setConfirmingResetSemester, setCurrentSemester, setModulePresets, setNewPresetInput, setSettingsTab, setShowSettingsModal, settingsBodyRef, settingsTab, showSettingsModal | — | src/hooks/AGENTS.md |
 

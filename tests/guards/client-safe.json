@@ -30,6 +30,7 @@
  "src/lib/grading/feedback-parse.ts",
  "src/lib/jobs/bg-tasks.ts",
  "src/lib/jobs/ndjson-stream.ts",
+ "src/lib/llm/codex-models.ts",
  "src/lib/llm/ai-source.ts",
  "src/lib/llm/gemini-cli-exact.ts",
  "src/lib/llm/gemini-cli-quota-total.ts",

@@ -279,7 +279,7 @@ export interface TeamPhaseView { key: TeamPhaseKey; label: string; status: "queu
  *  (null for a code step); tokens and `ms` sum every call of the task (P9b: retries included). */
 export interface TeamTaskDebugView {
   key: string; role: TaskRole; status: TaskStatus; attempts: number; calls: number;
-  login: string | null; model: string | null; servedModel: string | null; provider: "abo" | "api" | "muse" | null;
+  login: string | null; model: string | null; servedModel: string | null; provider: "abo" | "codex" | "api" | "muse" | null;
   tier: ModelTier | null; inputTokens: number | null; outputTokens: number | null;
   ms: number | null; warnings: string[]; error: string | null;
 }

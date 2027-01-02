@@ -3,7 +3,7 @@
 **For the coding agent (Codex, Antigravity, Claude Code or any other) that was told „Ich will diesen
 Server haben“, „richte mir das ein“, “I want to set this up step by step” or something like it.** The
 person in front of you wants their own instance of this app: their server, their database, their files on
-that server, their Gemini subscription. Lead them through the steps below, in order.
+that server, their Google or ChatGPT subscription. Lead them through the steps below, in order.
 
 **How to lead.** They may never have rented a server or opened a terminal.
 
@@ -29,7 +29,8 @@ own terminal, in the folder of the repository.
 since 2026-11-25. On 2026-12-31 steps 3 and 6 to 8 were run from an empty checkout against an empty Ubuntu 24.04
 machine: the database was created, the tables were written, the image was built, the app answered over HTTPS and forwarded to
 Google, clock and nightly backup ran. Not yet seen by anyone: step 5 on a fresh Contabo server, a certificate
-for a brand-new name, and the last click of the two Google sign-ins (steps 4 and 9). So read each command's
+for a brand-new name, the last click of the two Google sign-ins (steps 4 and 9),
+and the sign-in with ChatGPT (step 9), which was built against a stand-in for OpenAI's server. So read each command's
 output before the next step, and if one fails, find the cause instead of working around it.
 
 Every step can be repeated without harm.
@@ -41,7 +42,8 @@ Every step can be repeated without harm.
 | what | cost | who |
 |---|---|---|
 | a server: Contabo „Cloud VPS“, the plan with **8 GB RAM** and at least 75 GB disk, **Ubuntu 24.04** | about €5–7 a month (2026; the order page has the current price) | the person orders it and sets the root password |
-| a Google account with **Google AI Pro** or higher: the app's AI (the Antigravity CLI, `agy`) runs on it. A free trial works with a smaller quota; without a subscription the app can run on a paid API key instead (step 9) | the subscription | the person |
+| a Google account, to sign in to the app | free | the person |
+| the app's AI, one of three (chosen in step 9, changeable later): **Google AI Pro** or higher on a Google account (runs on the Antigravity CLI, `agy`; a free trial works with a smaller quota), **or** a **ChatGPT** subscription (runs on the Codex CLI; Plus or higher, the free plan is too small for lectures), **or** a paid Gemini API key | the subscription, or by use | the person |
 | a computer with macOS, Linux or Windows with WSL (step 1) | — | — |
 | optional: a domain of their own | about €10 a year | the person |
 
@@ -235,9 +237,17 @@ VPS_CLOCK=on ./deploy-vps.sh
      If the sign-in fails although the code was copied whole, Google has probably changed its CLI, which is always installed
      in its newest version: compare `docker exec srs-app-1 agy login --help` on the server with
      `src/lib/llm/gemini-cli-login-flow.ts`, whose head says what it expects, repair it, and deploy on their word.
+   - **„ChatGPT-Abo“** (no extra cost, shares its quota with their ChatGPT): press **„Mit ChatGPT anmelden“**. The app shows a one-time
+     code. They copy it, open OpenAI's page with the link beside it, sign in with their ChatGPT account and enter the code there;
+     it lasts 15 minutes. Nothing is pasted back: the app notices by itself and switches over. If ChatGPT does not take the code,
+     signing in with a device code has to be allowed first, in ChatGPT's settings under „Security“ (in a company or school
+     workspace its admin does that). They install nothing for this: the Codex CLI is part of the app on the server, and a `codex` on
+     their own computer keeps a sign-in of its own; never copy one to the other. Then press „Prüfen“: it must answer. This source draws no
+     memory pictures („Merkbilder“), everything else is the same. If the sign-in fails, `docker logs --since 10m srs-app-1 | grep Codex`
+     on the server and the head of `src/lib/llm/codex-login-flow.ts` say what was expected.
    - **„Bezahlte API“** (Google charges by use): the person creates a key of their own at Google AI
      Studio and enters it there themselves. It never goes through the chat.
-3. The model is preset (Flash) and need not be changed. The same tab offers others, also per task.
+3. The model is preset (Flash, on ChatGPT Sol) and need not be changed. The same tab offers others, also per task.
 
 ## 10 · Does it work?
 
@@ -245,8 +255,8 @@ VPS_CLOCK=on ./deploy-vps.sh
    some minutes; the rest is built in the background. The file itself lies on their server:
    `ssh -i ~/.ssh/srs_server_ed25519 root@<IP> 'find /opt/srs/files -type f | wc -l'` counts at least 1.
 2. Answer a round.
-3. On the subscription, logs say who served it: on the server,
-   `docker logs --since 1h srs-app-1 | grep GeminiCLI` shows „subscription, not billed“.
+3. On a subscription, logs say who served it: on the server,
+   `docker logs --since 1h srs-app-1 | grep -E "GeminiCLI|Codex"` shows „subscription, not billed“.
 4. On the phone: open the address and add it to the home screen.
 5. The next morning: `journalctl -t srs-db` on the server shows the first backup.
 

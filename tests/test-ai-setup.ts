@@ -62,7 +62,7 @@ async function child() {
   check("the first entry of either list is that model (Settings shows it as „Flash (empfohlen)“)", TEAM_ROLE_MODELS[0].id === SOURCE_MODEL.abo && TEAM_API_MODELS[0].id === SOURCE_MODEL.api);
   check("every model offered on the API is a selectable one of the API", TEAM_API_MODELS.every((m) => GEMINI_MODELS.some((g) => g.id === m.id) && aiSourceOf(m.id) === "api"));
   check("the key for everything is the one the team resolves through", TEAM_ALL_KEY === FLASH_STEP_KEY);
-  check("only the two sources are sources", isAiSource("abo") && isAiSource("api") && !isAiSource("muse") && !isAiSource(null));
+  check("the three sources are sources, and nothing else", isAiSource("abo") && isAiSource("codex") && isAiSource("api") && !isAiSource("muse") && !isAiSource(null));
   const mixed = {
     topic_scan: "gemini-cli-argon-latest", "team:reader": "gemini-cli-exact-gemini-4-neon", "team:builder": "gemini-pro-latest",
     "effort:model:gemini-cli-flash-latest": "medium", "effort:step:team:reader": "xhigh",
@@ -121,7 +121,7 @@ async function child() {
   };
   const before = await read(owner.id);
   check("a fresh address on ADMIN_EMAILS (any case) needs it, a stranger never", ownerNeedsSetup(before.user, before.config) && !ownerNeedsSetup((await read(guest.id)).user, null) && !ownerNeedsSetup(null, null));
-  check("the first models are the sources' own", JSON.stringify(FIRST_MODEL) === JSON.stringify(SOURCE_MODEL));
+  check("the first models are the sources' own (ChatGPT is chosen later, never the start)", FIRST_MODEL.abo === SOURCE_MODEL.abo && FIRST_MODEL.api === SOURCE_MODEL.api && Object.keys(FIRST_MODEL).length === 2);
   await setUpOwner(owner.id, OWNER, before.config);
   const after = await read(owner.id);
   const access = accessFor(after.user, after.config);

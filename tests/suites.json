@@ -1550,6 +1550,16 @@
    "needs": [],
    "timing": false,
    "group": "unit"
+  },
+  {
+   "alias": "codex",
+   "files": [
+    "tests/test-codex.ts"
+   ],
+   "textPins": [],
+   "needs": [],
+   "timing": false,
+   "group": "unit"
   }
  ]
 }

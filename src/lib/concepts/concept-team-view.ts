@@ -288,7 +288,7 @@ async function buildRunViews(runs: readonly RunRow[], opts: TeamViewOptions): Pr
     if (opts.admin) view.tasks = own.map((t): TeamTaskDebugView => ({
       key: t.key, role: t.role as TaskRole, status: t.status as TaskStatus, attempts: t.attempts, calls: t.calls,
       login: t.loginEmail, model: t.model, servedModel: t.servedModel,
-      provider: t.provider === "abo" || t.provider === "api" || t.provider === "muse" ? t.provider : null,
+      provider: t.provider === "abo" || t.provider === "codex" || t.provider === "api" || t.provider === "muse" ? t.provider : null,
       tier: tierOfTask(t), inputTokens: t.inputTokens, outputTokens: t.outputTokens,
       ms: t.ms, warnings: jsonList(t.warnings), error: t.error,
     }));

@@ -2,13 +2,13 @@
 
 Du lädst Vorlesungsfolien hoch, die App zerlegt sie in Konzepte und Fakten, fragt dich in kurzen
 täglichen Runden ab, eine KI bewertet jede Antwort, und alles wird auf deine Klausurtermine hin
-geplant. Die KI läuft über **dein** Google-Abo (Antigravity) oder, wenn du willst, über deinen eigenen
-bezahlten API-Schlüssel. Die Daten liegen auf **deinem** Server.
+geplant. Die KI läuft über **dein** Google-Abo (Antigravity), über **dein** ChatGPT-Abo (Codex) oder,
+wenn du willst, über deinen eigenen bezahlten API-Schlüssel von Google. Die Daten liegen auf **deinem** Server.
 
 ## So bekommst du sie
 
 Du brauchst drei Dinge: einen Server bei Contabo (Cloud VPS mit 8 GB RAM, Ubuntu 24.04, rund 5 bis 7 € im
-Monat), ein Google-Konto mit Google AI Pro und einen Computer mit einem KI-Programm, das für dich
+Monat), ein Abo für die KI der App (**Google AI Pro** oder **ChatGPT**; ein Google-Konto brauchst du zum Anmelden in jedem Fall) und einen Computer mit einem KI-Programm, das für dich
 arbeitet: **Codex**, **Antigravity** oder **Claude Code**. Den Server musst du noch nicht haben, die KI führt dich auch
 durch das Mieten.
 
@@ -45,7 +45,7 @@ Danach meldest du dich in der App mit deinem Google-Konto an. Deine PDFs, Bilder
 
 A spaced-repetition study app: Next.js 16 · React 19 · Prisma 7 (better-sqlite3 locally,
 libsql-server on the rented server) · NextAuth v4 · Tailwind v4 · Gemini (the owner's subscription
-through the Antigravity CLI, or the paid API). The UI is German; every string and prompt also
+through the Antigravity CLI, or the paid API) or OpenAI (the owner's ChatGPT subscription through the Codex CLI). The UI is German; every string and prompt also
 exists in English.
 
 - `SETUP.md` — a new server, step by step; `node scripts/setup-status.mjs` names the next step.

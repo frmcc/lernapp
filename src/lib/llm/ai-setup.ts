@@ -3,14 +3,16 @@
 import { prisma } from "@/lib/db";
 import { accessForUser } from "@/lib/access/access";
 import { aiSourceOf, type AiSource } from "./ai-source";
+import { codexAllowedForUser, hasCodexLogin } from "./codex-login";
 import { hasGeminiApiKey } from "./gemini-api-key";
 import { geminiCliAllowedForUser, geminiCliConfigured } from "./gemini-cli-agent";
 import { geminiCliLoginPool } from "./gemini-cli-logins";
 import { resolveStepModels } from "./model-resolution";
 
-/** Is a source ready to serve this account: a Google login it may use, or an API key? */
+/** Is a source ready to serve this account: a Google or ChatGPT login it may use, or an API key? */
 export async function sourceReady(userId: string, source: AiSource): Promise<boolean> {
   if (source === "api") return hasGeminiApiKey();
+  if (source === "codex") return (await codexAllowedForUser(userId)) && (await hasCodexLogin());
   if (!(await geminiCliAllowedForUser(userId))) return false;
   return (await geminiCliLoginPool(geminiCliConfigured(), userId)).length > 0;
 }
@@ -19,6 +21,10 @@ const MISSING: Record<AiSource, { de: string; en: string }> = {
   abo: {
     de: "Es ist noch kein Google-Konto angemeldet. Öffne die Einstellungen, Reiter „KI“, und melde dort dein Google-Konto an.",
     en: "No Google account is signed in yet. Open Settings, tab “AI”, and sign in with your Google account there.",
+  },
+  codex: {
+    de: "Es ist noch kein ChatGPT-Konto angemeldet. Öffne die Einstellungen, Reiter „KI“, und melde dort dein ChatGPT-Konto an.",
+    en: "No ChatGPT account is signed in yet. Open Settings, tab “AI”, and sign in with your ChatGPT account there.",
   },
   api: {
     de: "Es ist noch kein API-Schlüssel hinterlegt. Öffne die Einstellungen, Reiter „KI“, und trag ihn dort ein.",

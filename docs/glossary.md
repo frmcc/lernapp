@@ -6,6 +6,8 @@ The UI is German; code and docs are English. Each term: meaning · domain · anc
   provider": five names, one thing — the owner's Google AI Pro subscription, driven
   through the Antigravity CLI. Personal (root rule 2). llm ·
   `src/lib/llm/gemini-cli-models.ts › GEMINI_CLI_MODELS`.
+- **ChatGPT-Abo** — also `codex`, Codex CLI: the owner's ChatGPT subscription as the app's AI. Personal (root rule 2).
+  llm · `src/lib/llm/codex-models.ts › CODEX_MODELS`.
 - **Bibliothek** — the tab listing modules and their lectures. library (components only) ·
   `src/components/shell/MobileBars.tsx › "Bibliothek"`.
 - **Modul** — a course, `subjectMain`, grouping its lectures (v1's generated unit of the same name left

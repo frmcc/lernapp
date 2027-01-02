@@ -173,7 +173,7 @@ Comments in the code compare with the original's earlier home, Google Cloud Run:
 * **No gate and no worker.** The tick reaches the drain route every 10 minutes and costs nothing
   here.
 * **agy's home is on disk.** `/tmp` in the container is a folder; it empties when a deploy
-  replaces the container. The Gemini logins survive: they are encrypted rows in the database.
+  replaces the container. The Gemini logins survive: they are encrypted rows in the database, and so is the ChatGPT one.
 
 ---
 

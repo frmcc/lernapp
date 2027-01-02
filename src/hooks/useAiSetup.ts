@@ -1,9 +1,10 @@
 "use client";
-// settings · useAiSetup: Settings › „KI“ — the source the app runs on (Google subscription or paid API), the API key and the model list, through /api/admin/ai
+// settings · useAiSetup: Settings › „KI“ — the source the app runs on, its sign-ins and API key, and the model list (/api/admin/ai)
 
 import { useCallback, useEffect, useState } from "react";
 import type { UseModelPrefsResult } from "@/hooks/useModelPrefs";
 import type { AiSource } from "@/lib/llm/ai-source";
+import type { CodexLoginView } from "@/lib/llm/codex-login";
 import type { ApiKeyCheck, GeminiApiKeyView } from "@/lib/llm/gemini-api-key";
 import type { GeminiCliLoginsView } from "@/lib/llm/gemini-cli-logins-view";
 import { aboSelectableModels, type AboModelPick } from "@/lib/llm/gemini-cli-exact";
@@ -16,6 +17,7 @@ export interface AiSetupView {
   stepModels: Record<string, string>;
   key: GeminiApiKeyView;
   logins: GeminiCliLoginsView;
+  codex: CodexLoginView;
   picks: AboModelPick[];
   hidden: string[];
 }
@@ -29,8 +31,14 @@ export interface UseAiSetupParams {
   setAboModels: UseModelPrefsResult["setAboModels"];
 }
 
+/** Can this source serve anything as it is set up now? */
+export function sourceIsReady(view: AiSetupView, source: AiSource): boolean {
+  if (source === "abo") return hasGoogleLogin(view.logins);
+  return source === "codex" ? view.codex.supported && view.codex.signedIn : view.key.source !== null;
+}
+
 /** Can this Google login pool serve anything? */
-export function hasGoogleLogin(logins: GeminiCliLoginsView): boolean {
+function hasGoogleLogin(logins: GeminiCliLoginsView): boolean {
   const own = logins.builtin;
   return (own.configured && !own.removed && !own.supersededBy) || (logins.tokenLoginsActive && logins.logins.some((l) => l.enabled));
 }
@@ -39,7 +47,7 @@ export function useAiSetup({ active, language, setAiModel, setStepModels, setAbo
   const de = language === "german";
   const [setup, setSetup] = useState<AiSetupView | null>(null);
   const [failed, setFailed] = useState(false);
-  /** The source whose panel is open while the app still runs on the other one: it switches once that one is ready. */
+  /** The source whose panel is open while the app still runs on another one: it switches once that one is ready. */
   const [chosen, setChosen] = useState<AiSource | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -96,15 +104,13 @@ export function useAiSetup({ active, language, setAiModel, setStepModels, setAbo
     } finally { setPending(null); }
   }, [de, errorText, take]);
 
-  const ready = useCallback((view: AiSetupView, source: AiSource) => (source === "api" ? view.key.source !== null : hasGoogleLogin(view.logins)), []);
-
   /** A press on a source: it switches when that source is ready, else it only opens its panel. */
   const chooseSource = async (source: AiSource) => {
     if (!setup || pending) return;
     setError(null);
     if (source === setup.source) { setChosen(null); return; }
     setChosen(source);
-    if (ready(setup, source) && await post({ action: "set_source", source })) setChosen(null);
+    if (sourceIsReady(setup, source) && await post({ action: "set_source", source })) setChosen(null);
   };
 
   /** He opened that panel to use it, so what he just set up there is what the app runs on. */
@@ -120,6 +126,8 @@ export function useAiSetup({ active, language, setAiModel, setStepModels, setAbo
 
   /** The Google logins changed (AboLoginPanel): keep the rest of the view. */
   const takeLogins = useCallback((logins: GeminiCliLoginsView) => setSetup((s) => (s ? { ...s, logins } : s)), []);
+  /** The ChatGPT account changed (CodexLoginPanel). */
+  const takeCodex = useCallback((codex: CodexLoginView) => setSetup((s) => (s ? { ...s, codex } : s)), []);
   /** The subscription's model list changed (AboModelList). */
   const takePicks = useCallback((picks: AboModelPick[], hidden: string[]) => {
     setSetup((s) => (s ? { ...s, picks, hidden } : s));
@@ -128,7 +136,7 @@ export function useAiSetup({ active, language, setAiModel, setStepModels, setAbo
 
   return {
     setup, failed, load, chosen, pending, error, check, chooseSource, switchTo, saveKey,
-    checkKey: () => post({ action: "check_key" }), removeKey: () => post({ action: "remove_key" }), takeLogins, takePicks,
+    checkKey: () => post({ action: "check_key" }), removeKey: () => post({ action: "remove_key" }), takeLogins, takeCodex, takePicks,
   };
 }
 

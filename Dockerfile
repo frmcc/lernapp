@@ -36,8 +36,10 @@ WORKDIR /app
 # bsdutils is Debian-essential (already present); it is named here because the
 # Gemini-Abo login flow (src/lib/llm/gemini-cli-login-flow.ts) depends on ITS
 # `script` binary: agy only accepts a pasted authorization code on a terminal,
-# so the flow runs it under a pseudo-terminal.
-RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates curl bsdutils \
+# so the flow runs it under a pseudo-terminal. poppler-utils (pdfinfo, pdftoppm,
+# pdftotext) draws a PDF's pages for the ChatGPT subscription, whose CLI reads
+# pictures only (src/lib/llm/codex-payload.ts).
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates curl bsdutils poppler-utils \
     && rm -rf /var/lib/apt/lists/*
 
 # Antigravity CLI (Gemini-Abo third provider): gemini-cli-agent.ts spawns
@@ -53,6 +55,16 @@ RUN curl -fsSL https://antigravity.google/cli/install.sh | bash \
     && agy --version \
     && { agy login --help 2>&1 | grep -q -- --no-browser \
          || echo "WARNING: this agy has no 'login --no-browser' (src/lib/llm/gemini-cli-login-flow.ts)"; }
+
+# Codex CLI (the ChatGPT subscription): src/lib/llm/codex-process.ts runs
+# `codex exec` on the owner's sign-in. Pinned, unlike agy: which of its tools are
+# switched off was measured on this version (src/lib/llm/codex-config.ts), and a
+# newer one may bring a tool nobody switched off. How to raise it:
+# docs/llm-providers.md §1.5.
+ARG CODEX_VERSION=0.180.0
+RUN npm install -g --no-audit --no-fund @openai/codex@${CODEX_VERSION} \
+    && npm cache clean --force \
+    && codex --version
 
 ENV NODE_ENV production
 ENV NEXT_TELEMETRY_DISABLED 1

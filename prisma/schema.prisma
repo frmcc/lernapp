@@ -434,6 +434,14 @@ model GlobalConfig {
   aboModels        String   @default("[]")
   // The paid Gemini API key entered in Settings › „KI“, sealed (src/lib/llm/gemini-api-key.ts). Null = none.
   geminiApiKeyEnc  String?
+  // The ChatGPT subscription's sign-in (src/lib/llm/codex-login.ts): Codex's auth.json, sealed. Codex renews the tokens
+  // in it, so the column is rewritten; codexLoginId says which sign-in it is, so a run on an old one never writes it back.
+  codexAuthEnc     String?
+  codexLoginId     String?
+  // What Settings shows of it: the account, its plan, and why ChatGPT last refused the sign-in.
+  codexEmail       String?
+  codexPlan        String?
+  codexError       String?
   updatedAt        DateTime @updatedAt
 }
 

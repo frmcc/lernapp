@@ -209,7 +209,7 @@ async function storedServed(taskId: string): Promise<ServedCall | null> {
     where: { id: taskId }, select: { model: true, servedModel: true, provider: true, loginEmail: true, inputTokens: true, outputTokens: true, role: true },
   });
   if (!row?.servedModel) return null;
-  const provider = row.provider === "abo" || row.provider === "muse" ? row.provider : "api";
+  const provider = row.provider === "abo" || row.provider === "codex" || row.provider === "muse" ? row.provider : "api";
   const step = (ROLE_STATIC as Record<string, { meterLabel: string } | undefined>)[row.role]?.meterLabel ?? row.role;
   return {
     step, requested: row.model ?? row.servedModel, served: row.servedModel, provider,
