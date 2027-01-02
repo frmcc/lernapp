@@ -29,7 +29,7 @@ Domains: access billing chem concepts explainer grading jobs llm platform prompt
 These are traps, owner decisions and the few conventions that keep parallel sessions' code alike: what the code cannot show you, not a way of working. Everything else is your judgment. A size cap or note budget asks you to look; it is never a reason to skip a fix, cut a prompt, leave out a test or scatter logic — making room is cheap (`tests/AGENTS.md`). A rule in the way of the right change: say so and propose changing it. No workaround, no quietly doing less.
 
 1. `.env` holds live credentials: never print, copy or commit a value; the owner extracts secrets.
-2. The Gemini-Abo subscription is personal; only the owner's addresses may use it (`src/lib/access/access.ts › geminiSubscriptionEmail`, server-side gates). `TokenUsageLog` cannot prove which provider ran a step.
+2. The Gemini-Abo and ChatGPT-Abo subscriptions are personal; only the owner's addresses may use them (`src/lib/access/access.ts › geminiSubscriptionEmail`, server-side gates). `TokenUsageLog` cannot prove which provider ran a step.
 3. `scripts/personal-local.sh` (port 3001) runs on the real database `.env` names. Work with `scripts/dev-local.sh` (3002, isolated DB, `guest@local.test` is admin).
 4. `ladderDueDate` is the pristine plan, `nextReviewDate` is derived: every date writer keeps both, reversibly.
 5. Never wrap a many-row write loop in `$transaction` (the Prisma adapters hold one global lock).

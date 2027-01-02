@@ -15,6 +15,8 @@ export interface UseModelPrefsParams {
 
 export function useModelPrefs({ addToast, language, initialAboModels = [] }: UseModelPrefsParams) {
   const [aiModel, setAiModel] = useState<string>(GEMINI_MODELS[0].id);
+  /** Both subscriptions in turn: the ChatGPT model beside `aiModel`; null = one source. Read with the „KI“ tab (useAiSetup.ts), the only way to the task sheet. */
+  const [pairModel, setPairModel] = useState<string | null>(null);
   // Picks and thinking levels: { "<key>": "<model or level>" }, edited in Settings › „KI“ and its sheet
   // (keys: src/lib/team/team-role-picks.ts, src/lib/llm/step-models.ts).
   const [stepModels, setStepModels] = useState<Record<string, string>>({});
@@ -35,7 +37,7 @@ export function useModelPrefs({ addToast, language, initialAboModels = [] }: Use
     } catch { setStepModels(prev); addToast("error", language === "german" ? "Konnte nicht speichern." : "Could not save."); }
   }, [addToast, language, stepModels]);
 
-  return { aiModel, setAiModel, stepModels, setStepModels, aboModels, setAboModels, showStepCustomize, setShowStepCustomize, updateStepModel };
+  return { aiModel, setAiModel, pairModel, setPairModel, stepModels, setStepModels, aboModels, setAboModels, showStepCustomize, setShowStepCustomize, updateStepModel };
 }
 
 export type UseModelPrefsResult = ReturnType<typeof useModelPrefs>;

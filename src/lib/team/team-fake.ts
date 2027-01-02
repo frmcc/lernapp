@@ -5,6 +5,7 @@ import path from "node:path";
 import { ROLE_STATIC, TEAM_ROLES, type TeamRole } from "@/lib/concepts/concept-team-contract";
 import type { ServedCall, TeamCall, TeamGenerate, TeamReply } from "@/lib/concepts/concept-team-types";
 import { isGeminiCliModel } from "@/lib/llm/gemini-cli-models";
+import { isCodexModel } from "@/lib/llm/codex-models";
 import { isMuseModel } from "@/lib/llm/muse-models";
 
 /**
@@ -81,6 +82,7 @@ const ROLE_BY_LABEL = new Map<string, TeamRole>(TEAM_ROLES.map((r) => [ROLE_STAT
 /** The provider a model id dispatches to, as the dispatcher's onServed would report it. */
 function providerOf(model: string): ServedCall["provider"] {
   if (isGeminiCliModel(model)) return "abo";
+  if (isCodexModel(model)) return "codex";
   if (isMuseModel(model)) return "muse";
   return "api";
 }

@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 /**
- * Setup guide (/setup) — how to connect YOUR OWN Google AI subscription to this server (the sign-in runs on the
- * server itself, Settings › „KI“).
+ * Setup guide (/setup) — how to connect YOUR OWN Google AI or ChatGPT subscription to this server (the sign-in runs on
+ * the server itself, Settings › „KI“).
  *
  * Setting up the server itself is SETUP.md in the repository.
  *
@@ -158,15 +158,15 @@ export default function SetupGuide({ language }: { language: string }) {
         </h1>
         <p className="text-sm text-ink-600 leading-relaxed">
           {de
-            ? "Diese App arbeitet mit deinem eigenen Google-AI-Pro-Abo: Fragen und Bewertungen laufen darüber, ohne bezahlten API-Schlüssel. Dafür meldest du dein Konto einmal auf deinem Server an. Wer lieber nach Verbrauch zahlt, trägt an derselben Stelle einen eigenen API-Schlüssel ein."
-            : "This app works on your own Google AI Pro subscription: questions and grading run on it, with no paid API key. For that you sign your account in on your server once. If you would rather pay for what you use, enter an API key of your own in the same place."}
+            ? "Diese App arbeitet mit deinem eigenen Google-AI-Pro-Abo: Fragen und Bewertungen laufen darüber, ohne bezahlten API-Schlüssel. Dafür meldest du dein Konto einmal auf deinem Server an. Ein ChatGPT-Abo geht genauso (unten). Wer lieber nach Verbrauch zahlt, trägt an derselben Stelle einen eigenen API-Schlüssel ein."
+            : "This app works on your own Google AI Pro subscription: questions and grading run on it, with no paid API key. For that you sign your account in on your server once. A ChatGPT subscription works too (below). If you would rather pay for what you use, enter an API key of your own in the same place."}
         </p>
       </header>
 
       <section>
         <h2 className="caps-label mb-1">{de ? "Was du brauchst" : "What you need"}</h2>
         <ul className="text-sm text-ink-600 list-disc pl-5 space-y-1 mt-3">
-          <li>{de ? "Ein Google-Konto mit Google AI Pro (das Abo, das du sowieso zahlst)" : "A Google account with Google AI Pro (the subscription you already pay for)"}</li>
+          <li>{de ? "Ein Google-Konto mit Google AI Pro oder ein ChatGPT-Abo (das Abo, das du sowieso zahlst)" : "A Google account with Google AI Pro, or a ChatGPT subscription (the one you already pay for)"}</li>
           <li>{de ? "Den Reiter „KI“ in den Einstellungen: Du siehst ihn, wenn deine Adresse in der .env unter ADMIN_EMAILS steht" : "The tab “AI” in Settings: you see it when your address is in the .env under ADMIN_EMAILS"}</li>
         </ul>
       </section>
@@ -223,12 +223,36 @@ export default function SetupGuide({ language }: { language: string }) {
         <HelpButtons de={de} />
       </section>
 
+      <section>
+        <h2 className="caps-label mb-4">{de ? "Mit ChatGPT statt Google" : "With ChatGPT instead of Google"}</h2>
+        <ol className="mt-4">
+          <Step n={1} title={de ? "ChatGPT-Abo wählen" : "Choose ChatGPT subscription"}>
+            <p>{de ? "Einstellungen, Reiter „KI“, „ChatGPT-Abo“, dann „Mit ChatGPT anmelden“. Die App zeigt dir einen Code." : "Settings, tab “AI”, “ChatGPT subscription”, then “Sign in with ChatGPT”. The app shows you a code."}</p>
+          </Step>
+          <Step n={2} title={de ? "Code bei OpenAI eingeben" : "Enter the code at OpenAI"}>
+            <p>
+              {de
+                ? "Öffne den Link daneben, melde dich mit deinem ChatGPT-Konto an und gib den Code dort ein. Nimmt ChatGPT ihn nicht an, erlaube in ChatGPT zuerst die Anmeldung mit Gerätecode: Einstellungen › Sicherheit."
+                : "Open the link beside it, sign in with your ChatGPT account and enter the code there. If ChatGPT does not take it, first allow signing in with a device code in ChatGPT: Settings › Security."}
+            </p>
+          </Step>
+          <Step n={3} title={de ? "Fertig" : "Done"}>
+            <p>{de ? "Die App merkt es von selbst und arbeitet ab dann mit deinem ChatGPT-Abo. Drück zur Probe „Prüfen“. Hast du beide Abos, wähle „Beide Abos“ und melde beide Konten an: Dann wechseln sie sich ab." : "The app notices by itself and runs on your ChatGPT subscription from then on. Press “Check” to try it. If you have both subscriptions, choose “Both subscriptions” and sign in with both accounts: they then take turns."}</p>
+          </Step>
+        </ol>
+      </section>
+
       <section className="border-t border-(--hairline-card) pt-8">
         <h2 className="caps-label mb-3">{de ? "Quellen" : "Sources"}</h2>
         <ul className="text-sm space-y-2">
           <li>
             <a className="text-(--accent-text-strong) hover:underline" href="https://antigravity.google/docs/cli/reference" target="_blank" rel="noopener noreferrer">
               {de ? "Antigravity-CLI-Referenz (Google)" : "Antigravity CLI reference (Google)"}
+            </a>
+          </li>
+          <li>
+            <a className="text-(--accent-text-strong) hover:underline" href="https://learn.chatgpt.com/docs/auth" target="_blank" rel="noopener noreferrer">
+              {de ? "Anmeldung der Codex CLI (OpenAI)" : "Codex CLI sign-in (OpenAI)"}
             </a>
           </li>
         </ul>

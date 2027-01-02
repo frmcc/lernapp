@@ -142,7 +142,7 @@ function main() {
   const block = (action: string) => route.split(`if (action === "${action}")`)[1]?.split(/\n {4}if \(action === "/)[0] ?? "";
   const b = block("update_step_models"), write = b.indexOf("appConfig.update("), forget = b.indexOf("forgetTeamModelConfig(userId);");
   check("the picks and levels: the account's cached config is forgotten after the write, before the answer", write > 0 && forget > write && forget < b.lastIndexOf("return NextResponse.json("), b.slice(0, 80));
-  check("…and only picks of the source he runs on are stored", b.includes("picksForSource(clean, aiSourceOf(config.aiModel))"));
+  check("…and only picks of the source he runs on are stored", b.includes("picksForSource(clean, aiChoiceOf(config))"));
 
   if (failures) {
     console.error(`\n${failures} team model check(s) failed.`);

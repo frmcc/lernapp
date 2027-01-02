@@ -57,9 +57,9 @@ export function resetInMs(text: string): number | null {
 }
 
 /** A login's label as a failover line opens with it: its address, or the deployment's own login under
- *  `src/lib/llm/gemini-cli-logins.ts › builtinCliLogin`'s „Server-Login“ when no address is configured. */
-const FIRST_LABEL = /(?:^|[\s(])((?:[^\s@|:()]+@[^\s@|:()]+|server-login): )/i;
-const LINE_LABEL = /^(?:[^\s@|:()]+@[^\s@|:()]+|server-login): /i;
+ *  `src/lib/llm/gemini-cli-logins.ts › builtinCliLogin`'s „Server-Login“ when no address is configured, or a whole subscription's (subscription-pair.ts). */
+const FIRST_LABEL = /(?:^|[\s(])((?:[^\s@|:()]+@[^\s@|:()]+|server-login|google-abo|chatgpt-abo): )/i;
+const LINE_LABEL = /^(?:[^\s@|:()]+@[^\s@|:()]+|server-login|google-abo|chatgpt-abo): /i;
 
 /**
  * [P9i2, K2] The login lines of a failover's text, each from its label („<login>: <reason>“) up to the

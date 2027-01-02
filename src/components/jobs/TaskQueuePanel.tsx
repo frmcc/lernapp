@@ -197,8 +197,8 @@ export function TaskQueuePanel({
                         <td className="px-3 py-1.5 text-ink-900 whitespace-nowrap">{c.action}</td>
                         <td className="px-3 py-1.5 text-ink-600 whitespace-nowrap">{c.model || "—"}</td>
                         <td className="px-3 py-1.5 whitespace-nowrap">
-                          <span className={`pill${c.backend === "gemini-cli" ? " pill-outline" : ""}`}>
-                            {c.backend === "gemini-cli" ? "Gemini-Abo" : c.backend || "—"}
+                          <span className={`pill${c.backend === "gemini-cli" || c.backend === "codex" ? " pill-outline" : ""}`}>
+                            {c.backend === "gemini-cli" ? "Gemini-Abo" : c.backend === "codex" ? "ChatGPT-Abo" : c.backend || "—"}
                           </span>
                         </td>
                         <td className="px-3 py-1.5 text-ink-600 tnum text-right whitespace-nowrap">{c.inputTokens.toLocaleString("de-DE")} / {c.outputTokens.toLocaleString("de-DE")}</td>

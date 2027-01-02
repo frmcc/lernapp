@@ -1,6 +1,6 @@
 "use client";
-// AboQuotaMeter: the sidebar's quota meter above the identity strip (admins only) — what all Gemini-Abo logins of the
-// account have left TOGETHER in the 5-hour window and in the week, each with the time until it refills. A press opens
+// AboQuotaMeter: the sidebar's quota meter above the identity strip (admins only) — what all subscription logins (Google, ChatGPT) the
+// account runs on have left TOGETHER in the 5-hour window and in the week, each with the time until it refills. A press opens
 // AboQuotaDetails. Data: useAboQuota (called by the orchestrator), the totals from gemini-cli-quota-total.ts.
 
 import { ArrowPathIcon } from "@heroicons/react/24/outline";

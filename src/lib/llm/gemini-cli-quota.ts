@@ -3,6 +3,8 @@
 // asking account dispatches on it. Route: api/admin/abo-quota. The meter's one share per window over those logins:
 // gemini-cli-quota-total.ts. Suite: test:cliquota.
 import { prisma } from "@/lib/db";
+import { aiChoiceOf } from "./ai-source";
+import { codexQuotaLogin } from "./codex-quota";
 import { geminiCliBuiltinSource } from "./gemini-cli-agent";
 import { runAgyRead } from "./gemini-cli-catalogue";
 import { loginUntestable, underLoginGate } from "./gemini-cli-check";
@@ -36,6 +38,8 @@ export interface AboQuotaRead {
 }
 
 export interface AboQuotaLoginView {
+  /** The ChatGPT account (codex-quota.ts); absent = a Google one. */
+  provider?: "chatgpt";
   /** BUILTIN_LOGIN_ID, or the GeminiCliLogin row id. */
   id: string;
   email: string;
@@ -370,6 +374,9 @@ function lookAt(read: Promise<AboQuotaRead | "busy">): Promise<AboQuotaRead | "b
 
 // §4 The view
 
+/** The ChatGPT account's calls in that map: they carry no address. */
+const CODEX_CALLS = "codex";
+
 /** Konzept-Lernen calls per serving login (lower-cased address) since `since`. */
 async function callsSince(since: number): Promise<Map<string, number>> {
   const groups = await prisma.conceptTask.groupBy({
@@ -382,6 +389,7 @@ async function callsSince(since: number): Promise<Map<string, number>> {
     const key = (g.loginEmail ?? "").toLowerCase();
     calls.set(key, (calls.get(key) ?? 0) + g._count._all);
   }
+  calls.set(CODEX_CALLS, await prisma.conceptTask.count({ where: { provider: "codex", finishedAt: { gte: new Date(since) } } }));
   return calls;
 }
 
@@ -400,7 +408,10 @@ export async function aboQuotaView(opts: { refresh?: boolean; userId?: string | 
   if (pool.unavailable) return { at, logins: [], unavailable: pool.unavailable };
   const [day, week] = await Promise.all([callsSince(now - DAY_MS), callsSince(now - 7 * DAY_MS)])
     .catch((): [Map<string, number>, Map<string, number>] => [new Map(), new Map()]);
-  const mine = new Set((await geminiCliLoginPool(builtin.configured, opts.userId).catch(() => [])).map((l) => l.id));
+  const config = opts.userId ? await prisma.appConfig.findUnique({ where: { userId: opts.userId }, select: { aiModel: true, aiPairModel: true } }).catch(() => null) : null;
+  const choice = config ? aiChoiceOf(config) : "abo";
+  // On ChatGPT alone no Google account serves him.
+  const mine = new Set((choice === "codex" ? [] : await geminiCliLoginPool(builtin.configured, opts.userId).catch(() => [])).map((l) => l.id));
   const entries = [
     ...(pool.builtin.configured && !pool.builtin.supersededBy
       ? [{ id: BUILTIN_LOGIN_ID, email: pool.builtin.email, builtin: true, active: !pool.builtin.removed, ownerEmail: pool.builtin.ownerEmail, lastError: null, lastErrorAt: null }]
@@ -415,6 +426,9 @@ export async function aboQuotaView(opts: { refresh?: boolean; userId?: string | 
       lastErrorAt: r.health === "error" ? r.lastErrorAt : null,
     })),
   ];
+  const chatgpt = codexQuotaLogin(opts.userId, choice === "codex" || choice === "both", {
+    day: day.get(CODEX_CALLS) ?? 0, week: week.get(CODEX_CALLS) ?? 0,
+  }, opts.refresh).catch(() => null);
   const logins = await Promise.all(entries.map(async (entry): Promise<AboQuotaLoginView> => {
     const login = entry.builtin ? builtinCliLogin() : await loadGeminiCliLogin(entry.id).catch(() => null);
     const untestable = login ? loginUntestable(login) : "Der Login ließ sich nicht laden.";
@@ -433,5 +447,6 @@ export async function aboQuotaView(opts: { refresh?: boolean; userId?: string | 
       calls: { day: day.get(key) ?? 0, week: week.get(key) ?? 0 },
     };
   }));
-  return { at, logins };
+  const own = await chatgpt;
+  return { at, logins: own ? [...logins, own] : logins };
 }

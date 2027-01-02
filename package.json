@@ -116,6 +116,8 @@
     "test:diskstorage": "tsx tests/test-disk-storage.ts",
     "test:helptip": "tsx tests/test-help-tip.ts",
     "test:setupstatus": "tsx tests/test-setup-status.ts",
+    "test:codex": "tsx tests/test-codex.ts",
+    "test:aipair": "tsx tests/test-ai-pair.ts",
     "move-files": "tsx scripts/move-files.ts",
     "locate-range": "tsx scripts/locate-range.ts",
     "cut-range": "tsx scripts/cut-range.ts",

@@ -1,5 +1,5 @@
 // generateContentWithRetry: the single entry point of every LLM step — retries, the Gemini-Abo
-// and Muse (Meta) dispatch with their API fallback, and token metering (MODEL_PRICING).
+// and Muse (Meta) dispatch with their API fallback, the ChatGPT-Abo (Codex) without one, and token metering (MODEL_PRICING).
 import { GoogleGenAI } from "@google/genai";
 import { DEFAULT_MODEL } from "./model-resolution";
 import { subscriptionOnlyForUser } from "@/lib/access/access";
@@ -8,6 +8,9 @@ import { GeminiApiKeyError, isKeyRefusal } from "./gemini-api-key";
 import { geminiCliAllowedForUser, geminiCliGenerate, type GeminiCliAttempt } from "./gemini-cli-agent";
 import { isGeminiCliModel, geminiCliApiFallbackModel } from "./gemini-cli-models";
 import { flashFloorFor, type GeminiCliFlashFloor } from "./gemini-cli-catalogue";
+import { generateWithCodex } from "./codex-dispatch";
+import { isCodexModel } from "./codex-models";
+import { serveOnPair, subscriptionPair } from "./subscription-pair";
 import { generateWithMuse } from "./muse-dispatch";
 import { isMuseModel, MUSE_API_FALLBACK_MODEL } from "./muse-models";
 import { toGeminiCliPayload } from "./gemini-cli-payload";
@@ -168,8 +171,12 @@ export async function generateContentWithRetry(
      *  throws for the caller's retry (gemini-cli-catalogue.ts › GeminiCliFloorError).
      *  A pro id, the API and Muse ignore it; v1 and the ladder never pass it. */
     flashFloor?: GeminiCliFlashFloor;
+    /** The caller chose between the two subscriptions itself (a lane of the team queue): start with this model's. */
+    keepSide?: boolean;
+    /** Set by this function on the calls it makes for „Beide Abos“ (subscription-pair.ts): this subscription or a failure. */
+    paired?: boolean;
   },
-) {
+): Promise<GenerateResponse> {
   /** Pick the status line for this run's language (see opts.language). */
   const stat = (de: string, en: string) => (opts?.language === "english" ? en : de);
   /** A call has been served: the comparison lane and the caller hear the same thing. */
@@ -213,6 +220,21 @@ export async function generateContentWithRetry(
     }
     modelName = MUSE_API_FALLBACK_MODEL;
   }
+  // ── Both subscriptions in turn: one of them serves, the other takes over, no API does (subscription-pair.ts).
+  if (!opts?.paired && userId && (isCodexModel(modelName) || isGeminiCliModel(modelName))) {
+    const pair = await subscriptionPair(userId);
+    if (pair) {
+      return serveOnPair(pair, { userId, modelName, keepSide: opts?.keepSide, stepLabel }, (model) =>
+        generateContentWithRetry(ai, model, request, progressCallback, stepLabel, userId, onSpend, { ...opts, paired: true, noTimeoutRetry: true }));
+    }
+  }
+  // ── Codex dispatch (the owner's ChatGPT subscription, codex-dispatch.ts): it serves the step or throws; nothing below
+  // may take over, so choosing this source never bills an API.
+  if (isCodexModel(modelName)) {
+    const res = await generateWithCodex({ modelName, request, progressCallback, stepLabel, userId, throwIfCancelled: opts?.throwIfCancelled, language: opts?.language, timeoutMin: opts?.timeoutMin });
+    served({ step: stepLabel, requested, served: res.served, provider: "codex" }, res.inputTokens, res.outputTokens);
+    return res.response;
+  }
   // ── Gemini-CLI dispatch (personal Google AI subscription, second provider)
   // A `gemini-cli-*` model routes through the owner's Gemini CLI OAuth login
   // IF the calling user is allowlisted (server-side gate). Any failure — daily
@@ -227,7 +249,7 @@ export async function generateContentWithRetry(
   // GEMINI_SUBSCRIPTION_EMAILS (access.ts), so this cannot brick an account
   // that never had the subscription to begin with.
   if (isGeminiCliModel(modelName)) {
-    const subscriptionOnly = await subscriptionOnlyForUser(userId);
+    const subscriptionOnly = opts?.paired || (await subscriptionOnlyForUser(userId));
     const floor = flashFloorFor(modelName, opts?.flashFloor);
     /** No fallback: end the run here, naming the reason the subscription could
      *  not serve this step. Loud and free beats silent and billed — that is the

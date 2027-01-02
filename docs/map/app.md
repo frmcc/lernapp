@@ -11,6 +11,7 @@
 | /api/admin/abo-quota | GET | ADM | — | src/app/api/admin/abo-quota/route.ts | src/app/api/AGENTS.md |
 | /api/admin/ai | GET POST | ADM | — | src/app/api/admin/ai/route.ts | src/app/api/AGENTS.md |
 | /api/admin/cli-logins | POST | ADM | 300 | src/app/api/admin/cli-logins/route.ts | src/app/api/AGENTS.md |
+| /api/admin/codex-login | GET POST | ADM | — | src/app/api/admin/codex-login/route.ts | src/app/api/AGENTS.md |
 | /api/auth/[...nextauth] | — | — | — | src/app/api/auth/[...nextauth]/route.ts | src/app/api/AGENTS.md |
 | /api/checkout | POST | S | — | src/app/api/checkout/route.ts | src/app/api/AGENTS.md |
 | /api/concepts/attach | GET POST | S+conceptEngine+concepts+uniPortal | — | src/app/api/concepts/attach/route.ts | src/app/api/AGENTS.md |
@@ -91,6 +92,7 @@
 | src/app/api/admin/abo-quota/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/admin/ai/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/admin/cli-logins/route.ts | M | — | clilogins | src/app/api/AGENTS.md |
+| src/app/api/admin/codex-login/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/auth/[...nextauth]/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/checkout/route.ts | S | — | — | src/app/api/AGENTS.md |
 | src/app/api/concepts/attach/[id]/route.ts | S | — | — | src/app/api/AGENTS.md |

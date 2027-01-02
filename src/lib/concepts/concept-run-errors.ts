@@ -13,11 +13,15 @@
  */
 
 export type ConceptRunKind = "grade" | "refill" | "upload";
-export type ConceptErrorCause = "key" | "abo" | "timeout" | "provider" | "generic";
+export type ConceptErrorCause = "key" | "abo" | "chatgpt" | "both" | "timeout" | "provider" | "generic";
 /** What the run cost the student: nothing, refunded, or not known to be either. */
 export type ConceptRunCharge = "none" | "refunded" | "unknown";
 
 const ABO_NAMES = new Set(["SubscriptionOnlyError", "GeminiCliGenerationError"]);
+/** src/lib/llm/codex-errors.ts: the ChatGPT subscription; it has no fallback. */
+const CHATGPT_NAMES = new Set(["CodexGenerationError"]);
+/** src/lib/llm/subscription-pair.ts: „Beide Abos“, and neither could. */
+const BOTH_NAMES = new Set(["SubscriptionPairError"]);
 /** src/lib/llm/gemini-api-key.ts: no API key is stored, or Google refuses the stored one. */
 const KEY_NAMES = new Set(["GeminiApiKeyError"]);
 const TIMEOUT_NAMES = new Set(["CallTimeoutError", "AbortError", "TimeoutError"]);
@@ -32,6 +36,8 @@ export function conceptErrorCause(err: unknown): ConceptErrorCause {
   const message = typeof e.message === "string" ? e.message : typeof err === "string" ? err : "";
   if (KEY_NAMES.has(name)) return "key";
   if (ABO_NAMES.has(name)) return "abo";
+  if (CHATGPT_NAMES.has(name)) return "chatgpt";
+  if (BOTH_NAMES.has(name)) return "both";
   if (TIMEOUT_NAMES.has(name) || TIMEOUT_RE.test(message)) return "timeout";
   if (PROVIDER_NAMES.has(name) || typeof e.status === "number" || PROVIDER_RE.test(message)) return "provider";
   return "generic";
@@ -65,6 +71,12 @@ export function conceptRunErrorMessage(kind: ConceptRunKind, language: string, e
     abo: en
       ? `The Gemini subscription could not take on ${what} just now — please check the subscription login.`
       : `Das Gemini-Abo konnte ${what} gerade nicht übernehmen — bitte prüfe die Abo-Anmeldung.`,
+    chatgpt: en
+      ? `The ChatGPT subscription could not take on ${what} just now — check it in Settings under “AI”.`
+      : `Das ChatGPT-Abo konnte ${what} gerade nicht übernehmen — prüfe es in den Einstellungen unter „KI“.`,
+    both: en
+      ? `Neither the Google nor the ChatGPT subscription could take on ${what} just now — check them in Settings under “AI”.`
+      : `Weder das Google- noch das ChatGPT-Abo konnte ${what} gerade übernehmen — prüfe sie in den Einstellungen unter „KI“.`,
     timeout: en ? "The AI service did not answer in time." : "Der KI-Dienst hat nicht rechtzeitig geantwortet.",
     provider: en ? `The AI service just rejected ${what}.` : `Der KI-Dienst hat ${what} gerade abgelehnt.`,
     generic: en ? `${capitalize(what)} failed.` : `${capitalize(what)} ist fehlgeschlagen.`,

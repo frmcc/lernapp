@@ -108,6 +108,8 @@
 | apikey | unit | tests/test-ai-setup.ts | — | — | no |
 | helptip | unit | tests/test-help-tip.ts | — | — | no |
 | setupstatus | unit | tests/test-setup-status.ts | — | — | no |
+| codex | unit | tests/test-codex.ts | — | — | no |
+| aipair | unit | tests/test-ai-pair.ts | — | — | no |
 
 ## Scripts
 
@@ -214,7 +216,7 @@
 | AGY_STUB_ARGON | tests/test-cli-argon.ts | no |
 | AGY_STUB_CREDITS | tests/test-cli-logins-quota.ts | no |
 | AGY_STUB_EMAIL | tests/test-cli-login-flow.ts | no |
-| AGY_STUB_FAIL | tests/test-cli-catalogue.ts tests/test-cli-exact.ts tests/test-cli-logins.ts +2 | no |
+| AGY_STUB_FAIL | tests/test-ai-pair.ts tests/test-cli-catalogue.ts tests/test-cli-exact.ts +3 | no |
 | AGY_STUB_HANG | tests/test-cli-login-flow.ts | no |
 | AGY_STUB_LOG | tests/test-cli-argon.ts tests/test-cli-catalogue.ts tests/test-cli-exact.ts +6 | no |
 | AGY_STUB_MODE | tests/test-cli-stall.ts | no |
@@ -222,7 +224,7 @@
 | AGY_STUB_ODD | tests/test-cli-quota.ts | no |
 | AGY_STUB_OLD_CATALOGUE | tests/test-cli-logins.ts | no |
 | AGY_STUB_PID | tests/test-cli-stall.ts | no |
-| AGY_STUB_QUOTA | tests/test-cli-argon.ts tests/test-cli-logins-quota.ts | no |
+| AGY_STUB_QUOTA | tests/test-ai-pair.ts tests/test-cli-argon.ts tests/test-cli-logins-quota.ts | no |
 | AGY_STUB_QUOTA_TEXT | tests/test-cli-argon.ts | no |
 | AGY_STUB_RATE | tests/test-cli-logins-quota.ts | no |
 | AGY_STUB_REFUSE | tests/test-cli-argon.ts | no |
@@ -236,6 +238,7 @@
 | AUTH_SECRET | src/lib/reviews/calendar-token.ts | no |
 | BACKUP_DIR | scripts/backup-turso.ts scripts/restore-turso.ts | no |
 | CALENDAR_TOKEN_SECRET | src/lib/reviews/calendar-token.ts | no |
+| CODEX_HOME | tests/test-codex.ts | no |
 | CONCEPT_TEAM_BASE_URL | src/lib/team/team-kick.ts | yes |
 | CONCEPT_TEAM_FAKE_FILE | src/lib/llm/ai-setup.ts src/lib/team/team-fake.ts | no |
 | CONCEPT_TEAM_SECRET | src/app/api/concepts/team/drain/route.ts src/lib/team/team-kick.ts tests/test-team-tick-gate-2.ts | yes |
@@ -251,13 +254,13 @@
 | GEMINI_CLI_MODEL_ARGON | tests/test-gemini-cli.ts | no |
 | GEMINI_CLI_MODEL_FLASH | tests/test-cli-argon.ts tests/test-cli-catalogue.ts tests/test-cli-exact.ts +2 | no |
 | GEMINI_CLI_MODEL_PRO | tests/test-cli-argon.ts tests/test-cli-catalogue.ts tests/test-cli-exact.ts +3 | no |
-| GEMINI_CLI_OAUTH_CREDS | scripts/concept-preview.ts scripts/gemini-abo-relay.ts src/lib/llm/gemini-cli-agent.ts +13 | yes |
+| GEMINI_CLI_OAUTH_CREDS | scripts/concept-preview.ts scripts/gemini-abo-relay.ts src/lib/llm/gemini-cli-agent.ts +14 | yes |
 | GEMINI_CLI_PROJECT | src/lib/llm/gemini-cli-runtime.ts | no |
 | GEMINI_CLI_RELAY_PORT | scripts/gemini-abo-relay.ts | no |
 | GEMINI_CLI_RELAY_SECRET | scripts/gemini-abo-relay.ts src/lib/llm/gemini-cli-agent.ts src/lib/llm/gemini-cli-process.ts +9 | yes |
 | GEMINI_CLI_RELAY_URL | scripts/concept-preview.ts scripts/gemini-abo-relay.ts src/lib/llm/gemini-cli-agent.ts +11 | yes |
 | GEMINI_CLI_SESSIONS_PER_LOGIN | src/lib/llm/gemini-cli-runtime.ts tests/test-cli-quota.ts tests/test-cli-serial.ts | no |
-| GEMINI_CLI_TOKEN_LOGINS | src/lib/llm/gemini-cli-logins.ts tests/test-ai-setup.ts tests/test-cli-login-flow.ts +4 | no |
+| GEMINI_CLI_TOKEN_LOGINS | src/lib/llm/gemini-cli-logins.ts tests/test-ai-setup.ts tests/test-cli-login-flow.ts +5 | no |
 | GEMINI_SUBSCRIPTION_EMAILS | scripts/concept-grade-preview.ts scripts/concept-preview.ts scripts/concept-team-walk-env.ts +13 | yes |
 | GOOGLE_CLIENT_ID | src/lib/auth.ts | yes |
 | GOOGLE_CLIENT_SECRET | src/lib/auth.ts | yes |
@@ -270,11 +273,11 @@
 | LOCAL_BLOB_DIR | src/lib/platform/blob-storage.ts tests/test-concept-hall-memo.ts tests/test-concept-hall.ts +1 | no |
 | META_MODEL_API_KEY | scripts/muse-smoke.ts src/lib/llm/muse-api.ts tests/test-muse.ts | yes |
 | MOCK_DUMP | tests/concept-mock-harness.ts | no |
-| NEXTAUTH_SECRET | scripts/seed-dev-local.ts src/lib/platform/uni-crypto.ts src/lib/reviews/calendar-token.ts +8 | yes |
+| NEXTAUTH_SECRET | scripts/seed-dev-local.ts src/lib/platform/uni-crypto.ts src/lib/reviews/calendar-token.ts +9 | yes |
 | NEXTAUTH_URL | scripts/setup-stripe.js src/app/api/checkout/route.ts src/app/api/concepts/obsidian/route.ts +1 | yes |
 | NEXT_PHASE | src/app/api/checkout/route.ts src/app/api/webhook/stripe/route.ts | no |
 | NODE_ENV | scripts/concept-team-walk-env.ts src/lib/db.ts src/lib/llm/ai-setup.ts +2 | no |
-| PATH | scripts/gemini-abo-relay.ts scripts/setup-status.mjs tests/test-cli-argon.ts +9 | no |
+| PATH | scripts/gemini-abo-relay.ts scripts/setup-status.mjs tests/test-ai-pair.ts +11 | no |
 | PUBLIC_ORIGIN | scripts/setup-stripe.js | no |
 | REF_SHA | scripts/locate-range.ts | no |
 | SERVICE_ROLE | src/lib/platform/service-role.ts tests/test-concept-merkbild.ts tests/test-team-tick-gate-2.ts | no |
@@ -299,5 +302,6 @@
 | TURSO_DATABASE_URL | migrate-turso.mjs scripts/backup-turso.ts scripts/concept-preview.ts +53 | yes |
 | TV_STATUS_EMAIL | src/app/api/tv/status/route.ts | yes |
 | TV_STATUS_SECRET | src/app/api/tv/status/route.ts | yes |
+| TZ | tests/test-codex.ts | no |
 | UNI_PORTAL_SECRET | src/lib/platform/uni-crypto.ts tests/test-cli-login-flow.ts tests/test-cli-logins.ts +1 | no |
 | UNI_SYNC_SECRET | src/app/api/uni/worker/route.ts | yes |

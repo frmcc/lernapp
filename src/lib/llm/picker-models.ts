@@ -3,6 +3,7 @@
 // Hidden ids live beside the catalogue picks (gemini-cli-exact-store.ts). Suite: cliexact.
 import { hiddenIdsOf, type AboSelectableModel } from "./gemini-cli-exact";
 import { GEMINI_MODELS, SUBSCRIPTION_MODELS, canonicalModelId, type SelectableModel } from "./gemini-models";
+import { isCodexModel } from "./codex-models";
 import { MUSE_MODELS } from "./muse-models";
 
 /**
@@ -12,19 +13,21 @@ import { MUSE_MODELS } from "./muse-models";
  * can be hidden (a catalogue pick is simply switched off). Hiding only stops OFFERING a model: an account that
  * still holds it keeps running it and sees it listed, and the save endpoints accept it as before.
  */
-export type PickerGroup = "abo" | "api" | "muse";
+export type PickerGroup = "abo" | "codex" | "api" | "muse";
 
 export const PICKER_GROUPS: readonly { group: PickerGroup; de: string; en: string }[] = [
   { group: "abo", de: "Gemini-Abo", en: "Gemini subscription" },
+  { group: "codex", de: "ChatGPT-Abo", en: "ChatGPT subscription" },
   { group: "api", de: "Gemini-API (bezahlt)", en: "Gemini API (paid)" },
   { group: "muse", de: "Muse (bezahlt)", en: "Muse (paid)" },
 ];
 
-/** The built-in models, in picker order — the ones that can be hidden. */
+/** The built-in models, in picker order — the ones that can be hidden (the ChatGPT subscription's have a list of their own,
+ *  codex-models.ts › CODEX_MODELS). */
 export const BUILTIN_PICKER_MODELS: readonly SelectableModel[] = [...SUBSCRIPTION_MODELS, ...GEMINI_MODELS, ...MUSE_MODELS];
 
 export function pickerGroup(id: string): PickerGroup {
-  return id.startsWith("gemini-cli-") ? "abo" : id.startsWith("muse-") ? "muse" : "api";
+  return id.startsWith("gemini-cli-") ? "abo" : isCodexModel(id) ? "codex" : id.startsWith("muse-") ? "muse" : "api";
 }
 
 /** A model of the admin's own list: every one of them, the hidden ones flagged. */

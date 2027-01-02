@@ -10,6 +10,7 @@ import { stepEffortKey } from "@/lib/llm/step-models";
 import { TEAM_ALL_KEY, TEAM_API_MODELS, TEAM_ROLE_DEFAULTS, TEAM_ROLE_GROUPS, TEAM_ROLE_MODELS, teamRoleStepKey } from "@/lib/team/team-role-picks";
 import ModalDialog from "@/components/ui/ModalDialog";
 import { aiSourceOf } from "@/lib/llm/ai-source";
+import { CODEX_MODELS } from "@/lib/llm/codex-models";
 import { aboModelsWithCurrent, aboShortLabel } from "@/lib/llm/gemini-cli-exact";
 import { canonicalModelId } from "@/lib/llm/gemini-models";
 import { EffortSelect, effortWord } from "@/components/settings/EffortSelect";
@@ -25,6 +26,8 @@ export interface StepCustomizeModalProps {
   updateStepModel: UseModelPrefsResult["updateStepModel"];
   /** The account's default model: its provider is the source, and only that source's models are offered. */
   aiModel: UseModelPrefsResult["aiModel"];
+  /** Both subscriptions in turn: the ChatGPT one's model for everything; its models are offered too. */
+  pairModel: UseModelPrefsResult["pairModel"];
   /** The subscription's switched-on catalogue picks (src/lib/llm/gemini-cli-exact.ts). */
   aboModels: UseModelPrefsResult["aboModels"];
 }
@@ -34,17 +37,18 @@ const ROW = "flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-1.5 min-h-12 
 const MODEL_SELECT = "input-dark w-[150px] h-9 px-2 text-[13px] shrink-0 disabled:opacity-50";
 
 export function StepCustomizeModal({
-  language, setShowStepCustomize, bgTasks, stepModels, updateStepModel, aiModel, aboModels,
+  language, setShowStepCustomize, bgTasks, stepModels, updateStepModel, aiModel, pairModel, aboModels,
 }: StepCustomizeModalProps) {
   const de = language === "german";
   // a row restored after a reload runs on the server with its models already chosen: it locks nothing here
   const locked = bgTasks.some((t) => !t.dismissed && t.status === "running" && !t.server);
-  const abo = aiSourceOf(aiModel) === "abo";
+  const source = aiSourceOf(aiModel), abo = source === "abo";
   const picks = aboModelsWithCurrent(aboModels, Object.values(stepModels));
   const models = abo
     ? [...TEAM_ROLE_MODELS.map((m) => ({ id: m.id, label: de ? m.de : m.en })), ...picks.map((m) => ({ id: m.id, label: aboShortLabel(m, language) }))]
-    : TEAM_API_MODELS.map((m) => ({ id: m.id, label: de ? m.de : m.en }));
-  /** What a task without a pick of its own runs: the model chosen for everything, else the source's Flash. */
+    : (source === "codex" ? CODEX_MODELS : TEAM_API_MODELS).map((m) => ({ id: m.id, label: de ? m.de : m.en }));
+  const chatgpt = pairModel ? CODEX_MODELS.map((m) => ({ id: m.id, label: `ChatGPT ${de ? m.de : m.en}` })) : [];
+  /** What a task without a pick of its own runs: the model chosen for everything, else the source's first. */
   const all = canonicalModelId(stepModels[TEAM_ALL_KEY] ?? "") || models[0].id;
   const allName = models.find((m) => m.id === all)?.label ?? all;
   return (
@@ -62,6 +66,9 @@ export function StepCustomizeModal({
             {de
               ? `Ohne eigene Wahl läuft eine Aufgabe auf dem Modell für alles (${allName}).`
               : `A task without a choice of its own runs on the model for everything (${allName}).`}
+            {pairModel && (de
+              ? " Solange beide Abos arbeiten, gilt eine Wahl nur für das Abo, zu dem das Modell gehört; das andere nimmt sein Modell für alles."
+              : " While both subscriptions work, a choice counts only for the subscription the model belongs to; the other one takes its model for everything.")}
           </HelpTip>
         </div>
         <Tip label={de ? "Schließen — Esc" : "Close — Esc"}>
@@ -94,7 +101,7 @@ export function StepCustomizeModal({
                   const own = canonicalModelId(stepModels[key] ?? "");
                   // Some tasks start on a model of their own on the subscription (team-role-picks.ts › TEAM_ROLE_DEFAULTS).
                   const preset = abo ? TEAM_ROLE_DEFAULTS[r.role] : undefined;
-                  const runs = own || preset?.model || all;
+                  const runs = (aiSourceOf(own) === source ? own : "") || preset?.model || all;
                   return (
                     <div key={key} className={ROW}>
                       <span className={`flex-1 text-[13px] font-medium text-ink-900 truncate ${abo ? "max-sm:basis-full" : ""}`}>{name}</span>
@@ -106,8 +113,8 @@ export function StepCustomizeModal({
                         className={`${MODEL_SELECT} ${abo ? "max-sm:flex-1" : ""}`}
                       >
                         <option value="default">{preset ? `Standard (${de ? preset.de : preset.en})` : de ? "Wie alles" : "As everything"}</option>
-                        {models.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-                        {own && !models.some((m) => m.id === own) && <option value={own}>{own}</option>}
+                        {[...models, ...chatgpt].map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+                        {own && ![...models, ...chatgpt].some((m) => m.id === own) && <option value={own}>{own}</option>}
                       </select>
                       {abo && (
                         <EffortSelect

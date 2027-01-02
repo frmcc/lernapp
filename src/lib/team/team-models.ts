@@ -4,6 +4,8 @@
 // carries. Suites: teamdrain, teamlanes.
 import { prisma } from "@/lib/db";
 import { accessForUser } from "@/lib/access/access";
+import { picksForSource } from "@/lib/llm/ai-source";
+import { subscriptionPair } from "@/lib/llm/subscription-pair";
 import { resolveStepModels } from "@/lib/llm/model-resolution";
 import { withAboEffort } from "@/lib/llm/gemini-cli-exact";
 import { modelWithEffort, parseStepModels, stepEffortKey } from "@/lib/llm/step-models";
@@ -112,6 +114,16 @@ export function aboFlashModel(setting: TeamAboFlash = TEAM_ABO_FLASH_MODEL): str
 export interface TeamModelConfig {
   defaultModel: string;
   stepModels: Record<string, string>;
+  /** Both subscriptions are in use (`src/lib/llm/subscription-pair.ts`): what the ChatGPT lanes run on, while `defaultModel`
+   *  is the Google one. Absent: one source for every lane. */
+  pairModel?: string;
+}
+
+/** The settings one lane reads: with both subscriptions in use a pick counts on the side its model belongs to, and the other
+ *  side takes its own model for everything. */
+export function sideConfig(cfg: TeamModelConfig, side: "abo" | "codex"): TeamModelConfig {
+  if (!cfg.pairModel) return cfg;
+  return { defaultModel: side === "codex" ? cfg.pairModel : cfg.defaultModel, stepModels: picksForSource(cfg.stepModels, side) };
 }
 
 /** A Gemini API id (the pickers' `gemini-*-latest` aliases, a legacy pinned version). */
@@ -204,7 +216,12 @@ export async function teamModelConfig(userId: string, nowMs: number = Date.now()
     prisma.appConfig.findUnique({ where: { userId }, select: { aiModel: true, stepModels: true, modelOverride: true } }),
   ]);
   const { defaultModel, stepModelsJson } = await resolveStepModels(access.selfModels, appConfig);
-  const cfg: TeamModelConfig = { defaultModel, stepModels: parseStepModels(stepModelsJson) };
+  const pair = await subscriptionPair(userId);
+  let cfg: TeamModelConfig = { defaultModel, stepModels: parseStepModels(stepModelsJson) };
+  // Only one of the two signed in: that one alone, as if he had chosen it.
+  if (pair?.codex && pair.abo) cfg = { ...cfg, pairModel: pair.codex };
+  else if (pair?.codex) cfg = { defaultModel: pair.codex, stepModels: picksForSource(cfg.stepModels, "codex") };
+  else if (pair) cfg = { ...cfg, stepModels: picksForSource(cfg.stepModels, "abo") };
   configCache.set(userId, { at: nowMs, cfg });
   return cfg;
 }

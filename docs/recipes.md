@@ -87,6 +87,7 @@ is switched on in Settings › „KI“ (`src/lib/llm/gemini-cli-exact.ts`). Add
 5. Validator: `src/app/api/settings/route.ts › POST` (`update_step_models`).
 6. Pickers: `src/lib/team/team-role-picks.ts › TEAM_ROLE_MODELS`, `› TEAM_API_MODELS`; the model a source
    starts on: `src/lib/llm/ai-source.ts › SOURCE_MODEL`.
+7. The ChatGPT subscription: only `src/lib/llm/codex-models.ts › CODEX_MODELS` (a family by its name; versions float).
 
 Invariants: Abo effort is `src/lib/llm/gemini-cli-models.ts › GEMINI_CLI_EFFORT`, never
 read off an id; an unreadable catalogue falls back to a pinned base, never to the paid

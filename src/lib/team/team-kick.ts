@@ -3,6 +3,8 @@
 import { prisma } from "@/lib/db";
 import { accessForUser } from "@/lib/access/access";
 import { geminiClient } from "@/lib/llm/gemini-api-key";
+import { forgetSubscriptionPair } from "@/lib/llm/subscription-pair";
+import { forgetTeamModelConfig } from "./team-models";
 import { generateContentWithRetry } from "@/lib/llm/gemini-retry";
 import { withGeminiCliLogin } from "@/lib/llm/gemini-cli-logins";
 import type { GenerateRequest } from "@/lib/llm/gemini-file-transport";
@@ -67,7 +69,7 @@ export function geminiTeamGenerate(): TeamGenerate {
         await geminiClient(), call.model, call.request as GenerateRequest, call.progress, call.stepLabel, call.userId, call.onSpend,
         {
           throwIfCancelled: call.throwIfCancelled, language: call.language, timeoutMin: call.timeoutMin,
-          avoidLogin: call.avoidLoginId ?? undefined, noTimeoutRetry: true, flashFloor: call.flashFloor ?? undefined,
+          avoidLogin: call.avoidLoginId ?? undefined, noTimeoutRetry: true, keepSide: true, flashFloor: call.flashFloor ?? undefined,
           onServed: (s) => {
             served = {
               step: s.step, requested: s.requested, served: s.served, provider: s.provider,
@@ -91,6 +93,8 @@ function defaultGenerate(): TeamGenerate {
 
 /** He signed a Google account in, entered an API key or changed the source (Settings › „KI“): what waited for that runs now. */
 export async function resumeAfterAiSetup(userId: string, origin: string | null): Promise<void> {
+  forgetSubscriptionPair(userId);
+  forgetTeamModelConfig(userId);
   if ((await wakeParked(userId)) > 0) await startDrainIfIdle(userId, "tap", origin);
 }
 
