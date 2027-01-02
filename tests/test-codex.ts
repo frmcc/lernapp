@@ -287,7 +287,7 @@ async function child(bin: string) {
   forgetTeamModelConfig();
   check("the queue has as many lanes for it as runs fit", (await teamLanes(owner.id)).filter((l) => l.kind === "api").length === login.CODEX_SLOTS && (await teamLanes(owner.id)).every((l) => l.kind !== "abo"));
   const pictures = await imageSettings(owner.id);
-  check("no memory picture is ordered on it, the stored ones still show", pictures.shown && !pictures.made);
+  check("memory pictures are ordered on it too (drawing them: tests/test-codex-picture.ts)", pictures.shown && pictures.made);
   const text = (language: string) => conceptRunErrorMessage("upload", language, limit, "none");
   check("the error text names the source, in both languages", text("german").includes("ChatGPT-Abo") && text("german").includes("nichts berechnet") && text("english").includes("ChatGPT subscription"), text("german"));
   check("no token in any line of all this", !said.some((l) => /rt-|eyJ/.test(l)));

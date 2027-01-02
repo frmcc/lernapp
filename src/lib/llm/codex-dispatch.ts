@@ -24,18 +24,17 @@ export interface CodexDispatch {
   timeoutMin?: number;
 }
 
-/** One run on the model the id means today. A name the plan does not serve (yet) goes to Codex's own default once. */
-async function runOn(home: CodexHome, modelId: string, request: CodexRequest, timeoutMin: number | undefined, announce: (model: string) => void): Promise<CodexResult> {
+/** `run` on the model the id means today. A name the plan does not serve (yet) goes to Codex's own default (null) once. */
+export async function onCodexModel<T>(home: CodexHome, modelId: string, run: (model: string | null) => Promise<T>): Promise<T> {
   const model = await resolveCodexModel(home, modelId);
   try {
-    announce(model ?? "Codex");
-    let res: CodexResult;
+    let res: T;
     try {
-      res = await runCodex(home, model, request, timeoutMin);
+      res = await run(model);
     } catch (err) {
       if (!model || !(err instanceof CodexGenerationError) || err.kind !== "model") throw err;
       console.warn(`[Codex] ${model} is not served on this account, running Codex's default model (${err.message})`);
-      res = await runCodex(home, null, request, timeoutMin);
+      res = await run(null);
     }
     await noteCodexOutcome(home, null);
     return res;
@@ -44,6 +43,12 @@ async function runOn(home: CodexHome, modelId: string, request: CodexRequest, ti
     throw err;
   }
 }
+
+const runOn = (home: CodexHome, modelId: string, request: CodexRequest, timeoutMin?: number, announce?: (model: string) => void): Promise<CodexResult> =>
+  onCodexModel(home, modelId, (model) => {
+    announce?.(model ?? "Codex");
+    return runCodex(home, model, request, timeoutMin);
+  });
 
 /**
  * Serves one step on the owner's ChatGPT subscription or throws CodexGenerationError. There is no fallback on purpose:
@@ -93,7 +98,7 @@ export type CodexCheck = { ok: true; model: string } | { ok: false; why: CodexFa
 export async function checkCodexLogin(): Promise<CodexCheck> {
   try {
     const res = await withCodexSlot({ noWait: true }, (home) =>
-      runOn(home, CODEX_MODELS[0].id, { instructions: "", prompt: "Reply with the word OK.", images: [] }, 2, () => {}));
+      runOn(home, CODEX_MODELS[0].id, { instructions: "", prompt: "Reply with the word OK.", images: [] }, 2));
     return res ? { ok: true, model: res.served } : { ok: false, why: "busy", detail: "" };
   } catch (err) {
     return { ok: false, why: err instanceof CodexGenerationError ? err.kind : "other", detail: err instanceof Error ? err.message : String(err) };

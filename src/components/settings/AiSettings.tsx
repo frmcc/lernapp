@@ -105,8 +105,8 @@ export function AiSettings({
               <br />
               <b>{de ? "ChatGPT-Abo" : "ChatGPT subscription"}:</b>{" "}
               {de
-                ? "Über dein eigenes ChatGPT-Konto (Codex von OpenAI). Kostet nichts extra, teilt sich aber das Kontingent mit deinem ChatGPT. Merkbilder zeichnet nur das Google-Abo."
-                : "Through your own ChatGPT account (OpenAI's Codex). No extra cost, but it shares its quota with your ChatGPT. Only the Google subscription draws memory pictures."}
+                ? "Über dein eigenes ChatGPT-Konto (Codex von OpenAI). Kostet nichts extra, teilt sich aber das Kontingent mit deinem ChatGPT. Merkbilder zeichnet es auch; ein Bild verbraucht mehrmals so viel Kontingent wie ein Text."
+                : "Through your own ChatGPT account (OpenAI's Codex). No extra cost, but it shares its quota with your ChatGPT. It draws memory pictures too; a picture uses several times the quota of a text."}
               <br />
               <b>{de ? "Beide Abos" : "Both subscriptions"}:</b>{" "}
               {de

@@ -48,12 +48,13 @@ export interface CodexResult {
 /** Said to a coding agent that is asked to be a plain model. */
 const NO_TOOLS_NOTE = "You have no tools, no files and no internet here. Everything you need is in the message and its pictures. Reply once, with the final answer only, in exactly the format that is asked for.";
 
-/** The command line of one run (the prompt goes to stdin). */
-export function codexExecArgs(o: { dir: string; instructionsFile: string; images: string[]; model: string | null }): string[] {
+/** The command line of one run (the prompt goes to stdin). `switches` = settings of this run alone (codex-image.ts). */
+export function codexExecArgs(o: { dir: string; instructionsFile: string; images: string[]; model: string | null; switches?: string[] }): string[] {
   return [
     "exec", "--json", "--ephemeral", "--skip-git-repo-check", "--ignore-rules",
     ...o.images.flatMap((file) => ["-i", file]),
     "-s", "read-only", "-C", o.dir, "-c", `model_instructions_file=${JSON.stringify(o.instructionsFile)}`,
+    ...(o.switches ?? []).flatMap((s) => ["-c", s]),
     ...(o.model ? ["-m", o.model] : []), "-",
   ];
 }

@@ -19,18 +19,19 @@ import {
 import { readProjectModules } from "@/lib/concepts/concept-project-scope";
 import { unitNameKey } from "@/lib/concepts/concept-reader-join";
 import { moduleKeyOf } from "@/lib/concepts/library-sync";
-import { aiSourceOf } from "@/lib/llm/ai-source";
+import { aiChoiceOf } from "@/lib/llm/ai-source";
 
 // §1 Policy and gate
 
 export const IMAGE_POLICY = {
-  /** One agy image run times out at 5 min; 10 min gives generous headroom before re-claim. */
-  leaseMs: 10 * 60_000,
+  /** A Google run ends after 5 min, one on ChatGPT after 8 (and may wait 3 for its sign-in); with both subscriptions in
+   *  turn the one follows the other. */
+  leaseMs: 20 * 60_000,
   /** Counted failures before marking `error` (quota / auth waits do not increment attempts). */
   maxAttempts: 3,
   /** Backoff between transient generation failures. */
   retryMs: 15 * 60_000,
-  /** Deferral when no Gemini-Abo login is available or auth fails. */
+  /** Deferral when no subscription login is available or auth fails. */
   authDeferMs: 3_600_000,
   /** Fallback deferral when a quota error names no reset window. */
   quotaDefaultDeferMs: 30 * 60_000,
@@ -40,13 +41,13 @@ export const IMAGE_POLICY = {
 
 /**
  * What the account's own settings say. `shown` = the switch „Merkbilder“ (`AppConfig.conceptImages`, on by default); `made`
- * = the switch, and the subscription is the AI source: only its image generator draws, so on „Bezahlte API“ no picture is
+ * = the switch, and a subscription is the AI source: only their image generators draw, so on „Bezahlte API“ no picture is
  * ordered or waits for a login, while the stored ones still show.
  */
 export async function imageSettings(userId: string): Promise<{ shown: boolean; made: boolean }> {
-  const row = await prisma.appConfig.findUnique({ where: { userId }, select: { conceptImages: true, aiModel: true } });
+  const row = await prisma.appConfig.findUnique({ where: { userId }, select: { conceptImages: true, aiModel: true, aiPairModel: true } });
   const shown = row?.conceptImages ?? false;
-  return { shown, made: shown && aiSourceOf(row?.aiModel ?? "") === "abo" };
+  return { shown, made: shown && !!row && aiChoiceOf(row) !== "api" };
 }
 
 /** The same switch as a filter, for a read that is no place for a query of its own. */

@@ -119,7 +119,7 @@ async function child(bin: string) {
     runsOn("reader", "codex") === "codex-luna-latest" && runsOn("reader", "abo").startsWith("gemini-cli-") && runsOn("builder", "codex") === "codex-sol-latest" && runsOn("builder", "abo") === "gemini-cli-flash-latest", [cfg, runsOn("reader", "abo")]);
   const kinds = async () => (await teamLanes(owner.id)).map((l) => l.kind).join();
   check("the queue gets lanes of both", (await kinds()) === "code,abo,api,api", await kinds());
-  check("memory pictures are still made (on Google)", (await imageSettings(owner.id)).made);
+  check("memory pictures are made on both", (await imageSettings(owner.id)).made);
 
   title("§2 the quota");
   const lines = codexQuotaLines({ rateLimits: { primary: { usedPercent: 37, windowDurationMins: 300, resetsAt: 1798900552 }, secondary: { usedPercent: 120, windowDurationMins: 10080, resetsAt: null } } });

@@ -1,16 +1,17 @@
-# Konzept-Lernen — Merkbilder (visual mnemonics via Nano Banana)
+# Konzept-Lernen — Merkbilder (visual mnemonics)
 
-Visual mnemonics („Merkbilder“) generated through the Antigravity CLI's built-in `image-generator` subagent
-(Nano Banana) on the owner's personal Gemini-Abo. Hub: `docs/concepts.md`.
+Visual mnemonics („Merkbilder“) drawn on the owner's personal subscription: by the Antigravity CLI's built-in `image-generator`
+subagent (Nano Banana) on the Gemini-Abo, or by the Codex CLI's image tool (gpt-image-2) on the ChatGPT-Abo. Which one:
+`src/lib/llm/subscription-picture.ts › drawPicture` (the AI source; with „Beide Abos“ in turn, `docs/llm-providers.md` §1.6). Hub: `docs/concepts.md`.
 
 ## Owner decision & cost boundary (2026-12-11)
 
-- **Strictly personal Gemini-Abo — zero paid Gemini API spend.**
+- **Strictly the personal subscriptions — zero paid API spend.** [2027-01-02] ChatGPT draws too (owner: „codex macht auch Fotos“).
   `src/lib/llm/gemini-cli-image.ts › geminiCliGenerateImage` spawns headless `agy -p` with `cliEnv` (which strips
   `GEMINI_API_KEY` and `GOOGLE_API_KEY`), uses the personal login pool, and has **no fallback** to `@google/genai` or
   the metered API. Every gate (`src/lib/concepts/concept-image-store.ts › imageAccess`,
   `src/lib/quiz/concept-image-sweep.ts › sweepConceptImages`, `src/app/api/concepts/images/route.ts`) enforces
-  `access.subscriptionProvider` and `geminiCliAllowedForUser` (root rule 2). On quota or auth errors, rows pause via
+  `access.subscriptionProvider` and `src/lib/llm/subscription-picture.ts › picturesAllowed` (root rule 2). On quota or auth errors, rows pause via
   `notBefore` and retry later on the Abo.
 - **Per-concept scope, not per-question.** One Merkbild per Kern concept is armed automatically when a team upload
   closes (`src/lib/concepts/concept-team-runs.ts › closeRunJob` → `concept-image-store.ts › armUploadImages`, skipping
@@ -35,7 +36,7 @@ caller, `src/lib/concepts/concept-image-store.ts › imageSettings`:
 - **Off:** an upload orders none, the clock sees none due, the sweep makes none (one being drawn is the last), the GET
   lists none, a Runde shows none. Nothing is deleted; a waiting row goes on when it is on again. A lecture uploaded while
   it was off gets none by itself; its cards offer „Merkbild erstellen“.
-- **„Bezahlte API“ as the AI source** (`src/lib/llm/ai-source.ts › aiSourceOf`): only the subscription's image generator
+- **„Bezahlte API“ as the AI source** (`src/lib/llm/ai-source.ts › aiChoiceOf`): only a subscription's image generator
   draws, so none is ordered or made and no row waits for a login; the stored ones show.
 
 ## Pipeline & storage
@@ -46,7 +47,11 @@ caller, `src/lib/concepts/concept-image-store.ts › imageSettings`:
    `src/lib/prompts/quiz-prompts.ts`), filled from verified/teachable `ConceptFact` rows (or legacy card fallback) by
    `src/lib/quiz/concept-image-prompt.ts › conceptImageBriefFor`. Enforces zero text/letters/numbers inside the image
    and a consistent 4:3 ink-and-watercolor editorial paper style.
-3. **Headless `agy` runner:** `src/lib/llm/gemini-cli-image.ts` selects the lightest non-orchestrator Gemini driver
+   ChatGPT's tool takes the description alone: `src/lib/prompts/quiz-merkbild-picture.prompt.ts › MERKBILD_PICTURE`, the same
+   words without agy's orders.
+3. **Codex runner:** `src/lib/llm/codex-image.ts` (its head says what was measured) switches the image tool on for its one run,
+   takes the file out of `$CODEX_HOME/generated_images/<thread>` and reads a failure off stderr. A run may take 8 min.
+   **Headless `agy` runner:** `src/lib/llm/gemini-cli-image.ts` selects the lightest non-orchestrator Gemini driver
    model (`› pickImageDriverModel`), denies shell/file-write/URL tools via `--settings`, harvests only magic-byte
    verified images inside `brain/<conversationId>` or `workDir` (`› findGeneratedImage`, rejecting symlinks/traversal),
    and logs usage under action `"concept_image"`.
@@ -72,6 +77,7 @@ If the owner's Pixel „Via ohne Medien“ profile blocks `<img>` requests to `/
 serves bytes from its own origin (`/api/concepts/images/<id>`), so a Via
 allowlist rule can permit it cleanly without exposing bucket URLs.
 
-## Suite
+## Suites
 
+`tests/test-codex-picture.ts` (`npm run test:codexpicture`): ChatGPT's pictures, who draws, the hand-over.
 `tests/test-concept-merkbild.ts` (`npm run test:conceptmerkbild`, offline, statistics-only fixtures).

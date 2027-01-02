@@ -180,8 +180,9 @@ ChatGPT account.**
   The quota is the one his ChatGPT uses (a 5-hour window, on some plans a weekly one).
 * **The quota** is read before it runs out: `codex app-server` names both windows with their resets, runs no model and spends
   nothing (`src/lib/llm/codex-quota.ts`). It is one more account in the sidebar meter.
-* **Left on the Google subscription:** Merkbilder (`src/lib/concepts/concept-image-store.ts › imageSettings`). An OpenAI API key is
-  no source of this app.
+* **Merkbilder** come from the CLI's own image tool (`src/lib/llm/codex-image.ts`), switched on for that run alone. They count on the
+  same quota, by OpenAI's word 3–5 times as much as a text, and not on its free plan; a picture holds no slot of the queue.
+* An OpenAI API key is no source of this app.
 
 Logs: `[Codex] … served by …`. Suite: `npm run test:codex`.
 
@@ -195,6 +196,7 @@ Logs: `[Codex] … served by …`. Suite: `npm run test:codex`.
   same call at once; no paid API ever does, whatever `subscriptionOnly` says. With both out, the failure names both resets and
   the queue waits for the sooner.
 * **Models:** „Modell für alles“ once per side. A pick for one task counts on the side its model belongs to.
+* **Merkbilder** follow the same rules, with a state of their own for who is out (`src/lib/llm/subscription-picture.ts`).
 * **One account signed out or refused:** the other serves alone.
 
 Logs: `[pair] … handing the call to …`. Suite: `npm run test:aipair`.

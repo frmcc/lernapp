@@ -18,7 +18,7 @@ import {
   regenerateConceptImage,
   retryConceptImage,
 } from "@/lib/concepts/concept-image-store";
-import { geminiCliAllowedForUser } from "@/lib/llm/gemini-cli-agent";
+import { picturesAllowed } from "@/lib/llm/subscription-picture";
 import { deleteFile } from "@/lib/platform/blob-storage";
 import { sweepConceptImages } from "@/lib/quiz/concept-image-sweep";
 
@@ -30,13 +30,13 @@ const SHAPE = 'Expected {action:"create"|"regenerate", conceptId} | {action:"ret
  * Konzept-Lernen × Merkbilder (docs/concepts-merkbild.md):
  *
  *   GET                                    → ConceptImagesResponse (`enabled`, conceptId → view, `pollMs`)
- *   POST {action:"create", conceptId}      → arm 1 Merkbild for this concept (personal Gemini-Abo only)
- *   POST {action:"regenerate", conceptId}  → queue a fresh Merkbild for this concept (personal Gemini-Abo only)
- *   POST {action:"retry", id}              → re-queue a failed or deferred Merkbild row (personal Gemini-Abo only)
+ *   POST {action:"create", conceptId}      → arm 1 Merkbild for this concept (personal subscriptions only)
+ *   POST {action:"regenerate", conceptId}  → queue a fresh Merkbild for this concept (personal subscriptions only)
+ *   POST {action:"retry", id}              → re-queue a failed or deferred Merkbild row (personal subscriptions only)
  *   POST {action:"delete", id}             → delete a stored Merkbild row and remove its blob
  *
  * Session (401), `concepts` grant (403), engine "team" (409). Generation actions additionally require
- * `access.subscriptionProvider`, `geminiCliAllowedForUser` and the subscription as the AI source (403 `reason:"no_abo"`).
+ * `access.subscriptionProvider`, `picturesAllowed` and a subscription as the AI source (403 `reason:"no_abo"`).
  * With „Merkbilder“ off (`› imageSettings`) the GET lists none and the generation actions answer 403 `reason:"off"`.
  */
 async function gate(): Promise<{ userId: string; abo: boolean; shown: boolean } | NextResponse> {
@@ -47,7 +47,7 @@ async function gate(): Promise<{ userId: string; abo: boolean; shown: boolean } 
   if (!access.concepts) return NextResponse.json({ error: "concepts" }, { status: 403 });
   if (access.conceptEngine !== "team") return NextResponse.json({ error: "engine" }, { status: 409 });
   const { shown, made } = await imageSettings(userId);
-  const abo = made && access.subscriptionProvider && (await geminiCliAllowedForUser(userId));
+  const abo = made && access.subscriptionProvider && (await picturesAllowed(userId));
   return { userId, abo, shown };
 }
 

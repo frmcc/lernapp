@@ -10,7 +10,7 @@ import { CODEX_EFFORT } from "./codex-models";
  *
  *   • a key or feature this CLI does not know is a notice here, while on the command line `--disable <unknown>` ends the
  *     run — so every switch stands in this file;
- *   • with the features below off and no subagents, no tool is left that reads a file, runs a command or reaches the web.
+ *   • with the features below off and no subagents (a picture's run alone switches two back on, codex-image.ts), no tool is left that reads a file, runs a command or reaches the web.
  *     That matters: what the model reads is uploaded material and typed answers, and nothing written in them may make it
  *     run something on this server;
  *   • with the two `include_…` keys and the skills off, a request tells nothing about this machine.

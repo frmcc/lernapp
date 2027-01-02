@@ -56,7 +56,8 @@ function plain(raw: string): string {
 export function codexFailure(raw: string, nowMs: number = Date.now()): CodexGenerationError {
   const text = plain(raw) || "no reason given";
   if (/usage limit|usage_limit|quota|rate limit|too many requests|\b429\b/i.test(text)) {
-    const reset = codexResetInMs(text, nowMs);
+    const seconds = /resets_in_seconds\W+(\d+)/.exec(raw)?.[1];
+    const reset = codexResetInMs(text, nowMs) ?? (seconds ? Number(seconds) * 1000 : null);
     return new CodexGenerationError("quota", `ChatGPT quota used up${reset === null ? "" : ` — resets in ${duration(reset)}`} (${text})`);
   }
   if (/use codex with your chatgpt plan|not included in your plan|usage_not_included/i.test(text)) {
